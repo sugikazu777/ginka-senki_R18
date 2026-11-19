@@ -671,5 +671,259 @@
       ],
       "enlargement": false
     }
+  ],
+  "episode02": [
+    {
+      "path": "assets/ep02/lulu.webp",
+      "source": "exec-7cd06cda-c885-427d-99ba-e8de88cfd628.png",
+      "purpose": "独立した舞台の人物・小道具",
+      "resolution": [
+        613,
+        640
+      ],
+      "alpha": true,
+      "sha256": "bf612754913012f9914dcfc605debfe047e1d8c4b078ed5b36bb3cbdec8744e6",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/elder.webp",
+      "source": "exec-7cd06cda-c885-427d-99ba-e8de88cfd628.png",
+      "purpose": "独立した舞台の人物・小道具",
+      "resolution": [
+        640,
+        476
+      ],
+      "alpha": true,
+      "sha256": "7f0e774851537dcfd6edb4d34bbca6a2e1d5e57ece59e8d6e646431c2d6e43e7",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/kit.webp",
+      "source": "exec-7cd06cda-c885-427d-99ba-e8de88cfd628.png",
+      "purpose": "独立した舞台の人物・小道具",
+      "resolution": [
+        541,
+        640
+      ],
+      "alpha": true,
+      "sha256": "5555ba342d3dc3e71f66b420bfb0f227436a3a6c170705d23ec9bbab74b660a0",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/basket.webp",
+      "source": "exec-c68b4720-4aa5-4d48-b54f-4cd02769d3dc.png",
+      "purpose": "独立した舞台の人物・小道具",
+      "resolution": [
+        482,
+        640
+      ],
+      "alpha": true,
+      "sha256": "db3c5df66f24de8e53e3a399e4a4d09fb8a75b6b9fd8d62dc94f7ce84cf9a709",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/tracks.webp",
+      "source": "exec-c68b4720-4aa5-4d48-b54f-4cd02769d3dc.png",
+      "purpose": "独立した舞台の人物・小道具",
+      "resolution": [
+        408,
+        640
+      ],
+      "alpha": true,
+      "sha256": "30e2bec7edb9ac38cd5b00b6f6bdcd344e7e62ca27cceeec2960f7b0d8ff703b",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/branches.webp",
+      "source": "exec-c68b4720-4aa5-4d48-b54f-4cd02769d3dc.png",
+      "purpose": "独立した舞台の人物・小道具",
+      "resolution": [
+        640,
+        584
+      ],
+      "alpha": true,
+      "sha256": "8ab463dffe2a7d7642657bca14d0d1705a19e29917584b106a1f3508835576ff",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/sprout.webp",
+      "source": "exec-c68b4720-4aa5-4d48-b54f-4cd02769d3dc.png",
+      "purpose": "独立した舞台の人物・小道具",
+      "resolution": [
+        340,
+        640
+      ],
+      "alpha": true,
+      "sha256": "8bd489cd40d8d7b4c23fb998afd594d980e405e6bca4c2b10c6d2abed8989aa7",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/porch.webp",
+      "source": "ImageGen・夕暮れの宿裏の軒先、木製の椅子と茶器",
+      "purpose": "Scene 06",
+      "resolution": [
+        1672,
+        941
+      ],
+      "alpha": false,
+      "sha256": "f570185e449aa688380af278362fbf987c8a7cf1bd05ede713e4f593c51301e9",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/hollow.webp",
+      "source": "01_倒木の窪み_美術方向.png",
+      "purpose": "倒木の窪み・独立背景",
+      "resolution": [
+        1822,
+        863
+      ],
+      "alpha": false,
+      "sha256": "db2f0745d78a94c14b5669466fd240cc46b8e9e81f61ed8706b8c7dd9e507013",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/wolf.webp",
+      "source": "exec-70cff9a4-af7d-4678-b6c5-bdb1f41c5578.png",
+      "purpose": "野狼・防衛戦",
+      "resolution": [
+        560,
+        375
+      ],
+      "alpha": true,
+      "sha256": "73960f2c388b93d0d6ff580936b34b7b95dd0e5e53ebcb41242691d1c53d31d8",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/elis-gather.webp",
+      "source": "exec-ba641a5f-02dd-40d1-a274-2ae19e1f0e45.png",
+      "purpose": "採集・手当て",
+      "resolution": [
+        1180,
+        1305
+      ],
+      "alpha": true,
+      "sha256": "c78774a74dc454e0ebee28d0f0b13bfc5586150ea47eb598f158a2983e3cfa3a",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/forest-edge.webp",
+      "source": "exec-7496a2a5-454f-4980-83fd-40bba17aa7cf.png",
+      "purpose": "森の縁",
+      "resolution": [
+        1672,
+        941
+      ],
+      "alpha": false,
+      "sha256": "94baeeba08a5f2b83c6b8a1cb09721a100aa2476a9474f52c938c9d4bec4c573",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/elis-seated.webp",
+      "source": "assets/inn-dining-common-v2/elis.png",
+      "purpose": "夕暮れの着座",
+      "resolution": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "0147efe8d1361f979b7dbcb4a23e716a19352078e13fd8d91aa107ae80582797",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/lilia-seated.webp",
+      "source": "assets/inn-dining-common-v1/lilia-seated.png",
+      "purpose": "夕暮れの着座",
+      "resolution": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "16ac41d9f6afae555c5cdb9583721950b7373bbf8aa435074ae90dfa4f947a51",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/mina-seated.webp",
+      "source": "assets/inn-dining-common-v1/mina-seated.png",
+      "purpose": "夕暮れの着座",
+      "resolution": [
+        483,
+        512
+      ],
+      "alpha": true,
+      "sha256": "9b871bdf7aed3f0923c02ec47452b4a4f7cb81791cc7db77149c07acb9bb4050",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/tea-table.webp",
+      "source": "exec-8af5f9de-fec2-4dd5-87e6-55f8b3b2e080.png",
+      "purpose": "裏軒の茶席・分離レイヤー",
+      "resolution": [
+        593,
+        388
+      ],
+      "alpha": true,
+      "sha256": "dd9ed5fff1d41f9c4644184b988c7ef21498a83f6f66c1e64eed7999ea3198fd",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/chair.webp",
+      "source": "exec-8af5f9de-fec2-4dd5-87e6-55f8b3b2e080.png",
+      "purpose": "裏軒の茶席・分離レイヤー",
+      "resolution": [
+        494,
+        504
+      ],
+      "alpha": true,
+      "sha256": "576fc1b0c6c322667ed18e91e238d73e5d6d3ce48b2d0ad3124c5a2a05311711",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/cup.webp",
+      "source": "exec-8af5f9de-fec2-4dd5-87e6-55f8b3b2e080.png",
+      "purpose": "裏軒の茶席・分離レイヤー",
+      "resolution": [
+        470,
+        357
+      ],
+      "alpha": true,
+      "sha256": "b5a3fb1f6f345add936b1330170de6cf59190829c74167b789d0cc242eb5d008",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/biscuits.webp",
+      "source": "exec-8af5f9de-fec2-4dd5-87e6-55f8b3b2e080.png",
+      "purpose": "裏軒の茶席・分離レイヤー",
+      "resolution": [
+        695,
+        315
+      ],
+      "alpha": true,
+      "sha256": "a1de0818ab5c523fd50b8136a403c31eb6a92bcfc71b0e42d4e50d8c71efbcb0",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/eaves.webp",
+      "source": "exec-7f97a649-c995-40d1-b17b-c1608b339ac3.png",
+      "purpose": "裏軒の茶席・分離レイヤー",
+      "resolution": [
+        1672,
+        941
+      ],
+      "alpha": false,
+      "sha256": "92a7eef91186723371d97ce8bc6dc7887e320adb47f799a2ec333b6c765e3b5b",
+      "status": "candidate-unreviewed"
+    },
+    {
+      "path": "assets/ep02/lilia-bandaged.webp",
+      "source": "assets/ep01/standing/lilia.png + exec-42f6f7de-f3bd-47dc-82b2-1fa00e15515e.png",
+      "purpose": "リリアの左腕・手当て済み",
+      "resolution": [
+        1024,
+        1536
+      ],
+      "alpha": true,
+      "sha256": "ce6fbc2e708711f0459015e5d62436c361d270ee50fbaba0b519d9c00781d736",
+      "status": "candidate-unreviewed"
+    }
   ]
 }

@@ -1,0 +1,79 @@
+{
+  "package": "GinkaSenki_EP02_Codex_Package",
+  "version": "draft-02",
+  "date": "2026-11-19",
+  "status": "THIRD_DRAFT_INCLUDED_D_DECISIONS_PENDING",
+  "files": [
+    {
+      "path": "00_README_パッケージ案内.md",
+      "size_bytes": 3612,
+      "sha256": "da8e65c6ce2d86ba55c1d9f2841031c31b74c68a5affae41f35db002bdea2817"
+    },
+    {
+      "path": "01_CODEX実装指示書.md",
+      "size_bytes": 9855,
+      "sha256": "0a38310c6b8495d5810c19685fde57d04a547138aa5966b211404fa968c85cea"
+    },
+    {
+      "path": "02_正式台本_第三稿.md",
+      "size_bytes": 43751,
+      "sha256": "9e254989548dd8d75fc16cedfd3aebef1f2d17a3a47d11e53c1cc07a727994e5"
+    },
+    {
+      "path": "03_ADV演出仕様.md",
+      "size_bytes": 8315,
+      "sha256": "83612469c5326633b2386cce58eb5f948b2ad13c27069da1e2aac0864df1df48"
+    },
+    {
+      "path": "04_戦術SLG仕様.md",
+      "size_bytes": 9040,
+      "sha256": "50c1cc5cfcb0145286337f9f75debd016f5b1d5c06c5fe7452956b277da547b9"
+    },
+    {
+      "path": "05_新規素材一覧.md",
+      "size_bytes": 4864,
+      "sha256": "e1f59aa6296f2957801e506a743d4084de7b715fede3d1a95604d136055070b3"
+    },
+    {
+      "path": "06_戦闘マップ設計・画像資料.md",
+      "size_bytes": 6459,
+      "sha256": "59d41e58cd294c7d922c778afee0f83404265a66a216730784c81f3316a43a58"
+    },
+    {
+      "path": "images/01_倒木の窪み_美術方向.png",
+      "size_bytes": 3341011,
+      "sha256": "b13f45aeb905f169c7a6bab0a932d11684ad1b7be1699bba88983de2702ccd39"
+    },
+    {
+      "path": "images/02_グリッド重ね_ラフ.png",
+      "size_bytes": 3326889,
+      "sha256": "9443cb09b0eeebb1ea5670d1f397a1213629aa914aab8505cdc0390c9036f646"
+    },
+    {
+      "path": "images/03_Stage1スケール参考_生成案.png",
+      "size_bytes": 3254001,
+      "sha256": "4f8793a452b7355146943f1658aa722a841d28aa5649c1281817bd495d1e3ee7"
+    },
+    {
+      "path": "images/04_Stage1実画面_セル密度基準.png",
+      "size_bytes": 3030478,
+      "sha256": "cb51ba8d69046b71a5f645de0b3da7d60ed274c6edc07dc3a2b8740ddd706193"
+    },
+    {
+      "path": "reference/リポジトリ参照.md",
+      "size_bytes": 1384,
+      "sha256": "858735afb7ea4b166bba31442aab5de2ce3a990c83be722152390cc3d94d8135"
+    },
+    {
+      "path": "reference/第2話正式台本_初稿_参考のみ.txt",
+      "size_bytes": 38185,
+      "sha256": "178e4ca61d850a42b29296767e3221eab5581bc3a9d6a205a45da3fcde1faa18"
+    }
+  ],
+  "notes": [
+    "User-provided full Third Draft A-D is included verbatim in 02_正式台本_第三稿.md.",
+    "D contains five unresolved decisions. Do not treat recommendations as confirmed requirements.",
+    "The initial draft remains in reference/ as reference-only and must not replace the Third Draft.",
+    "The fallen-tree hollow art direction is preferred; Stage1 cell projection and visual density remain the implementation reference."
+  ]
+}

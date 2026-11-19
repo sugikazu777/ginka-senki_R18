@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "test": "tsx --test tests/core.test.ts tests/s01.test.ts tests/s01-motion.test.ts tests/ch01.test.ts",
+    "test": "tsx --test tests/core.test.ts tests/s01.test.ts tests/s01-motion.test.ts tests/ch01.test.ts tests/ep02.test.ts",
     "test:ch01:browser": "node tests/ch01-browser.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:ep02:browser": "node tests/ep02-browser.mjs && node tests/ep02-display.mjs",
     "test:g02": "node tests/g02-browser.mjs",
     "test:s01:browser": "node tests/s01-browser.mjs"
   },

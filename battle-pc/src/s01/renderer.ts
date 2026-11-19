@@ -9,8 +9,8 @@ import {fieldImage,unitImages,propImages,feet,emblems,iconAtlas,roleIcons,badgeI
 export {portraits} from './art';
 
 // Presentation projection only. Rules and occupancy still use integer map cells.
-export const CELL_X=72,CELL_Y=32;
-export const screen=(p:Pos)=>({x:900+(p.x-p.y)*CELL_X,y:80+(p.x+p.y)*CELL_Y});
+import {CELL_X,CELL_Y,screen} from './projection';
+export {CELL_X,CELL_Y,screen} from './projection';
 export class Battlefield {
  walkVideo=new WalkVideo();attackVideo=new AttackVideo();private walkingId:string|null=null;private attackingId:string|null=null;private attackProgress=0;
  viewportWidth=1672;private ready=false;
