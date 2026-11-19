@@ -11,8 +11,8 @@ export function episodeBattle(resume:boolean){
 }
 export function saveCombat(b:StageOne){
  const s=load()??initial();if(s.scene!==7)return;
- const {round,phase,units,selectedUnitId,activeCommand,pendingMove,skillUses,log}=b;
- s.battle={round,phase,units,selectedUnitId,activeCommand,pendingMove,skillUses,log};
+ const {round,phase,units,selectedUnitId,activeCommand,pendingMove,skillUses,log,lastAction}=b;
+ s.battle={round,phase,units,selectedUnitId,activeCommand,pendingMove,skillUses,log,lastAction};
  s.result=phase==='victory'||phase==='defeat'?phase:undefined;store(s);
 }
 export function leaveCombat(b:StageOne){

@@ -12,6 +12,10 @@ import {
 export const RULES = { turns: 4, heal: 8, uses: 1, initialHealth: 0.75 };
 export const hollow: Pos = { x: 4, y: 10 };
 export type Outcome = 'held' | 'withdrawn' | 'breach' | 'fallen';
+export const protectedUnits=[
+  {id:'elder',name:'森の小獣',x:3,y:9,width:86},
+  {id:'kit',name:'小さな獣',x:3,y:10,width:57},
+] as const;
 const terrain = [
   '###.....##',
   '##......##',
@@ -19,11 +23,11 @@ const terrain = [
   '....2.....',
   '..........',
   '.........2',
-  '..........',
-  '222222....',
-  '##........',
-  '###.......',
-  '###.......',
+  '22222222..',
+  '222222222.',
+  '22222.222.',
+  '###2......',
+  '###2......',
   '###.......',
 ];
 export function hollowMap(): Tile[] {
@@ -47,11 +51,11 @@ export class HollowBattle extends StageOne {
     super();
     this.map = hollowMap();
     const starts: Record<string, Pos> = {
-      lilia: { x: 6, y: 8 },
-      mina: { x: 7, y: 7 },
+      lilia: { x: 7, y: 9 },
+      mina: { x: 8, y: 5 },
       elis: { x: 5, y: 10 },
       w1: { x: 3, y: 3 },
-      w2: { x: 8, y: 3 },
+      w2: { x: 8, y: 4 },
     };
     this.units = createUnits().filter((u) => u.id in starts);
     for (const u of this.units) {
@@ -66,6 +70,19 @@ export class HollowBattle extends StageOne {
     const captain = this.units[0];
     captain.hp = Math.floor(captain.maxHp * RULES.initialHealth);
     this.log = ['小獣たちのいる窪みを守ってください。'];
+  }
+  restore(snapshot:ReturnType<HollowBattle['snapshot']>){
+    Object.assign(this,snapshot);
+    if(this.pendingMove){
+      const actor=this.units.find(u=>u.id===this.pendingMove!.id);
+      if(!actor)this.pendingMove=null;
+      else if(!this.tile(this.pendingMove.from)?.walk||!this.tile(actor)?.walk)this.cancelMove();
+    }
+    for(const unit of this.units.filter(u=>u.hp>0&&!this.tile(u)?.walk)){
+      const nearest=this.map.filter(t=>t.walk&&!this.occupied(t)).sort((a,b)=>distance(unit,a)-distance(unit,b))[0];
+      if(nearest)Object.assign(unit,{x:nearest.x,y:nearest.y});
+    }
+    return this;
   }
   override targets(u: Unit, skill = false) {
     if (!skill) return super.targets(u, false);
@@ -151,8 +168,12 @@ export class HollowBattle extends StageOne {
     this.say('第' + this.round + 'ターン・味方フェイズ');
     return true;
   }
+  protected override actionState(){
+    return {...super.actionState(),healed:this.healed,herbs:this.herbs,lastRetreat:this.lastRetreat};
+  }
   snapshot() {
     return {
+      lastAction: this.lastAction,
       lastRetreat: this.lastRetreat,
       units: this.units,
       round: this.round,

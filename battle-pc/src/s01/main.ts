@@ -10,19 +10,26 @@ import {key,type Pos,type Unit} from './data';
 import {emblems,commandIcons,characterRoles,iconMarkup,roleIcons} from './art';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 import {episodeBattle,saveCombat,leaveCombat} from '../ep01/combat';
-import {HollowBattle,hollow} from '../ep02/battle';
+import {HollowBattle,hollow,protectedUnits} from '../ep02/battle';
 import {load as loadTwo,store as storeTwo} from '../ep02/progress';
 import {forest,prop} from '../ep02/art';
 const ep02=new URLSearchParams(location.search).get('story')==='ep02';
 const embedded=ep02&&parent!==window;
 const hollowGame=new HollowBattle();
-if(embedded&&loadTwo()?.mode==='battle')Object.assign(hollowGame,loadTwo()?.battle);
+const savedDefense=embedded?loadTwo():null;if(savedDefense?.mode==='battle'&&savedDefense.battle)hollowGame.restore(savedDefense.battle);
 function persistTwo(){const state=loadTwo();if(embedded&&state?.mode==='battle'){state.battle=hollowGame.snapshot();state.ch2_battle_healed=hollowGame.healed;storeTwo(state)}}
 function storyEvent(name:string){if(embedded){persistTwo();parent.postMessage('ep02:'+name,location.origin)}}
 const ep01=new URLSearchParams(location.search).get('story')==='ep01';
-let battle=ep02?hollowGame:ep01?episodeBattle(true):new StageOne();const view=new Battlefield(ep02?{background:forest,wolf:prop("wolf"),creatures:{elder:prop("elder"),kit:prop("kit"),lulu:prop("lulu")},den:hollow}:undefined);let busy=false,paused=false,epoch=0,preview:Unit|undefined,selectedTile:Pos|undefined;
+let battle=ep02?hollowGame:ep01?episodeBattle(true):new StageOne();const view=new Battlefield(ep02?{background:forest,wolf:prop("wolf"),creatures:{elder:prop("elder"),kit:prop("kit"),lulu:prop("lulu")},den:hollow,protectedUnits}:undefined);let busy=false,paused=false,epoch=0,preview:Unit|undefined,selectedTile:Pos|undefined;
 let speed=1,volume=.25,drawer='',noticeTimer=0;let pendingPath:Pos[]=[];view.speed=()=>speed;
 const bgm=new StageBgm();let arrivalPlaying=false;let returnPlaying=false,dinnerCompleted=false;
+let phaseTimer:number|undefined;
+const undoWindowMs=3000;
+const phaseDialog=$<HTMLDialogElement>('phase-transition');
+function stopPhaseTimer(){
+ window.clearTimeout(phaseTimer);phaseTimer=undefined;
+ if(phaseDialog.open)phaseDialog.close();
+}
 function syncBgm(){if(battle.phase==='ally'||battle.phase==='enemy')bgm.setPhase(battle.phase);bgm.setActive(!paused&&!arrivalPlaying&&!document.hidden&&!['victory','defeat'].includes(battle.phase),ep01&&battle.phase==='victory'?1250:100)}
 addEventListener('pointerdown',()=>bgm.unlock(),{capture:true});
 addEventListener('keydown',()=>bgm.unlock(),{capture:true});
@@ -33,7 +40,7 @@ const status=(u:Unit)=>!u.joined?`R${u.joinRound}合流予定`:u.hp<=0?'戦闘�
 const hp=(u:Unit)=>`<span class="health">HP ${u.hp} / ${u.maxHp}</span><meter min="0" max="${u.maxHp}" value="${u.hp}" aria-label="${u.name} HP ${u.hp}/${u.maxHp}"></meter>`;
 function resize(){const scale=Math.min(innerWidth/1672,innerHeight/941),width=innerWidth/scale;$('stage').style.width=`${width}px`;$('stage').style.transform=`scale(${scale})`;$('stage').style.left='0';$('stage').style.top=`${(innerHeight-941*scale)/2}px`;view.setViewport(width)}
 addEventListener('resize',resize);resize();
-function notify(text:string){$('notice').textContent=text;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>{$('notice').textContent=battle.phase==='ally'?(battle.available.length?'好きな順で味方を選択。移動後は攻撃・技・待機で確定。':'全員行動済みです。「フェーズ終了」で進みます。'):battle.log.at(-1)!},6500)}
+function notify(text:string){$('notice').textContent=text;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>{$('notice').textContent=battle.phase==='ally'?(battle.available.length?'好きな順で味方を選択。右クリックで一段戻る。':'全員行動済みです。敵フェーズに移ります。'):battle.log.at(-1)!},6500)}
 function tone(){if(!volume)return;try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=620;g.gain.setValueAtTime(volume*.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.15);o.start();o.stop(c.currentTime+.16);o.onended=()=>void c.close()}catch{/* Sound is optional. */}}
 function render(){
  if(ep02&&!busy&&battle.phase!=='enemy')persistTwo();
@@ -59,7 +66,9 @@ function render(){
   }
  }
  for(const card of Array.from($('cards').querySelectorAll<HTMLElement>('[data-unit]')))card.classList.toggle('legal-target',targets.some(t=>t.id===card.dataset.unit));
- if(u){$('details').innerHTML=`${portraits[u.id]?`<img class="detail-portrait" src="${portraits[u.id]}" alt="${u.name}">`:''}<div class="detail-copy"><small>${u.team==='ally'?'ALLY':'ENEMY'} / ${characterRoles[u.id]||u.role}</small><h2 class="unit-name ${u.id==='lilia'?'lilia-name':''}">${u.name}</h2><p>${u.team==='ally'?status(u):u.exposed?'隙：次の直接攻撃 +4' :ep02?'野狼':'魔狼'}</p>${hp(u)}<div class="stats"><span>攻撃 <b>${u.atk}</b></span><span title="命中：表示のみ／—は未設定">命中 <b>${u.hit??'—'}</b></span><span>防御 <b>${u.def}</b></span><span title="回避：表示のみ／—は未設定">回避 <b>${u.evade??'—'}</b></span><span>魔防 <b>${u.res}</b></span><span>移動 <b>${u.move}</b></span></div><small>${u.growth?`Lv.${u.growth.level}　EXP ${u.growth.exp}/100`:'能力値は検証用'}</small></div>`}
+ const animal=ep02&&selectedTile&&protectedUnits.find(a=>key(a)===key(selectedTile!));
+ if(u){$('details').innerHTML=`${portraits[u.id]?`<img class="detail-portrait" src="${portraits[u.id]}" alt="${u.name}">`:''}<div class="detail-copy"><small>${u.team==='ally'?'ALLY':'ENEMY'} / ${characterRoles[u.id]||u.role}</small><h2 class="unit-name ${u.id==='lilia'?'lilia-name':''}">${u.name}</h2><p>${u.team==='ally'?status(u):u.exposed?'隙：次の直接攻撃 +4' :ep02?'野狼':'魔狼'}</p>${hp(u)}<div class="stats"><span>攻撃 <b>${u.atk}</b></span><span title="命中：表示のみ／—は未設定">命中 <b>${u.hit??'—'}</b></span><span>防御 <b>${u.def}</b></span><span title="回避：表示のみ／—は未設定">回避 <b>${u.evade??'—'}</b></span><span>魔防 <b>${u.res}</b></span><span>移動 <b>${u.move}</b></span><span>射程 <b>${u.range}</b></span></div><small>${u.growth?`Lv.${u.growth.level}　EXP ${u.growth.exp}/100`:'能力値は検証用'}</small></div>`}
+ else if(animal)$('details').innerHTML=`<small>保護対象</small><h2>${animal.name}</h2><p>倒木の窪みで保護しています。</p>`;
  else if(selectedTile){const t=battle.tile(selectedTile)!;$('details').innerHTML=`<small>TERRAIN / 論理マップ</small><h2>${{grass:'草地',road:'農道',wheat:'麦畑',forest:'森林',barn:'納屋'}[t.kind]}</h2><p>座標 (${t.x}, ${t.y}) / 高さ ${t.h}</p><p>${t.walk?'進入可能':'進入不可'}</p><small>高さは視覚表現のみ。戦闘補正なし。</small>`}
  else if(ep02)$('details').innerHTML='<small>STAGE 2 / FIELD NOTES</small><h2>倒木の窪みを守る</h2><p>エリスは隣の傷ついた味方に一度だけ薬草手当てができます。</p>';
  else if(ep01)$('details').innerHTML='<h2>東の畑の狼</h2><p>リリアは前へ。ミーナは3マス先から援護できます。</p>';
@@ -71,11 +80,10 @@ function render(){
  $<HTMLButtonElement>('skill').disabled=!can||!u?.skill||(ep02&&u.id==='elis'&&!hollowGame.herbs);
  $<HTMLButtonElement>('wait').disabled=!can;
  $<HTMLButtonElement>('end').disabled=busy||paused||battle.phase!=='ally';
- $<HTMLButtonElement>('cancel').disabled=busy||paused||(!preview&&!battle.pendingMove&&!battle.activeCommand);
+ $<HTMLButtonElement>('cancel').disabled=busy||paused||(!battle.lastAction&&!preview&&!battle.pendingMove&&!battle.activeCommand);
  $('forecast').hidden=!preview;
- if(preview&&u){const p=battle.prediction(u,preview,battle.activeCommand==='skill');$('forecast').innerHTML=`<small>戦闘予測 / ${battle.activeCommand==='skill'?'技':'通常攻撃'}</small><h3>${preview.name}</h3><p>${p.heal?'回復':'ダメージ'} ${p.amount}<br>HP ${preview.hp} → ${p.remaining}<br>${p.extra}</p><button id="execute">${p.heal?'回復':'攻撃'}</button><button id="back">戻る</button>`;$('execute').onclick=()=>void execute();$('back').onclick=()=>{preview=undefined;render()}}
+ if(preview&&u){const p=battle.prediction(u,preview,battle.activeCommand==='skill');$('forecast').innerHTML=`<small><strong>戦闘予測</strong> / ${battle.activeCommand==='skill'?'技':'通常攻撃'}</small><h3>${preview.name}</h3><p>${p.heal?'回復':'ダメージ'} ${p.amount}<br>HP ${preview.hp} → ${p.remaining}<br>${p.extra}</p><button id="execute">${p.heal?'回復':'攻撃'}</button><button id="back">戻る</button>`;$('execute').onclick=()=>void execute();$('back').onclick=()=>{preview=undefined;render()}}
  view.targetId=preview?.id||null;view.draw(battle);positionForecast();
- if(!battle.available.length&&battle.phase==='ally')notify('全員行動済みです。「フェーズ終了」で進みます。');
  if(drawer)renderDrawer();
  if(ep01&&!busy&&!returnPlaying&&battle.phase==='victory'){
   returnPlaying=true;$('stage').classList.add('ep01-relief');
@@ -92,7 +100,38 @@ function positionForecast(){
  box.style.top=`${Math.max(100,Math.min(670-h,p.y-100))}px`;
  box.style.right='auto';box.style.bottom='auto';
 }
-view.onPan=positionForecast;
+const badgeSizeKey='ginka.battle.badgeMode';
+const savedBadgeMode=localStorage.getItem(badgeSizeKey);
+if(savedBadgeMode==='fixed'||savedBadgeMode==='map'||savedBadgeMode==='gentle')view.badgeMode=savedBadgeMode;
+view.onPan=()=>{
+ positionForecast();
+ $('zoom-reset').textContent=Math.round(view.zoom*100)+'%';
+ $<HTMLButtonElement>('zoom-out').disabled=view.zoom<=view.minZoom;
+ $<HTMLButtonElement>('zoom-in').disabled=view.zoom>=view.maxZoom;
+};
+$('zoom-in').onclick=()=>view.zoomAt((Math.floor(view.zoom*10+.00001)+1)/10);
+$('zoom-out').onclick=()=>view.zoomAt((Math.ceil(view.zoom*10-.00001)-1)/10);
+$('zoom-reset').onclick=()=>view.zoomAt(1);
+view.onRightClick=async()=>{
+ if(busy||paused||battle.phase!=='ally'||(!battle.selected&&!selectedTile))return;
+ view.focusId=null;view.hover=null;
+ if(preview){
+  preview=undefined;
+  battle.activeCommand=battle.pendingMove?null:'move';
+  notify('予測を閉じました。次の操作を選べます。');render();return;
+ }
+ selectedTile=undefined;
+ if(battle.pendingMove){
+  await rollback();
+  battle.activeCommand='move';
+  notify('移動を取り消しました。移動先を選び直すか、右クリックで選択を解除できます。');
+ }else{
+  battle.selectedUnitId=null;
+  battle.activeCommand=null;
+  notify('ユニットの選択を解除しました。');
+ }
+ render();
+};
 async function rollback(){
  if(!battle.pendingMove)return;
  busy=true;const u=battle.units.find(u=>u.id===battle.pendingMove!.id)!;
@@ -101,33 +140,48 @@ async function rollback(){
 }
 async function select(id:string){if(busy||paused||battle.phase!=='ally')return;preview=undefined;selectedTile=undefined;if(id!==battle.selectedUnitId)await rollback();battle.select(id);view.walkVideo.preload(id);const u=battle.selected;if(u?.joined&&u.hp>0)view.focus(u);render()}
 async function cell(p:Pos){
- if(busy||paused||battle.phase!=='ally')return;const occupant=battle.occupied(p);if(occupant){unit(occupant,true);return}
- if(['attack','skill'].includes(battle.activeCommand||'')){notify('足元のアイコン、または右の対象一覧から選んでください。操作キャラを変える場合は「取消」。');return}
+ if(busy||paused||battle.phase!=='ally')return;const animal=ep02&&protectedUnits.find(u=>key(u)===key(p));if(animal){
+  if(!battle.pendingMove&&!['attack','skill'].includes(battle.activeCommand||'')){
+   battle.selectedUnitId=null;battle.activeCommand=null;selectedTile=p;preview=undefined;view.focusId=null;render();
+  }
+  notify(animal.name+'：倒木の窪みで保護しています。');return}const occupant=battle.occupied(p);if(occupant){unit(occupant,true);return}
+ if(battle.pendingMove)return;
+ if(['attack','skill'].includes(battle.activeCommand||'')){notify('足元のアイコン、または右の対象一覧から選んでください。右クリックで戻る。');return}
  const a=battle.selected,path=a?battle.range(a).get(key(p)):undefined;
  if(battle.activeCommand==='move'&&path&&a&&battle.previewMove(p)){
   preview=undefined;pendingPath=path;busy=true;view.setPose(a.id,{pos:path[0],frame:8,left:false});render();await view.walk(a,path);busy=false;
-  notify('仮移動：射程内の敵をクリックして攻撃。技・待機も選べます。「取消」で元の位置へ戻れます。');
+  notify('足元をクリックで待機、右クリックで移動取消。敵はクリックで予測、もう一度で攻撃。');
  }else{await rollback();battle.selectedUnitId=null;battle.activeCommand=null;selectedTile=p;preview=undefined}render();
 }
 function unit(u:Unit,fromMap=false){
  if(busy||paused||battle.phase!=='ally')return;
  const a=battle.selected;
- if(fromMap&&u===a&&battle.pendingMove&&battle.canAct(a)){
-  const d=$<HTMLDialogElement>('wait-dialog');if(!d.open)d.showModal();return;
+ if(fromMap&&!battle.pendingMove&&(battle.activeCommand==='move'||!battle.activeCommand)
+    &&battle.canAct(a)){
+  if(u.team==='enemy'&&battle.targets(a).includes(u))battle.activeCommand='attack';
+  else if(a.skill==='heal'&&battle.targets(a,true).includes(u))battle.activeCommand='skill';
+ }
+ if(a&&u!==a&&battle.activeCommand==='move'&&!battle.pendingMove){
+  void select(u.id);return;
+ }
+ if(fromMap&&u===a&&battle.canAct(a)){
+  if(battle.pendingMove)waitAction();
+  else confirm('ここで待機しますか？',a.name+'はこのマスで行動を終了します。',waitAction,'待機');
+  return;
  }
  if(a&&['attack','skill'].includes(battle.activeCommand||'')){
-  if(battle.targets(a,battle.activeCommand==='skill').includes(u)){preview=u;view.focusId=null;render()}
-  else notify('このユニットは対象外です。右の一覧から対象を選択するか、「取消」で戻れます。');
+  if(battle.targets(a,battle.activeCommand==='skill').includes(u)){if(preview===u){void execute();return}preview=u;view.focusId=null;render()}
+  else notify('このユニットは対象外です。右の一覧から対象を選んでください。右クリックで戻る。');
   return;
  }
  if(battle.canAct(a)&&a.skill==='heal'&&u.team==='ally'&&u!==a&&u.hp>0&&u.hp<u.maxHp){
   if(battle.targets(a,true).includes(u)){battle.activeCommand='skill';preview=u;view.focusId=null;render()}
-  else notify(battle.pendingMove?'この味方は回復の射程外です。別の味方を選ぶか、「取消」で移動を戻せます。':'この味方は回復の射程外です。近づくか、別の味方を選んでください。');
+  else notify(battle.pendingMove?'この味方は回復の射程外です。別の味方を選んでください。右クリックで戻る。':'この味方は回復の射程外です。近づくか、別の味方を選んでください。');
   return;
  }
  if(battle.canAct(a)&&u.team==='enemy'){
   if(battle.targets(a).includes(u)){battle.activeCommand='attack';preview=u;view.focusId=null;render()}
-  else notify(battle.pendingMove?'この敵は射程外です。別の敵を選ぶか、「取消」で移動を戻せます。':'この敵は射程外です。近づくか、別の敵を選んでください。');
+  else notify(battle.pendingMove?'この敵は射程外です。別の敵を選んでください。右クリックで戻る。':'この敵は射程外です。近づくか、別の敵を選んでください。');
   return;
  }
  void select(u.id);
@@ -136,21 +190,46 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
  if(mode==='skill'){if(a.skill==='rose'){notify(`銀薔薇の先読み：残り${battle.skillUses.silverRoseForesight}回。敵の近接攻撃時、セリアに隣接する味方を守ります。`);return}notify(ep02&&a.skill==='heal'?'薬草手当て：上下左右に隣接・HP8回復・一戦に一度。':a.skill==='heal'?'癒しの祈り（仮）：射程3・HP12回復・行動を消費。傷ついた味方を選択。':'蒼星の光（仮）：魔防を参照する魔法攻撃・行動を消費。敵を選択。')}
  battle.activeCommand=mode;render();}
  async function execute(){
-  const actor=battle.selected;if(busy||paused||!preview||!actor||!battle.canAct(actor))return;
-  const target=preview,isSkill=battle.activeCommand==='skill';if(!battle.targets(actor,isSkill).includes(target))return;
+  const target=preview,actor=battle.selected;if(busy||paused||!target||!actor||!battle.canAct(actor))return;
+  const isSkill=battle.activeCommand==='skill';if(!battle.targets(actor,isSkill).includes(target))return;
   const treated=hollowGame.healed;const hpBefore=target.hp;preview=undefined;busy=true;view.focusId=target.id;render();
   await view.attack(actor,target,isSkill&&actor.skill==='heal',()=>{
    if(!battle.act(target,isSkill))return;
    pendingPath=[];if(ep01){const effect=new Audio(actor.id==='mina'?new URL('../../assets/ep01/sfx/bow.wav',import.meta.url).href:new URL('../../assets/ep01/sfx/blade.wav',import.meta.url).href);effect.volume=volume;void effect.play().catch(()=>{})}else tone();view.impact={pos:{x:target.x,y:target.y},text:`${target.hp>hpBefore?'+':''}${target.hp-hpBefore}`};notify(battle.log.at(-1)!);render();
   });
   if(ep02&&target.team==='enemy'&&!target.hp)await view.retreatWolf(target);
-  view.impact=null;view.focusId=null;busy=false;render();if(ep02&&!treated&&hollowGame.healed)storyEvent('treatment');
+  view.impact=null;view.focusId=null;busy=false;render();if(embedded&&!treated&&hollowGame.healed&&battle.available.length){battle.lastAction=undefined;storyEvent('treatment')}
+  else finishIfAllActed();
  }
- function confirm(title:string,text:string,yes:()=>void){$('confirm-title').textContent=title;$('confirm-text').textContent=text;const d=$<HTMLDialogElement>('confirm');$('confirm-yes').onclick=()=>{d.close();yes()};$('confirm-no').onclick=()=>d.close();d.showModal()}
+ function confirm(title:string,text:string,yes:()=>void,label='実行'){$('confirm-yes').textContent=label;$('confirm-title').textContent=title;$('confirm-text').textContent=text;const d=$<HTMLDialogElement>('confirm');$('confirm-yes').onclick=()=>{d.close();yes()};$('confirm-no').onclick=()=>d.close();d.showModal()}
  async function phaseBanner(text:string){$('banner').textContent=text;$('banner').hidden=false;await wait(700);$('banner').hidden=true}
  function interception(e:Unit,t:Unit){return new Promise<boolean>(resolve=>{const d=$<HTMLDialogElement>('intercept');$('intercept-text').textContent=`${e.name}が、セリアに隣接する${t.name}を近接攻撃します。発動すると攻撃を阻止し、敵に「隙」を付与します。`;
   const done=(v:boolean)=>{d.close();resolve(v)};$('rose-use').onclick=()=>done(true);$('rose-save').onclick=()=>done(false);d.oncancel=event=>{event.preventDefault();done(false)};d.showModal();})}
- async function endPhase(){if(busy||paused)return;await rollback();if(!battle.beginEnemy())return;const token=epoch;busy=true;preview=undefined;render();await phaseBanner('敵フェーズ');
+ function finishIfAllActed(){
+  if(battle.phase!=='ally'||battle.available.length||phaseTimer!==undefined)return;
+  if(!battle.lastAction){void endPhase();return}
+  const deadline=performance.now()+undoWindowMs;
+  function tick(){
+   const remaining=deadline-performance.now();
+   if(remaining<=0){
+    stopPhaseTimer();
+    if(!paused&&!busy&&battle.phase==='ally'&&!battle.available.length)void endPhase();
+    return;
+   }
+   const seconds=Math.ceil(remaining/1000);
+   $('phase-transition-note').textContent=seconds+'秒後に自動で進みます。';
+   phaseTimer=window.setTimeout(tick,Math.ceil(remaining-(seconds-1)*1000));
+  }
+  tick();
+  phaseDialog.show();
+ }
+ async function endPhase(){if(busy||paused)return;
+  stopPhaseTimer();
+  const last=battle.lastAction;
+  if(embedded&&hollowGame.healed&&last&&'healed' in last&&last.healed===false){
+   battle.lastAction=undefined;storyEvent('treatment');return;
+  }
+  if(battle.pendingMove)await rollback();if(!battle.beginEnemy())return;const token=epoch;busy=true;preview=undefined;render();await phaseBanner('敵フェーズ');
   for(const e of battle.living('enemy')){if(token!==epoch||battle.phase!=='enemy')break;if(e.joinRound===battle.round&&battle.round>1){e.acted=true;notify(`${e.name}は出現直後のため攻撃しません。`);continue}
    const plan=ep02?hollowGame.planStep(e):planEnemy(battle,e),path=battle.range(e).get(key(plan.to))!;view.setPose(e.id,{pos:{x:e.x,y:e.y},frame:8,left:false});Object.assign(e,plan.to);view.focusId=e.id;notify(`${e.name}が移動${plan.target?` → ${plan.target.name}`:''}`);render();await view.walk(e,path);if(ep02){battle.check();if(battle.phase!=='enemy')break}
    if(plan.target){const use=battle.canIntercept(e,plan.target)?await interception(e,plan.target):false;const target=plan.target,before=target.hp;await view.attack(e,target,false,()=>{battle.resolveEnemyAttack(e,target,use);view.focusId=target.id;view.impact={pos:target,text:use?'迎撃':String(target.hp-before)};notify(battle.log.at(-1)!);tone();render()});view.impact=null;render()}else e.acted=true;
@@ -163,26 +242,51 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
  if(drawer==='intel'&&ep01)d.innerHTML=`<h2>東の畑の狼</h2><p>勝利：狼3体を撃退<br>敗北：リリアが戦闘不能</p><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲</label>${close}`;
  if(drawer==='intel'&&ep02)d.innerHTML=`<h2>倒木の窪み・防衛戦</h2><p>4ターン守るか、野狼2頭を退ければ勝利。窪みへの侵入または味方の戦闘不能で敗北。</p><p>薬草手当て　残り ${hollowGame.herbs} 回</p><label><input id="diagnostic" type="checkbox" ${view.diagnostic?'checked':''}> 地形座標・高さ</label><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲</label>${close}`;
  if(drawer==='intel'&&!ep01&&!ep02)d.innerHTML=`<h2>戦場情報</h2><p>勝利：全魔狼6体の撃退<br>敗北：リリアが戦闘不能</p><p>敵残数 ${battle.living('enemy').length} / 未出現 ${battle.units.filter(u=>u.team==='enemy'&&!u.joined).length}<br>R2：セレナ・エリス、W4・W5<br>R3：セリア、W6<br>増援は出現ラウンドに攻撃しません。</p><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲（移動＋攻撃の予測）</label><p>敵AIの確定行動を示す表示ではありません。</p><small>最近の記録</small><ul>${battle.log.slice(-4).map(s=>`<li>${s}</li>`).join('')}</ul>${close}`;
- if(drawer==='units')d.innerHTML=`<h2>ユニット一覧</h2>${battle.units.filter(u=>u.team==='ally').map(u=>`<p>${u.name}　HP ${u.hp}/${u.maxHp}<br>${status(u)}</p>`).join('')}${close}`;
- if(drawer==='settings')d.innerHTML=`<h2>設定</h2><label>BGM音量 <input id="bgm-volume" aria-label="BGM音量" type="range" min="0" max="1" step=".05" value="${bgm.volume}"></label><small>味方：銀花、風に立つ<br>敵：草影の足音</small><label>効果音量 <input id="volume" aria-label="効果音量" type="range" min="0" max="1" step=".05" value="${volume}"></label><label>戦闘速度 <select id="speed"><option value="1" ${speed===1?'selected':''}>標準</option><option value="2" ${speed===2?'selected':''}>2倍</option><option value="3" ${speed===3?'selected':''}>3倍</option></select></label><label><input id="grid" type="checkbox" ${view.grid?'checked':''}> グリッド表示</label><p>HPは常時表示します。</p>${close}`;
+ if(drawer==='units')d.innerHTML=`<h2>ユニット一覧</h2>${battle.units.filter(u=>u.team==='ally').map(u=>`<p>${u.name}　HP ${u.hp}/${u.maxHp}<br>${status(u)}</p>`).join('')}${ep02?'<h3>保護対象</h3>'+protectedUnits.map(u=>'<p>'+u.name+'</p>').join(''):''}${close}`;
+ if(drawer==='settings')d.innerHTML=`<h2>設定</h2><label>BGM音量 <input id="bgm-volume" aria-label="BGM音量" type="range" min="0" max="1" step=".05" value="${bgm.volume}"></label><small>味方：銀花、風に立つ<br>敵：草影の足音</small><label>効果音量 <input id="volume" aria-label="効果音量" type="range" min="0" max="1" step=".05" value="${volume}"></label><label>戦闘速度 <select id="speed"><option value="1" ${speed===1?'selected':''}>標準</option><option value="2" ${speed===2?'selected':''}>2倍</option><option value="3" ${speed===3?'selected':''}>3倍</option></select></label><label><input id="grid" type="checkbox" ${view.grid?'checked':''}> グリッド表示</label><label>HPバー・職業アイコン <select id="badge-mode"><option value="gentle">控えめに拡大（最大150%）</option><option value="fixed">等倍に固定</option><option value="map">マップに合わせる</option></select></label>${close}`;
  $('close-drawer').onclick=()=>{drawer='';d.hidden=true};
- if(drawer==='menu'){$('pause').onclick=()=>{if(busy)return;paused=!paused;render()};$('title').onclick=()=>confirm('タイトルへ戻る',embedded?'戦闘を保存して第2話のタイトルへ戻ります。':'現在の戦闘を終了します。進行は保存されません。',()=>{if(embedded)storyEvent('menu');else location.href=ep02?'./chapter02.html':'./chapter01.html'})}
+ if(drawer==='menu'){$('pause').onclick=()=>{if(busy)return;paused=!paused;if(paused)stopPhaseTimer();else finishIfAllActed();render()};$('title').onclick=()=>confirm('タイトルへ戻る',embedded?'戦闘を保存して第2話のタイトルへ戻ります。':'現在の戦闘を終了します。進行は保存されません。',()=>{if(embedded)storyEvent('menu');else location.href=ep02?'./chapter02.html':'./chapter01.html'})}
  if(drawer==='intel')$('threat').onchange=()=>{view.danger=$<HTMLInputElement>('threat').checked;view.draw(battle)};
  if(drawer==='intel'&&ep02)$('diagnostic').onchange=()=>{view.diagnostic=$<HTMLInputElement>('diagnostic').checked;view.draw(battle)};
- if(drawer==='settings'){$('bgm-volume').oninput=()=>bgm.setVolume(Number($<HTMLInputElement>('bgm-volume').value));$('volume').oninput=()=>{volume=Number($<HTMLInputElement>('volume').value)};$('speed').onchange=()=>{speed=Number($<HTMLSelectElement>('speed').value)};$('grid').onchange=()=>{view.grid=$<HTMLInputElement>('grid').checked;view.draw(battle)}}
+ if(drawer==='settings'){
+  const badgeMode=$<HTMLSelectElement>('badge-mode');
+  badgeMode.value=view.badgeMode;
+  badgeMode.onchange=()=>{
+   const mode=badgeMode.value;
+   if(mode!=='gentle'&&mode!=='fixed'&&mode!=='map')return;
+   view.badgeMode=mode;
+   view.refreshBadgeScale();
+   localStorage.setItem(badgeSizeKey,view.badgeMode);
+  };
+  $('bgm-volume').oninput=()=>bgm.setVolume(Number($<HTMLInputElement>('bgm-volume').value));$('volume').oninput=()=>{volume=Number($<HTMLInputElement>('volume').value)};$('speed').onchange=()=>{speed=Number($<HTMLSelectElement>('speed').value)};$('grid').onchange=()=>{view.grid=$<HTMLInputElement>('grid').checked;view.draw(battle)}}
  }
- $('move').onclick=()=>command('move');$('attack').onclick=()=>command('attack');$('skill').onclick=()=>command('skill');$('cancel').onclick=cancel;
- function waitAction(){if(!busy&&!paused&&battle.wait()){pendingPath=[];preview=undefined;view.focusId=null;notify(battle.log.at(-1)!);render()}}
+ $('move').onclick=()=>command('move');$('attack').onclick=()=>command('attack');$('skill').onclick=()=>command('skill');function undoAction(){
+  if(busy||paused)return;
+  if(!battle.undoLastAction()){void cancel();return}
+  stopPhaseTimer();pendingPath=[];preview=undefined;selectedTile=undefined;
+  view.clearMotion();view.focusId=null;view.hover=null;
+  const actor=battle.selected!;view.focus(actor);render();
+  notify(actor.name+'の行動を取り消しました。');
+ }
+ $('cancel').onclick=undoAction;
+ $('phase-undo').onclick=undoAction;
+ $('phase-proceed').onclick=()=>void endPhase();
+ function waitAction(){if(!busy&&!paused&&battle.wait()){pendingPath=[];preview=undefined;view.focusId=null;notify(battle.log.at(-1)!);render();finishIfAllActed()}}
  $('wait').onclick=waitAction;
- $('wait-yes').onclick=()=>{$<HTMLDialogElement>('wait-dialog').close();waitAction()};
- $('wait-back').onclick=()=>$<HTMLDialogElement>('wait-dialog').close();
  $('end').onclick=()=>{if(battle.available.length)confirm('味方フェーズを終了','未行動の味方が残っています。仮移動は取り消し、敵フェーズへ進みます。',()=>void endPhase());else void endPhase()};
  for(const button of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-panel]')))button.onclick=()=>{drawer=drawer===button.dataset.panel?'':button.dataset.panel!;renderDrawer()};
  $('retry').onclick=()=>{if(returnPlaying)return;if(embedded){storyEvent('retry');return}if(ep02){location.reload();return}dinnerCompleted=false;epoch++;view.clearMotion();view.panTo(0,0);pendingPath=[];battle=ep01?episodeBattle(false):new StageOne();busy=false;paused=false;bgm.restart();preview=undefined;selectedTile=undefined;$<HTMLDialogElement>('result').close();view.build(battle);render();notify(battle.log[0])};
  $('return').onclick=async()=>{if(battle.phase!=='victory'||busy||returnPlaying)return;if(ep02){storyEvent('withdrawal');return}if(ep01){leaveCombat(battle);return}returnPlaying=true;busy=true;$<HTMLDialogElement>('result').close();syncBgm();try{const completed=await playReturnEvent('stage1-dinner',battle.phase);dinnerCompleted ||= completed;}catch(e){console.error(e);notify('夕食を読み込めませんでした。帰還ボタンから再度お試しください。')}finally{returnPlaying=false;busy=false;render();}};
 
+ const scrollKeys:Record<string,Pos>={ArrowLeft:{x:32,y:0},ArrowRight:{x:-32,y:0},ArrowUp:{x:0,y:32},ArrowDown:{x:0,y:-32}};
+ addEventListener('keydown',e=>{
+  const delta=scrollKeys[e.key];
+  if(!delta||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||paused||drawer||view.dragging
+     ||document.querySelector('dialog[open],.adv-root')||(e.target instanceof Element&&e.target.closest('input,select,textarea,[contenteditable=true]')))return;
+  e.preventDefault();view.panTo(view.pan.x+delta.x,view.pan.y+delta.y);
+ });
  addEventListener('keydown',e=>{if(e.key==='Home'&&!document.querySelector('dialog[open],.adv-root')){e.preventDefault();view.panTo(0,0)}if(e.key==='Escape'&&!document.querySelector('dialog[open]'))cancel()});
- view.onCell=cell;view.onUnit=u=>unit(u,true);view.canTarget=()=>!busy&&!paused&&battle.phase==='ally';
+ view.onCell=cell;view.canTarget=()=>!busy&&!paused&&battle.phase==='ally';
  async function boot(){
  if(ep02){document.title='銀花戦記 — 倒木の窪み・防衛戦';document.querySelector('header h1')!.textContent='倒木の窪み・防衛戦';for(const el of Array.from(document.querySelectorAll('.title small,#result small')))el.textContent='STAGE 2';const icons=document.querySelectorAll('.objectives i');icons[0].nextSibling!.textContent=' 勝利：4ターン防衛／野狼2頭の退却';icons[1].nextSibling!.textContent=' 敗北：窪みへの侵入／味方の戦闘不能';$('map').setAttribute('aria-label','倒木の窪み・戦術マップ')}
  if(ep01){document.title='銀花戦記 — 東の畑の狼';const winText=document.querySelector('.objectives .art-icon')?.nextSibling;if(winText)winText.textContent=' 勝利：狼3体を撃退';document.querySelector('header h1')!.textContent='東の畑の狼';}
@@ -195,8 +299,8 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
  }
  document.querySelectorAll('nav button .art-icon').forEach((el,i)=>{el.outerHTML=iconMarkup(i)});
  document.querySelectorAll('.objectives .art-icon').forEach((el,i)=>{el.outerHTML=iconMarkup(i===0?13:10)});
-for(const [id,label,index] of [['move','移動',9],['attack','攻撃',10],['skill','技',11],['wait','待機',12],['end','フェーズ終了',0],['cancel','取消',9]] as const)$(id).innerHTML=`${id==='cancel'?'<i class="cancel-icon" aria-hidden="true">↶</i>':id==='end'?'<i class="cancel-icon" aria-hidden="true">⚑</i>':iconMarkup(index)}<span>${label}</span>`;await view.init($('map'));view.build(battle);render();notify(battle.log[0]);
-  if(new URLSearchParams(location.search).get('debug')==='1')Object.assign(window,{s01Debug:{finishForTest:(outcome:'victory'|'defeat')=>{if(busy||returnPlaying)return;for(const u of battle.units){if(outcome==='victory'&&u.team==='enemy')u.hp=0;if(outcome==='defeat'&&u.id==='lilia')u.hp=0;}battle.phase=outcome;render();},snapshot:()=>({attackVideo:view.attackVideo.snapshot(),walkVideo:view.walkVideo.snapshot(),focus:view.focusId,bgm:bgm.snapshot(),round:battle.round,phase:battle.phase,busy,returnPlaying,dinnerCompleted,pan:{...view.pan},attackPreview:view.attackPreview(battle),motion:view.motion,units:battle.units.map(u=>({...u,screen:view.viewportPoint(u)})),selected:battle.selectedUnitId,command:battle.activeCommand,preview:preview?.id,badges:[...view.handles].map(([id,h])=>({id,x:h.hp.x,y:h.hp.y})),pendingMove:battle.pendingMove,skillUses:battle.skillUses,reachable:battle.selected?[...battle.range(battle.selected).keys()]:[],map:battle.map.map(t=>({...t,screen:view.viewportPoint(t)}))})}});
+for(const [id,label,index] of [['move','移動',9],['attack','攻撃',10],['skill','技',11],['wait','待機',12],['end','フェーズ終了',0],['cancel','取消',9]] as const)$(id).innerHTML=`${id==='cancel'?'<i class="cancel-icon" aria-hidden="true">↶</i>':id==='end'?'<i class="cancel-icon" aria-hidden="true">⚑</i>':iconMarkup(index)}<span>${label}</span>`;await view.init($('map'));view.build(battle);render();notify(battle.log[0]);finishIfAllActed();
+  if(new URLSearchParams(location.search).get('debug')==='1')Object.assign(window,{s01Debug:{finishForTest:(outcome:'victory'|'defeat')=>{if(busy||returnPlaying)return;for(const u of battle.units){if(outcome==='victory'&&u.team==='enemy')u.hp=0;if(outcome==='defeat'&&u.id==='lilia')u.hp=0;}battle.phase=outcome;render();},snapshot:()=>({attackVideo:view.attackVideo.snapshot(),walkVideo:view.walkVideo.snapshot(),focus:view.focusId,bgm:bgm.snapshot(),round:battle.round,phase:battle.phase,busy,returnPlaying,dinnerCompleted,pan:{...view.pan},attackPreview:view.attackPreview(battle),motion:view.motion,units:battle.units.map(u=>({...u,screen:view.viewportPoint(u)})),selected:battle.selectedUnitId,command:battle.activeCommand,preview:preview?.id,badges:[...view.handles].map(([id,h])=>({id,x:h.hp.x,y:h.hp.y,iconWidth:h.hp.children[2].getBounds().width})),pendingMove:battle.pendingMove,skillUses:battle.skillUses,reachable:battle.selected?[...battle.range(battle.selected).keys()]:[],map:battle.map.map(t=>({...t,screen:view.viewportPoint(t)}))})}});
  }
  void boot().catch(e=>{console.error(e);notify('戦場の読込に失敗しました。再読込してください。')});
 

@@ -117,8 +117,13 @@ try {
   }
   async function replay(route) {
     await fast();
+    let round=(await progress()).battle.round;
     for (const [id, to, target] of route.steps) {
       if (id === 'end') {
+        await ready();
+        const current=(await progress()).battle;
+        round++;
+        if (current.outcome || current.round >= round) continue;
         await game.locator('#end').click();if(await game.locator('#confirm').isVisible())await game.locator('#confirm-yes').click();await ready();
         continue;
       }
@@ -128,6 +133,7 @@ try {
       await game.locator('[data-unit='+id+']').click();
       if (to !== pos(u)) await cell(to);
       if (target) {
+        if (to === pos(u)) await game.locator(target === 'lilia' ? '#skill' : '#attack').click();
         await cell(pos(b.units.find((a) => a.id === target)));
         await game.locator('#execute').click();
         if (target === 'lilia') {
@@ -149,7 +155,8 @@ try {
     await replay(routes.find((r) => r.heal === heal && r.outcome === outcome));
     await game.locator(['fallen','breach'].includes(outcome)?'#retry':'#return').click();
     if (['fallen', 'breach'].includes(outcome)) {
-      await check('[data-beat="ep02-467"]');
+      await ready();
+      assert.deepEqual((await progress()).battle, initialBattle.battle);
       continue;
     }
     await check('[data-beat="ep02-483"]');

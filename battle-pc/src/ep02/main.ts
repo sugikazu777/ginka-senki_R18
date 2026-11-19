@@ -39,11 +39,15 @@ function event(type: Segment) {
   save();
   showStory();
 }
-function startBattle() {
+function startBattle(skipGuide = false) {
   game = new HollowBattle();
   state.battle = game.snapshot();
   state.ch2_battle_healed = false;
-  event('guide');
+  if (skipGuide) {
+    state.mode = 'battle';
+    save();
+    board();
+  } else event('guide');
 }
 function finishBattle() {
   state.ch2_battle_healed = game.healed;
@@ -143,6 +147,7 @@ function board() {
   frame.title='倒木の窪み・防衛戦';
   frame.src='./stage01.html?story=ep02';
   host.replaceChildren(frame);
+  frame.focus({preventScroll:true});
 }
 window.addEventListener('message', e=>{
   if(e.origin!==location.origin||e.source!==host.querySelector('iframe')?.contentWindow||state.mode!=='battle')return;
@@ -150,7 +155,7 @@ window.addEventListener('message', e=>{
   game=Object.assign(new HollowBattle(),saved.battle);state=saved;
   if(e.data==='ep02:treatment'&&game.healed)event('treatment');
   if(e.data==='ep02:withdrawal'&&game.phase==='victory')event('withdrawal');
-  if(e.data==='ep02:retry'&&game.phase==='defeat')startBattle();
+  if(e.data==='ep02:retry'&&(game.phase==='defeat'||game.phase==='victory'))startBattle(true);
   if(e.data==='ep02:menu')menu();
 });
 document.querySelector<HTMLButtonElement>('#begin')!.onclick = () => {
@@ -159,6 +164,14 @@ document.querySelector<HTMLButtonElement>('#begin')!.onclick = () => {
   save();
   showStory();
 };
+const battleBegin = document.querySelector<HTMLButtonElement>('#battle-begin')!;
+battleBegin.onclick = () => {
+  if (load() && !window.confirm('現在の第2話のセーブを更新し、防衛戦の最初からはじめますか？')) return;
+  state = initial();
+  state.scene = 4;
+  startBattle(true);
+};
+battleBegin.disabled = false;
 resume.onclick = () => {
   state = load() ?? initial();
   game = new HollowBattle();

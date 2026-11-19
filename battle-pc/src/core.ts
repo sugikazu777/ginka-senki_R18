@@ -33,8 +33,9 @@ export class Battle {
  moveRange(a:Unit){
  const q=[{x:a.x,y:a.y,c:0}],out=new Map([[key(a),0]]),paths=new Map<string,string>();
  for(let i=0;i<q.length;i++){const {x,y,c}=q[i];for(const [dx,dy] of dirs){const p={x:x+dx,y:y+dy},reservation=this.moveUndo&&this.moveUndo.unit!==a&&key(this.moveUndo.from)===key(p);
- if(p.x<0||p.y<0||p.x>=8||p.y>=10||!this.tile(p).walk||this.occupied(p)||reservation||Math.abs(this.tile(p).h-this.tile({x,y}).h)>1||c+1>a.move)continue;
- if((out.get(key(p))??99)<=c+1)continue;out.set(key(p),c+1);paths.set(key(p),key({x,y}));q.push({...p,c:c+1});}}
+ const occupant=this.occupied(p);
+ if(p.x<0||p.y<0||p.x>=8||p.y>=10||!this.tile(p).walk||(occupant&&(a.side!=='ally'||occupant.side!=='ally'))||reservation||Math.abs(this.tile(p).h-this.tile({x,y}).h)>1||c+1>a.move)continue;
+ if(key(p)===key(a)||paths.has(key(p)))continue;if(!occupant)out.set(key(p),c+1);paths.set(key(p),key({x,y}));q.push({...p,c:c+1});}}
  return {out,paths};
  }
  path(a:Unit,to:Pos){const {paths,out}=this.moveRange(a);if(!out.has(key(to)))return [];const result=[to];let k=key(to);while(paths.has(k)){k=paths.get(k)!;const [x,y]=k.split(',').map(Number);result.unshift({x,y})}return result}

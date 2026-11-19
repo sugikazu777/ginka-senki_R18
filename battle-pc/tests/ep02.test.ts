@@ -66,3 +66,17 @@ for (const route of JSON.parse(
       assert.equal(g.living('enemy').length, 0);
   });
 }
+
+test('undo restores moved healer, recipient, herbs and action selection',()=>{
+ const b=new HollowBattle();
+ b.select('elis');
+ const original=structuredClone(b.snapshot());
+ assert.ok(b.previewMove({x:6,y:9}));
+ assert.ok(b.act(b.units.find(u=>u.id==='lilia')!,true));
+ assert.equal(b.herbs,0);
+ const resumed=new HollowBattle().restore(structuredClone(b.snapshot()));
+ resumed.select('mina');
+ assert.ok(resumed.undoLastAction());
+ assert.deepEqual(resumed.snapshot(),original);
+ assert.equal(resumed.undoLastAction(),false);
+});
