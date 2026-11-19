@@ -1,10 +1,60 @@
-import {chromium} from '@playwright/test';import assert from 'node:assert/strict';
-const b=await chromium.launch({args:['--use-angle=d3d11','--enable-gpu']});const p=await b.newPage({viewport:{width:1672,height:941}});const errors=[];p.on('pageerror',e=>errors.push(e.message));
-const state=()=>p.evaluate(()=>window.s01Debug.snapshot());
-try{
-await p.goto('http://127.0.0.1:4191/stage01.html?debug=1');await p.waitForFunction(()=>window.s01Debug);await p.locator('[data-unit=lilia]').click();const dest=(await state()).map.find(t=>t.x===4&&t.y===7).screen;
-await p.mouse.click(dest.x,dest.y);await p.waitForFunction(()=>!window.s01Debug.snapshot().busy);assert.ok((await state()).pendingMove);assert.equal(await p.locator('#wait-dialog').isVisible(),false);
-await p.mouse.click(dest.x,dest.y);await p.locator('#wait-dialog').waitFor({state:'visible'});await p.screenshot({path:'evidence/s01-wait-dialog/dialog.png'});await p.locator('#wait-back').click();let s=await state();assert.ok(s.pendingMove);assert.equal(s.selected,'lilia');assert.equal(s.units[0].y,7);assert.equal(s.units[0].acted,false);
-await p.mouse.click(dest.x+18,dest.y+8);await p.locator('#wait-dialog').waitFor({state:'visible'});await p.keyboard.press('Escape');assert.equal(await p.locator('#wait-dialog').isVisible(),false);assert.ok((await state()).pendingMove);
-await p.mouse.click(dest.x,dest.y);await p.locator('#wait-yes').click();s=await state();assert.equal(s.pendingMove,null);assert.equal(s.units[0].acted,true);assert.equal(s.units[0].y,7);await p.mouse.click(dest.x,dest.y);assert.equal(await p.locator('#wait-dialog').isVisible(),false);assert.deepEqual(errors,[]);console.log('PASS arrival click, back preserves movement, diamond edge click, Escape, wait commits and cannot repeat');
-}finally{await b.close()}
+import {chromium} from '@playwright/test';
+import assert from 'node:assert/strict';
+
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+try {
+  const page=await browser.newPage({viewport:{width:1672,height:941}});
+  const state=()=>page.evaluate(()=>window.s01Debug.snapshot());
+  for(const story of ['default','ep01','ep02']){
+    await page.goto((process.env.EP02_URL||'http://127.0.0.1:4193')+'/stage01.html?debug=1&story='+story);
+    await page.waitForFunction(()=>window.s01Debug);
+    await page.locator('[data-unit=lilia]').click();
+    const initial=await state();
+    const actor=initial.units.find(u=>u.id==='lilia');
+    const dest=initial.map.find(t=>Math.abs(t.x-actor.x)+Math.abs(t.y-actor.y)===1&&initial.reachable.includes(t.x+','+t.y)&&t.screen.y<640);
+    assert.ok(dest);
+    const {x,y}=dest.screen;
+    const idle=()=>page.waitForFunction(()=>!window.s01Debug.snapshot().busy);
+    await page.mouse.click(x,y);
+    await idle();
+    assert.ok((await state()).pendingMove);
+    await page.mouse.click(x,y,{button:'right'});
+    await idle();
+    assert.equal((await state()).pendingMove,null);
+    assert.equal((await state()).units.find(u=>u.id==='lilia').acted,false);
+    assert.equal((await state()).selected,'lilia');
+    await page.mouse.click(x,y,{button:'right'});
+    const cleared=await state();
+    assert.equal(cleared.selected,null);
+    assert.equal(cleared.command,null);
+    assert.deepEqual(cleared.reachable,[]);
+    assert.equal(cleared.units.find(u=>u.id==='lilia').acted,false);
+    await page.locator('[data-unit=lilia]').click();
+    await page.mouse.click(x,y);
+    await idle();
+    assert.ok((await state()).pendingMove);
+    await page.mouse.click(x+18,y+8);
+    const result=await state(),lilia=result.units.find(u=>u.id==='lilia');
+    assert.equal(result.pendingMove,null);
+    assert.ok(lilia.acted);
+    assert.deepEqual([lilia.x,lilia.y],[dest.x,dest.y]);
+    assert.equal(await page.locator('dialog[open]').count(),0);
+    const mina=result.units.find(u=>u.id==='mina');
+    await page.mouse.click(mina.screen.x,mina.screen.y);
+    assert.equal((await state()).selected,'mina');
+    assert.equal(await page.locator('dialog[open]').count(),0);
+    const foot=(await state()).units.find(u=>u.id==='mina').screen;
+    await page.mouse.click(foot.x,foot.y);
+    assert.equal(await page.locator('#confirm-yes').innerText(),'待機');
+    assert.equal((await state()).units.find(u=>u.id==='mina').acted,false);
+    await page.locator('#confirm-no').click();
+    assert.equal((await state()).selected,'mina');
+    assert.equal((await state()).units.find(u=>u.id==='mina').acted,false);
+    await page.mouse.click(foot.x,foot.y);
+    await page.locator('#confirm-yes').click();
+    const waited=(await state()).units.find(u=>u.id==='mina');
+    assert.ok(waited.acted);
+    assert.deepEqual([waited.x,waited.y],[mina.x,mina.y]);
+    console.log(story,'passed');
+  }
+}finally{await browser.close()}

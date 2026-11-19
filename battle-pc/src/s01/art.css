@@ -222,3 +222,12 @@ header .objectives{margin-left:auto}
 #details .detail-copy{z-index:1;text-shadow:0 1px 3px #101b2e,0 0 5px #101b2e}
 .card.selected{border-image:url('../../assets/s01-selection-v21/selected-frame.png') 180 / 22px / 9px stretch;box-shadow:0 0 9px #8bd8ff,0 0 19px #287bff88;background:radial-gradient(ellipse at 45% 20%,#586274,#1b2c42 75%)}
 .card.selected::after{content:none}
+
+#phase-transition{position:fixed;inset:0;margin:auto;height:fit-content;width:min(360px,92vw);text-align:center;z-index:20}
+#phase-transition button{min-width:90px}
+
+.map-zoom{position:absolute;right:0;bottom:378px;display:flex;align-items:center;gap:2px;padding:3px;background:#19273bef;border:1px solid #b89c6f;border-radius:9px;box-shadow:0 2px 8px #0c142680;pointer-events:auto}
+.map-zoom button{width:40px;height:36px;padding:0;border:0;border-radius:6px;background:transparent;color:#fff1d3;font:600 22px/1 system-ui;cursor:pointer}
+.map-zoom #zoom-reset{width:60px;font-size:15px;font-variant-numeric:tabular-nums}
+.map-zoom button:hover,.map-zoom button:focus-visible{background:#405773}
+.map-zoom button:disabled{opacity:.35;cursor:default}

@@ -1,0 +1,184 @@
+import '../adv/style.css';
+import './style.css';
+import { SpatialPlayer } from '../adv/spatial/player';
+import { HollowBattle } from './battle';
+import { makeScene } from './scene';
+import { initial, load, store, type Progress } from './progress';
+import type { Segment } from './script';
+import { forest, porch } from './art';
+const title = document.querySelector<HTMLElement>('#episode-title')!;
+const host = document.querySelector<HTMLElement>('#defense')!;
+const resume = document.querySelector<HTMLButtonElement>('#resume')!;
+let state: Progress = load() ?? initial(),
+  game = new HollowBattle();
+
+let muted = false,
+  automatic = false,
+  instant = false;
+function save() {
+  if (state.battle || state.mode === 'battle' || state.mode === 'event')
+    state.battle = game.snapshot();
+  store(state);
+}
+function menu() {
+  title.style.backgroundImage =
+    'linear-gradient(90deg,#101e21ed,transparent),url(' +
+    (state.mode === 'clear' ? porch : forest) +
+    ')';
+  host.replaceChildren();
+  host.hidden = true;
+  title.hidden = false;
+  resume.hidden = !load() || state.mode === 'clear';
+  document.querySelector<HTMLElement>('#complete')!.hidden =
+    state.mode !== 'clear';
+}
+function event(type: Segment) {
+  state.mode = 'event';
+  state.event = type;
+  state.line = 0;
+  save();
+  showStory();
+}
+function startBattle(skipGuide = false) {
+  game = new HollowBattle();
+  state.battle = game.snapshot();
+  state.ch2_battle_healed = false;
+  if (skipGuide) {
+    state.mode = 'battle';
+    save();
+    board();
+  } else event('guide');
+}
+function finishBattle() {
+  state.ch2_battle_healed = game.healed;
+  state.scene = 5;
+  state.line = 0;
+  state.mode = 'adv';
+  state.event = 'story';
+  save();
+  showStory();
+}
+function showStory() {
+  host.hidden = true;
+  host.replaceChildren();
+  title.hidden = true;
+  const scene = makeScene(
+    state.scene,
+    state.ch2_battle_healed,
+    state.mode === 'event' ? state.event : 'story',
+    game
+      .living('enemy')
+      .map((u) => u.id)
+      .concat(
+        game.outcome === 'withdrawn' && game.lastRetreat
+          ? [game.lastRetreat]
+          : [],
+      ),
+  );
+  const advance = () => {
+    if (state.mode === 'event') {
+      if (state.event === 'withdrawal') {
+        finishBattle();
+        return;
+      }
+      state.mode = 'battle';
+      state.event = 'story';
+      state.line = 0;
+      save();
+      board();
+      return;
+    }
+    if (state.scene === 4) {
+      startBattle();
+      return;
+    }
+    if (state.scene === 6) {
+      state.mode = 'clear';
+      save();
+      menu();
+      return;
+    }
+    state.scene++;
+    state.line = 0;
+    save();
+    showStory();
+  };
+  const p = new SpatialPlayer(scene, {
+    autoStart: automatic,
+    startBeat: state.line,
+    onBeat: (i) => {
+      state.line = i;
+      save();
+    },
+    onClose: menu,
+    onContinue: advance,
+    onEnd: advance,
+  });
+  const control = (name: string) =>
+    p.root.querySelector<HTMLButtonElement>('[data-spatial=' + name + ']')!;
+  if (muted) control('sound').click();
+  p.root.addEventListener('click', () => {
+    muted = control('sound').getAttribute('aria-pressed') === 'true';
+    automatic =
+      control('auto').getAttribute('aria-pressed') === 'true' &&
+      control('skip').getAttribute('aria-pressed') !== 'true';
+    instant = control('instant').getAttribute('aria-pressed') === 'true';
+  });
+  if (instant) {
+    const observer = new MutationObserver(() => {
+      if (p.root.dataset.beat) {
+        observer.disconnect();
+        control('instant').click();
+      }
+    });
+    observer.observe(p.root, {
+      attributes: true,
+      attributeFilter: ['data-beat'],
+    });
+  }
+  p.root.classList.add('episode-two', 'scene-' + state.scene);
+  p.root.querySelector('.spatial-background')!.setAttribute('alt', scene.title);
+  p.root.querySelector('.spatial-loading')!.textContent =
+    '場面を準備しています…';
+}
+function board() {
+  title.hidden=true;host.hidden=false;
+  const frame=document.createElement('iframe');
+  frame.title='倒木の窪み・防衛戦';
+  frame.src='./stage01.html?story=ep02';
+  host.replaceChildren(frame);
+  frame.focus({preventScroll:true});
+}
+window.addEventListener('message', e=>{
+  if(e.origin!==location.origin||e.source!==host.querySelector('iframe')?.contentWindow||state.mode!=='battle')return;
+  const saved=load();if(!saved?.battle)return;
+  game=Object.assign(new HollowBattle(),saved.battle);state=saved;
+  if(e.data==='ep02:treatment'&&game.healed)event('treatment');
+  if(e.data==='ep02:withdrawal'&&game.phase==='victory')event('withdrawal');
+  if(e.data==='ep02:retry'&&(game.phase==='defeat'||game.phase==='victory'))startBattle(true);
+  if(e.data==='ep02:menu')menu();
+});
+document.querySelector<HTMLButtonElement>('#begin')!.onclick = () => {
+  state = initial();
+  game = new HollowBattle();
+  save();
+  showStory();
+};
+const battleBegin = document.querySelector<HTMLButtonElement>('#battle-begin')!;
+battleBegin.onclick = () => {
+  if (load() && !window.confirm('現在の第2話のセーブを更新し、防衛戦の最初からはじめますか？')) return;
+  state = initial();
+  state.scene = 4;
+  startBattle(true);
+};
+battleBegin.disabled = false;
+resume.onclick = () => {
+  state = load() ?? initial();
+  game = new HollowBattle();
+  if (state.battle) Object.assign(game, state.battle);
+  if (state.mode === 'battle') board();
+  else showStory();
+};
+menu();
+
+document.querySelector<HTMLButtonElement>('#begin')!.disabled = false;

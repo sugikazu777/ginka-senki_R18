@@ -9,16 +9,40 @@ import {fieldImage,unitImages,propImages,feet,emblems,iconAtlas,roleIcons,badgeI
 export {portraits} from './art';
 
 // Presentation projection only. Rules and occupancy still use integer map cells.
-export const CELL_X=72,CELL_Y=32;
-export const screen=(p:Pos)=>({x:900+(p.x-p.y)*CELL_X,y:80+(p.x+p.y)*CELL_Y});
+import {CELL_X,CELL_Y,screen} from './projection';
+export {CELL_X,CELL_Y,screen} from './projection';
+export type FieldArt = {background:string; wolf:string; creatures:Record<string,string>; den:Pos; protectedUnits:readonly (Pos & {id:string;name:string;width:number})[]};
 export class Battlefield {
+ constructor(private fieldArt?:FieldArt){}
  walkVideo=new WalkVideo();attackVideo=new AttackVideo();private walkingId:string|null=null;private attackingId:string|null=null;private attackProgress=0;
  viewportWidth=1672;private ready=false;
  app=new Application();camera=new Container();pan:Pos={x:0,y:0};dragging=false;
- viewportPoint(p:Pos){const s=screen(p);return {x:s.x+this.pan.x+(this.viewportWidth-1672)/2,y:s.y+this.pan.y}}
+ zoom=1;readonly minZoom=.8;readonly maxZoom=2;
+ badgeMode:'gentle'|'fixed'|'map'='gentle';
+ private get badgeScale(){
+  if(this.badgeMode==='fixed')return 1/this.zoom;
+  if(this.badgeMode==='map'||this.zoom<=1)return 1;
+  const displayZoom=Math.min(1.5,1+(this.zoom-1)/2);
+  return displayZoom/this.zoom;
+ }
+ refreshBadgeScale(){for(const {hp} of this.handles.values())hp.scale.set(this.badgeScale)}
+ viewportPoint(p:Pos){const s=screen(p);return {x:this.camera.x+s.x*this.zoom,y:this.camera.y+s.y*this.zoom}}
+ zoomAt(value:number,anchor:Pos={x:this.viewportWidth/2,y:355}){
+  const next=Math.max(this.minZoom,Math.min(this.maxZoom,value));
+  if(next===this.zoom)return;
+  const ratio=next/this.zoom;this.zoom=next;this.refreshBadgeScale();
+  this.panTo(this.pan.x*ratio+(anchor.x-this.viewportWidth/2)*(1-ratio),
+   this.pan.y*ratio+(anchor.y-470.5)*(1-ratio));
+ }
  setViewport(width:number){this.viewportWidth=width;if(this.ready){this.app.renderer.resize(width,941);this.panTo(this.pan.x,this.pan.y);if(this.battle)this.build(this.battle)}}
- onPan=()=>{};
- panTo(x:number,y:number){this.pan={x:Math.max(-180,Math.min(180,x)),y:Math.max(-120,Math.min(120,y))};this.camera.position.set(this.pan.x+(this.viewportWidth-1672)/2,this.pan.y);this.onPan()}
+ onPan=()=>{};onRightClick=()=>{};
+ panTo(x:number,y:number){
+  const extra=Math.abs(this.zoom-1),limitX=180*this.zoom+extra*this.viewportWidth/2,limitY=120*this.zoom+extra*470.5;
+  this.pan={x:Math.max(-limitX,Math.min(limitX,x)),y:Math.max(-limitY,Math.min(limitY,y))};
+  this.camera.scale.set(this.zoom);
+  this.camera.position.set(this.viewportWidth/2-836*this.zoom+this.pan.x,470.5*(1-this.zoom)+this.pan.y);
+  this.onPan();
+ }
  focus(p:Pos){const s=this.viewportPoint(p);this.panTo(this.pan.x+Math.max(140,Math.min(this.viewportWidth-312,s.x))-s.x,this.pan.y+Math.max(210,Math.min(610,s.y))-s.y)}
  terrain=new Container();overlay=new Container();actors=new Container();front=new Container();
  textures:Record<string,Texture>={};field?:Texture;
@@ -61,10 +85,16 @@ export class Battlefield {
   },impact);}finally{this.attackingId=null;this.attackVideo.stop();}
   this.effects.clear();this.setPose(u.id,{pos:start,frame:8,left:dir.left});
  }
+ async retreatWolf(at:Pos){
+  const start=screen(at),ghost=new Sprite(this.textures.wolf);
+  ghost.anchor.set(feet.wolf.x,feet.wolf.y);ghost.height=feet.wolf.height;ghost.scale.x=ghost.scale.y;
+  ghost.eventMode='none';this.camera.addChild(ghost);
+  try{await timeline(500,this.speed,p=>{ghost.position.set(start.x+p*64,start.y-p*36);ghost.alpha=1-p})}finally{ghost.destroy()}
+ }
  clearMotion(){this.attackingId=null;this.attackVideo.stop();this.walkingId=null;this.walkVideo.stop();this.poses.clear();this.effects.clear();this.handles.clear()}
- danger=false;grid=true;hover:Pos|null=null;targetId:string|null=null;focusId:string|null=null;
+ diagnostic=false;danger=false;grid=true;hover:Pos|null=null;targetId:string|null=null;focusId:string|null=null;
  impact:{pos:Pos;text:string}|null=null;
- onCell:(p:Pos)=>void=()=>{};onUnit:(u:Unit)=>void=()=>{};
+ onCell:(p:Pos)=>void=()=>{};
  canTarget=()=>true;private battle?:StageOne;
  private targeting(){const b=this.battle;return !!b&&this.canTarget()&&(['attack','skill'].includes(b.activeCommand||'')||!!b.pendingMove&&b.canAct(b.selected))}
  /** Stable canvas-space picking survives the display tree being rebuilt on hover. */
@@ -77,7 +107,7 @@ export class Battlefield {
    if(!b.activeCommand&&a.skill==='heal')targets.push(...b.targets(a,true));
   }
   // Selection is strictly confined to the occupied diamond, independent of artwork bounds.
-  const occupant=living.find(u=>{const p=this.viewportPoint(u);return Math.abs(x-p.x)/CELL_X+Math.abs(y-p.y)/CELL_Y<=1});
+  const occupant=living.find(u=>{const p=this.viewportPoint(u);return Math.abs(x-p.x)/CELL_X+Math.abs(y-p.y)/CELL_Y<=this.zoom});
   return occupant&&targets.includes(occupant)?occupant:undefined;
  }
 
@@ -85,23 +115,66 @@ export class Battlefield {
   await this.app.init({width:this.viewportWidth,height:941,background:0x607452,antialias:true,resolution:Math.min(2.5,Math.max(2,devicePixelRatio)),autoDensity:true});
   this.ready=true;this.panTo(this.pan.x,this.pan.y);
   host.append(this.app.canvas);this.app.stage.addChild(this.camera);this.camera.addChild(this.terrain,this.overlay,this.actors,this.front,this.effects);this.actors.sortableChildren=true;this.effects.eventMode='none';
-  const canvas=this.app.canvas;let drag:{id:number;x:number;y:number;pan:Pos}|null=null;
-  canvas.addEventListener('contextmenu',e=>e.preventDefault());
-  canvas.addEventListener('pointerdown',e=>{if(e.button!==2)return;e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY,pan:{...this.pan}};this.dragging=true;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'});
-  canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const scale=canvas.getBoundingClientRect().width/this.viewportWidth;this.panTo(drag.pan.x+(e.clientX-drag.x)/scale,drag.pan.y+(e.clientY-drag.y)/scale)});
-  const stop=(e:PointerEvent)=>{if(!drag||e.pointerId!==drag.id)return;drag=null;this.dragging=false;canvas.style.cursor='';if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId)};
-  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
-  const cursorPoint=(e:PointerEvent)=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*this.viewportWidth/r.width,y:(e.clientY-r.top)*941/r.height}};
+  const canvas=this.app.canvas;
+  const cursorPoint=(e:MouseEvent)=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*this.viewportWidth/r.width,y:(e.clientY-r.top)*941/r.height}};
   canvas.addEventListener('pointermove',e=>{
    if(!this.canTarget()||this.dragging)return;const p=cursorPoint(e),target=this.targetAt(p.x,p.y),id=target?.id||null;
    if(id!==this.focusId){this.focusId=id;this.hover=null;this.draw(this.battle!)}canvas.style.cursor=target?'pointer':'';
   },true);
-  canvas.addEventListener('pointerdown',e=>{if(e.button!==0||!this.canTarget())return;const p=cursorPoint(e);if(this.targetAt(p.x,p.y))e.stopImmediatePropagation()},true);
-  canvas.addEventListener('pointerup',e=>{if(e.button!==0||!this.canTarget()||this.dragging)return;const p=cursorPoint(e),target=this.targetAt(p.x,p.y);if(target){e.stopImmediatePropagation();this.onUnit(target)}},true);
+  const cellAt=(e:PointerEvent)=>{
+   const cursor=cursorPoint(e);
+   return this.battle?.map.find(tile=>{
+    const p=this.viewportPoint(tile);
+    return Math.abs(cursor.x-p.x)/CELL_X+Math.abs(cursor.y-p.y)/CELL_Y<=this.zoom;
+   });
+  };
+  let press:{id:number;button:number;x:number;y:number;pan:Pos;tile?:Pos}|null=null;
+  canvas.addEventListener('wheel',e=>{
+   e.preventDefault();
+   if(press||!e.deltaY)return;
+   const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?941:1);
+   this.zoomAt(this.zoom*Math.exp(-Math.max(-200,Math.min(200,pixels))*.0015),cursorPoint(e));
+  },{passive:false});
+  const threshold=5; // CSS pixels, independent of canvas scaling.
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+  canvas.addEventListener('pointerdown',e=>{
+   if(press||!e.isPrimary||(e.button!==0&&e.button!==2))return;
+   e.preventDefault();
+   canvas.focus({preventScroll:true});
+   press={id:e.pointerId,button:e.button,x:e.clientX,y:e.clientY,pan:{...this.pan},
+    tile:e.button===0&&this.canTarget()?cellAt(e):undefined};
+   canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.tabIndex=-1;
+  canvas.addEventListener('pointermove',e=>{
+   if(!press||press.id!==e.pointerId)return;
+   const dx=e.clientX-press.x,dy=e.clientY-press.y;
+   if(!this.dragging&&Math.hypot(dx,dy)<=threshold)return;
+   this.dragging=true;
+   canvas.style.cursor='grabbing';
+   const scale=canvas.getBoundingClientRect().width/this.viewportWidth;
+   this.panTo(press.pan.x+dx/scale,press.pan.y+dy/scale);
+  });
+  const release=(e:PointerEvent)=>{
+   if(!press||press.id!==e.pointerId)return;
+   const start=press;
+   const click=e.type==='pointerup'&&e.button===start.button&&!this.dragging
+    &&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=threshold;
+   press=null;this.dragging=false;canvas.style.cursor='';
+   if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+   if(!click)return;
+   if(start.button===2){this.onRightClick();return}
+   if(!start.tile||!this.canTarget())return;
+   const tile=cellAt(e);
+   if(tile&&tile.x===start.tile.x&&tile.y===start.tile.y)this.onCell(tile);
+  };
+  canvas.addEventListener('pointerup',release);
+  canvas.addEventListener('pointercancel',release);
+  canvas.addEventListener('lostpointercapture',release);
   canvas.addEventListener('pointerleave',()=>{if(this.canTarget()&&this.focusId){this.focusId=null;canvas.style.cursor='';this.draw(this.battle!)}});
-  const entries=Object.entries({...unitImages,...propImages,...Object.fromEntries(Object.entries(emblems).map(([id,url])=>['icon-'+id,url]))});
+  const entries=Object.entries({...unitImages,...propImages,...this.fieldArt?.creatures,...(this.fieldArt?{wolf:this.fieldArt.wolf}:{}),...Object.fromEntries(Object.entries(emblems).map(([id,url])=>['icon-'+id,url]))});
   const loaded=await Promise.all(entries.map(async([id,url])=>[id,await Assets.load<Texture>(url)] as const));
-  this.textures=Object.fromEntries(loaded);this.field=await Assets.load(fieldImage);
+  this.textures=Object.fromEntries(loaded);this.field=await Assets.load(this.fieldArt?.background??fieldImage);
   const atlasIcons=await Assets.load<Texture>(iconAtlas),iw=atlasIcons.width/4,ih=atlasIcons.height/4;
   for(const [id,index] of Object.entries(roleIcons))this.textures['icon-'+id]=new Texture({source:atlasIcons.source,frame:new Rectangle(index%4*iw,Math.floor(index/4)*ih,iw,ih)});
   for(const [id,url] of Object.entries(generatedTiles))this.textures['tile-'+id]=await Assets.load<Texture>(url);
@@ -134,16 +207,21 @@ export class Battlefield {
   tile.alpha=1;tile.eventMode='none';g.addChild(tile);
   if(!selected){const wash=new Sprite(tile.texture);wash.anchor.set(.5);wash.position.copyFrom(tile.position);wash.width=tile.width;wash.height=tile.height;wash.alpha=.45;wash.eventMode='none';g.addChild(wash)}
  }
+ private showMoveRange(b:StageOne,a:Unit){
+  if(b.phase!=='ally'||!a.joined||a.hp<=0)return false;
+  return a.team==='enemy'||(b.canAct(a)&&b.activeCommand==='move'&&!b.pendingMove);
+ }
  /** Presentation uses the same distance/range rules as StageOne.targets. */
  attackPreview(b:StageOne){
   const a=b.selected;
-  if(!b.canAct(a)||b.activeCommand==='skill'&&a.skill==='heal')return null;
-  const moving=b.activeCommand==='move'&&!b.pendingMove;
+  if(!a)return null;
+  const moving=this.showMoveRange(b,a);
+  if(!moving&&(!b.canAct(a)||b.activeCommand==='skill'&&a.skill==='heal'))return null;
   if(!moving&&!b.pendingMove&&!['attack','skill'].includes(b.activeCommand||''))return null;
   if(moving){
    const paths=b.range(a),origins=[...paths.values()].map(path=>path[path.length-1]);
    // Union of legal move-then-attack reach. Blue cells retain movement priority.
-   return {mode:'move-envelope',origin:null,cells:b.map.filter(t=>!paths.has(key(t))&&b.occupied(t)?.team!=='ally'&&origins.some(p=>distance(p,t)>=1&&distance(p,t)<=a.range))};
+   return {mode:'move-envelope',origin:null,cells:b.map.filter(t=>!paths.has(key(t))&&b.occupied(t)?.team!==a.team&&origins.some(p=>distance(p,t)>=1&&distance(p,t)<=a.range))};
   }
   return {mode:'stationary',origin:{x:a.x,y:a.y},cells:b.map.filter(t=>distance(a,t)>=1&&distance(a,t)<=a.range)};
  }
@@ -177,14 +255,30 @@ export class Battlefield {
   this.battle=b;
   this.terrain.removeChildren().forEach(c=>c.destroy());
   const backdrop=new Sprite(this.field);const bgWidth=Math.max(2032,this.viewportWidth+360);backdrop.width=bgWidth;backdrop.height=bgWidth*1144/2032;backdrop.position.set((1672-bgWidth)/2, -80);backdrop.eventMode='none';this.terrain.addChild(backdrop);
+  if(this.fieldArt){
+   // Keep the terrain tied to map coordinates even on an ultrawide display.
+   backdrop.position.set(0,0);backdrop.width=1800;backdrop.height=850;
+  }
+  for(const dx of [-1,0,1])for(const dy of [-1,0,1]){
+   if(!dx&&!dy)continue;
+   const edge=new Sprite(this.field);edge.width=backdrop.width;edge.height=backdrop.height;
+   edge.position.set(backdrop.x+(dx>0?2*backdrop.width:0),backdrop.y+(dy>0?2*backdrop.height:0));
+   if(dx)edge.scale.x*=-1;if(dy)edge.scale.y*=-1;
+   this.terrain.addChild(edge);
+  }
   // Tall scenery is outside the playable area or on existing blocked cells.
   // Artwork never modifies walkability and never handles pointer input.
+  if(this.fieldArt){
+   const den=screen(this.fieldArt.den);
+   this.prop('lulu',den.x+52,den.y,36);
+  }else{
   this.prop('barn',882,191,155);
   for(const t of b.map.filter(t=>t.kind==='forest'&&t.y%2===0)){const s=screen(t);this.prop('tree',s.x,s.y,87);}
   // Allied standard: world-space footing outside the southern playable row (y=12).
 
   // Cart, wheat, fences and tools are painted together in the reference-derived background.
   const standard=screen({x:2,y:12});this.prop('lilyStandard',standard.x-15,standard.y+20,190);
+  }
   const flecks=new Graphics();let seed=91;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   for(let i=0;i<65;i++)flecks.circle(rand()*1672,rand()*610,rand()*1.5+1).fill({color:0xffe9b2,alpha:.25});
   flecks.eventMode='none';this.terrain.addChild(flecks);
@@ -192,7 +286,7 @@ export class Battlefield {
    const s=screen(t),g=new Graphics();this.diamond(g,t,0x243b36,t.walk?0:.15);
    if(!t.walk)g.moveTo(s.x-6,s.y-3).lineTo(s.x+6,s.y+3).moveTo(s.x+6,s.y-3).lineTo(s.x-6,s.y+3).stroke({color:0xd0c6af,width:1.4,alpha:.6});
    g.hitArea=new Polygon([s.x,s.y-CELL_Y,s.x+CELL_X,s.y,s.x,s.y+CELL_Y,s.x-CELL_X,s.y]);
-   g.eventMode='static';g.cursor=t.walk?'pointer':'not-allowed';g.on('pointertap',e=>{if(e.button===0&&!this.dragging)this.onCell(t)});
+   g.eventMode='static';g.cursor=t.walk?'pointer':'not-allowed';
    g.on('pointerover',()=>{if(!this.dragging&&!this.targeting()&&!this.focusId){this.hover=t;this.draw(b)}});g.on('pointerout',()=>{if(!this.dragging&&!this.targeting()&&!this.focusId){this.hover=null;this.draw(b)}});this.terrain.addChild(g);
   }
  }
@@ -200,10 +294,12 @@ export class Battlefield {
   this.handles.clear();this.selection=undefined;this.selectionMarker=undefined;this.selectionId=null;
   for(const layer of [this.overlay,this.actors,this.front])layer.removeChildren().forEach(c=>c.destroy());
   const g=new Graphics();g.eventMode='none';this.overlay.addChild(g);const a=b.selected;
-  const moves=b.canAct(a)&&!b.pendingMove&&b.activeCommand==='move'?b.range(a):new Map<string,Pos[]>();
+  const moves=a&&this.showMoveRange(b,a)?b.range(a):new Map<string,Pos[]>();
   const danger=this.danger?b.threats():new Set<string>();
   for(const t of b.map){
    const s=screen(t);if(this.grid)this.diamond(g,t,0xffffff,0,0xb5c9c7);
+   if(this.fieldArt&&this.diagnostic){const label=new Text({text:key(t)+(t.walk?'':' ×')+' h'+t.h,style:{fontSize:13,fill:0xffffff,stroke:{color:0x172632,width:3}}});label.anchor.set(.5);label.position.set(s.x,s.y);this.overlay.addChild(label)}
+   if(this.fieldArt&&key(t)===key(this.fieldArt.den))this.diamond(g,t,0xd9b450,.23,0xffda70);
    if(moves.has(key(t)))this.moveCell(this.overlay,t);
    if(danger.has(key(t))){this.diamond(g,t,0xd66f83,.16,0xe998a9);for(let i=-2;i<=2;i++){const dx=i*12,h=18-Math.abs(dx)*.36;g.moveTo(s.x+dx-5,s.y-h+3).lineTo(s.x+dx+5,s.y+h-3).stroke({color:0xec9fae,width:1.6,alpha:.65})}}
   }
@@ -217,6 +313,24 @@ export class Battlefield {
    const p=screen(path[i-1]),q=screen(path[i]);g.moveTo(p.x,p.y).lineTo(q.x,q.y).stroke({color:0x68c7ff,width:8,alpha:.25}).stroke({color:0xd7f4ff,width:2.5});g.circle(q.x,q.y,3).fill(0xe4f8ff);
   }}
   this.actors.eventMode='none';
+  if(this.fieldArt&&!this.diagnostic){
+   const outlines=[
+    {depth:585,points:[90,127,137,94,163,95,212,109,250,131,282,145,306,148,298,154,331,172,313,173,341,185,333,188,346,201,324,198,323,211,300,196,276,187,250,171,223,159,204,143,171,136,155,138,143,150,132,166,116,183,107,184,113,152]},
+    {depth:735,points:[405,201,416,179,433,174,459,175,474,164,503,169,526,174,548,173,560,187,566,209,550,224,520,231,505,246,480,248,470,265,440,264,428,250,403,255,413,231,398,229]}
+   ];
+   for(const {depth,points} of outlines){
+    const layer=new Container();layer.zIndex=depth;
+    const art=new Sprite(this.field);art.width=1800;art.height=850;
+    const mask=new Graphics().poly(points.map((v,i)=>v*(i%2?850/303:1800/640))).fill(0xffffff);
+    layer.addChild(art,mask);art.mask=mask;this.actors.addChild(layer);
+   }
+  }
+  for(const creature of this.fieldArt?.protectedUnits??[]){
+   const p=screen(creature),c=new Container();c.position.set(p.x,p.y);c.zIndex=p.y;c.eventMode='none';
+   c.addChild(new Graphics().ellipse(0,0,20,7).fill({color:0x15251f,alpha:.4}));
+   const sprite=new Sprite(this.textures[creature.id]);sprite.anchor.set(.5,1);sprite.width=creature.width;sprite.scale.y=sprite.scale.x;c.addChild(sprite);
+   const name=new Text({text:creature.name,style:{fontSize:13,fill:0xffedbd,stroke:{color:0x192637,width:3}}});name.anchor.set(.5,0);c.addChild(name);this.actors.addChild(c);
+  }
   for(const u of b.units.filter(u=>u.joined&&u.hp>0).sort((a,c)=>(a.x+a.y)-(c.x+c.y))){
    const s=screen(u),id=u.team==='enemy'?'wolf':u.id,meta=feet[id],c=new Container();c.position.set(s.x,s.y);c.zIndex=s.y;
    const color=u.team==='enemy'?0xd66f83:0x9bcdec;
@@ -238,7 +352,7 @@ export class Battlefield {
    c.addChild(sprite);
    // Artwork and labels are visual only; all map picking uses the occupied cell.
    c.eventMode='none';this.actors.addChild(c);
-   const hp=new Container();hp.position.set(s.x,s.y+2);
+   const hp=new Container();hp.position.set(s.x,s.y+2);hp.scale.set(this.badgeScale);
    hp.eventMode='none'; // Labels must never intercept input outside the occupied cell.
    hp.addChild(new Graphics().roundRect(-12,-5,44,10,3).fill(0x172539).stroke({color:0xd6c294,width:1})
     .roundRect(-10,-3,40*u.hp/u.maxHp,6,2).fill(u.team==='enemy'?0xe3637c:0x82db73)

@@ -11,3 +11,40 @@ test('S01 magic and healing use shared HP with range and turn constraints',()=>{
 test('S01 leader defeat is terminal and visual heights do not affect pathing',()=>{const b=new StageOne();b.select('lilia');b.tile({x:4,y:7})!.h=2;assert.ok(b.previewMove({x:4,y:7}));b.units[0].hp=0;b.check();assert.equal(b.phase,'defeat');assert.equal(b.beginEnemy(),false);assert.equal(b.finishEnemy(),false)});
 test('S01 AI produces a reachable legal plan without mutating state',()=>{const b=new StageOne();const e=b.living('enemy')[0],before=JSON.stringify(b.units),plan=planEnemy(b,e);assert.ok(b.range(e).has(key(plan.to)));assert.equal(JSON.stringify(b.units),before)});
 test('S01 interception cannot trigger on self, distant or fallen protector',()=>{const b=new StageOne();const c=b.units.find(u=>u.id==='celia')!,e=b.living('enemy')[0];c.joined=true;b.beginEnemy();assert.equal(b.canIntercept(e,c),false);assert.equal(b.canIntercept(e,b.units[0]),false);c.hp=0;assert.equal(b.canIntercept(e,b.units[0]),false)});
+
+test('allied cells are transit only and enemies block a narrow lane',()=>{
+ const battle=new StageOne();
+ battle.select('lilia');
+ const actor=battle.selected!, friend=battle.living('ally').find(u=>u!==actor)!, foe=battle.living('enemy')[0];
+ battle.units=[actor,friend,foe];
+ battle.map=battle.map.filter(tile=>tile.y===4&&tile.x<=4);
+ for(const tile of battle.map)tile.walk=true;
+ Object.assign(actor,{x:0,y:4,move:4});
+ Object.assign(friend,{x:1,y:4,acted:true});
+ Object.assign(foe,{x:3,y:4});
+ const paths=battle.range(actor);
+ assert.deepEqual(paths.get('2,4')?.map(key),['0,4','1,4','2,4']);
+ assert.equal(paths.has('1,4'),false);
+ assert.equal(paths.has('4,4'),false);
+ assert.equal(battle.previewMove(friend),false);
+ assert.ok(battle.previewMove({x:2,y:4}));
+ assert.ok(battle.cancelMove());
+ assert.equal(key(friend),'1,4');
+});
+
+test('undo restores attack damage, exposure and growth before a move',()=>{
+ const b=new StageOne(true);
+ b.select('lilia');
+ const a=b.selected!,t=b.living('enemy')[0];
+ Object.assign(t,{x:4,y:6,hp:1,exposed:true});
+ a.growth={name:a.name,level:1,exp:95,speed:0};
+ const initial=structuredClone(b.units);
+ assert.ok(b.previewMove({x:4,y:7}));
+ assert.ok(b.act(t));
+ assert.equal(t.hp,0);
+ assert.ok(b.undoLastAction());
+ assert.deepEqual(b.units,initial);
+ assert.equal(b.selectedUnitId,'lilia');
+ assert.equal(b.pendingMove,null);
+ assert.equal(b.activeCommand,'move');
+});

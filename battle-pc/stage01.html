@@ -6,13 +6,17 @@
  <nav aria-label="戦場メニュー"><button data-panel="menu"><i class="art-icon" aria-hidden="true" style="--ix:0.0%;--iy:0%"></i><span>メニュー</span></button><button data-panel="intel"><i class="art-icon" aria-hidden="true" style="--ix:33.333333333333336%;--iy:0%"></i><span>戦場情報</span></button><button data-panel="units"><i class="art-icon" aria-hidden="true" style="--ix:66.66666666666667%;--iy:0%"></i><span>ユニット一覧</span></button><button data-panel="settings"><i class="art-icon" aria-hidden="true" style="--ix:100.0%;--iy:0%"></i><span>システム</span></button></nav>
  <aside id="drawer" class="glass" hidden></aside>
  <div id="notice" class="glass" role="status" aria-live="polite"></div>
- <div id="legend">◇ 青：移動　◇ 赤：移動後に攻撃が届く範囲　◆ 金：対象<br>青：移動 ／ 赤：移動範囲の外まで届く射程 ／ 右ドラッグ：スクロール<br><small>職業アイコンとHPは所属セルに固定</small></div>
- <footer><section id="details" class="glass"></section><section class="party glass"><div class="party-heading">銀花の仲間たち <small>自由な順で行動</small></div><div id="cards"></div></section><section id="commands" class="glass"><button id="move">♧　移動</button><button id="attack">⚔　攻撃</button><button id="skill">✧　技</button><button id="wait">⌛　待機</button><button id="end">フェーズ終了</button><button id="cancel">↶ 取消</button></section></footer>
+ <div id="legend">◇ 青：移動　◇ 赤：移動後に攻撃が届く範囲　◆ 金：対象<br>青：移動 ／ 赤：移動範囲の外まで届く射程 ／ 右クリック：一段戻る ／ 左右ドラッグ・矢印キー：スクロール<br><small>職業アイコンとHPは所属セルに固定</small></div>
+ <footer><div class="map-zoom" role="group" aria-label="マップの表示倍率"><button id="zoom-out" aria-label="マップを縮小" title="縮小">−</button><button id="zoom-reset" aria-label="等倍に戻す" title="等倍に戻す">100%</button><button id="zoom-in" aria-label="マップを拡大" title="拡大">＋</button></div><section id="details" class="glass"></section><section class="party glass"><div class="party-heading">銀花の仲間たち <small>自由な順で行動</small></div><div id="cards"></div></section><section id="commands" class="glass"><button id="move">♧　移動</button><button id="attack">⚔　攻撃</button><button id="skill">✧　技</button><button id="wait">⌛　待機</button><button id="end">フェーズ終了</button><button id="cancel">↶ 取消</button></section></footer>
  <section id="targets" class="glass" aria-label="攻撃・回復対象" hidden></section>
  <section id="forecast" class="glass" hidden></section>
  <div id="banner" hidden></div>
 </main>
-<dialog id="wait-dialog" aria-labelledby="wait-title"><h2 id="wait-title">ここで待機しますか？</h2><p>待機すると、このユニットの行動を終了します。</p><button id="wait-yes">待機</button><button id="wait-back" autofocus>戻る</button></dialog>
+<dialog id="phase-transition" aria-labelledby="phase-transition-title" aria-describedby="phase-transition-note">
+ <h2 id="phase-transition-title">敵のフェーズへ</h2>
+ <p id="phase-transition-note">3秒後に自動で進みます。</p>
+ <button id="phase-proceed">今すぐ進む</button><button id="phase-undo">取消</button>
+</dialog>
 <dialog id="confirm"><h2 id="confirm-title"></h2><p id="confirm-text"></p><button id="confirm-yes">実行</button><button id="confirm-no">戻る</button></dialog>
 <dialog id="intercept"><small>CELIA / 残り1回・戦闘中1回</small><h2>銀薔薇の先読み</h2><p id="intercept-text"></p><button id="rose-use">発動</button><button id="rose-save">温存</button></dialog>
 <dialog id="result"><small>STAGE 1</small><h2 id="result-title"></h2><p id="result-text"></p><button id="retry">リトライ</button><button id="return">帰還イベントへ</button></dialog>
