@@ -11,7 +11,9 @@ export {portraits} from './art';
 // Presentation projection only. Rules and occupancy still use integer map cells.
 import {CELL_X,CELL_Y,screen} from './projection';
 export {CELL_X,CELL_Y,screen} from './projection';
+export type FieldArt = {background:string; wolf:string; creatures:Record<string,string>; den:Pos};
 export class Battlefield {
+ constructor(private fieldArt?:FieldArt){}
  walkVideo=new WalkVideo();attackVideo=new AttackVideo();private walkingId:string|null=null;private attackingId:string|null=null;private attackProgress=0;
  viewportWidth=1672;private ready=false;
  app=new Application();camera=new Container();pan:Pos={x:0,y:0};dragging=false;
@@ -61,8 +63,14 @@ export class Battlefield {
   },impact);}finally{this.attackingId=null;this.attackVideo.stop();}
   this.effects.clear();this.setPose(u.id,{pos:start,frame:8,left:dir.left});
  }
+ async retreatWolf(at:Pos){
+  const start=screen(at),ghost=new Sprite(this.textures.wolf);
+  ghost.anchor.set(feet.wolf.x,feet.wolf.y);ghost.height=feet.wolf.height;ghost.scale.x=ghost.scale.y;
+  ghost.eventMode='none';this.camera.addChild(ghost);
+  try{await timeline(500,this.speed,p=>{ghost.position.set(start.x+p*64,start.y-p*36);ghost.alpha=1-p})}finally{ghost.destroy()}
+ }
  clearMotion(){this.attackingId=null;this.attackVideo.stop();this.walkingId=null;this.walkVideo.stop();this.poses.clear();this.effects.clear();this.handles.clear()}
- danger=false;grid=true;hover:Pos|null=null;targetId:string|null=null;focusId:string|null=null;
+ diagnostic=false;danger=false;grid=true;hover:Pos|null=null;targetId:string|null=null;focusId:string|null=null;
  impact:{pos:Pos;text:string}|null=null;
  onCell:(p:Pos)=>void=()=>{};onUnit:(u:Unit)=>void=()=>{};
  canTarget=()=>true;private battle?:StageOne;
@@ -99,9 +107,9 @@ export class Battlefield {
   canvas.addEventListener('pointerdown',e=>{if(e.button!==0||!this.canTarget())return;const p=cursorPoint(e);if(this.targetAt(p.x,p.y))e.stopImmediatePropagation()},true);
   canvas.addEventListener('pointerup',e=>{if(e.button!==0||!this.canTarget()||this.dragging)return;const p=cursorPoint(e),target=this.targetAt(p.x,p.y);if(target){e.stopImmediatePropagation();this.onUnit(target)}},true);
   canvas.addEventListener('pointerleave',()=>{if(this.canTarget()&&this.focusId){this.focusId=null;canvas.style.cursor='';this.draw(this.battle!)}});
-  const entries=Object.entries({...unitImages,...propImages,...Object.fromEntries(Object.entries(emblems).map(([id,url])=>['icon-'+id,url]))});
+  const entries=Object.entries({...unitImages,...propImages,...this.fieldArt?.creatures,...(this.fieldArt?{wolf:this.fieldArt.wolf}:{}),...Object.fromEntries(Object.entries(emblems).map(([id,url])=>['icon-'+id,url]))});
   const loaded=await Promise.all(entries.map(async([id,url])=>[id,await Assets.load<Texture>(url)] as const));
-  this.textures=Object.fromEntries(loaded);this.field=await Assets.load(fieldImage);
+  this.textures=Object.fromEntries(loaded);this.field=await Assets.load(this.fieldArt?.background??fieldImage);
   const atlasIcons=await Assets.load<Texture>(iconAtlas),iw=atlasIcons.width/4,ih=atlasIcons.height/4;
   for(const [id,index] of Object.entries(roleIcons))this.textures['icon-'+id]=new Texture({source:atlasIcons.source,frame:new Rectangle(index%4*iw,Math.floor(index/4)*ih,iw,ih)});
   for(const [id,url] of Object.entries(generatedTiles))this.textures['tile-'+id]=await Assets.load<Texture>(url);
@@ -177,14 +185,30 @@ export class Battlefield {
   this.battle=b;
   this.terrain.removeChildren().forEach(c=>c.destroy());
   const backdrop=new Sprite(this.field);const bgWidth=Math.max(2032,this.viewportWidth+360);backdrop.width=bgWidth;backdrop.height=bgWidth*1144/2032;backdrop.position.set((1672-bgWidth)/2, -80);backdrop.eventMode='none';this.terrain.addChild(backdrop);
+  if(this.fieldArt){
+   // Keep the terrain tied to map coordinates even on an ultrawide display.
+   backdrop.position.set(0,0);backdrop.width=1800;backdrop.height=850;
+   for(const dx of [-1,0,1])for(const dy of [-1,0,1]){
+    if(!dx&&!dy)continue;
+    const edge=new Sprite(this.field);edge.width=1800;edge.height=850;
+    edge.position.set(dx<0?0:dx*3600,dy<0?0:dy*1700);
+    if(dx)edge.scale.x*=-1;if(dy)edge.scale.y*=-1;
+    this.terrain.addChild(edge);
+   }
+  }
   // Tall scenery is outside the playable area or on existing blocked cells.
   // Artwork never modifies walkability and never handles pointer input.
+  if(this.fieldArt){
+   const den=screen(this.fieldArt.den);
+   this.prop('elder',den.x-17,den.y,62);this.prop('kit',den.x+24,den.y+5,36);this.prop('lulu',den.x+52,den.y,36);
+  }else{
   this.prop('barn',882,191,155);
   for(const t of b.map.filter(t=>t.kind==='forest'&&t.y%2===0)){const s=screen(t);this.prop('tree',s.x,s.y,87);}
   // Allied standard: world-space footing outside the southern playable row (y=12).
 
   // Cart, wheat, fences and tools are painted together in the reference-derived background.
   const standard=screen({x:2,y:12});this.prop('lilyStandard',standard.x-15,standard.y+20,190);
+  }
   const flecks=new Graphics();let seed=91;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   for(let i=0;i<65;i++)flecks.circle(rand()*1672,rand()*610,rand()*1.5+1).fill({color:0xffe9b2,alpha:.25});
   flecks.eventMode='none';this.terrain.addChild(flecks);
@@ -204,6 +228,8 @@ export class Battlefield {
   const danger=this.danger?b.threats():new Set<string>();
   for(const t of b.map){
    const s=screen(t);if(this.grid)this.diamond(g,t,0xffffff,0,0xb5c9c7);
+   if(this.fieldArt&&this.diagnostic){const label=new Text({text:key(t)+(t.walk?'':' ×')+' h'+t.h,style:{fontSize:13,fill:0xffffff,stroke:{color:0x172632,width:3}}});label.anchor.set(.5);label.position.set(s.x,s.y);this.overlay.addChild(label)}
+   if(this.fieldArt&&key(t)===key(this.fieldArt.den))this.diamond(g,t,0xd9b450,.23,0xffda70);
    if(moves.has(key(t)))this.moveCell(this.overlay,t);
    if(danger.has(key(t))){this.diamond(g,t,0xd66f83,.16,0xe998a9);for(let i=-2;i<=2;i++){const dx=i*12,h=18-Math.abs(dx)*.36;g.moveTo(s.x+dx-5,s.y-h+3).lineTo(s.x+dx+5,s.y+h-3).stroke({color:0xec9fae,width:1.6,alpha:.65})}}
   }
@@ -217,6 +243,18 @@ export class Battlefield {
    const p=screen(path[i-1]),q=screen(path[i]);g.moveTo(p.x,p.y).lineTo(q.x,q.y).stroke({color:0x68c7ff,width:8,alpha:.25}).stroke({color:0xd7f4ff,width:2.5});g.circle(q.x,q.y,3).fill(0xe4f8ff);
   }}
   this.actors.eventMode='none';
+  if(this.fieldArt&&!this.diagnostic){
+   const outlines=[
+    {depth:585,points:[90,127,137,94,163,95,212,109,250,131,282,145,306,148,298,154,331,172,313,173,341,185,333,188,346,201,324,198,323,211,300,196,276,187,250,171,223,159,204,143,171,136,155,138,143,150,132,166,116,183,107,184,113,152]},
+    {depth:735,points:[405,201,416,179,433,174,459,175,474,164,503,169,526,174,548,173,560,187,566,209,550,224,520,231,505,246,480,248,470,265,440,264,428,250,403,255,413,231,398,229]}
+   ];
+   for(const {depth,points} of outlines){
+    const layer=new Container();layer.zIndex=depth;
+    const art=new Sprite(this.field);art.width=1800;art.height=850;
+    const mask=new Graphics().poly(points.map((v,i)=>v*(i%2?850/303:1800/640))).fill(0xffffff);
+    layer.addChild(art,mask);art.mask=mask;this.actors.addChild(layer);
+   }
+  }
   for(const u of b.units.filter(u=>u.joined&&u.hp>0).sort((a,c)=>(a.x+a.y)-(c.x+c.y))){
    const s=screen(u),id=u.team==='enemy'?'wolf':u.id,meta=feet[id],c=new Container();c.position.set(s.x,s.y);c.zIndex=s.y;
    const color=u.team==='enemy'?0xd66f83:0x9bcdec;

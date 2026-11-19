@@ -103,7 +103,7 @@ export class HollowBattle extends StageOne {
         : 'victory';
   }
   // Flood from the den, respecting the terrain and other wolves. Allies can block a route.
-  enemyStep(w: Unit) {
+  planStep(w: Unit) {
     const costs = new Map([[key(hollow), 0]]);
     const queue = [hollow];
     for (let i = 0; i < queue.length; i++) {
@@ -120,10 +120,13 @@ export class HollowBattle extends StageOne {
     const best = paths.sort(
       (a, b) => (costs.get(key(a)) ?? 999) - (costs.get(key(b)) ?? 999),
     )[0];
-    if (best) Object.assign(w, best);
+    return {to:best,target:this.living('ally').filter(a=>distance(a,best)>=1&&distance(a,best)<=w.range).sort((a,b)=>a.hp-b.hp)[0]};
+  }
+  enemyStep(w:Unit){
+    const {to,target}=this.planStep(w);
+    Object.assign(w,to);
     this.check();
     if (this.phase !== 'enemy') return;
-    const target = this.targets(w).sort((a, b) => a.hp - b.hp)[0];
     if (target) this.resolveEnemyAttack(w, target);
     else w.acted = true;
   }
@@ -133,15 +136,20 @@ export class HollowBattle extends StageOne {
       this.enemyStep(wolf);
       if (this.phase !== 'enemy') return;
     }
+    this.finishEnemy();
+  }
+  override finishEnemy(){
+    if(this.phase!=='enemy')return false;
     if (this.round === RULES.turns) {
       this.outcome = 'held';
       this.phase = 'victory';
-      return;
+      return true;
     }
     this.round++;
     this.phase = 'ally';
     for (const u of this.units) u.acted = false;
     this.say('第' + this.round + 'ターン・味方フェイズ');
+    return true;
   }
   snapshot() {
     return {

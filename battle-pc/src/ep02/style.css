@@ -24,165 +24,13 @@ body {
 .episode-two .spatial-dialogue {
   z-index: 1500;
 }
-.defense {
-  height: 100dvh;
-  position: relative;
-  background: #162026;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.defense svg {
-  width: 100%;
-  height: 100%;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  max-width: calc(100dvh * 2.11765);
-  max-height: calc(100vw / 2.11765);
-}
-.cell polygon {
-  fill: #d8dfbf0f;
-  stroke: #e5eac57d;
-  stroke-width: 1.5;
-  cursor: pointer;
-}
-.cell.reachable polygon {
-  fill: #56acff55;
-  stroke: #94d6ff;
-}
-.cell.blocked polygon {
-  fill: #0c121542;
-  stroke: #31382e50;
-}
-.cell.selected polygon,
-.cell.target polygon {
-  stroke: #fff2b6;
-  stroke-width: 5;
-}
-.cell.haven polygon {
-  stroke: #ffd05a;
-  stroke-width: 5;
-  fill: #edc65b66;
-}
-.cell:hover polygon,
-.cell:focus polygon {
-  stroke: white;
-  stroke-width: 4;
-}
-.cell text,
-.unit,
-.wildlife {
-  pointer-events: none;
-}
-.cell text {
-  fill: white;
-  text-anchor: middle;
-  paint-order: stroke;
-  stroke: #222;
-  stroke-width: 3;
-  font: 12px sans-serif;
-}
-.defense header,
-.defense aside,
-.defense footer,
-dialog {
-  background: #17272df0;
-  border: 1px solid #bfa67a;
-  border-radius: 6px;
-  color: #fff5dc;
-}
-.defense header,
-.defense aside {
-  position: absolute;
-  top: 2%;
-  padding: 0.55em 1em;
-}
-.defense header {
-  left: 2%;
-}
-.defense header span {
-  margin-left: 1em;
-}
-.defense aside {
-  right: 2%;
-  font-size: clamp(10px, 1.2vw, 16px);
-}
-.defense footer {
-  position: absolute;
-  bottom: 1.5%;
-  width: 92%;
-  padding: 8px 2%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1em;
-}
-.defense footer p {
-  margin: 0.3em 0;
-  font-size: 0.85em;
-}
-.commands {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.defense button,
-dialog button {
-  background: #eee3cf;
-  color: #2b3535;
-  border: 1px solid #b59a69;
-  border-radius: 4px;
-  padding: 0.55em 0.8em;
-  cursor: pointer;
-  font: inherit;
-}
-.defense button:disabled {
-  opacity: 0.45;
-}
 .episode-two .spatial-loading {
   z-index: 1600;
 }
 @media (max-width: 700px) {
-  .defense aside {
-    top: auto;
-    bottom: 22%;
-    right: 1%;
-  }
-  .defense footer {
-    font-size: 11px;
-  }
-  .defense header {
-    font-size: 12px;
-  }
-  .commands {
-    max-width: 55%;
-  }
   .episode-two .spatial-toolbar {
     flex-wrap: wrap;
   }
-}
-
-.defense::before,
-.grid-layer {
-  content: '';
-  position: absolute;
-  width: min(100vw, 211.765dvh);
-  height: min(100dvh, 47.2222vw);
-  pointer-events: none;
-}
-.defense::before {
-  background: var(--map) center/100% 100% no-repeat;
-}
-.defense svg {
-  position: relative;
-}
-.pixi-ready .cell polygon {
-  fill: transparent;
-  stroke: transparent;
-}
-.pixi-ready .cell:hover polygon,
-.pixi-ready .cell:focus-visible polygon {
-  stroke: white;
 }
 
 .episode-two .spatial-steam,
@@ -205,3 +53,5 @@ dialog button {
 .scene-6:has([data-layer='eaves']:not([hidden])) .spatial-actor {
   filter: sepia(0.12) saturate(0.95);
 }
+
+#defense iframe{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#101b27}

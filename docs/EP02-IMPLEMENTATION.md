@@ -9,13 +9,13 @@
 |battle-pc/chapter01.html、chapter02.html、vite.config.ts|第1話からの導線、第2話の開始・再開、配布ビルド|
 |battle-pc/src/ep02/script.ts、scene.ts、art.ts|第三稿から全6場面と戦闘イベントの155発話を読み分け、原稿行に演技・入退場・小物・カメラ・音響を対応。設計補足は発話に含めない|
 |battle-pc/src/ep02/main.ts、progress.ts、style.css|ADVと戦闘の接続、イベント、分岐と再開、章固有の画面|
-|battle-pc/src/ep02/battle.ts、board.ts、grid.ts|防衛戦。10×12セル、窪み（4,10）、森奥・右手からの二頭の侵入、非致死退却|
+|battle-pc/src/ep02/battle.ts と src/s01/main.ts、renderer.ts|防衛戦。10×12セル、窪み（4,10）、森奥・右手からの二頭の侵入、非致死退却|
 |battle-pc/src/s01/projection.ts、renderer.ts|第1話と第2話が同じ144×64の菱形投影を使用|
 |battle-pc/assets/ep02/、assets/manifest.json|個別画像と出自・解像度・透過・ハッシュ・採否記録|
 |docs/ep02-draft02/、docs/DESIGN_DECISIONS.md|受領パッケージとユーザー採用済み戦闘条件|
 |battle-pc/tests/ep02*、package.json|通常の操作で到達できる戦闘ルート、台本・状態・ブラウザ回帰テスト|
 
-戦闘は第1話の移動・攻撃・手番処理を継承する。盤上の地形と選択範囲はPixiJSで描画し、同じ座標のSVGがキャラクターと操作を担当する。WebGLを初期化できない場合はSVGのセル線を表示する。敵がHP0になった時は森へ退き、早期決着では最後に退き始めた一頭を退却イベントに引き継ぐ。4ターン防衛ではその時点で残った狼を映す。味方の戦闘不能・窪みへの侵入はいずれも敗北。再挑戦で負傷・手当て回数を含む初期配置へ戻る。
+戦闘は第1話の移動・攻撃・手番処理を継承する。第1話・6人の魔狼戦と同じ stage01.html、Battlefield、駒・歩行・攻撃素材、HUD、入力処理を使う。第2話だけの地形・保護マス・小獣を描き、戦場情報から通行可否・高さを表示できる。敵がHP0になった時は森へ退き、早期決着では最後に退き始めた一頭を退却イベントに引き継ぐ。4ターン防衛ではその時点で残った狼を映す。味方の戦闘不能・窪みへの侵入はいずれも敗北。再挑戦で負傷・手当て回数を含む初期配置へ戻る。
 
 エリスを選んで移動し、隣の負傷者のマスを選ぶと「薬草手当て」を確認できる。上下左右に隣接、戦闘中1回、最大8HPを回復。リリアは24/32で開始し、リリアへの実行時だけ手当て会話と経路Aを解放する。
 
@@ -35,6 +35,8 @@
 ## 画面証跡
 
 [森の縁](../battle-pc/evidence/ep02/scene01.jpg) / [倒木と小獣](../battle-pc/evidence/ep02/scene03.jpg) / [狼の襲来](../battle-pc/evidence/ep02/scene04.jpg) / [地形・高さ・通行可否](../battle-pc/evidence/ep02/grid.jpg) / [手当てあり](../battle-pc/evidence/ep02/scene05-a.jpg) / [手当てなし](../battle-pc/evidence/ep02/scene05-b.jpg) / [宿屋の裏軒](../battle-pc/evidence/ep02/scene06.jpg) / [1280×720](../battle-pc/evidence/ep02/tea-laptop.jpg) / [844×390](../battle-pc/evidence/ep02/tea-phone.jpg)
+
+[魔狼戦](../battle-pc/evidence/ep02/stage1-battle-ui.jpg) / [第1話](../battle-pc/evidence/ep02/ep01-battle-ui.jpg) / [同じ表示寸法での第2話](../battle-pc/evidence/ep02/ep02-battle-ui.jpg)
 
 ## 残る確認点
 

@@ -14,6 +14,10 @@ try {
     viewport: { width: 1440, height: 810 },
   });
   page.setDefaultTimeout(45000);
+  await page.addInitScript(()=>{if(location.pathname.endsWith('stage01.html')){const u=new URL(location.href);u.searchParams.set('debug','1');history.replaceState(null,'',u)}});
+  const game=page.frameLocator('#defense iframe');
+  async function ready(){await game.locator('#map canvas').waitFor();const frame=page.frames().find(f=>f.url().includes('stage01.html'));await frame.waitForFunction(()=>window.s01Debug&&!s01Debug.snapshot().busy);return frame}
+  async function fast(){await ready();await game.locator('[data-panel=settings]').click();await game.locator('#speed').selectOption('3');await game.locator('#close-drawer').click()}
   const errors = [];
   page.on('pageerror', (e) => {
     console.error(e.message);
@@ -92,10 +96,7 @@ try {
   }
   await check('[data-beat="ep02-467"]');
   await skip();
-  await check('[data-action=end]');
-  await click('[data-action=diag]');
-  await snap('grid');
-  await click('[data-action=diag]');
+  await ready();await game.locator('[data-panel=intel]').click();await game.locator('#diagnostic').check();await game.locator('#close-drawer').click();await snap('grid');
   const initialBattle = await progress();
   async function resume(state) {
     await page.evaluate(
@@ -106,29 +107,35 @@ try {
     await click('#resume');
   }
   async function cell(p) {
-    await click('[data-cell="' + p + '"] polygon');
+    const frame=await ready();
+    const point=await frame.evaluate(k=>{
+      const s=s01Debug.snapshot(), t=s.map.find(t=>t.x+','+t.y===k);
+      const r=document.querySelector('#stage').getBoundingClientRect();
+      return {x:r.left+t.screen.x*r.height/941,y:r.top+t.screen.y*r.height/941};
+    },p);
+    await page.mouse.click(point.x,point.y);await ready();
   }
-  const act = async (command) => click('[data-action=' + command + ']');
   async function replay(route) {
+    await fast();
     for (const [id, to, target] of route.steps) {
       if (id === 'end') {
-        await act('end');
+        await game.locator('#end').click();if(await game.locator('#confirm').isVisible())await game.locator('#confirm-yes').click();await ready();
         continue;
       }
       const b = (await progress()).battle;
       const u = b.units.find((a) => a.id === id);
       const pos = (o) => o.x + ',' + o.y;
-      await cell(pos(u));
+      await game.locator('[data-unit='+id+']').click();
       if (to !== pos(u)) await cell(to);
       if (target) {
         await cell(pos(b.units.find((a) => a.id === target)));
-        await click('dialog .confirm');
+        await game.locator('#execute').click();
         if (target === 'lilia') {
           await check('[data-beat="ep02-473"]');
           await skip();
-          await check('[data-action=end]');
-        }
-      } else await act('wait');
+          await fast();
+        } else await ready();
+      } else await game.locator('#wait').click();
     }
     assert.equal((await progress()).battle.outcome, route.outcome);
   }
@@ -140,7 +147,7 @@ try {
   ]) {
     await resume(initialBattle);
     await replay(routes.find((r) => r.heal === heal && r.outcome === outcome));
-    await act('result');
+    await game.locator(['fallen','breach'].includes(outcome)?'#retry':'#return').click();
     if (['fallen', 'breach'].includes(outcome)) {
       await check('[data-beat="ep02-467"]');
       continue;
