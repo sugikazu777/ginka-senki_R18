@@ -1,0 +1,1406 @@
+{
+  "method": "builtin imagegen pairs; SIFT face registration; invariant base body; native pixel padding, no enlargement",
+  "canonical": "docs/s01-reference/characters/",
+  "assets": [
+    {
+      "id": "lilia-0",
+      "file": "lilia-0.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        220,
+        52,
+        861,
+        1067
+      ],
+      "alignment": null,
+      "sha256": "701689950142133004085d8ea4e9a0c5730a6d2cc7fd9b64f21d139ed3b73e03"
+    },
+    {
+      "id": "lilia-1",
+      "file": "lilia-1.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        220,
+        52,
+        861,
+        1067
+      ],
+      "alignment": {
+        "matches": 85,
+        "inliers": 66,
+        "scale": 0.9995957513830055,
+        "transform": [
+          [
+            0.9995952402294773,
+            -0.0010108874956483286,
+            43.805818565747444
+          ],
+          [
+            0.0010108874956483286,
+            0.9995952402294773,
+            -0.411107366178497
+          ]
+        ]
+      },
+      "sha256": "088ae7377071e4697d069f0a416dd8fd6e44d674e7da8700cde215ac94f9bbcc"
+    },
+    {
+      "id": "lilia-2",
+      "file": "lilia-2.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        220,
+        52,
+        861,
+        1067
+      ],
+      "alignment": {
+        "matches": 110,
+        "inliers": 93,
+        "scale": 0.9991346415781451,
+        "transform": [
+          [
+            0.9991340561741584,
+            -0.001081570368581431,
+            0.4176714771041805
+          ],
+          [
+            0.001081570368581431,
+            0.9991340561741584,
+            -0.21723380518349167
+          ]
+        ]
+      },
+      "sha256": "7edcb574b09934594f41e1fd2d3b115b991de3ff85f88ecb6528838d81a5ad34"
+    },
+    {
+      "id": "lilia-3",
+      "file": "lilia-3.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        220,
+        52,
+        861,
+        1067
+      ],
+      "alignment": {
+        "matches": 74,
+        "inliers": 36,
+        "scale": 0.9927212711991134,
+        "transform": [
+          [
+            0.9927206942130385,
+            -0.0010703141437769302,
+            46.576050905204404
+          ],
+          [
+            0.0010703141437769302,
+            0.9927206942130385,
+            1.6073779101961234
+          ]
+        ]
+      },
+      "sha256": "fa68294e71dfc16b2218d556c26d437b01f55ff11c9b61f947a033a355b4b9c2"
+    },
+    {
+      "id": "lilia-4",
+      "file": "lilia-4.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        220,
+        52,
+        861,
+        1067
+      ],
+      "alignment": {
+        "matches": 109,
+        "inliers": 55,
+        "scale": 0.9973933083295271,
+        "transform": [
+          [
+            0.9973671023855728,
+            0.007230116148814893,
+            -0.23994277340147918
+          ],
+          [
+            -0.007230116148814893,
+            0.9973671023855728,
+            3.905674251190322
+          ]
+        ]
+      },
+      "sha256": "1dcfbde2e1ad59765ce34a5e9ded8080a9cdd635a66524096b72dc787f5c4979"
+    },
+    {
+      "id": "lilia-5",
+      "file": "lilia-5.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        220,
+        52,
+        861,
+        1067
+      ],
+      "alignment": {
+        "matches": 90,
+        "inliers": 34,
+        "scale": 0.9951560969110868,
+        "transform": [
+          [
+            0.9951214599216741,
+            0.008302844251477636,
+            32.559826230990545
+          ],
+          [
+            -0.008302844251477636,
+            0.9951214599216741,
+            4.003014043315612
+          ]
+        ]
+      },
+      "sha256": "6a89dd588d6734613addd6d7cd35ca38f8b6570aa88756381c0fc3d2f8d8e516"
+    },
+    {
+      "id": "fiona-0",
+      "file": "fiona-0.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        196,
+        65,
+        910,
+        1057
+      ],
+      "alignment": null,
+      "sha256": "74bf49c4516ca79f0a1c599b0d3013e316adbec30eb3180b02b9596f0ad7abdb"
+    },
+    {
+      "id": "fiona-1",
+      "file": "fiona-1.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        196,
+        65,
+        910,
+        1057
+      ],
+      "alignment": {
+        "matches": 251,
+        "inliers": 229,
+        "scale": 1.0000130943183967,
+        "transform": [
+          [
+            1.0000130749719216,
+            -0.0001967065237128365,
+            -0.0019081210187317157
+          ],
+          [
+            0.0001967065237128365,
+            1.0000130749719216,
+            -0.13305955409608802
+          ]
+        ]
+      },
+      "sha256": "4b0a186016f7077adbe08fdcd4dc80b8c4a8de1063fbde9f6e8acbefd8528421"
+    },
+    {
+      "id": "fiona-2",
+      "file": "fiona-2.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        196,
+        65,
+        910,
+        1057
+      ],
+      "alignment": {
+        "matches": 194,
+        "inliers": 169,
+        "scale": 0.998143620686233,
+        "transform": [
+          [
+            0.9981436039065801,
+            -0.00018302187489508738,
+            0.8698182021945939
+          ],
+          [
+            0.00018302187489508738,
+            0.9981436039065801,
+            0.431416810380413
+          ]
+        ]
+      },
+      "sha256": "d9f4a0248b5bc5ff0a16462a79ba5512bac19eb8fab9aadd158030a63becfad3"
+    },
+    {
+      "id": "fiona-3",
+      "file": "fiona-3.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        196,
+        65,
+        910,
+        1057
+      ],
+      "alignment": {
+        "matches": 175,
+        "inliers": 148,
+        "scale": 0.9994546980092702,
+        "transform": [
+          [
+            0.999454587088073,
+            -0.0004708730307029475,
+            0.3743465353440709
+          ],
+          [
+            0.0004708730307029475,
+            0.999454587088073,
+            0.09801325383958083
+          ]
+        ]
+      },
+      "sha256": "3b0db879d293cfc1af27966a34c8a65878958447046b9d416a0b0929f8d419b0"
+    },
+    {
+      "id": "fiona-4",
+      "file": "fiona-4.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        196,
+        65,
+        910,
+        1057
+      ],
+      "alignment": {
+        "matches": 171,
+        "inliers": 145,
+        "scale": 0.9999655487946219,
+        "transform": [
+          [
+            0.9999655009912553,
+            -0.00030919805481002653,
+            0.2863558656188965
+          ],
+          [
+            0.00030919805481002653,
+            0.9999655009912553,
+            -0.18397421633743655
+          ]
+        ]
+      },
+      "sha256": "4a4f23b33bddd2a4afbfd4ded6feed92c180a12d4b14473b5995192726c787eb"
+    },
+    {
+      "id": "fiona-5",
+      "file": "fiona-5.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        196,
+        65,
+        910,
+        1057
+      ],
+      "alignment": {
+        "matches": 180,
+        "inliers": 142,
+        "scale": 1.0000389685115612,
+        "transform": [
+          [
+            1.0000387274865052,
+            -0.0006943117732666162,
+            0.15036551022770822
+          ],
+          [
+            0.0006943117732666162,
+            1.0000387274865052,
+            -0.46970190066231887
+          ]
+        ]
+      },
+      "sha256": "5d49287434fcb8b3abc2ed3a75c1d0866b463884a8ad784ed067b927adf61286"
+    },
+    {
+      "id": "mina-0",
+      "file": "mina-0.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        225,
+        59,
+        894,
+        1077
+      ],
+      "alignment": null,
+      "sha256": "46e19a3662fbd0da2ffcf2017e2dc4a6dbc03727d2674b9ce2286e8cda28a85d"
+    },
+    {
+      "id": "mina-1",
+      "file": "mina-1.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        225,
+        59,
+        894,
+        1077
+      ],
+      "alignment": {
+        "matches": 287,
+        "inliers": 275,
+        "scale": 1.0000322524253582,
+        "transform": [
+          [
+            1.0000322454393922,
+            -0.00011820483420009421,
+            0.04720238717877172
+          ],
+          [
+            0.00011820483420009421,
+            1.0000322454393922,
+            -0.037296300102509866
+          ]
+        ]
+      },
+      "sha256": "f5e526ce291c636752372523a6b9db09f0b6c780388792aa18717cbe2d8e9272"
+    },
+    {
+      "id": "mina-2",
+      "file": "mina-2.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        225,
+        59,
+        894,
+        1077
+      ],
+      "alignment": {
+        "matches": 178,
+        "inliers": 108,
+        "scale": 0.9982283228793869,
+        "transform": [
+          [
+            0.9982279312930377,
+            0.0008841860753837387,
+            0.5136152672258885
+          ],
+          [
+            -0.0008841860753837387,
+            0.9982279312930377,
+            0.9966331884107176
+          ]
+        ]
+      },
+      "sha256": "257a80793ef580ee837d28aec6a24d5bbc509f5b74c2b13eac02f14c4089cf1d"
+    },
+    {
+      "id": "mina-3",
+      "file": "mina-3.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        225,
+        59,
+        894,
+        1077
+      ],
+      "alignment": {
+        "matches": 158,
+        "inliers": 92,
+        "scale": 1.000200420167989,
+        "transform": [
+          [
+            1.000200419760235,
+            -2.8559966863114147e-05,
+            -0.00890301801399856
+          ],
+          [
+            2.8559966863114147e-05,
+            1.000200419760235,
+            -0.04926973417417501
+          ]
+        ]
+      },
+      "sha256": "11a908358c3566c360e1fa1ad436703ebdf251ae0fa309449b6a244c9fec1c11"
+    },
+    {
+      "id": "mina-4",
+      "file": "mina-4.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        225,
+        59,
+        894,
+        1077
+      ],
+      "alignment": {
+        "matches": 199,
+        "inliers": 167,
+        "scale": 0.9998644670901319,
+        "transform": [
+          [
+            0.9998644606154248,
+            0.00011378778151204688,
+            -0.09280483950927942
+          ],
+          [
+            -0.00011378778151204688,
+            0.9998644606154248,
+            0.005018101895150173
+          ]
+        ]
+      },
+      "sha256": "82f47392e16aef971b192408d11f56e7a8c76d6c8830e735827250fc7e2140e8"
+    },
+    {
+      "id": "mina-5",
+      "file": "mina-5.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        225,
+        59,
+        894,
+        1077
+      ],
+      "alignment": {
+        "matches": 181,
+        "inliers": 148,
+        "scale": 1.0007793135622929,
+        "transform": [
+          [
+            1.0007792829919564,
+            -0.00024736272924701227,
+            -0.32106031831643755
+          ],
+          [
+            0.00024736272924701227,
+            1.0007792829919564,
+            -0.3912870891298219
+          ]
+        ]
+      },
+      "sha256": "d7ae87323de527d6bb71cad9d829ace4f24fff9baf6791c26739d5cf889150d3"
+    },
+    {
+      "id": "serena-0",
+      "file": "serena-0.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        148,
+        48,
+        871,
+        1041
+      ],
+      "alignment": null,
+      "sha256": "86082541aaf05526b3fd18e97f1fdc28cc6686af766bb91cc314a8588a8c4c44"
+    },
+    {
+      "id": "serena-1",
+      "file": "serena-1.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        148,
+        48,
+        871,
+        1041
+      ],
+      "alignment": {
+        "matches": 337,
+        "inliers": 292,
+        "scale": 1.0011452865044945,
+        "transform": [
+          [
+            1.0011452859391654,
+            -3.3644512758130035e-05,
+            -0.5055058107916742
+          ],
+          [
+            3.3644512758130035e-05,
+            1.0011452859391654,
+            -0.34484144033620057
+          ]
+        ]
+      },
+      "sha256": "669fc338297c6159e6971e49fa70da62b69ecb7190d4c8901e4236e9cfa82218"
+    },
+    {
+      "id": "serena-2",
+      "file": "serena-2.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        148,
+        48,
+        871,
+        1041
+      ],
+      "alignment": {
+        "matches": 231,
+        "inliers": 203,
+        "scale": 1.0002812212277112,
+        "transform": [
+          [
+            1.0002812141778934,
+            0.00011875858255076306,
+            -0.3600582808523281
+          ],
+          [
+            -0.00011875858255076306,
+            1.0002812141778934,
+            -0.16897322821864888
+          ]
+        ]
+      },
+      "sha256": "a61008c1a7840f47edca4c5f135559bf49b384b5cb8663da0a4325a9c389dbbc"
+    },
+    {
+      "id": "serena-3",
+      "file": "serena-3.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        148,
+        48,
+        871,
+        1041
+      ],
+      "alignment": {
+        "matches": 164,
+        "inliers": 129,
+        "scale": 1.00019075831351,
+        "transform": [
+          [
+            1.0001907330395496,
+            -0.00022485008805973265,
+            -0.39777005065468873
+          ],
+          [
+            0.00022485008805973265,
+            1.0001907330395496,
+            -0.3686764706227049
+          ]
+        ]
+      },
+      "sha256": "3841a82965d6e5aca296ae05fc17156edfed211598a8fa4687732be829261ec0"
+    },
+    {
+      "id": "serena-4",
+      "file": "serena-4.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        148,
+        48,
+        871,
+        1041
+      ],
+      "alignment": {
+        "matches": 191,
+        "inliers": 165,
+        "scale": 1.0001018288842183,
+        "transform": [
+          [
+            1.0001018220418683,
+            -0.00011698757766773947,
+            -0.20863376486626928
+          ],
+          [
+            0.00011698757766773947,
+            1.0001018220418683,
+            -0.16815689492924718
+          ]
+        ]
+      },
+      "sha256": "cc601667033307b3146051706ea70c871d2fdb7ff687e1fd4d55b34ca82e412a"
+    },
+    {
+      "id": "serena-5",
+      "file": "serena-5.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        148,
+        48,
+        871,
+        1041
+      ],
+      "alignment": {
+        "matches": 142,
+        "inliers": 118,
+        "scale": 1.000404574301671,
+        "transform": [
+          [
+            1.0004043729513394,
+            -0.0006347153257023753,
+            -0.18909778834579127
+          ],
+          [
+            0.0006347153257023753,
+            1.0004043729513394,
+            -0.4903944002748355
+          ]
+        ]
+      },
+      "sha256": "5616ac0da5130a16ee034baf11ee537924904dd3eb8df886d4dfc75e06bd689c"
+    },
+    {
+      "id": "elis-0",
+      "file": "elis-0.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        185,
+        57,
+        911,
+        1077
+      ],
+      "alignment": null,
+      "sha256": "b9d27f2f8bbb57d7e4e95a44c5519726e167074f27a550bc49a3828336875c75"
+    },
+    {
+      "id": "elis-1",
+      "file": "elis-1.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        185,
+        57,
+        911,
+        1077
+      ],
+      "alignment": {
+        "matches": 289,
+        "inliers": 272,
+        "scale": 0.9997522450658539,
+        "transform": [
+          [
+            0.9997522114089096,
+            -0.00025941705855034476,
+            0.18288135862063382
+          ],
+          [
+            0.00025941705855034476,
+            0.9997522114089096,
+            -0.05992294433629926
+          ]
+        ]
+      },
+      "sha256": "4834a4993c05b18e2aba434af85102689b9f585dae210b5555d311539574ae6e"
+    },
+    {
+      "id": "elis-2",
+      "file": "elis-2.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        185,
+        57,
+        911,
+        1077
+      ],
+      "alignment": {
+        "matches": 168,
+        "inliers": 138,
+        "scale": 1.0002330106397168,
+        "transform": [
+          [
+            1.0002325116600694,
+            -0.0009990953813204524,
+            0.0006778824210085244
+          ],
+          [
+            0.0009990953813204524,
+            1.0002325116600694,
+            -0.3596859445307127
+          ]
+        ]
+      },
+      "sha256": "637e4640279dd5a020f392c3876897fa11bb60a80b69a01cb80d863821ef4fe6"
+    },
+    {
+      "id": "elis-3",
+      "file": "elis-3.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 3,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        181,
+        53,
+        905,
+        1077
+      ],
+      "alignment": null,
+      "sha256": "3fcd30b5ab50c2338b24ca2722466b0acd4b7b90ce9232b03865585ffc0e9e90"
+    },
+    {
+      "id": "elis-4",
+      "file": "elis-4.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 3,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        181,
+        53,
+        905,
+        1077
+      ],
+      "alignment": {
+        "matches": 519,
+        "inliers": 490,
+        "scale": 0.9999617707293026,
+        "transform": [
+          [
+            0.99996151275709,
+            0.0007182789391972745,
+            -0.3765391710163492
+          ],
+          [
+            -0.0007182789391972745,
+            0.99996151275709,
+            0.23088053863330954
+          ]
+        ]
+      },
+      "sha256": "3a071707a5c423cc581457f011772aacb1a807aa96acca7edb7f82e74599fa37"
+    },
+    {
+      "id": "elis-5",
+      "file": "elis-5.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 3,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        181,
+        53,
+        905,
+        1077
+      ],
+      "alignment": {
+        "matches": 161,
+        "inliers": 138,
+        "scale": 0.9997399163581203,
+        "transform": [
+          [
+            0.9997395971464282,
+            0.0007989100317424982,
+            -0.08233474505485758
+          ],
+          [
+            -0.0007989100317424982,
+            0.9997395971464282,
+            0.2698809799714361
+          ]
+        ]
+      },
+      "sha256": "f06c4e01272e28d935d94fe278746a067109bcff92da92add5211dae975609ba"
+    },
+    {
+      "id": "celia-0",
+      "file": "celia-0.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        193,
+        63,
+        890,
+        1081
+      ],
+      "alignment": null,
+      "sha256": "c4dd0e3b25b52ea224a99c788fc2d2ca618a48e179d36a66e8e49c30f273450f"
+    },
+    {
+      "id": "celia-1",
+      "file": "celia-1.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        193,
+        63,
+        890,
+        1081
+      ],
+      "alignment": {
+        "matches": 180,
+        "inliers": 137,
+        "scale": 1.000865574520289,
+        "transform": [
+          [
+            1.000865327188101,
+            -0.0007036280863611439,
+            -0.2883554077573715
+          ],
+          [
+            0.0007036280863611439,
+            1.000865327188101,
+            -0.5459882881509757
+          ]
+        ]
+      },
+      "sha256": "fa20d484b0dc5a783ec293310585e52b899b9ec8b434c716bc4dfdb0acf6f689"
+    },
+    {
+      "id": "celia-2",
+      "file": "celia-2.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        193,
+        63,
+        890,
+        1081
+      ],
+      "alignment": {
+        "matches": 158,
+        "inliers": 102,
+        "scale": 1.0039764386988634,
+        "transform": [
+          [
+            1.0039763793155498,
+            -0.0003453098493365292,
+            -1.9679724088825867
+          ],
+          [
+            0.0003453098493365292,
+            1.0039763793155498,
+            -1.3531807480819777
+          ]
+        ]
+      },
+      "sha256": "8b829d47f688b72eeddca31767a011b332d339811b70d44c9460a4ff678a6adb"
+    },
+    {
+      "id": "celia-3",
+      "file": "celia-3.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        193,
+        63,
+        890,
+        1081
+      ],
+      "alignment": {
+        "matches": 147,
+        "inliers": 97,
+        "scale": 1.002765640114386,
+        "transform": [
+          [
+            1.0027645788230106,
+            -0.0014589214936791188,
+            -0.9891245679632813
+          ],
+          [
+            0.0014589214936791188,
+            1.0027645788230106,
+            -1.4513398221070994
+          ]
+        ]
+      },
+      "sha256": "6ce72bbe0c546772d6ff871a5ff4da08f669aa01ae09ec4d3012846f307f8282"
+    },
+    {
+      "id": "celia-4",
+      "file": "celia-4.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        193,
+        63,
+        890,
+        1081
+      ],
+      "alignment": {
+        "matches": 148,
+        "inliers": 92,
+        "scale": 1.0013043071994223,
+        "transform": [
+          [
+            1.0013038663168936,
+            -0.0009396355440004368,
+            -0.09498431036100699
+          ],
+          [
+            0.0009396355440004368,
+            1.0013038663168936,
+            -1.0151650878316774
+          ]
+        ]
+      },
+      "sha256": "31a2361f3065dc67256f71c7e70dba070e65498e8fd3d847c0f7fbb8add0bf15"
+    },
+    {
+      "id": "celia-5",
+      "file": "celia-5.png",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "outputCanvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false,
+      "baseSlot": 0,
+      "eyeAnchor": [
+        512,
+        228
+      ],
+      "opaqueBounds": [
+        193,
+        63,
+        890,
+        1081
+      ],
+      "alignment": {
+        "matches": 136,
+        "inliers": 86,
+        "scale": 1.0007917563956836,
+        "transform": [
+          [
+            1.0007874403063262,
+            -0.0029392166761040765,
+            0.8853815996918097
+          ],
+          [
+            0.0029392166761040765,
+            1.0007874403063262,
+            -2.01359745802844
+          ]
+        ]
+      },
+      "sha256": "92ff46875bc676181b8e3b71c80a2fedbe23b32602b76697d619473aae4792ce"
+    }
+  ]
+}

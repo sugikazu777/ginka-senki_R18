@@ -1,0 +1,721 @@
+fiona right processed
+[
+  {
+    "character": "fiona",
+    "direction": "right",
+    "jobId": "job_f9105c518cea4fef",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.875,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.001293179381127451,
+    "halfCycleMotionMSE": 0.013669358189558506,
+    "scale": 0.6228143213988343,
+    "rawPositionRange": [
+      354,
+      156,
+      522,
+      119
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "green chroma key and edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+mina up processed
+[
+  {
+    "character": "mina",
+    "direction": "up",
+    "jobId": "job_f8d271ee5abe479b",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 1.4166666666666667,
+    "loopDuration": 0.7083333333333334,
+    "frames": 17,
+    "seamMSE": 0.0005630659381808278,
+    "halfCycleMotionMSE": 0.017019629619617456,
+    "scale": 0.6127450980392157,
+    "rawPositionRange": [
+      502,
+      154,
+      454,
+      106
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "magenta chroma key and edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+mina down processed
+[
+  {
+    "character": "mina",
+    "direction": "down",
+    "jobId": "job_ec1e996d8e794679",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 4.041666666666667,
+    "loopDuration": 0.7916666666666666,
+    "frames": 19,
+    "seamMSE": 0.0007928428469018326,
+    "halfCycleMotionMSE": 0.11059469439838844,
+    "scale": 0.44945848375451264,
+    "rawPositionRange": [
+      532,
+      162,
+      378,
+      120
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "magenta chroma key and edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+mina up processed
+[
+  {
+    "character": "mina",
+    "direction": "up",
+    "jobId": "job_f8d271ee5abe479b",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 1.4166666666666667,
+    "loopDuration": 0.7083333333333334,
+    "frames": 17,
+    "seamMSE": 0.0006073441554930796,
+    "halfCycleMotionMSE": 0.01577178724328784,
+    "scale": 0.6127450980392157,
+    "rawPositionRange": [
+      502,
+      154,
+      454,
+      106
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+mina down processed
+mina left processed
+[
+  {
+    "character": "mina",
+    "direction": "down",
+    "jobId": "job_ec1e996d8e794679",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.8333333333333335,
+    "loopDuration": 0.8333333333333334,
+    "frames": 20,
+    "seamMSE": 0.0015572335960528,
+    "halfCycleMotionMSE": 0.014162994701557094,
+    "scale": 0.6272040302267002,
+    "rawPositionRange": [
+      532,
+      177,
+      438,
+      120
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  },
+  {
+    "character": "mina",
+    "direction": "left",
+    "jobId": "job_cd727bf6d56e4107",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.25,
+    "loopDuration": 0.8333333333333334,
+    "frames": 20,
+    "seamMSE": 0.0014281334853181468,
+    "halfCycleMotionMSE": 0.01257404253572344,
+    "scale": 0.6212624584717608,
+    "rawPositionRange": [
+      112,
+      50,
+      148,
+      58
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+mina right processed
+[
+  {
+    "character": "mina",
+    "direction": "right",
+    "jobId": "job_b88b9f98a3f44496",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.5416666666666665,
+    "loopDuration": 0.7083333333333334,
+    "frames": 17,
+    "seamMSE": 0.0016562402381295656,
+    "halfCycleMotionMSE": 0.011625303869505318,
+    "scale": 0.6117455138662317,
+    "rawPositionRange": [
+      388,
+      150,
+      532,
+      108
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+serena up processed
+[
+  {
+    "character": "serena",
+    "direction": "up",
+    "jobId": "job_ff79bf3adb3a47a0",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.375,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0019175529944412406,
+    "halfCycleMotionMSE": 0.01496923258682558,
+    "scale": 0.6340640809443507,
+    "rawPositionRange": [
+      46,
+      38,
+      26,
+      42
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+serena down processed
+[
+  {
+    "character": "serena",
+    "direction": "down",
+    "jobId": "job_fbfd4fac80754bc7",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.9583333333333335,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0016086561258490323,
+    "halfCycleMotionMSE": 0.0094935585421873,
+    "scale": 0.6156378600823045,
+    "rawPositionRange": [
+      120,
+      122,
+      118,
+      60
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+serena left processed
+[
+  {
+    "character": "serena",
+    "direction": "left",
+    "jobId": "job_b9cfb3eeee9a4fa3",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 1.0416666666666667,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0016648751131375754,
+    "halfCycleMotionMSE": 0.011732435391435985,
+    "scale": 0.628140703517588,
+    "rawPositionRange": [
+      62,
+      20,
+      46,
+      46
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+serena up processed
+serena down processed
+[
+  {
+    "character": "serena",
+    "direction": "up",
+    "jobId": "job_ff79bf3adb3a47a0",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.875,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.001338368706346918,
+    "halfCycleMotionMSE": 0.01567978974933519,
+    "scale": 0.6362098138747885,
+    "rawPositionRange": [
+      46,
+      40,
+      26,
+      42
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  },
+  {
+    "character": "serena",
+    "direction": "down",
+    "jobId": "job_fbfd4fac80754bc7",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.9583333333333335,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0017020421832948868,
+    "halfCycleMotionMSE": 0.00987036298639145,
+    "scale": 0.6171617161716172,
+    "rawPositionRange": [
+      122,
+      28,
+      118,
+      38
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+serena right processed
+[
+  {
+    "character": "serena",
+    "direction": "right",
+    "jobId": "job_4a7b22832ec0434e",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.875,
+    "loopDuration": 0.8333333333333334,
+    "frames": 20,
+    "seamMSE": 0.004125194361343394,
+    "halfCycleMotionMSE": 0.024506404162461554,
+    "scale": 0.5391304347826087,
+    "rawPositionRange": [
+      0,
+      30,
+      30,
+      38
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+elis up processed
+[
+  {
+    "character": "elis",
+    "direction": "up",
+    "jobId": "job_6eb24e148e66456d",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.7083333333333335,
+    "loopDuration": 0.875,
+    "frames": 21,
+    "seamMSE": 0.0013023499074875048,
+    "halfCycleMotionMSE": 0.019697258741629822,
+    "scale": 0.6231527093596059,
+    "rawPositionRange": [
+      110,
+      62,
+      99,
+      80
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+elis down processed
+[
+  {
+    "character": "elis",
+    "direction": "down",
+    "jobId": "job_a503de0f17c741bc",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.5,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0008976177531878764,
+    "halfCycleMotionMSE": 0.013625026156806677,
+    "scale": 0.6298157453936348,
+    "rawPositionRange": [
+      46,
+      24,
+      54,
+      30
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+elis left processed
+[
+  {
+    "character": "elis",
+    "direction": "left",
+    "jobId": "job_43d998351c9b4c62",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 1.5416666666666667,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0011645742472846982,
+    "halfCycleMotionMSE": 0.007611019374559463,
+    "scale": 0.6277310924369748,
+    "rawPositionRange": [
+      53,
+      26,
+      60,
+      57
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+serena right processed
+[
+  {
+    "character": "serena",
+    "direction": "right",
+    "jobId": "job_901be1edf1dd4269",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.4583333333333335,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0006923875682830321,
+    "halfCycleMotionMSE": 0.015557022964925352,
+    "scale": 0.6169154228855721,
+    "rawPositionRange": [
+      24,
+      18,
+      28,
+      34
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+elis right processed
+[
+  {
+    "character": "elis",
+    "direction": "right",
+    "jobId": "job_1e7b3e4434f644a5",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.4583333333333335,
+    "loopDuration": 1.0416666666666667,
+    "frames": 25,
+    "seamMSE": 0.002478096490332244,
+    "halfCycleMotionMSE": 0.021906428842472445,
+    "scale": 0.6174773289365211,
+    "rawPositionRange": [
+      370,
+      172,
+      508,
+      107
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+celia up processed
+[
+  {
+    "character": "celia",
+    "direction": "up",
+    "jobId": "job_0e9a0ee5509c4d99",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 1.5,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.002029327662437524,
+    "halfCycleMotionMSE": 0.025460936749086893,
+    "scale": 0.6239600665557404,
+    "rawPositionRange": [
+      54,
+      40,
+      114,
+      60
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+celia down processed
+[
+  {
+    "character": "celia",
+    "direction": "down",
+    "jobId": "job_f9c00f859c494787",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.125,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.002024773374423299,
+    "halfCycleMotionMSE": 0.03635524047241446,
+    "scale": 0.5539143279172821,
+    "rawPositionRange": [
+      0,
+      30,
+      0,
+      60
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+celia left processed
+[
+  {
+    "character": "celia",
+    "direction": "left",
+    "jobId": "job_467ff87b81544ebf",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.625,
+    "loopDuration": 1.0416666666666667,
+    "frames": 25,
+    "seamMSE": 0.005824379320253428,
+    "halfCycleMotionMSE": 0.044491993514113155,
+    "scale": 0.6192052980132451,
+    "rawPositionRange": [
+      48,
+      36,
+      8,
+      72
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+celia right processed
+[
+  {
+    "character": "celia",
+    "direction": "right",
+    "jobId": "job_e315d00c4e1c446c",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 1.2083333333333333,
+    "loopDuration": 1.3333333333333333,
+    "frames": 32,
+    "seamMSE": 0.0020545933855568373,
+    "halfCycleMotionMSE": 0.02836028297910259,
+    "scale": 0.6218905472636815,
+    "rawPositionRange": [
+      54,
+      26,
+      100,
+      42
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+celia down processed
+[
+  {
+    "character": "celia",
+    "direction": "down",
+    "jobId": "job_40d2beee65d641f2",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.125,
+    "loopDuration": 0.6666666666666666,
+    "frames": 16,
+    "seamMSE": 0.0017305668693130844,
+    "halfCycleMotionMSE": 0.012149814799796552,
+    "scale": 0.5334281650071123,
+    "rawPositionRange": [
+      192,
+      20,
+      234,
+      120
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+celia left processed
+[
+  {
+    "character": "celia",
+    "direction": "left",
+    "jobId": "job_f8e8accddea84543",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.125,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0007859075385668973,
+    "halfCycleMotionMSE": 0.024244559509363384,
+    "scale": 0.6254180602006689,
+    "rawPositionRange": [
+      76,
+      20,
+      34,
+      61
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]
+celia down processed
+[
+  {
+    "character": "celia",
+    "direction": "down",
+    "jobId": "job_40d2beee65d641f2",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.2083333333333335,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0024197561735069847,
+    "halfCycleMotionMSE": 0.01895293802263552,
+    "scale": 0.5555555555555556,
+    "rawPositionRange": [
+      146,
+      20,
+      48,
+      122
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]

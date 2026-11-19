@@ -1,0 +1,31 @@
+import {chromium} from '@playwright/test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const breakfast=process.argv.includes('--breakfast');
+const browser=await chromium.launch(),page=await browser.newPage(),errors=[];
+page.on('pageerror',e=>errors.push(e.message));
+try{
+ await page.goto('http://127.0.0.1:4192/chapter01.html');
+ await page.locator(breakfast?'#spatial-v4-begin':'#dinner-begin').click();
+ await page.waitForFunction(()=>document.querySelector('.spatial-bgm')?.currentTime>.2);
+ const bgm=page.locator('.spatial-bgm');
+ const duration=await bgm.evaluate(a=>a.duration);assert.ok(duration>90);
+ assert.equal(await bgm.evaluate(a=>a.loop),true);
+ await page.locator('[data-spatial=sound]').click();assert.equal(await bgm.evaluate(a=>a.muted),true);
+ await page.locator('[data-spatial=sound]').click();assert.equal(await bgm.evaluate(a=>a.muted),false);
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))});
+ assert.equal(await bgm.evaluate(a=>a.paused),true);
+ await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))});
+ await page.waitForFunction(()=>!document.querySelector('.spatial-bgm').paused);
+ await bgm.evaluate(a=>{a.currentTime=a.duration-.3;});
+ await page.waitForFunction(()=>document.querySelector('.spatial-bgm').currentTime<2,null,{timeout:8000});
+ await page.locator('[data-spatial=skip]').click();await page.locator('.spatial-end').waitFor({state:'visible'});
+ await bgm.evaluate(a=>a.currentTime=40);
+ await page.locator('[data-spatial=replay]').click();assert.ok(await bgm.evaluate(a=>a.currentTime<2));
+ await bgm.evaluate(a=>window.oldBgm=a);
+ await page.locator('[data-spatial=close]').click();
+ assert.ok(await page.evaluate(()=>oldBgm.paused&&!oldBgm.isConnected&&!oldBgm.getAttribute('src')));
+ assert.deepEqual(errors,[]);
+ fs.writeFileSync(`assets/adv-bgm/${breakfast?'breakfast':'dinner'}-yue2-full/browser-check.json`,JSON.stringify({duration,actualPlayback:true,mute:true,visibility:true,wholeTrackLoop:true,replay:true,closeStops:true,errors},null,2));
+ console.log('PASS '+(breakfast?'breakfast':'dinner')+' BGM playback, mute, visibility, full-track repeat, replay and cleanup');
+}finally{await browser.close()}

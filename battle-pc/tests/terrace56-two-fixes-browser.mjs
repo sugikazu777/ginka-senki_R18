@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from '@playwright/test';
+
+const here=path.dirname(fileURLToPath(import.meta.url));
+const evidence=path.resolve(here,'../evidence/terrace56-two-fixes-final2-20261020');
+fs.mkdirSync(evidence,{recursive:true});
+const browser=await chromium.launch({headless:true});
+const context=await browser.newContext({viewport:{width:1920,height:855},deviceScaleFactor:1,recordVideo:{dir:evidence,size:{width:1920,height:855}}});
+const page=await context.newPage(),video=page.video(),errors=[];
+page.on('pageerror',e=>errors.push(e.message));
+const base=process.env.BATTLE_URL||'http://127.0.0.1:4173/';
+const state=()=>page.evaluate(()=>window.battleDebug.snapshot());
+const unit=(s,id)=>{const u=s.units.find(v=>v.id===id);assert.ok(u,`unit ${id} is present`);return u};
+const tile=(s,x,y)=>{const t=s.tiles.find(v=>v.x===x&&v.y===y);assert.ok(t,`tile ${x},${y} is present`);return t};
+const click=async p=>page.mouse.click(p.x,p.y);
+const shot=name=>page.screenshot({path:path.join(evidence,name),animations:'disabled'});
+const waitLoaded=()=>page.waitForFunction(()=>typeof window.battleDebug==='object');
+const waitIdle=()=>page.waitForFunction(()=>!window.battleDebug.snapshot().busy);
+const intersects=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+function pointInPolygon(p,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j],cross=(p.x-a.x)*(b.y-a.y)-(p.y-a.y)*(b.x-a.x);if(Math.abs(cross)<1e-6&&p.x>=Math.min(a.x,b.x)-1e-6&&p.x<=Math.max(a.x,b.x)+1e-6&&p.y>=Math.min(a.y,b.y)-1e-6&&p.y<=Math.max(a.y,b.y)+1e-6)return true;if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside}return inside}
+function ellipseOverlapsPolygon(cx,cy,rx,ry,poly){const q=poly.map(p=>({x:(p.x-cx)/rx,y:(p.y-cy)/ry}));if(pointInPolygon({x:0,y:0},q)||q.some(p=>p.x*p.x+p.y*p.y<=1))return true;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,-(a.x*dx+a.y*dy)/(dx*dx+dy*dy||1))),x=a.x+t*dx,y=a.y+t*dy;if(x*x+y*y<=1)return true}return false}
+function checkLabels(s,label){
+  const labels=s.hpLabels;
+  for(let i=0;i<labels.length;i++){
+    const owner=unit(s,labels[i].id);
+    for(const person of s.units.filter(u=>u.hp>0&&u.id!==owner.id))assert.equal(intersects(labels[i].rect,person.bodyRect),false,`${label}: ${labels[i].name} HP avoids ${person.name}'s visible body`);
+    for(let j=i+1;j<labels.length;j++)assert.equal(intersects(labels[i].rect,labels[j].rect),false,`${label}: ${labels[i].name} HP avoids ${labels[j].name} HP`);
+    if(s.turnBadge){const b={left:s.turnBadge.x-s.turnBadge.width/2,right:s.turnBadge.x+s.turnBadge.width/2,top:s.turnBadge.y-s.turnBadge.height/2,bottom:s.turnBadge.y+s.turnBadge.height/2};assert.equal(intersects(labels[i].rect,b),false,`${label}: HP avoids active badge`)}
+  }
+}
+
+const directions=[
+  {side:'y',name:'south-to-north-up',from:[4,2],to:[4,1]},
+  {side:'x',name:'east-to-west-up',from:[6,1],to:[5,1]},
+  {side:'down-y',name:'north-to-south-down',from:[4,1],to:[4,2]},
+  {side:'down-x',name:'west-to-east-down',from:[5,1],to:[6,1]},
+];
+
+try{
+  const hpUrl=`${base}?terrace56=1&terrace56-side=x&debug=1`;
+  await page.goto(hpUrl);await waitLoaded();
+  let s=await state();assert.equal(s.terrace56,true);await page.locator('#wait').click();await page.waitForFunction(()=>window.battleDebug.snapshot().active===0);
+  s=await state();const destination=tile(s,5,1);await click(destination.screen);s=await state();assert.deepEqual([s.pending.x,s.pending.y],[5,1]);await click(destination.screen);await page.waitForFunction(()=>{const s=window.battleDebug.snapshot(),u=s.units.find(v=>v.id===0);return !s.busy&&u.x===5&&u.y===1});
+  s=await state();checkLabels(s,'reproduction: Lilia at (5,1)');const knightLabel=s.hpLabels.find(h=>h.id===6),lilia=unit(s,0);assert.equal(knightLabel.name,'敵騎士');assert.equal(intersects(knightLabel.rect,lilia.bodyRect),false,'HP26 no longer overlaps Lilia');await shot('01-hp26-cleared-from-lilia-1920x855.png');s=await state();const compareBefore={units:s.units.map(u=>[u.id,u.x,u.y,u.hp,u.exp,u.done,u.moved]),active:s.active,selected:s.selected};assert.equal(s.terrace56Style,'a');await shot('06-material-A-full-1920x855.png');await page.locator('[data-terrace56-style="b"]').click();s=await state();assert.equal(s.terrace56Style,'b');assert.deepEqual({units:s.units.map(u=>[u.id,u.x,u.y,u.hp,u.exp,u.done,u.moved]),active:s.active,selected:s.selected},compareBefore,'material toggle preserves the battle state');await shot('07-material-B-full-1920x855.png');await page.locator('#terrace56-guides').uncheck();await page.locator('#terrace56-tactics').uncheck();s=await state();assert.equal(s.terrace56GuidesVisible,false);assert.equal(s.terrace56TacticsVisible,false);await shot('08-material-B-no-guides-1920x855.png');await page.locator('[data-terrace56-style="a"]').click();await shot('09-material-A-no-guides-1920x855.png');s=await state();assert.deepEqual({units:s.units.map(u=>[u.id,u.x,u.y,u.hp,u.exp,u.done,u.moved]),active:s.active,selected:s.selected},compareBefore,'A/B and guide toggles preserve the same state');await page.locator('#terrace56-guides').check();await page.locator('#terrace56-tactics').check();
+  const offsetsBefore=Object.fromEntries(s.hpLabels.map(h=>[h.id,h.offset]));for(let i=0;i<4;i++)await page.waitForTimeout(120);s=await state();checkLabels(s,'stable settled layout');assert.deepEqual(Object.fromEntries(s.hpLabels.map(h=>[h.id,h.offset])),offsetsBefore,'label offsets remain steady after settling');
+  await page.locator('#zoom-in').click();await page.mouse.move(980,465);await page.mouse.down();await page.mouse.move(1012,487,{steps:6});await page.mouse.up();s=await state();checkLabels(s,'after zoom and pan');const offsetsAfterPan=Object.fromEntries(s.hpLabels.map(h=>[h.id,h.offset]));for(let i=0;i<4;i++)await page.waitForTimeout(120);s=await state();checkLabels(s,'stable after zoom and pan');assert.deepEqual(Object.fromEntries(s.hpLabels.map(h=>[h.id,h.offset])),offsetsAfterPan,'layout does not jitter after zoom and pan settle');const worldScale=Math.min(1920/1824,855/864)*s.zoom;for(const h of s.hpLabels){const owner=unit(s,h.id);assert.ok(Math.abs(h.screen.x-(h.foot.x+h.offset.x))<2,`${h.name} HP remains attached to its own unit horizontally`);assert.ok(Math.abs(h.screen.y-(h.foot.y+20*worldScale+h.offset.y))<2,`${owner.name} HP remains attached to its own unit vertically`)}await shot('02-hp26-after-zoom-pan-1920x855.png');
+
+  const summaries=[];
+  for(const d of directions){
+    await page.goto(`${base}?terrace56=1&terrace56-side=${d.side}&debug=1&terrace56-capture=1`);await waitLoaded();s=await state();assert.deepEqual([unit(s,0).x,unit(s,0).y],d.from,`${d.name} preset position`);const start=unit(s,0);await page.locator('#wait').click();await page.waitForFunction(()=>window.battleDebug.snapshot().active===0);s=await state();if(d.name==='south-to-north-up'){await page.locator('#zoom-in').click();await page.mouse.move(980,465);await page.mouse.down();await page.mouse.move(1012,487,{steps:6});await page.mouse.up();s=await state();await shot('10-zoom-pan-before-tile-selection-1920x855.png')}const target=tile(s,...d.to);await click(target.screen);s=await state();assert.deepEqual([s.pending.x,s.pending.y],d.to,`${d.name} first click selects expected destination`);await shot(`03-${d.name}-route-1920x855.png`);await click(target.screen);
+    await page.waitForTimeout(100);await page.waitForFunction(()=>{const m=window.battleDebug.snapshot().motion.find(v=>v.id===0);return m?.sample.phase==='takeoff'&&m.progress>.03},undefined,{timeout:5000});await shot(`04-${d.name}-takeoff-1920x855.png`);await page.waitForFunction(()=>{const m=window.battleDebug.snapshot().motion.find(v=>v.id===0);return m?.sample.phase==='crossing'},undefined,{timeout:10000});await shot(`05-${d.name}-shared-edge-1920x855.png`);await page.waitForFunction(()=>{const m=window.battleDebug.snapshot().motion.find(v=>v.id===0);return !m||m.sample.phase==='landing'},undefined,{timeout:10000});await shot(`06-${d.name}-landing-1920x855.png`);
+    await page.waitForFunction(()=>!window.battleDebug.snapshot().motion.some(m=>m.id===0),undefined,{timeout:20000});s=await state();const frames=s.terraceTrace.filter(f=>f.id===0);assert.ok(frames.length>=2,`${d.name} records rendered motion frames, got ${frames.length}`);assert.ok(frames[0].progress<.2&&frames.at(-1).progress>.2,`${d.name} trace includes the movement start and intermediate motion`);const dense=await page.evaluate(path=>{const marks=new Set(Array.from({length:241},(_,i)=>i/240));for(const b of [.08,.12,.16,.28,.5,.54,.76,.8,.82,.84,1])for(const d of [-.0005,0,.0005])marks.add(Math.max(0,Math.min(1,b+d)));return[...marks].sort((a,b)=>a-b).map(progress=>({progress,...window.battleDebug.sampleTerrainMotion(path,progress)}))},frames[0].path);const deltas=dense.slice(1).map((v,i)=>Math.hypot(v.foot.x-dense[i].foot.x,v.foot.y-dense[i].foot.y)),maxStep=Math.max(...deltas);assert.ok(maxStep<6,`${d.name} has no jump-like coordinate discontinuity; max adjacent fine-sample delta ${maxStep}`);const crossing=dense.reduce((best,v)=>Math.abs(v.travel-.5)<Math.abs(best.travel-.5)?v:best,dense[0]);assert.ok(Math.abs(crossing.travel-.5)<.01,`${d.name} includes the shared-edge crossing`);const high=Math.max(tile(s,...d.from).h,tile(s,...d.to).h),baseHigh=high*14+(high===2?42:0);assert.ok(crossing.lift>=baseHigh,`${d.name} clears the upper walk surface at the shared edge`);assert.equal(crossing.phase,'crossing');assert.equal(crossing.shadow.alpha,0,`${d.name} contact shadow is absent over the edge`);const overlapCounts={east:0,south:0},visibleShadowHits=[];for(const frame of [...frames,...dense])for(const[name,poly]of Object.entries(s.wallPolygons)){if(pointInPolygon(frame.foot,poly))overlapCounts[name]++;if(frame.shadow.alpha>0&&ellipseOverlapsPolygon(frame.shadow.x,frame.shadow.y,26,8,poly))visibleShadowHits.push({progress:frame.progress,wall:name})}assert.equal(visibleShadowHits.length,0,`${d.name} contact shadow never paints on a sidewall`);assert.deepEqual([unit(s,0).x,unit(s,0).y],d.to,`${d.name} lands on the selected tile`);assert.equal(unit(s,0).moved,true);const landedTile=tile(s,...d.to),shadow=s.shadows.find(v=>v.id===0);assert.ok(Math.hypot(shadow.screen.x-landedTile.screen.x,shadow.screen.y-(landedTile.screen.y+2))<1,`landing restores shadow to the destination walk surface: ${JSON.stringify({shadow,landedTile})}`);await shot(`07-${d.name}-landed-1920x855.png`);
+    summaries.push({name:d.name,from:d.from,to:d.to,renderedFrames:frames.length,interpolatedFrames:dense.length,maximumAdjacentFineSampleDeltaPx:maxStep,sharedEdgeProgress:crossing.progress,sharedEdgeLift:crossing.lift,upperSurfaceLift:baseHigh,footScreenOverlapsAllowedAsDepthCases:overlapCounts,visibleShadowWallIntersections:visibleShadowHits.length,landingShadowErrorPx:Math.hypot(shadow.screen.x-landedTile.screen.x,shadow.screen.y-(landedTile.screen.y+2))});
+  }
+  await page.goto(`${base}?debug=1`);await waitLoaded();s=await state();assert.equal(s.terrace56,false);assert.deepEqual([unit(s,0).x,unit(s,0).y],[3,6]);assert.deepEqual(errors,[]);
+  const result={source:'automated Playwright UI operations, not external Chrome',viewport:'1920x855',experimentOnly:true,materialComparison:{styles:['a','b'],battleStatePreserved:true,guidesAndTacticsHiddenForCleanView:true},hpCase:{liliaAt:[5,1],enemyKnightHp:26,labelRect:knightLabel.rect,liliaBodyRect:lilia.bodyRect,labelsClear:true,stableOffsets:true,zoomPanOffsetsPreserved:true},movement:summaries,zoomPanHitTest:true,normalModeRestored:true,pageErrors:errors,evidence};fs.writeFileSync(path.join(evidence,'terrace56-two-fixes-results.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
+}finally{await context.close();if(video)await video.saveAs(path.join(evidence,'four-direction-movement-1920x855.webm'));await browser.close()}

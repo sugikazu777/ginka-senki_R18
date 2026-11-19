@@ -1,0 +1,1505 @@
+{
+  "version": 2,
+  "cellSize": [
+    384,
+    256
+  ],
+  "anchor": [
+    0.5,
+    0.8984375
+  ],
+  "mirrored": false,
+  "assets": [
+    {
+      "id": "lilia-left",
+      "sourceSha256": "244752c000a2b6156113d051e7f518bf74c7112194645e8d928a6685e71fc43c",
+      "referenceSha256": "3a4a55d80e7106b013354faef284445fa760b2f2de2751541195a3db501b45f9",
+      "scale": 0.5529411764705883,
+      "alphaCutoff": 180,
+      "frames": [
+        {
+          "frame": 0,
+          "sourceRectXYXY": [
+            -48,
+            -30,
+            410,
+            392
+          ],
+          "foot": [
+            185.0,
+            382
+          ],
+          "offset": [
+            90,
+            19
+          ]
+        },
+        {
+          "frame": 1,
+          "sourceRectXYXY": [
+            314,
+            -30,
+            772,
+            392
+          ],
+          "foot": [
+            237.0,
+            372
+          ],
+          "offset": [
+            61,
+            24
+          ]
+        },
+        {
+          "frame": 2,
+          "sourceRectXYXY": [
+            676,
+            -30,
+            1134,
+            392
+          ],
+          "foot": [
+            209.0,
+            383
+          ],
+          "offset": [
+            76,
+            18
+          ]
+        },
+        {
+          "frame": 3,
+          "sourceRectXYXY": [
+            1038,
+            -30,
+            1496,
+            392
+          ],
+          "foot": [
+            215.0,
+            387
+          ],
+          "offset": [
+            73,
+            16
+          ]
+        },
+        {
+          "frame": 4,
+          "sourceRectXYXY": [
+            -48,
+            332,
+            410,
+            754
+          ],
+          "foot": [
+            285.0,
+            381
+          ],
+          "offset": [
+            34,
+            19
+          ]
+        },
+        {
+          "frame": 5,
+          "sourceRectXYXY": [
+            314,
+            332,
+            772,
+            754
+          ],
+          "foot": [
+            244.0,
+            380
+          ],
+          "offset": [
+            57,
+            20
+          ]
+        },
+        {
+          "frame": 6,
+          "sourceRectXYXY": [
+            676,
+            332,
+            1134,
+            754
+          ],
+          "foot": [
+            266.0,
+            385
+          ],
+          "offset": [
+            45,
+            17
+          ]
+        },
+        {
+          "frame": 7,
+          "sourceRectXYXY": [
+            1038,
+            332,
+            1496,
+            754
+          ],
+          "foot": [
+            239.0,
+            379
+          ],
+          "offset": [
+            60,
+            20
+          ]
+        },
+        {
+          "frame": 8,
+          "sourceRectXYXY": [
+            -48,
+            694,
+            410,
+            1116
+          ],
+          "foot": [
+            186.0,
+            379
+          ],
+          "offset": [
+            89,
+            20
+          ]
+        },
+        {
+          "frame": 9,
+          "sourceRectXYXY": [
+            314,
+            694,
+            772,
+            1116
+          ],
+          "foot": [
+            155.0,
+            374
+          ],
+          "offset": [
+            106,
+            23
+          ]
+        },
+        {
+          "frame": 10,
+          "sourceRectXYXY": [
+            676,
+            694,
+            1134,
+            1116
+          ],
+          "foot": [
+            145.0,
+            375
+          ],
+          "offset": [
+            112,
+            23
+          ]
+        },
+        {
+          "frame": 11,
+          "sourceRectXYXY": [
+            1038,
+            694,
+            1496,
+            1116
+          ],
+          "foot": [
+            170.0,
+            376
+          ],
+          "offset": [
+            98,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fiona-left",
+      "sourceSha256": "fbb8fb6e0b239062244df519972a9107aa061a236571da5ba37d3a1ad8731c2b",
+      "referenceSha256": "55e8356a0321ba1706971ef7482aacbbfd8c338b1e12f3e5dfae0a438b22207d",
+      "scale": 0.6163934426229508,
+      "alphaCutoff": 180,
+      "frames": [
+        {
+          "frame": 0,
+          "sourceRectXYXY": [
+            -48,
+            -30,
+            410,
+            392
+          ],
+          "foot": [
+            202.0,
+            369
+          ],
+          "offset": [
+            67,
+            3
+          ]
+        },
+        {
+          "frame": 1,
+          "sourceRectXYXY": [
+            314,
+            -30,
+            772,
+            392
+          ],
+          "foot": [
+            226.0,
+            357
+          ],
+          "offset": [
+            53,
+            10
+          ]
+        },
+        {
+          "frame": 2,
+          "sourceRectXYXY": [
+            676,
+            -30,
+            1134,
+            392
+          ],
+          "foot": [
+            203.0,
+            368
+          ],
+          "offset": [
+            67,
+            3
+          ]
+        },
+        {
+          "frame": 3,
+          "sourceRectXYXY": [
+            1038,
+            -30,
+            1496,
+            392
+          ],
+          "foot": [
+            251.0,
+            354
+          ],
+          "offset": [
+            37,
+            12
+          ]
+        },
+        {
+          "frame": 4,
+          "sourceRectXYXY": [
+            -48,
+            332,
+            410,
+            754
+          ],
+          "foot": [
+            279.0,
+            367
+          ],
+          "offset": [
+            20,
+            4
+          ]
+        },
+        {
+          "frame": 5,
+          "sourceRectXYXY": [
+            314,
+            332,
+            772,
+            754
+          ],
+          "foot": [
+            229.0,
+            342
+          ],
+          "offset": [
+            51,
+            19
+          ]
+        },
+        {
+          "frame": 6,
+          "sourceRectXYXY": [
+            676,
+            332,
+            1134,
+            754
+          ],
+          "foot": [
+            241.0,
+            368
+          ],
+          "offset": [
+            43,
+            3
+          ]
+        },
+        {
+          "frame": 7,
+          "sourceRectXYXY": [
+            1038,
+            332,
+            1496,
+            754
+          ],
+          "foot": [
+            233.0,
+            353
+          ],
+          "offset": [
+            48,
+            12
+          ]
+        },
+        {
+          "frame": 8,
+          "sourceRectXYXY": [
+            -48,
+            694,
+            410,
+            1116
+          ],
+          "foot": [
+            170.0,
+            367
+          ],
+          "offset": [
+            87,
+            4
+          ]
+        },
+        {
+          "frame": 9,
+          "sourceRectXYXY": [
+            314,
+            694,
+            772,
+            1116
+          ],
+          "foot": [
+            164.0,
+            366
+          ],
+          "offset": [
+            91,
+            4
+          ]
+        },
+        {
+          "frame": 10,
+          "sourceRectXYXY": [
+            676,
+            694,
+            1134,
+            1116
+          ],
+          "foot": [
+            162.0,
+            367
+          ],
+          "offset": [
+            92,
+            4
+          ]
+        },
+        {
+          "frame": 11,
+          "sourceRectXYXY": [
+            1038,
+            694,
+            1496,
+            1116
+          ],
+          "foot": [
+            168.0,
+            367
+          ],
+          "offset": [
+            88,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mina-left",
+      "sourceSha256": "4080c730f70f162340602b0afbae2a4d52c78846a4d3a6e4c2286aa799a22ef5",
+      "referenceSha256": "0550f9b36b63ee34d01ed51b2ac0354b6efe3fa29bb9398bfe5433bb51b1ebc0",
+      "scale": 0.5465116279069767,
+      "alphaCutoff": 180,
+      "frames": [
+        {
+          "frame": 0,
+          "sourceRectXYXY": [
+            -48,
+            -30,
+            410,
+            392
+          ],
+          "foot": [
+            214.0,
+            385
+          ],
+          "offset": [
+            75,
+            20
+          ]
+        },
+        {
+          "frame": 1,
+          "sourceRectXYXY": [
+            314,
+            -30,
+            772,
+            392
+          ],
+          "foot": [
+            224.0,
+            386
+          ],
+          "offset": [
+            70,
+            19
+          ]
+        },
+        {
+          "frame": 2,
+          "sourceRectXYXY": [
+            676,
+            -30,
+            1134,
+            392
+          ],
+          "foot": [
+            200.0,
+            385
+          ],
+          "offset": [
+            83,
+            20
+          ]
+        },
+        {
+          "frame": 3,
+          "sourceRectXYXY": [
+            1038,
+            -30,
+            1496,
+            392
+          ],
+          "foot": [
+            223.0,
+            387
+          ],
+          "offset": [
+            70,
+            18
+          ]
+        },
+        {
+          "frame": 4,
+          "sourceRectXYXY": [
+            -48,
+            332,
+            410,
+            754
+          ],
+          "foot": [
+            260.0,
+            380
+          ],
+          "offset": [
+            50,
+            22
+          ]
+        },
+        {
+          "frame": 5,
+          "sourceRectXYXY": [
+            314,
+            332,
+            772,
+            754
+          ],
+          "foot": [
+            227.0,
+            382
+          ],
+          "offset": [
+            68,
+            21
+          ]
+        },
+        {
+          "frame": 6,
+          "sourceRectXYXY": [
+            676,
+            332,
+            1134,
+            754
+          ],
+          "foot": [
+            271.0,
+            381
+          ],
+          "offset": [
+            44,
+            22
+          ]
+        },
+        {
+          "frame": 7,
+          "sourceRectXYXY": [
+            1038,
+            332,
+            1496,
+            754
+          ],
+          "foot": [
+            233.0,
+            376
+          ],
+          "offset": [
+            65,
+            25
+          ]
+        },
+        {
+          "frame": 8,
+          "sourceRectXYXY": [
+            -48,
+            694,
+            410,
+            1116
+          ],
+          "foot": [
+            188.0,
+            386
+          ],
+          "offset": [
+            89,
+            19
+          ]
+        },
+        {
+          "frame": 9,
+          "sourceRectXYXY": [
+            314,
+            694,
+            772,
+            1116
+          ],
+          "foot": [
+            183.0,
+            385
+          ],
+          "offset": [
+            92,
+            20
+          ]
+        },
+        {
+          "frame": 10,
+          "sourceRectXYXY": [
+            676,
+            694,
+            1134,
+            1116
+          ],
+          "foot": [
+            176.0,
+            386
+          ],
+          "offset": [
+            96,
+            19
+          ]
+        },
+        {
+          "frame": 11,
+          "sourceRectXYXY": [
+            1038,
+            694,
+            1496,
+            1116
+          ],
+          "foot": [
+            171.5,
+            386
+          ],
+          "offset": [
+            98,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "id": "serena-left",
+      "sourceSha256": "5be460c5716b65b04a66f02f623a9085a6b1069351148e7fec33cebd05b119cc",
+      "referenceSha256": "7ac53edca787439800f5648069f24ac74f4f958609a962bbaee79ea923a0dc6b",
+      "scale": 0.5784615384615385,
+      "alphaCutoff": 180,
+      "frames": [
+        {
+          "frame": 0,
+          "sourceRectXYXY": [
+            -48,
+            -30,
+            410,
+            392
+          ],
+          "foot": [
+            191.0,
+            376
+          ],
+          "offset": [
+            82,
+            12
+          ]
+        },
+        {
+          "frame": 1,
+          "sourceRectXYXY": [
+            314,
+            -30,
+            772,
+            392
+          ],
+          "foot": [
+            202.0,
+            373
+          ],
+          "offset": [
+            75,
+            14
+          ]
+        },
+        {
+          "frame": 2,
+          "sourceRectXYXY": [
+            676,
+            -30,
+            1134,
+            392
+          ],
+          "foot": [
+            177.0,
+            377
+          ],
+          "offset": [
+            90,
+            12
+          ]
+        },
+        {
+          "frame": 3,
+          "sourceRectXYXY": [
+            1038,
+            -30,
+            1496,
+            392
+          ],
+          "foot": [
+            174.0,
+            381
+          ],
+          "offset": [
+            91,
+            10
+          ]
+        },
+        {
+          "frame": 4,
+          "sourceRectXYXY": [
+            -48,
+            332,
+            410,
+            754
+          ],
+          "foot": [
+            240.0,
+            375
+          ],
+          "offset": [
+            53,
+            13
+          ]
+        },
+        {
+          "frame": 5,
+          "sourceRectXYXY": [
+            314,
+            332,
+            772,
+            754
+          ],
+          "foot": [
+            240.0,
+            373
+          ],
+          "offset": [
+            53,
+            14
+          ]
+        },
+        {
+          "frame": 6,
+          "sourceRectXYXY": [
+            676,
+            332,
+            1134,
+            754
+          ],
+          "foot": [
+            234.0,
+            374
+          ],
+          "offset": [
+            57,
+            14
+          ]
+        },
+        {
+          "frame": 7,
+          "sourceRectXYXY": [
+            1038,
+            332,
+            1496,
+            754
+          ],
+          "foot": [
+            230.0,
+            373
+          ],
+          "offset": [
+            59,
+            14
+          ]
+        },
+        {
+          "frame": 8,
+          "sourceRectXYXY": [
+            -48,
+            694,
+            410,
+            1116
+          ],
+          "foot": [
+            194.0,
+            380
+          ],
+          "offset": [
+            80,
+            10
+          ]
+        },
+        {
+          "frame": 9,
+          "sourceRectXYXY": [
+            314,
+            694,
+            772,
+            1116
+          ],
+          "foot": [
+            169.0,
+            378
+          ],
+          "offset": [
+            94,
+            11
+          ]
+        },
+        {
+          "frame": 10,
+          "sourceRectXYXY": [
+            676,
+            694,
+            1134,
+            1116
+          ],
+          "foot": [
+            134.0,
+            374
+          ],
+          "offset": [
+            114,
+            14
+          ]
+        },
+        {
+          "frame": 11,
+          "sourceRectXYXY": [
+            1038,
+            694,
+            1496,
+            1116
+          ],
+          "foot": [
+            193.0,
+            378
+          ],
+          "offset": [
+            80,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elis-left",
+      "sourceSha256": "428dee360d06e5b1235fb5f737937c39c8cf8baeed53ee7febd6fcab959902e1",
+      "referenceSha256": "e6452faac9b297331052ee517a019df196de64e30024da171e55739a70736077",
+      "scale": 0.5654135338345865,
+      "alphaCutoff": 180,
+      "frames": [
+        {
+          "frame": 0,
+          "sourceRectXYXY": [
+            -48,
+            -30,
+            410,
+            392
+          ],
+          "foot": [
+            207.0,
+            380
+          ],
+          "offset": [
+            75,
+            15
+          ]
+        },
+        {
+          "frame": 1,
+          "sourceRectXYXY": [
+            314,
+            -30,
+            772,
+            392
+          ],
+          "foot": [
+            203.0,
+            381
+          ],
+          "offset": [
+            77,
+            15
+          ]
+        },
+        {
+          "frame": 2,
+          "sourceRectXYXY": [
+            676,
+            -30,
+            1134,
+            392
+          ],
+          "foot": [
+            207.0,
+            379
+          ],
+          "offset": [
+            75,
+            16
+          ]
+        },
+        {
+          "frame": 3,
+          "sourceRectXYXY": [
+            1038,
+            -30,
+            1496,
+            392
+          ],
+          "foot": [
+            182.0,
+            379
+          ],
+          "offset": [
+            89,
+            16
+          ]
+        },
+        {
+          "frame": 4,
+          "sourceRectXYXY": [
+            -48,
+            332,
+            410,
+            754
+          ],
+          "foot": [
+            244.0,
+            376
+          ],
+          "offset": [
+            54,
+            17
+          ]
+        },
+        {
+          "frame": 5,
+          "sourceRectXYXY": [
+            314,
+            332,
+            772,
+            754
+          ],
+          "foot": [
+            226.0,
+            363
+          ],
+          "offset": [
+            64,
+            25
+          ]
+        },
+        {
+          "frame": 6,
+          "sourceRectXYXY": [
+            676,
+            332,
+            1134,
+            754
+          ],
+          "foot": [
+            221.0,
+            378
+          ],
+          "offset": [
+            67,
+            16
+          ]
+        },
+        {
+          "frame": 7,
+          "sourceRectXYXY": [
+            1038,
+            332,
+            1496,
+            754
+          ],
+          "foot": [
+            217.0,
+            360
+          ],
+          "offset": [
+            69,
+            26
+          ]
+        },
+        {
+          "frame": 8,
+          "sourceRectXYXY": [
+            -48,
+            694,
+            410,
+            1116
+          ],
+          "foot": [
+            256.0,
+            372
+          ],
+          "offset": [
+            47,
+            20
+          ]
+        },
+        {
+          "frame": 9,
+          "sourceRectXYXY": [
+            314,
+            694,
+            772,
+            1116
+          ],
+          "foot": [
+            232.0,
+            365
+          ],
+          "offset": [
+            61,
+            24
+          ]
+        },
+        {
+          "frame": 10,
+          "sourceRectXYXY": [
+            676,
+            694,
+            1134,
+            1116
+          ],
+          "foot": [
+            161.0,
+            375
+          ],
+          "offset": [
+            101,
+            18
+          ]
+        },
+        {
+          "frame": 11,
+          "sourceRectXYXY": [
+            1038,
+            694,
+            1496,
+            1116
+          ],
+          "foot": [
+            243.0,
+            374
+          ],
+          "offset": [
+            55,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "id": "celia-left",
+      "sourceSha256": "d37a20b559898b133cc94de53b85f284fe8e22b6d7cb9df3e87f89ff5c84cb32",
+      "referenceSha256": "2353c2063ac7ed26417ca406060e801d4e82759475411846c8bc696e36532f1f",
+      "scale": 0.5820433436532507,
+      "alphaCutoff": 180,
+      "frames": [
+        {
+          "frame": 0,
+          "sourceRectXYXY": [
+            -48,
+            -30,
+            410,
+            392
+          ],
+          "foot": [
+            208.0,
+            372
+          ],
+          "offset": [
+            71,
+            13
+          ]
+        },
+        {
+          "frame": 1,
+          "sourceRectXYXY": [
+            314,
+            -30,
+            772,
+            392
+          ],
+          "foot": [
+            207.0,
+            365
+          ],
+          "offset": [
+            72,
+            18
+          ]
+        },
+        {
+          "frame": 2,
+          "sourceRectXYXY": [
+            676,
+            -30,
+            1134,
+            392
+          ],
+          "foot": [
+            191.0,
+            371
+          ],
+          "offset": [
+            81,
+            14
+          ]
+        },
+        {
+          "frame": 3,
+          "sourceRectXYXY": [
+            1038,
+            -30,
+            1496,
+            392
+          ],
+          "foot": [
+            196.0,
+            370
+          ],
+          "offset": [
+            78,
+            15
+          ]
+        },
+        {
+          "frame": 4,
+          "sourceRectXYXY": [
+            -48,
+            332,
+            410,
+            754
+          ],
+          "foot": [
+            265.0,
+            369
+          ],
+          "offset": [
+            38,
+            15
+          ]
+        },
+        {
+          "frame": 5,
+          "sourceRectXYXY": [
+            314,
+            332,
+            772,
+            754
+          ],
+          "foot": [
+            212.0,
+            340
+          ],
+          "offset": [
+            69,
+            32
+          ]
+        },
+        {
+          "frame": 6,
+          "sourceRectXYXY": [
+            676,
+            332,
+            1134,
+            754
+          ],
+          "foot": [
+            233.0,
+            366
+          ],
+          "offset": [
+            56,
+            17
+          ]
+        },
+        {
+          "frame": 7,
+          "sourceRectXYXY": [
+            1038,
+            332,
+            1496,
+            754
+          ],
+          "foot": [
+            205.0,
+            355
+          ],
+          "offset": [
+            73,
+            23
+          ]
+        },
+        {
+          "frame": 8,
+          "sourceRectXYXY": [
+            -48,
+            694,
+            410,
+            1116
+          ],
+          "foot": [
+            150.0,
+            365
+          ],
+          "offset": [
+            105,
+            18
+          ]
+        },
+        {
+          "frame": 9,
+          "sourceRectXYXY": [
+            314,
+            694,
+            772,
+            1116
+          ],
+          "foot": [
+            126.0,
+            366
+          ],
+          "offset": [
+            119,
+            17
+          ]
+        },
+        {
+          "frame": 10,
+          "sourceRectXYXY": [
+            676,
+            694,
+            1134,
+            1116
+          ],
+          "foot": [
+            128.0,
+            365
+          ],
+          "offset": [
+            117,
+            18
+          ]
+        },
+        {
+          "frame": 11,
+          "sourceRectXYXY": [
+            1038,
+            694,
+            1496,
+            1116
+          ],
+          "foot": [
+            149.0,
+            366
+          ],
+          "offset": [
+            105,
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "serena-right",
+      "sourceSha256": "ebb88f941803f8b9c99e70233621317fa7b4ae282a98634235916575e11818d4",
+      "referenceSha256": "7ac53edca787439800f5648069f24ac74f4f958609a962bbaee79ea923a0dc6b",
+      "scale": 0.5586924219910847,
+      "alphaCutoff": 180,
+      "frames": [
+        {
+          "frame": 0,
+          "sourceRectXYXY": [
+            -48,
+            -30,
+            410,
+            392
+          ],
+          "foot": [
+            272.0,
+            375
+          ],
+          "offset": [
+            40,
+            20
+          ]
+        },
+        {
+          "frame": 1,
+          "sourceRectXYXY": [
+            314,
+            -30,
+            772,
+            392
+          ],
+          "foot": [
+            241.0,
+            375
+          ],
+          "offset": [
+            57,
+            20
+          ]
+        },
+        {
+          "frame": 2,
+          "sourceRectXYXY": [
+            676,
+            -30,
+            1134,
+            392
+          ],
+          "foot": [
+            244.0,
+            375
+          ],
+          "offset": [
+            56,
+            20
+          ]
+        },
+        {
+          "frame": 3,
+          "sourceRectXYXY": [
+            1038,
+            -30,
+            1496,
+            392
+          ],
+          "foot": [
+            244.0,
+            375
+          ],
+          "offset": [
+            56,
+            20
+          ]
+        },
+        {
+          "frame": 4,
+          "sourceRectXYXY": [
+            -48,
+            332,
+            410,
+            754
+          ],
+          "foot": [
+            209.0,
+            372
+          ],
+          "offset": [
+            75,
+            22
+          ]
+        },
+        {
+          "frame": 5,
+          "sourceRectXYXY": [
+            314,
+            332,
+            772,
+            754
+          ],
+          "foot": [
+            210.0,
+            349
+          ],
+          "offset": [
+            75,
+            35
+          ]
+        },
+        {
+          "frame": 6,
+          "sourceRectXYXY": [
+            676,
+            332,
+            1134,
+            754
+          ],
+          "foot": [
+            195.0,
+            372
+          ],
+          "offset": [
+            83,
+            22
+          ]
+        },
+        {
+          "frame": 7,
+          "sourceRectXYXY": [
+            1038,
+            332,
+            1496,
+            754
+          ],
+          "foot": [
+            200.0,
+            372
+          ],
+          "offset": [
+            80,
+            22
+          ]
+        },
+        {
+          "frame": 8,
+          "sourceRectXYXY": [
+            -48,
+            694,
+            410,
+            1116
+          ],
+          "foot": [
+            255.0,
+            376
+          ],
+          "offset": [
+            50,
+            20
+          ]
+        },
+        {
+          "frame": 9,
+          "sourceRectXYXY": [
+            314,
+            694,
+            772,
+            1116
+          ],
+          "foot": [
+            172.0,
+            375
+          ],
+          "offset": [
+            96,
+            20
+          ]
+        },
+        {
+          "frame": 10,
+          "sourceRectXYXY": [
+            676,
+            694,
+            1134,
+            1116
+          ],
+          "foot": [
+            113.0,
+            376
+          ],
+          "offset": [
+            129,
+            20
+          ]
+        },
+        {
+          "frame": 11,
+          "sourceRectXYXY": [
+            1038,
+            694,
+            1496,
+            1116
+          ],
+          "foot": [
+            217.0,
+            374
+          ],
+          "offset": [
+            71,
+            21
+          ]
+        }
+      ]
+    }
+  ]
+}

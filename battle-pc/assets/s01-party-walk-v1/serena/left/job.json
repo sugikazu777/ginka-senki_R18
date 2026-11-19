@@ -1,0 +1,30 @@
+{
+  "job_id": "job_b9cfb3eeee9a4fa3",
+  "template": "h3_r2v",
+  "status": "succeeded",
+  "params": {
+    "images": [
+      "up_40b26365c6eb45e4",
+      "up_75206cce9ec44fda",
+      "up_15e0aca3ef4d4a29",
+      "up_d0f0058d03f049f9"
+    ],
+    "prompt": "One single adult long dark purple-haired female mage, flower hair ornament, purple gold-patterned cape, dark boots and staff with purple orb, exactly matching the reference images. All four references show successive walking phases of ONE character. Preserve exact identity, face, hairstyle, hair accessories, colors, costume, proportions, equipment and the original hand holding each weapon. Preserve this precise orientation throughout: back three-quarter, facing diagonally upper left. Fixed orthographic isometric game camera, no camera movement or zoom. A stationary treadmill walking cycle, fixed character position and scale, foot anchor at 50 percent width and 89.84 percent height. Restrained natural alternating steps, right leg with left arm and left leg with right arm; weapon-bearing arms move only naturally with their load. Slight cloth and hair follow-through, little vertical bounce. No attack, no weapon flourishes, no turning, no jumping. Keep entire body and all equipment inside frame. One continuous shot. Seamless repeating walking motion. Uniform solid pure green RGB 0,255,0 background throughout, no floor, no shadows, no gradients, no scenery. No new characters, no duplicates, no extra limbs, no costume changes, no transitions, no text, no visual effects. Silent.",
+    "aspect": "3:2",
+    "mode": "A",
+    "seed": 2026112010
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "kind": "video",
+      "filename": "0.mp4",
+      "bytes": 8387917,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_b9cfb3eeee9a4fa3/result?index=0"
+    }
+  ],
+  "error": null,
+  "created_at": 1794964710.1883166,
+  "started_at": 1794965007.4575188,
+  "finished_at": 1794965103.983167
+}

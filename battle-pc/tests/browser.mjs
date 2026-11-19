@@ -3,14 +3,15 @@ process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+const evidenceRoot=process.env.BATTLE_EVIDENCE_DIR||'evidence';fs.mkdirSync(evidenceRoot,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:{width:1900,height:900},deviceScaleFactor:1});
-process.on('uncaughtException',async e=>{console.error(e);try{await page.screenshot({path:'evidence/failure.png'});console.error(JSON.stringify(await page.evaluate(()=>window.battleDebug?.snapshot())))}catch{}await browser.close();process.exit(1)});
+process.on('uncaughtException',async e=>{console.error(e);try{await page.screenshot({path:`${evidenceRoot}/failure.png`});console.error(JSON.stringify(await page.evaluate(()=>window.battleDebug?.snapshot())))}catch{}await browser.close();process.exit(1)});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
 const started=Date.now();await page.goto(process.env.BATTLE_URL||'http://127.0.0.1:4173/?debug=1');await page.waitForFunction(()=>window.battleDebug);const loadMs=Date.now()-started;
 const state=()=>page.evaluate(()=>window.battleDebug.snapshot());
 const idle=()=>page.waitForFunction(()=>{const s=window.battleDebug.snapshot();return !s.busy&&(s.phase==='ally'||s.result)});
-const shot=name=>page.screenshot({path:`evidence/${name}.png`});
+const shot=name=>page.screenshot({path:`${evidenceRoot}/${name}.png`});
 async function tileClick(x,y){const s=await state(),t=s.tiles.find(t=>t.x===x&&t.y===y);await page.mouse.click(t.screen.x,t.screen.y);}
 async function move(x,y){await page.locator('#move').click();await tileClick(x,y);await tileClick(x,y);await idle();}
 async function attack(id){await page.locator('#attack').click();let s=await state(),e=s.units[id];await page.mouse.click(e.screen.x,e.screen.y-30);await page.mouse.click(e.screen.x,e.screen.y-30);await idle()}
@@ -44,4 +45,4 @@ await page.locator('#mission').selectOption('capture');assert.equal((await state
 await page.locator('#help').click();assert.equal(await page.locator('#help-dialog').isVisible(),true);await page.locator('#close-help').click();
 for(const size of [{width:1536,height:864},{width:1280,height:720},{width:2560,height:1080}]){await page.setViewportSize(size);await page.waitForTimeout(200);await shot(`responsive-${size.width}x${size.height}`);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)}
 await page.setViewportSize({width:1900,height:900});await page.waitForTimeout(1100);const final=await state();await shot('06-final');
-assert.deepEqual(errors,[]);fs.writeFileSync('evidence/browser-results.json',JSON.stringify({passed:true,loadMs,fps:final.fps,actions,winRound:s.round,remainingHP:s.units.map(u=>({name:u.name,hp:u.hp,exp:u.exp})),viewports:['1900x900','1536x864','1280x720','2560x1080'],errors,turns},null,2));console.log(JSON.stringify({passed:true,loadMs,fps:final.fps,actions,winRound:s.round,errors}));await browser.close();
+assert.deepEqual(errors,[]);fs.writeFileSync(`${evidenceRoot}/browser-results.json`,JSON.stringify({passed:true,loadMs,fps:final.fps,actions,winRound:s.round,remainingHP:s.units.map(u=>({name:u.name,hp:u.hp,exp:u.exp})),viewports:['1900x900','1536x864','1280x720','2560x1080'],errors,turns},null,2));console.log(JSON.stringify({passed:true,loadMs,fps:final.fps,actions,winRound:s.round,errors}));await browser.close();

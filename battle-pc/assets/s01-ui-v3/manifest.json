@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "portraits": [
+    {
+      "file": "portrait-celia.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "reference": "docs/s01-reference/characters/celia.png",
+      "method": "built-in imagegen; canonical identity reference; shared portrait framing"
+    },
+    {
+      "file": "portrait-elis.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "reference": "docs/s01-reference/characters/elis.png",
+      "method": "built-in imagegen; canonical identity reference; shared portrait framing"
+    },
+    {
+      "file": "portrait-fiona.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "reference": "docs/s01-reference/characters/fiona.png",
+      "method": "built-in imagegen; canonical identity reference; shared portrait framing"
+    },
+    {
+      "file": "portrait-lilia.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "reference": "docs/s01-reference/characters/lilia.png",
+      "method": "built-in imagegen; canonical identity reference; shared portrait framing"
+    },
+    {
+      "file": "portrait-mina.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "reference": "docs/s01-reference/characters/mina.png",
+      "method": "built-in imagegen; canonical identity reference; shared portrait framing"
+    },
+    {
+      "file": "portrait-serena.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "reference": "docs/s01-reference/characters/serena.png",
+      "method": "built-in imagegen; canonical identity reference; shared portrait framing"
+    }
+  ],
+  "otherAssets": [
+    "banner.svg"
+  ],
+  "prompt": "PROMPTS.md"
+}

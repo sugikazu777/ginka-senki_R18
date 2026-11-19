@@ -1,0 +1,44 @@
+{
+  "job_id": "job_e113a25346674c49",
+  "template": "hunyuan_foley",
+  "status": "succeeded",
+  "params": {
+    "video": "up_b612c3305b0842d3",
+    "video_job": null,
+    "video_seconds": 6.0,
+    "prompt": "A single wooden cup gently set on a wooden table, short soft hollow knock, quiet room.",
+    "negative_prompt": "speech, singing, humming, music, shouting, loud bangs, noisy, harsh",
+    "guidance_scale": 4.5,
+    "steps": 50,
+    "seed": 2026111900
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "kind": "video",
+      "filename": "video.mp4",
+      "bytes": 581087,
+      "duration_ms": 5960,
+      "seed": 2026111900,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_e113a25346674c49/result?index=0"
+    },
+    {
+      "index": 1,
+      "kind": "audio",
+      "filename": "sound.wav",
+      "bytes": 572204,
+      "duration_ms": 5960,
+      "sample_rate": 48000,
+      "channels": 1,
+      "seed": 2026111900,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_e113a25346674c49/result?index=1"
+    }
+  ],
+  "error": null,
+  "created_at": 1794940142.7302632,
+  "started_at": 1794940142.7678115,
+  "finished_at": 1794940200.1965632,
+  "progress": {
+    "stage": "mux"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "template": "h3_r2v",
+  "params": {
+    "aspect": "16:9",
+    "mode": "A",
+    "prompt": "One continuous fixed-camera shot using Picture 1 as the single immutable background plate. Bright daylight throughout. The BLUE SKY, WHITE CLOUDS, open GREEN valley and distant hills, small fence rails and pink wildflowers remain in the exact same positions between the two women for the full shot, including the final frame. Only animate the two characters and a few loose hair strands. Match the initial framing exactly. Silver-haired knight Lilia on left looks at Mina and says quietly during first four seconds: えっ？ 私、何かおかしなことを……？. Short brown-haired archer Mina on right starts blushing and listening, then looks back and gently protests: ち、違うって！ もう、そういうの、急に言わないでよ！ Mina finishes with a shy downward glance. Lilia listens and gives a gentle sympathetic smile. Keep their design, hair accessories, asymmetrical equipment and costumes. Same camera position and scale. No cut, no atmospheric transition, no camera motion, no forest replacing the sky, no sunset or changing light, no repositioning, no subtitles or extra people.",
+    "images": [
+      "up_1160c9d3c20945e9"
+    ]
+  },
+  "seeds": [
+    70861,
+    70862
+  ],
+  "criteria": [
+    "two consistent identities and equipment",
+    "natural eye lines and alternating speakers",
+    "readable changes of mouth shape",
+    "no crowd or duplicate, clean entry and exit"
+  ]
+}

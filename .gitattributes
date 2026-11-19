@@ -1,0 +1,6 @@
+/battle-pc/assets/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+/battle-pc/assets/**/*.webm filter=lfs diff=lfs merge=lfs -text
+/battle-pc/assets/**/*.wav filter=lfs diff=lfs merge=lfs -text
+/battle-pc/assets/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
+/battle-pc/evidence/ep01-continuation/*.mp4 filter=lfs diff=lfs merge=lfs -text
+/docs/ch01-source/ginka_ch01_adv_scenario_draft2.md text eol=lf

@@ -1,0 +1,2 @@
+import {chromium} from '@playwright/test';
+const b=await chromium.launch();const p=await b.newPage({viewport:{width:1672,height:941}});await p.goto('http://127.0.0.1:4191/chapter01.html');await p.locator('#begin').click();await p.locator('[data-action=speed]').click();for(let i=0;i<30;i++){if(await p.locator('.adv-speaker').textContent()==='エリス')break;await p.locator('.adv-next').click()}await p.waitForTimeout(2100);await p.screenshot({path:'evidence/ch01-adv-hd-v2/before-dining.png'});await b.close();

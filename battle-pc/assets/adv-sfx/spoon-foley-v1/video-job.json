@@ -1,0 +1,24 @@
+{
+  "job_id": "job_24103e767ea341db",
+  "template": "h3_t2v",
+  "status": "succeeded",
+  "params": {
+    "prompt": "Locked close-up camera on a plain ceramic soup bowl on a wooden dining table in a quiet warm inn. A single adult hand gently lowers one small metal spoon onto the ceramic rim once, then releases it and withdraws. The spoon rests still for the rest of the shot. One small delicate contact only, no repeated tapping, no stirring. Clear view of spoon touching bowl. No faces, no text, no music, no speech.",
+    "aspect": "16:9",
+    "mode": "A",
+    "seed": 2026111803
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "kind": "video",
+      "filename": "0.mp4",
+      "bytes": 6528142,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_24103e767ea341db/result?index=0"
+    }
+  ],
+  "error": null,
+  "created_at": 1794938463.1287057,
+  "started_at": 1794938463.2787592,
+  "finished_at": 1794938573.5217845
+}

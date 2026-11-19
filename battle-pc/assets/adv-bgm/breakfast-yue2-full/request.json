@@ -1,0 +1,12 @@
+{
+  "params": {
+    "instrumental": true,
+    "seed": 2026111804,
+    "format": "flac",
+    "title": "銀の小鹿亭 — 朝の食卓",
+    "profile": "balance1",
+    "cfg": 2.0,
+    "style": "Instrumental, gentle acoustic fantasy RPG inn breakfast background music, warm morning sunlight, peaceful and slightly cheerful, 82 BPM, relaxed lilting rhythm, soft piano melody, delicate nylon string guitar arpeggios, light harp accents, intimate small ensemble, friendly everyday warmth, fresh hopeful morning, sparse arrangement with space for dialogue, soft even dynamics, simple memorable melody, graceful melodic variations, complete self-contained piece with a gentle final cadence and natural fading resonance, no dramatic climax, no heavy drums, no vocals, no singing, no humming, no choir, no spoken words"
+  },
+  "template": "yue2_music"
+}

@@ -1,0 +1,9 @@
+# Allied lily standard
+
+Built-in imagegen. Input: user reference image showing the orange-circled allied standard. Reusable world prop: banner, timber pole, two stone blocks. Not a HUD element.
+
+Extract and faithfully recreate the IMPORTANT allied-side standard prop circled orange at LEFT of supplied fantasy tactical RPG reference. ONE isolated game environment prop, transparent PNG: tall weathered square wooden pole with metallic collars and crossbar, hanging royal navy-blue pointed pennant edged in gold with a prominent WHITE FLEUR-DE-LIS / lily heraldic emblem exactly in the spirit of reference, small golden finial above; TWO substantial weathered rectangular grey sandstone blocks/pillars clustered at its foot, tiny grass and white daisies at the base. Match isometric elevated three-quarter diorama view and warm daylight of reference. Entire pole, pennant, crossbar and stone footing visible, all together as one reusable transparent prop. Tall slender silhouette, not broad, no surrounding fence, terrain panel, characters, UI, text or orange markings. Crisp carved stone edges, timber grain, silk folds, clear white lily symbol. 1024x1536 portrait canvas or similar high resolution; preserve actual alpha background. Reference role is the circled banner/pole/stones ONLY.
+
+## Cutout refinement
+
+Background-extraction edit. Keep the exact banner, pole, metal crossbar, white lily emblem, cloth folds, two stone blocks and small plants completely unchanged. REMOVE ALL diffuse background glow, all brown/black haze, all surrounding halos and shadow clouds. The entire area outside the solid silhouette of the prop and tiny plants must be fully transparent alpha=0. No drop shadow, no backdrop, no floating lighting effects. Crisp game-ready transparent cutout. Preserve complete pole and stones and original size/framing.

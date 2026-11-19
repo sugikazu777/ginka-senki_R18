@@ -1,0 +1,260 @@
+
+> ginka-senki-battle-pc@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 936 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/motion-lab.html                                                 1.60 kB │ gzip:  0.98 kB
+dist/chapter01.html                                                  1.70 kB │ gzip:  1.05 kB
+dist/stage01.html                                                    3.95 kB │ gzip:  1.67 kB
+dist/assets/PROMPTS-CDSXkLAX.md                                      5.34 kB
+dist/index.html                                                      5.97 kB │ gzip:  2.72 kB
+dist/assets/wall-CtSshhJa.jpg                                       16.70 kB
+dist/assets/bridge-_pFRo4D_.jpg                                     17.07 kB
+dist/assets/water-BXXjbWoe.jpg                                      25.44 kB
+dist/assets/lilia-DhOv4HmV.png                                      26.12 kB
+dist/assets/manifest-DADpNzno.json                                  28.12 kB │ gzip:  6.71 kB
+dist/assets/grass-BMQYFh4V.jpg                                      34.03 kB
+dist/assets/prop-fence-78PFJjvj.webp                                37.99 kB
+dist/assets/prop-cart-BXENFTyv.webp                                 61.24 kB
+dist/assets/cloth-CPEazbvV.wav                                      67.24 kB
+dist/assets/prop-tree-BdT_5dP6.webp                                 70.73 kB
+dist/assets/prop-wheat-IZYOSKDy.webp                                70.74 kB
+dist/assets/prop-tools-bzqR_OO-.webp                                75.11 kB
+dist/assets/lulu-BfQN5uoQ.wav                                       86.44 kB
+dist/assets/divider-_Q8EDSr4.png                                    90.40 kB
+dist/assets/steps-B4flaSMC.wav                                      91.24 kB
+dist/assets/prop-barn-D5RULKH3.webp                                 92.30 kB
+dist/assets/unit-lilia-56D_cvPP.webp                               100.17 kB
+dist/assets/spoon-B-zQefJ1.wav                                     105.64 kB
+dist/assets/cup-DJfMxKtg.wav                                       115.24 kB
+dist/assets/portrait-archer-Dr2UWzIr.png                           122.31 kB
+dist/assets/portrait-fiona-BSGcmm_T.png                            129.44 kB
+dist/assets/portrait-lilia-E5H2zxog.png                            129.79 kB
+dist/assets/unit-celia-BQ8QCVbH.webp                               130.70 kB
+dist/assets/portrait-soldier-BenAns84.png                          132.36 kB
+dist/assets/unit-mina-B6A0CaED.webp                                134.05 kB
+dist/assets/portrait-celes-BaKZZX2_.png                            137.19 kB
+dist/assets/portrait-emissary-fn6zSXVr.png                         137.81 kB
+dist/assets/portrait-knight-ZqnIX5RL.png                           138.90 kB
+dist/assets/unit-elis-Dmh2wCsi.webp                                140.08 kB
+dist/assets/portrait-mireille-BH7RTQhv.png                         140.40 kB
+dist/assets/fiona-delight-DzyVtpj5.wav                             145.96 kB
+dist/assets/fiona-shy-CBQ0JaNJ.wav                                 169.00 kB
+dist/assets/unit-fiona-csvY5Ktw.webp                               173.32 kB
+dist/assets/unit-serena-C0_r3drh.webp                              179.69 kB
+dist/assets/door-Dd9_Mulo.wav                                      201.64 kB
+dist/assets/mina-laugh-BOsJPJIa.wav                                249.64 kB
+dist/assets/lilia-BxWFEUC-.webp                                    335.01 kB
+dist/assets/panel-CgtCKWmX.png                                     346.21 kB
+dist/assets/unit-archer-BFg4xRVX.png                               347.55 kB
+dist/assets/mina-BqT5zF_x.webp                                     348.23 kB
+dist/assets/ui-frame-Bv6JcnMQ.png                                  359.28 kB
+dist/assets/lilia-left-Cjh3K-xv.webp                               363.35 kB
+dist/assets/mina-left-Dd0Spylx.webp                                369.31 kB
+dist/assets/unit-soldier-1LX0Mzsi.png                              371.91 kB
+dist/assets/mina-tease-DE899v3z.wav                                376.36 kB
+dist/assets/ui-crest-DJFTkiE3.png                                  377.97 kB
+dist/assets/unit-fiona-DJq0WWox.png                                378.71 kB
+dist/assets/unit-celes-BytH0Pq9.png                                388.44 kB
+dist/assets/fiona-Ch-a3loQ.webp                                    403.62 kB
+dist/assets/unit-knight-4Bid4H5V.png                               406.06 kB
+dist/assets/unit-emissary-ppcLJDLn.png                             406.10 kB
+dist/assets/wolf-pAvuPMct.webp                                     410.78 kB
+dist/assets/celia-left-DT5kuuC7.webp                               419.34 kB
+dist/assets/elis-left-C6TFgfM5.webp                                420.43 kB
+dist/assets/unit-mireille-CSyXroeG.png                             420.63 kB
+dist/assets/celia-DxHR6cKj.webp                                    422.16 kB
+dist/assets/fiona-left-BOpKFgoy.webp                               437.68 kB
+dist/assets/serena-CvK8-SaL.webp                                   443.74 kB
+dist/assets/elis-Zqcob5UA.webp                                     446.49 kB
+dist/assets/serena-left-CUdqKyUD.webp                              472.25 kB
+dist/assets/marker-DYfWcZDx.png                                    475.27 kB
+dist/assets/hearth-ChLVLkmo.wav                                    533.80 kB
+dist/assets/room-B4Q2aCKc.wav                                      533.80 kB
+dist/assets/lilia-5-D4ZkFIuN.png                                   579.96 kB
+dist/assets/lilia-4-qeU-p3yC.png                                   581.41 kB
+dist/assets/lilia-3-DvffIIra.png                                   584.15 kB
+dist/assets/lilia-2-Cy7YNYWh.png                                   587.59 kB
+dist/assets/lilia-1-DclrWPoy.png                                   591.15 kB
+dist/assets/lilia-0-DXhKDD01.png                                   593.56 kB
+dist/assets/mina-5-Cw5Gg1nv.png                                    627.30 kB
+dist/assets/mina-4-BZiqMFvr.png                                    629.22 kB
+dist/assets/mina-2-C7nOQ1y6.png                                    631.50 kB
+dist/assets/mina-1-7IJntJ9L.png                                    632.49 kB
+dist/assets/mina-3-DuFQBpMn.png                                    633.10 kB
+dist/assets/move-CcXDF4Wn.png                                      634.90 kB
+dist/assets/bg-dining-Dr5gb5oY.webp                                634.93 kB
+dist/assets/celia-0-Dj45VOXT.png                                   635.66 kB
+dist/assets/celia-2-IYwz4a-4.png                                   636.86 kB
+dist/assets/mina-0-BKjJPN2A.png                                    638.13 kB
+dist/assets/celia-5-3Eo6l5iT.png                                   640.49 kB
+dist/assets/celia-3-_WLYSsX7.png                                   641.58 kB
+dist/assets/celia-1-Cl0JjK9W.png                                   642.48 kB
+dist/assets/celia-4-BQ8tvt86.png                                   646.63 kB
+dist/assets/elis-2-V6wqLX10.png                                    681.50 kB
+dist/assets/elis-0-BKsa0xAs.png                                    686.66 kB
+dist/assets/elis-1-CZd9dQhS.png                                    688.13 kB
+dist/assets/bg-courtyard-BsUHbsfc.webp                             702.46 kB
+dist/assets/fx-impact-_MPA4tdw.png                                 704.34 kB
+dist/assets/lily-crest-fvVqSGYW.png                                708.50 kB
+dist/assets/bg-field-snKiQyjm.webp                                 757.12 kB
+dist/assets/bg-street-B_6VpAxx.webp                                763.30 kB
+dist/assets/fiona-4-BSow6pJY.png                                   765.26 kB
+dist/assets/phase-dz7BoZYH.png                                     766.10 kB
+dist/assets/fiona-5-BDlM66E0.png                                   766.77 kB
+dist/assets/fiona-3-CVZdNspL.png                                   769.14 kB
+dist/assets/fiona-1-BDrr-1Jm.png                                   770.96 kB
+dist/assets/fiona-2-gJObJaq8.png                                   772.33 kB
+dist/assets/fx-lilia-impact-Cb8lSS2s.png                           772.33 kB
+dist/assets/fx-slash-vfRnGjQg.png                                  777.15 kB
+dist/assets/fiona-0-shK4YGeI.png                                   778.10 kB
+dist/assets/fx-lilia-slash-D_YVhCGG.png                            841.60 kB
+dist/assets/elis-3-_7y9MLRb.png                                    848.55 kB
+dist/assets/elis-5-BZ4GaWwa.png                                    850.97 kB
+dist/assets/elis-4-B7tKJ_xN.png                                    851.36 kB
+dist/assets/serena-5-BIWG9Y51.png                                  895.45 kB
+dist/assets/serena-1-D1iR7ee9.png                                  903.26 kB
+dist/assets/serena-3-CNiCo8d4.png                                  905.82 kB
+dist/assets/serena-2-4grd9ks7.png                                  906.70 kB
+dist/assets/serena-4-CreWNFTg.png                                  907.16 kB
+dist/assets/serena-0-D8szB3WV.png                                  909.89 kB
+dist/assets/selected-frame-DI1cyY-f.png                            941.26 kB
+dist/assets/lilia-5-3Id3Lr1V.png                                   965.65 kB
+dist/assets/lilia-0-BqanCUwG.png                                   965.80 kB
+dist/assets/lilia-4-m6hJDKoY.png                                   965.87 kB
+dist/assets/lilia-1-BR2UiW50.png                                   966.06 kB
+dist/assets/lilia-3-D3ZL7CKz.png                                   966.78 kB
+dist/assets/lilia-2-BLVXQ-2B.png                                   967.34 kB
+dist/assets/attack-CR1rdpOH.png                                    991.24 kB
+dist/assets/mina-5-ZB7rSYWA.png                                  1,020.40 kB
+dist/assets/mina-0-RfrQsvMh.png                                  1,020.67 kB
+dist/assets/mina-4-DvDHVzd0.png                                  1,020.98 kB
+dist/assets/mina-1-DUn1XoeG.png                                  1,021.12 kB
+dist/assets/mina-3-C7GFRLcQ.png                                  1,021.98 kB
+dist/assets/mina-2-D-Ar27nA.png                                  1,022.86 kB
+dist/assets/celia-3-sdgaUQdv.png                                 1,077.64 kB
+dist/assets/celia-2-D9vwIAlH.png                                 1,078.57 kB
+dist/assets/celia-5-BCyxqOk0.png                                 1,079.20 kB
+dist/assets/celia-4-IAao-J7k.png                                 1,079.50 kB
+dist/assets/celia-0-DDNkXVdw.png                                 1,079.58 kB
+dist/assets/celia-1-CQITNyTS.png                                 1,079.67 kB
+dist/assets/kusakage-full-wS-JqcwH.mp3                           1,080.15 kB
+dist/assets/selection-cwlU1KE8.png                               1,129.55 kB
+dist/assets/elis-2-loB_Rina.png                                  1,189.24 kB
+dist/assets/elis-1-Bp2gljY8.png                                  1,193.37 kB
+dist/assets/elis-0-BPPqROsu.png                                  1,193.63 kB
+dist/assets/active-BI6BDoW5.png                                  1,204.32 kB
+dist/assets/fx-lilia-defeat-BKolw1-U.png                         1,211.51 kB
+dist/assets/unit-lilia-map-20261026-DU1nPDgz.png                 1,216.86 kB
+dist/assets/command-BysfTPEX.png                                 1,234.07 kB
+dist/assets/icons-ziGizQtx.png                                   1,249.28 kB
+dist/assets/serena-3-i00ypdB-.png                                1,254.31 kB
+dist/assets/serena-2-Ba4YwTJh.png                                1,255.19 kB
+dist/assets/serena-5-DDfEQSjA.png                                1,256.79 kB
+dist/assets/serena-4-DueV2vob.png                                1,257.12 kB
+dist/assets/serena-0-Bl1OV29K.png                                1,258.37 kB
+dist/assets/serena-1-CVyWl7m0.png                                1,258.43 kB
+dist/assets/fiona-3-DidTqONU.png                                 1,284.84 kB
+dist/assets/fiona-0-C_9JxXdi.png                                 1,285.21 kB
+dist/assets/fiona-1-sIN3oVd9.png                                 1,285.27 kB
+dist/assets/fiona-5-u3Dp4GlZ.png                                 1,285.27 kB
+dist/assets/fiona-2-CUIc7T2i.png                                 1,285.44 kB
+dist/assets/fiona-4-CbFTrCSz.png                                 1,286.06 kB
+dist/assets/elis-5-DwgkMetk.png                                  1,359.90 kB
+dist/assets/elis-4-Du5YYVhv.png                                  1,360.62 kB
+dist/assets/elis-3-BdhpgYV2.png                                  1,360.77 kB
+dist/assets/unit-lilia-map-chibi-20261026-C2b3a9KF.png           1,422.08 kB
+dist/assets/table-meal-i0G0v0q6.png                              1,472.85 kB
+dist/assets/unit-lilia-map-chibi-anime-20261026-C4O7AaI2.png     1,480.20 kB
+dist/assets/table-DLFVHQGn.png                                   1,509.29 kB
+dist/assets/unit-lilia-map-gentle-20261026-N1SD9mna.png          1,514.24 kB
+dist/assets/unit-lilia-map-sheet-selected-20261026-D3JlX9ID.png  1,524.05 kB
+dist/assets/nav-BxJWw4fQ.png                                     1,588.31 kB
+dist/assets/table-CFD9kZn-.png                                   1,604.26 kB
+dist/assets/table-xIt7QtFM.png                                   1,605.74 kB
+dist/assets/unit-lilia-CuIvfHlq.png                              1,668.44 kB
+dist/assets/mina-plain-v4-BhQgQC1c.png                           1,723.15 kB
+dist/assets/lilia-D8g4yIQP.png                                   1,749.60 kB
+dist/assets/celia-plain-v4-R1w0yb74.png                          1,769.62 kB
+dist/assets/lily-standard-BMmkSaIJ.png                           1,784.94 kB
+dist/assets/fiona-plain-v4-BofC_nVI.png                          1,788.18 kB
+dist/assets/fiona-breakfast-B-eGDiyR.png                         1,796.03 kB
+dist/assets/lilia-plain-v4-byQskAhN.png                          1,799.79 kB
+dist/assets/serena-source-CF-8pf0v.png                           1,976.62 kB
+dist/assets/lilia-source-Dl9-Kpms.png                            1,986.28 kB
+dist/assets/mina-source-DtLw0h5X.png                             1,987.42 kB
+dist/assets/fiona-source-CMVBeILB.png                            1,989.98 kB
+dist/assets/mina-seated-RPJiLuC6.png                             2,005.91 kB
+dist/assets/lilia-relief-KApBo8eF.png                            2,009.83 kB
+dist/assets/fiona-left-source-DTFUmk5v.png                       2,041.45 kB
+dist/assets/landlady-ryNgtMGD.png                                2,073.22 kB
+dist/assets/serena-left-source-B0WSWSWa.png                      2,075.49 kB
+dist/assets/mina-left-source-DKzXVh3d.png                        2,077.08 kB
+dist/assets/fiona-seated-Y6J9exDe.png                            2,097.87 kB
+dist/assets/celia-source-BYp57MWL.png                            2,115.39 kB
+dist/assets/fiona-BQ5EORQ7.png                                   2,119.05 kB
+dist/assets/celia-CusQkLdl.png                                   2,166.68 kB
+dist/assets/lilia-seated-C3APvo1o.png                            2,169.11 kB
+dist/assets/dining-door-open-yOLM-PEc.png                        2,203.42 kB
+dist/assets/lilia-left-source-CwhJnsCR.png                       2,212.94 kB
+dist/assets/elis--oVylwT9.png                                    2,242.73 kB
+dist/assets/portrait-mina-ViLKvHUt.png                           2,265.49 kB
+dist/assets/evening-B1sTw8Hz.png                                 2,290.48 kB
+dist/assets/portrait-celia-reference-v6-BGu29MlB.png             2,308.77 kB
+dist/assets/portrait-lilia-CevksprN.png                          2,333.39 kB
+dist/assets/serena-h9sQJOfR.png                                  2,335.24 kB
+dist/assets/ornaments-atlas-DAgKEacx.png                         2,360.39 kB
+dist/assets/dining-stage-ByQLX0YW.png                            2,494.72 kB
+dist/assets/elis-left-source-LnjupOaA.png                        2,504.57 kB
+dist/assets/portrait-elis-CqbbjQsE.png                           2,523.05 kB
+dist/assets/celia-left-source-6mevRfxS.png                       2,523.43 kB
+dist/assets/portrait-fiona-angle-v5-Cbe35U33.png                 2,536.72 kB
+dist/assets/elis-source-CRqICoJR.png                             2,568.69 kB
+dist/assets/portrait-serena-COypoZ55.png                         2,608.20 kB
+dist/assets/inn-morning-entrance-BPKupfpR.png                    2,628.22 kB
+dist/assets/room-nAHg7NbK.png                                    2,971.28 kB
+dist/assets/turnips-Dk0UzdUZ.png                                 3,062.29 kB
+dist/assets/units-atlas-DuU77GCv.png                             3,068.67 kB
+dist/assets/field-DKJ1OHwH.png                                   3,544.19 kB
+dist/assets/s01-farm-v1-Ckkf0RfB.png                             3,635.05 kB
+dist/assets/bridge-garden-CLstYtJ1.png                           3,812.90 kB
+dist/assets/ginka-kaze-full-mDPlnerQ.mp3                         4,149.64 kB
+dist/assets/song-BuFCwiLp.mp3                                    4,521.07 kB
+dist/assets/song-DunVJKDh.mp3                                    5,010.67 kB
+dist/assets/player-BphMTvOw.css                                      6.63 kB │ gzip:  2.10 kB
+dist/assets/player-D4RixX5y.css                                      8.04 kB │ gzip:  2.67 kB
+dist/assets/cinema-DNxSit62.css                                      9.04 kB │ gzip:  2.77 kB
+dist/assets/main-C8wiK0Oa.css                                       18.55 kB │ gzip:  5.18 kB
+dist/assets/stage01-C_QG60X9.css                                    41.80 kB │ gzip:  7.63 kB
+dist/assets/Filter-CA4BmkJu.js                                       0.90 kB │ gzip:  0.48 kB
+dist/assets/presets-BZ0mSz5d.js                                      1.28 kB │ gzip:  0.54 kB
+dist/assets/preload-helper-DMGCcr4D.js                               1.94 kB │ gzip:  0.98 kB
+dist/assets/motionLab-BhY1Uf83.js                                    1.95 kB │ gzip:  1.07 kB
+dist/assets/dinnerV2-Cmxen5lk.js                                     2.46 kB │ gzip:  1.09 kB
+dist/assets/breakfastV4-DRhCtOVJ.js                                  3.32 kB │ gzip:  1.42 kB
+dist/assets/breakfast-CIoioCBs.js                                    3.99 kB │ gzip:  1.53 kB
+dist/assets/chapter01-D48Tlufo.js                                    4.13 kB │ gzip:  1.26 kB
+dist/assets/dinner-YO05jBrd.js                                       4.28 kB │ gzip:  1.70 kB
+dist/assets/breakfastV3-CwlW8g_A.js                                  5.12 kB │ gzip:  1.98 kB
+dist/assets/dinnerV1-fOQgu18o.js                                     5.15 kB │ gzip:  2.17 kB
+dist/assets/cinemaAudio-ZV0_luTs.js                                  7.94 kB │ gzip:  2.66 kB
+dist/assets/getTexelRangeRects-BZGss18a.js                          11.40 kB │ gzip:  2.99 kB
+dist/assets/BitmapFont-C_Y6qbjY.js                                  12.81 kB │ gzip:  4.68 kB
+dist/assets/webworkerAll-DdEct-NQ.js                                15.06 kB │ gzip:  4.72 kB
+dist/assets/cinema-CF2ZiqSm.js                                      15.39 kB │ gzip:  5.35 kB
+dist/assets/CanvasRenderer-ByOv249a.js                              17.89 kB │ gzip:  6.00 kB
+dist/assets/stage01-B4EfQEYb.js                                     21.69 kB │ gzip:  8.93 kB
+dist/assets/player-DTvFO7dJ.js                                      21.69 kB │ gzip:  7.34 kB
+dist/assets/browserAll-S3FcDnYO.js                                  43.97 kB │ gzip: 11.42 kB
+dist/assets/battle-B5ZsJEMy.js                                      46.62 kB │ gzip: 14.19 kB
+dist/assets/RenderTargetSystem-Drf3vyW6.js                          53.48 kB │ gzip: 14.64 kB
+dist/assets/WebGPURenderer-CGbRWTKb.js                              55.91 kB │ gzip: 16.00 kB
+dist/assets/WebGLRenderer-CiBSknK9.js                               73.67 kB │ gzip: 20.16 kB
+dist/assets/main-Ci6hL4IZ.js                                        81.99 kB │ gzip: 31.42 kB
+dist/assets/player-DeuDybi1.js                                      95.62 kB │ gzip: 19.40 kB
+dist/assets/index-D6FFdlFk.js                                      310.46 kB │ gzip: 97.43 kB
+✓ built in 3.46s

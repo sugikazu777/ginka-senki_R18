@@ -1,0 +1,65 @@
+{
+  "description": "Warm morning entrance edited from cinema-v1/door.png with image generation; canonical HD characters reused without raster edits. Camera crops and motion are runtime transforms.",
+  "assets": [
+    {
+      "path": "assets/ch01-cinema-v2/inn-morning-entrance.png",
+      "status": "new-generated",
+      "bytes": 2628218,
+      "sha256": "0082dbd5d2e598c5c0ca0c89880d66f04ad0359a5dd08c5900173fcc21fdb985"
+    },
+    {
+      "path": "assets/ch01-cinema-v1/room.png",
+      "status": "reused-unchanged",
+      "bytes": 2971277,
+      "sha256": "6127e7b185f32445b83b2e9441d105d9e78975f996baab3d7702c8e566974df7"
+    },
+    {
+      "path": "assets/ch01-cinema-v1/table.png",
+      "status": "reused-unchanged",
+      "bytes": 1509294,
+      "sha256": "8215d39885e162b9effae97342ed5957bfa72c069a2abeb6dad24ef53335d55a"
+    },
+    {
+      "path": "assets/ch01-adv-hd-v2/fiona-1.png",
+      "status": "reused-unchanged",
+      "bytes": 1285265,
+      "sha256": "4b0a186016f7077adbe08fdcd4dc80b8c4a8de1063fbde9f6e8acbefd8528421"
+    },
+    {
+      "path": "assets/ch01-adv-hd-v2/mina-1.png",
+      "status": "reused-unchanged",
+      "bytes": 1021117,
+      "sha256": "f5e526ce291c636752372523a6b9db09f0b6c780388792aa18717cbe2d8e9272"
+    },
+    {
+      "path": "assets/ch01-adv-hd-v2/fiona-2.png",
+      "status": "reused-unchanged",
+      "bytes": 1285443,
+      "sha256": "d9f4a0248b5bc5ff0a16462a79ba5512bac19eb8fab9aadd158030a63becfad3"
+    },
+    {
+      "path": "assets/ch01-adv-hd-v2/lilia-1.png",
+      "status": "reused-unchanged",
+      "bytes": 966058,
+      "sha256": "088ae7377071e4697d069f0a416dd8fd6e44d674e7da8700cde215ac94f9bbcc"
+    },
+    {
+      "path": "assets/ch01-adv-hd-v2/celia-4.png",
+      "status": "reused-unchanged",
+      "bytes": 1079503,
+      "sha256": "31a2361f3065dc67256f71c7e70dba070e65498e8fd3d847c0f7fbb8add0bf15"
+    },
+    {
+      "path": "assets/ch01-adv-hd-v2/lilia-3.png",
+      "status": "reused-unchanged",
+      "bytes": 966784,
+      "sha256": "fa68294e71dfc16b2218d556c26d437b01f55ff11c9b61f947a033a355b4b9c2"
+    },
+    {
+      "path": "assets/ch01-adv-hd-v2/celia-1.png",
+      "status": "reused-unchanged",
+      "bytes": 1079667,
+      "sha256": "fa20d484b0dc5a783ec293310585e52b899b9ec8b434c716bc4dfdb0acf6f689"
+    }
+  ]
+}

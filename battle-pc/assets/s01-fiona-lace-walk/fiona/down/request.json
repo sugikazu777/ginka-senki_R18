@@ -1,0 +1,12 @@
+{
+  "template": "h3_r2v",
+  "params": {
+    "images": [
+      "up_96ed51a7c35a4b60"
+    ],
+    "prompt": "Single Fiona knight in exactly the illustrated orientation: towards lower left, front three-quarter. Locked elevated isometric camera. Preserve this exact design, shield size, pose and skirt length. Walk in place in a low guarded short alternating left-right stride, subtle weight transfer, both knees softly bent, rear heel lifts, upper body stays stable. Shield held forward below chin, face stays clear, pointed tip skims just above the ground. Sword at side. Star embroidered blue waist panels over short scalloped white lace skirt, gold sprig visible at center rear, metal tassets only on sides. Maintain exact orientation, hand assignments, face, shield heraldry and hair ornament. No turns, attack, duplicates, motion trails, shadows or camera movement. Solid pure green background. Complete continuous walking cycles.",
+    "aspect": "3:2",
+    "mode": "A",
+    "seed": 2026113201
+  }
+}

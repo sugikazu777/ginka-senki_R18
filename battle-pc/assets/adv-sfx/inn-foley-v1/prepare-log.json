@@ -1,0 +1,98 @@
+[
+  {
+    "id": "spoon",
+    "source": "assets\\adv-sfx\\spoon-foley-v1\\sound.wav",
+    "startSeconds": 0.6017708333333334,
+    "duration": 1.1,
+    "gainDb": 14.35593316030146,
+    "peak": 0.7,
+    "rms": 0.017169575418245788,
+    "ambientCompression": false,
+    "loopCrossfadeSeconds": 0,
+    "listeningVerified": false
+  },
+  {
+    "id": "cup",
+    "source": "assets\\adv-sfx\\inn-foley-v1\\cup\\sound.wav",
+    "startSeconds": 0.17433333333333334,
+    "duration": 1.2,
+    "gainDb": -1.7113483519794968,
+    "peak": 0.7,
+    "rms": 0.0442519803692443,
+    "ambientCompression": false,
+    "loopCrossfadeSeconds": 0,
+    "listeningVerified": false
+  },
+  {
+    "id": "steps",
+    "source": "assets\\adv-sfx\\inn-foley-v1\\steps\\sound.wav",
+    "startSeconds": 0.0,
+    "duration": 0.95,
+    "gainDb": 6.947042165592913,
+    "peak": 0.6999999999999998,
+    "rms": 0.07800095884091061,
+    "ambientCompression": false,
+    "loopCrossfadeSeconds": 0,
+    "listeningVerified": false
+  },
+  {
+    "id": "door",
+    "source": "assets\\adv-sfx\\inn-foley-v1\\door\\sound.wav",
+    "startSeconds": 0.156875,
+    "duration": 2.1,
+    "gainDb": 6.189472308582891,
+    "peak": 0.7,
+    "rms": 0.04913952428500343,
+    "ambientCompression": false,
+    "loopCrossfadeSeconds": 0,
+    "listeningVerified": false
+  },
+  {
+    "id": "cloth",
+    "source": "assets\\adv-sfx\\inn-foley-v1\\cloth\\sound.wav",
+    "startSeconds": 0.016916666666666667,
+    "duration": 0.7,
+    "gainDb": 39.34352633459068,
+    "peak": 0.7,
+    "rms": 0.053598506751690686,
+    "ambientCompression": false,
+    "loopCrossfadeSeconds": 0,
+    "listeningVerified": false
+  },
+  {
+    "id": "lulu",
+    "source": "assets\\adv-sfx\\inn-foley-v1\\lulu\\sound.wav",
+    "startSeconds": 0.04852083333333333,
+    "duration": 0.9,
+    "gainDb": -0.2595127314971031,
+    "peak": 0.7,
+    "rms": 0.13308020754697789,
+    "ambientCompression": false,
+    "loopCrossfadeSeconds": 0,
+    "listeningVerified": false
+  },
+  {
+    "id": "hearth",
+    "source": "assets\\adv-sfx\\inn-foley-v1\\hearth\\sound.wav",
+    "startSeconds": 0.0,
+    "duration": 5.56,
+    "gainDb": -3.741732866973735,
+    "peak": 0.65,
+    "rms": 0.15853132541704235,
+    "ambientCompression": true,
+    "loopCrossfadeSeconds": 0.4,
+    "listeningVerified": false
+  },
+  {
+    "id": "room",
+    "source": "assets\\adv-sfx\\inn-foley-v1\\room\\sound.wav",
+    "startSeconds": 0.0,
+    "duration": 5.56,
+    "gainDb": -3.7417281403694407,
+    "peak": 0.65,
+    "rms": 0.09622436533989798,
+    "ambientCompression": true,
+    "loopCrossfadeSeconds": 0.4,
+    "listeningVerified": false
+  }
+]

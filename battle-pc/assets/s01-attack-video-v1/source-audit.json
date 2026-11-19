@@ -1,0 +1,17 @@
+{
+  "character": "lilia",
+  "directions": [
+    "left",
+    "right"
+  ],
+  "sourceFrames": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "existingAttackMs": 960,
+  "impactProgress": 0.62,
+  "existingFacing": "dedicated left and right rear-three-quarter attack sprites; not four unique angles",
+  "mirrored": false
+}

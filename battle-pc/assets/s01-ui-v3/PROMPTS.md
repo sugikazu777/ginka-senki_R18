@@ -1,0 +1,7 @@
+# Roster portrait v3
+
+Built-in imagegen; six individual transparent PNG outputs. Canonical inputs: docs/s01-reference/characters/{lilia,fiona,mina,serena,elis,celia}.png. Previous assets retained.
+
+Use case: identity-preserve. Create ONE premium fantasy tactical RPG UI portrait PNG of the adult woman in the supplied canonical character sheet. Preserve exactly her distinct face, age, eye color, hairstyle, hair ornament, costume, armor and colors. Not a redesign. Consistent set composition: square canvas 1024x1024, isolated transparent background, chest-up bust, entire crown at y=60, eyes level at y=390, chin at y=610, shoulders visible at bottom; face centered x=512 and face width about 420. Head upright WITHOUT tilt, gentle 15-degree turn toward viewer's left, both eyes clearly visible looking at viewer, subtle composed smile. Warm soft studio light, sharp finely rendered Japanese fantasy illustration matching reference. No weapon, no text, no frame, no backdrop, no extra figures. Keep hair and shoulder silhouette clean with actual alpha transparency. This is one of six matching roster portraits; exact matching camera, head size and eye level essential.
+
+Each call appended `Character asset ID: <id>.` The renderer uses the same square composition for roster and overflowing detail bust. Actual output dimensions are checked separately; requested coordinates guide composition rather than game logic.

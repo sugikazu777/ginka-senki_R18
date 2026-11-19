@@ -1,0 +1,44 @@
+{
+  "job_id": "job_7ae80c1a9c624fad",
+  "template": "hunyuan_foley",
+  "status": "succeeded",
+  "params": {
+    "video": null,
+    "video_job": "job_24103e767ea341db",
+    "video_seconds": 15.0,
+    "prompt": "A small metal spoon is gently placed once on a ceramic soup bowl. A delicate quiet clink with a short natural ceramic resonance, subtle hand movement, very quiet indoor room tone.",
+    "negative_prompt": "speech, singing, humming, music, melody, people talking, loud impact, breaking glass, repeated banging, harsh, noisy",
+    "guidance_scale": 4.5,
+    "steps": 50,
+    "seed": 2026111803
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "kind": "video",
+      "filename": "video.mp4",
+      "bytes": 6574705,
+      "duration_ms": 15040,
+      "seed": 2026111803,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_7ae80c1a9c624fad/result?index=0"
+    },
+    {
+      "index": 1,
+      "kind": "audio",
+      "filename": "sound.wav",
+      "bytes": 1443884,
+      "duration_ms": 15040,
+      "sample_rate": 48000,
+      "channels": 1,
+      "seed": 2026111803,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_7ae80c1a9c624fad/result?index=1"
+    }
+  ],
+  "error": null,
+  "created_at": 1794938586.701319,
+  "started_at": 1794938586.7655904,
+  "finished_at": 1794938628.0137846,
+  "progress": {
+    "stage": "mux"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "version": 4,
+  "portraits": [
+    {
+      "id": "lilia",
+      "file": "portrait-lilia.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "fiona",
+      "file": "portrait-fiona.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "mina",
+      "file": "portrait-mina.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "serena",
+      "file": "portrait-serena.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "elis",
+      "file": "portrait-elis.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "celia",
+      "file": "portrait-celia.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ]
+    }
+  ],
+  "prompt": "PROMPTS.md",
+  "reference": "docs/s01-reference/ui-portrait-target-20261117.png"
+}

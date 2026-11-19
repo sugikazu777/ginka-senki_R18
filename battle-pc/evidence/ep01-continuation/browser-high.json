@@ -1,0 +1,91 @@
+{
+  "voices": [
+    "s05-13",
+    "s05-14",
+    "s06-01",
+    "s06-02",
+    "s06-03",
+    "s06-04",
+    "s06-05",
+    "s06-06",
+    "s06-07",
+    "s06-08",
+    "s06-09"
+  ],
+  "shots": {
+    "s05-13": [
+      "return-answer-field-high-Cnr4F5v4.mp4",
+      3840,
+      2128,
+      true
+    ],
+    "s05-14": [
+      "return-answer-field-high-Cnr4F5v4.mp4",
+      3840,
+      2128,
+      true
+    ],
+    "s06-01": [
+      "return-road-high-qS3WHxah.mp4",
+      3840,
+      2128,
+      true
+    ],
+    "s06-02": [
+      "return-road-high-qS3WHxah.mp4",
+      3840,
+      2128,
+      true
+    ],
+    "s06-03": [
+      "return-road-high-qS3WHxah.mp4",
+      3840,
+      2128,
+      true
+    ],
+    "s06-04": [
+      "return-road-high-qS3WHxah.mp4",
+      3840,
+      2128,
+      true
+    ],
+    "s06-05": [
+      "look-back-BXDVgUuy.mp4",
+      1280,
+      720,
+      true
+    ],
+    "s06-06": [
+      "return-banter-high-BR6p4jlT.mp4",
+      3840,
+      2128,
+      true
+    ],
+    "s06-07": [
+      "return-banter-high-BR6p4jlT.mp4",
+      3840,
+      2128,
+      true
+    ],
+    "s06-08": [
+      "return-banter-high-BR6p4jlT.mp4",
+      3840,
+      2128,
+      true
+    ],
+    "s06-09": [
+      "return-banter-high-BR6p4jlT.mp4",
+      3840,
+      2128,
+      true
+    ],
+    "walk-home": [
+      "return-home-high-DD4PEkzk.mp4",
+      3840,
+      2128,
+      true
+    ]
+  },
+  "storage": 0,
+  "errors": []
+}

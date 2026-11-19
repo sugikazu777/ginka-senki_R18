@@ -1,0 +1,11 @@
+{
+  "template": "hunyuan_foley",
+  "params": {
+    "video": "up_b612c3305b0842d3",
+    "prompt": "A single wooden cup gently set on a wooden table, short soft hollow knock, quiet room.",
+    "negative_prompt": "speech, singing, humming, music, shouting, loud bangs, noisy, harsh",
+    "steps": 50,
+    "guidance_scale": 4.5,
+    "seed": 2026111900
+  }
+}

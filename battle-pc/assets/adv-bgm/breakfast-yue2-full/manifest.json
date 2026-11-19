@@ -1,0 +1,12 @@
+{
+  "scene": "breakfast-v4",
+  "jobId": "job_8a656b4294114082",
+  "durationMs": 188319,
+  "durationLimitReached": false,
+  "runtimeFile": "song.mp3",
+  "masterFile": "song.flac",
+  "loop": "whole track, no crossfade",
+  "baseGain": 0.16,
+  "scoreVocalNoteLines": [],
+  "audioVocalAbsenceVerifiedByListening": false
+}

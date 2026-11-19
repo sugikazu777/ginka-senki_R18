@@ -1,0 +1,30 @@
+{
+  "job_id": "job_0e9a0ee5509c4d99",
+  "template": "h3_r2v",
+  "status": "succeeded",
+  "params": {
+    "images": [
+      "up_8e70cfbe85054b22",
+      "up_9b357a271283413e",
+      "up_5de509609fe946b6",
+      "up_923286101d804f68"
+    ],
+    "prompt": "One single adult long reddish-brown-haired female knight, white flower and red ribbon, silver armor, burgundy cape with white embroidery, short skirt, boots and sword, exactly matching the reference images. All four references show successive walking phases of ONE character. Preserve exact identity, face, hairstyle, hair accessories, colors, costume, proportions, equipment and the original hand holding each weapon. Preserve this precise orientation throughout: back three-quarter, facing diagonally upper right. Fixed orthographic isometric game camera, no camera movement or zoom. A stationary treadmill walking cycle, fixed character position and scale, foot anchor at 50 percent width and 89.84 percent height. Restrained natural alternating steps, right leg with left arm and left leg with right arm; weapon-bearing arms move only naturally with their load. Slight cloth and hair follow-through, little vertical bounce. No attack, no weapon flourishes, no turning, no jumping. Keep entire body and all equipment inside frame. One continuous shot. Seamless repeating walking motion. Uniform solid pure green RGB 0,255,0 background throughout, no floor, no shadows, no gradients, no scenery. No new characters, no duplicates, no extra limbs, no costume changes, no transitions, no text, no visual effects. Silent.",
+    "aspect": "3:2",
+    "mode": "A",
+    "seed": 2026112016
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "kind": "video",
+      "filename": "0.mp4",
+      "bytes": 7447151,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_0e9a0ee5509c4d99/result?index=0"
+    }
+  ],
+  "error": null,
+  "created_at": 1794967623.887091,
+  "started_at": 1794967820.0904408,
+  "finished_at": 1794967916.6544795
+}

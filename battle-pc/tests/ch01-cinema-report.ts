@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import {breakfastShots,breakfastDuration} from '../src/adv/cinemaShots';
+import story from '../src/adv/scenario.json';
+const out='evidence/ch01-cinema-v2';
+const old=story.nodes.filter(n=>n.scene==='scene1'&&['dialogue','narration'].includes(n.kind));
+const before=old.reduce((n,s)=>n+[...s.text].length,0),after=breakfastShots.reduce((n,s)=>n+[...s.text].length,0);
+const metrics={before,after,ratio:after/before,duration:breakfastDuration,scope:'scene1 dialogue+narration; Unicode code points including punctuation; DUO repeated display counted once'};
+fs.writeFileSync(`${out}/text-metrics.json`,JSON.stringify(metrics,null,2));
+const assets=['assets/ch01-cinema-v2/inn-morning-entrance.png','assets/ch01-cinema-v1/room.png','assets/ch01-cinema-v1/table.png',...new Set(breakfastShots.flatMap(s=>s.cast.map(c=>`assets/ch01-adv-hd-v2/${c.id}-${['neutral','smile','blush','surprise','serious','worried'].indexOf(c.expression)}.png`)))];
+const manifest=assets.map(path=>({path,status:path.includes('cinema-v2')?'new-generated':'reused-unchanged',bytes:fs.statSync(path).size,sha256:crypto.createHash('sha256').update(fs.readFileSync(path)).digest('hex')}));
+fs.writeFileSync('assets/ch01-cinema-v2/manifest.json',JSON.stringify({description:'Warm morning entrance edited from cinema-v1/door.png with image generation; canonical HD characters reused without raster edits. Camera crops and motion are runtime transforms.',assets:manifest},null,2));
+const fig=(path:string,label:string)=>`<figure><a href="${path}"><img src="${path}" loading="lazy" alt="${label}"></a><figcaption>${label}</figcaption></figure>`;
+fs.writeFileSync(`${out}/index.html`,`<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>銀花戦記 — 朝食の演出比較</title><style>body{margin:0;background:#131c25;color:#f5ead5;font:17px/1.8 system-ui}main{max-width:1500px;margin:auto;padding:40px}h1,h2{font-family:serif}a{color:#e6c88b}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}figure{margin:0 0 24px}img{width:100%;display:block;border:1px solid #75654b}figcaption{padding:8px}p{max-width:1000px}@media(max-width:800px){.pair{grid-template-columns:1fr}}</style><main><h1>朝の食卓 — 9カットの映像演出</h1><p>手動送りが基本。オートでは約39秒。フィオナとミーナの掛け合いは左右に台詞を残し、表情と話者の明るさで反応を見せます。最後は台詞のない全景で余韻を残します。</p><p><a href="../../chapter01.html">ゲームを開く →「朝食の映像演出を試す（9カット）」</a></p><p>本文量：従来の第1場 ${before}字 → 試作 ${after}字（${Math.round(after/before*100)}%）。句読点を含む台詞・地の文の文字数。DUOで残す台詞は重複計上しません。原本は変更していません。</p><h2>従来と今回</h2><div class="pair">${fig('old-fiona.png','従来：フィオナの会話')}${fig('shot_02.png','今回：柔らかな笑顔に寄る')}${fig('old-mina.png','従来：一人ずつの台詞表示')}${fig('shot_03.png','今回：左右のDUOで掛け合いを残す')}</div><h2>9カットの実画面</h2><div class="pair">${breakfastShots.map(s=>fig(`${s.id}.png`,`${s.id} — ${s.text||'台詞なし・全景'}`)).join('')}</div><p>静止画は構図と表示の比較用です。パン・パララックス・入室・SEはゲーム側で確認できます。キャラクターは正式設定に基づく既存HD差分を使用。新規生成は暖かな扉方向の背景1点です。日常服・口パク・録音音声は今回追加していません。</p></main></html>`);
+console.log(metrics);

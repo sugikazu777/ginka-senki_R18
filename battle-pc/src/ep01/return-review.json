@@ -1,0 +1,68 @@
+{
+  "answer": [
+    {
+      "id": "s05-13",
+      "start": 0,
+      "frames": 106,
+      "lead": 400
+    },
+    {
+      "id": "s05-14",
+      "start": 106,
+      "frames": 172,
+      "lead": 230
+    }
+  ],
+  "road": [
+    {
+      "id": "s06-01",
+      "start": 0,
+      "frames": 100,
+      "lead": 400
+    },
+    {
+      "id": "s06-02",
+      "start": 100,
+      "frames": 30,
+      "lead": 230
+    },
+    {
+      "id": "s06-03",
+      "start": 130,
+      "frames": 119,
+      "lead": 230
+    },
+    {
+      "id": "s06-04",
+      "start": 249,
+      "frames": 104,
+      "lead": 230
+    }
+  ],
+  "banter": [
+    {
+      "id": "s06-06",
+      "start": 0,
+      "frames": 89,
+      "lead": 400
+    },
+    {
+      "id": "s06-07",
+      "start": 89,
+      "frames": 122,
+      "lead": 230
+    },
+    {
+      "id": "s06-08",
+      "start": 211,
+      "frames": 87,
+      "lead": 230
+    },
+    {
+      "id": "s06-09",
+      "start": 298,
+      "frames": 115,
+      "lead": 230
+    }
+  ]
+}

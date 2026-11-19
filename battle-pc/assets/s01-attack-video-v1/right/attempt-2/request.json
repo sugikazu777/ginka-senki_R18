@@ -1,0 +1,15 @@
+{
+  "params": {
+    "seed": 2026111851,
+    "images": [
+      "up_ab372daae6d44c9f",
+      "up_468a5af798384482",
+      "up_ee90ee94fd2c4780",
+      "up_07cd251ba25c45a6"
+    ],
+    "prompt": "One continuous unedited shot of a single isolated silver-haired female knight game sprite on a perfectly uniform pure green RGB(0,255,0) background. Use the exact character, costume, sword and rear three-quarter upper-right facing orientation from the references. Fixed isometric camera, fixed framing, fixed scale, feet fixed on one ground point. Start with sword lowered in ready stance. Slowly raise and draw back the sword, perform ONE concise forward sword thrust toward upper-right, then lower the sword and return to the same ready stance. Remain in the ready stance afterward with only subtle breathing. No repetition. No turning. No jumping. No camera motion. No zoom. No lighting changes. No black background. No background texture. No sword glow, no sparks, no magic, no flare, no dust, no shadows, no floor, no target. The blade must stay a solid normal metal sword at all times. Keep the entire body and sword inside the frame. No scene cuts or transitions. A clean keyed game animation, not a cinematic scene. Preserve identical armor, hair ornament, blue cape, skirt and equipment. Silent.",
+    "aspect": "3:2",
+    "mode": "A"
+  },
+  "template": "h3_r2v"
+}

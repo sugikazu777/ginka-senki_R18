@@ -1,0 +1,224 @@
+/* Reusable component skin. Rules, text, HP and input stay in HTML/Pixi. */
+.glass{
+ border:22px solid transparent;
+ border-image:url('../../assets/s01-v2/panel-frame.svg') 32 / 22px / 0 stretch;
+ border-radius:0;
+ background:linear-gradient(115deg,#26364aee,#17273eea);
+ background-clip:border-box;
+ box-shadow:0 5px 18px #07132555;
+}
+header{inset:8px 12px auto;align-items:flex-start}
+.title{width:490px;padding:0 12px;border-width:14px}
+.title h1{font-size:25px;letter-spacing:1px;margin:2px 0 4px}
+.title small{font-family:Georgia,serif;letter-spacing:2px;font-size:12px}
+.phase{width:325px;padding:0 10px;border-width:12px}
+.phase h2{font-size:27px;letter-spacing:3px;margin:1px 0}
+.phase small{font-size:12px;letter-spacing:3px}
+.phase span{font-size:13px}
+.objectives{padding:2px 10px;border-width:13px;font-size:16px;line-height:1.7}
+nav{top:112px;gap:12px;left:15px}
+nav button{height:74px;width:86px;border-radius:50% 50% 9px 9px;background:radial-gradient(ellipse at 50% 0,#4b5368ed,#1b2b43f2);border-color:#dbc08a;box-shadow:inset 0 0 0 3px #99836344,0 2px 9px #10233355}
+nav span{font-size:12px}
+footer{height:260px;grid-template-columns:500px minmax(0,1fr) 236px;gap:12px;bottom:12px;left:8px;right:8px}
+#details{padding:0;border-width:13px;overflow:hidden}
+#details .detail-portrait{width:205px;height:234px;float:left;margin:0 15px 0 -3px;object-fit:cover;object-position:50% 22%;border-radius:0;opacity:1;mask-image:linear-gradient(to right,#000 85%,transparent)}
+#details .detail-copy{padding:5px 7px 0 0;overflow:hidden}
+#details h2{font-size:29px;line-height:1.15;letter-spacing:4px;margin:7px 0 5px}
+#details h2::before{content:'';display:inline-block;width:25px;height:28px;background:url('../../assets/s01-v2/crest.svg') center/contain no-repeat;vertical-align:middle;margin-right:7px}
+#details p{font-size:13px;margin:6px 0}
+#details small{font-size:11px;letter-spacing:.3px}
+#details .health{font-size:16px}
+#details meter{width:100%;height:12px;margin-top:5px}
+#details .stats{gap:5px;margin-top:10px;margin-bottom:6px;font-size:15px}
+#details .stats span{background:#1d2a3b88;border:1px solid #c2a67955;border-radius:3px;padding:2px 8px;color:#e4d5b4}
+#details .stats b{float:right;color:#f2f6ff;font-family:Georgia,serif;font-size:19px;font-weight:400}
+#details:not(:has(.detail-portrait)){padding:9px 18px}
+.party{padding:0 0 1px;border-width:10px;background:linear-gradient(120deg,#22334ce8,#17283cdd)}
+.party-heading{height:25px;font-family:'Yu Mincho',serif;letter-spacing:1px;padding:0 4px}
+.party-heading small{font-family:'Yu Gothic UI',sans-serif;letter-spacing:0}
+#cards{gap:5px;height:211px}
+.card{border:10px solid transparent;border-image:url('../../assets/s01-v2/card-frame.svg') 32 / 12px / 0 stretch;border-radius:0;background:linear-gradient(#2c415c,#182a41);padding:0 0 3px;overflow:visible;box-shadow:0 3px 8px #0006}
+.card img.portrait{top:0;left:0;width:100%;height:135px;object-fit:cover;object-position:50% 20%;opacity:1}
+.card img.role-emblem{position:absolute;top:117px;left:-6px;width:28px;height:28px;object-fit:contain;background:#233450;border:1px solid #d4bd87;transform:rotate(-8deg);border-radius:5px;opacity:1;z-index:2}
+.card b{font:17px 'Yu Mincho',serif;letter-spacing:1px;margin:108px -1px 0;padding:2px 0 2px 16px;background:linear-gradient(90deg,#243450e6,#17293fe6)}
+.card .health{font:13px Georgia,'Yu Mincho',serif;margin:4px 0 2px}
+.card .status{font-size:11px;margin-top:4px;line-height:1.2;color:#e5eaf0}
+.card.selected{border:10px solid transparent;border-image:url('../../assets/s01-v2/selected-frame.svg') 32 / 12px / 0 stretch;box-shadow:0 0 10px #73bbff,0 0 25px #58aaff66}
+.card.unjoined{opacity:.63;filter:saturate(.5)}
+.card.acted{filter:saturate(.35)}
+.card.targeted{border:10px solid transparent;border-image:url('../../assets/s01-v2/card-frame.svg') 32 / 12px / 0 stretch;box-shadow:0 0 20px #ffe3a0}
+meter{height:10px;background:url('../../assets/s01-v2/hp-frame.svg') center/100% 100% no-repeat}
+meter::-webkit-meter-bar{background:#162a3a;border:1px solid #cab88a;border-radius:6px}
+meter::-webkit-meter-optimum-value{background:linear-gradient(#b6ee95,#71b778);border-radius:4px}
+#commands{border-width:10px;padding:0 2px;gap:5px;grid-template-rows:repeat(4,1fr) 24px 23px;background:linear-gradient(#243a57e8,#17283ae8)}
+#commands button{border:0;border-radius:0;background:url('../../assets/s01-v2/command-frame.svg') center/100% 100% no-repeat;color:#26344c;text-shadow:0 1px #fff8;font:23px 'Yu Mincho',serif;letter-spacing:4px;display:flex;align-items:center;justify-content:center;gap:15px;padding:1px 12px}
+#commands button img{height:29px;width:29px;filter:brightness(.25) sepia(.15)}
+#commands button.active{filter:drop-shadow(0 0 5px #75c9ff);box-shadow:inset 0 0 20px #62a9ee88;color:#14416d}
+#commands button:hover:not(:disabled){filter:brightness(1.15) drop-shadow(0 0 4px #b5ddff)}
+#commands button:disabled{opacity:.42;filter:saturate(.25)}
+#commands #end,#commands #cancel{background:#14283ee6;border:1px solid #ad9569;color:#e4e9ed;font:13px 'Yu Gothic UI',sans-serif;text-shadow:none;letter-spacing:1px;border-radius:4px}
+#notice{bottom:280px;right:18px;border-width:12px;padding:2px 10px;font-size:15px;max-width:510px}
+#notice::before{content:'';width:24px;height:24px;float:left;margin-right:8px;background:url('../../assets/s01-v2/rose.svg') center/contain no-repeat}
+#legend{bottom:285px;background:#162e40b8;font-size:13px;left:110px;padding:8px 13px}
+#legend small{display:none}
+#forecast{bottom:286px;border-width:16px;padding:8px 12px}
+#drawer{border-width:16px;padding:8px 14px}
+dialog{border:20px solid transparent;border-image:url('../../assets/s01-v2/panel-frame.svg') 32 / 22px / 0 stretch;border-radius:0;background:linear-gradient(120deg,#26364a,#17273e);padding:20px}
+
+
+
+/* Reference UI, v3: compact heraldic bars and aligned portrait windows. */
+header{inset:4px 8px auto}
+.title{width:485px;border-width:10px;padding:0 12px;display:flex;align-items:center;gap:18px;min-height:56px;background:linear-gradient(110deg,#292d40f0,#172638ed)}
+.title small{font-size:22px;letter-spacing:1px;white-space:nowrap;color:#f2e5c8}
+.title h1{font-size:23px;white-space:nowrap;letter-spacing:1px;margin:0}
+.phase{width:340px;border-width:9px;min-height:56px;background:radial-gradient(ellipse,#355b8feb,#1a2c49f0);padding:0 10px}
+.phase h2{font-size:28px;letter-spacing:3px;margin:0}
+.phase small{display:none}.phase span{font-size:11px;display:block;line-height:1.3}
+.objectives{border-width:9px;min-width:350px;font:17px/1.6 'Yu Mincho',serif;padding:0 10px}.objectives small{font:11px 'Yu Gothic UI',sans-serif}
+nav{top:76px;left:14px;gap:15px}
+nav button{width:62px;height:62px;border-radius:50%;font-size:25px;padding:2px;background:radial-gradient(circle at 45% 20%,#4c5164eb,#19273ced);border:1px solid #d6b777;position:relative;margin-bottom:16px}
+nav span{position:absolute;top:58px;left:-14px;width:90px;text-align:center;font:14px 'Yu Mincho',serif;text-shadow:0 2px 3px #000}
+footer{height:250px;grid-template-columns:540px minmax(0,1fr) 236px;bottom:8px;gap:10px}
+#details{overflow:visible;background:linear-gradient(110deg,#252c3ce0,#202b40f5)}
+#details .detail-portrait{position:absolute;width:370px;height:370px;object-fit:contain;left:-65px;bottom:-13px;float:none;margin:0;mask-image:none;pointer-events:none;filter:drop-shadow(3px 0 4px #101d3480)}
+#details .detail-copy{margin-left:215px;padding:4px 5px 0;position:relative;overflow:visible}
+#details .detail-copy>small:last-child{display:none}
+#details h2{font-size:29px;margin:3px 0 5px}
+#details .health{font:22px Georgia,'Yu Mincho',serif}
+#details .stats{margin-top:10px;gap:5px;font-size:16px}
+#details .stats span{padding:4px 7px}
+.party{border-width:7px;padding:0;background:#1b2a3ebd}
+.party-heading{display:none}
+#cards{height:234px;gap:5px}
+.card{border-width:7px;padding-bottom:3px;overflow:hidden;background:radial-gradient(ellipse at 45% 20%,#586274,#1b2c42 75%)}
+.card img.portrait{top:0;left:-12%;width:124%;height:auto;aspect-ratio:1;object-fit:contain;object-position:50% 0;opacity:1}
+.card b{font-size:16px;letter-spacing:0;margin:142px 0 0;padding:3px 0 2px 18px;white-space:nowrap}
+.card img.role-emblem{top:140px;left:0;width:25px;height:25px}
+.card .health{font-size:14px;margin:5px 0 2px}.card .status{font-size:10px;margin-top:3px}
+.card.selected{border-width:7px;box-shadow:0 0 9px #b0e8ff,0 0 20px #529fff88}
+.card.selected::after{content:'✧';position:absolute;top:-8px;left:45%;color:#e1f9ff;text-shadow:0 0 7px #85c6ff;font-size:20px}
+.card.unjoined{opacity:.72;filter:saturate(.6)}
+#commands{border-width:7px;gap:5px;grid-template-rows:repeat(4,1fr) 22px 21px}
+#commands button{font-size:26px;letter-spacing:5px}
+#commands button.active{background:linear-gradient(110deg,#507dbb,#294d8d);color:white;border:2px solid #cef1ff;clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%);box-shadow:inset 0 0 12px #a0d8ff;filter:drop-shadow(0 0 6px #7fbaff)}
+#commands button.active img{filter:brightness(0) invert(1)}
+#legend{left:105px;top:83px;bottom:auto;font-size:11px;background:#162e4099;padding:5px 9px;pointer-events:none}
+#notice{bottom:268px;max-width:490px;font-size:13px}
+#targets{top:176px;max-height:390px}
+#forecast{bottom:270px}
+
+.card img.portrait{left:-32.5%;width:165%;top:-4px}
+#details .detail-copy{margin-left:250px}
+#details .detail-portrait{mask-image:linear-gradient(to right,#000 0%,#000 82%,transparent 100%)}
+#commands{min-height:0;grid-template-rows:repeat(4,minmax(0,1fr)) 21px 21px}
+#commands button{min-height:0;line-height:1;padding:0 10px;font-size:24px}
+#commands button img{height:25px;width:25px}
+header .title,header .phase{border:0;background:url('../../assets/s01-ui-v3/banner.svg') center/100% 100% no-repeat;min-height:64px;padding:6px 25px;box-shadow:none}
+header .phase{padding:5px 20px}
+.phase h2{font-size:27px}
+
+.card img.portrait{clip-path:inset(0 0 max(0px,calc(100% - 146px)) 0)}
+nav span{font-weight:600;text-shadow:0 1px 3px #08101f,1px 0 2px #08101f,-1px 0 2px #08101f}
+
+/* Generated raster ornaments v10; text and game values remain live. */
+.art-icon{display:inline-block;width:30px;height:30px;flex:none;background:url('../../assets/s01-generated-v10/icons.png') var(--ix,0%) var(--iy,0%)/400% 400% no-repeat;vertical-align:middle}
+.glass,dialog,.card,.card.selected,.card.targeted{border-image-source:url('../../assets/s01-generated-v10/panel.png');border-image-slice:180;border-image-width:22px}
+header .title,header .phase{background-image:url('../../assets/s01-generated-v10/phase.png')}
+nav button{background:url('../../assets/s01-generated-v10/nav.png') center/100% 100% no-repeat;border:0;box-shadow:none}
+nav .art-icon{width:40px;height:40px}
+.objectives .art-icon{width:25px;height:25px}
+.card .role-emblem{position:absolute;top:140px;left:0;width:27px;height:27px;z-index:2;background-color:#233450;border:1px solid #d4bd87;border-radius:5px}
+#commands button{background-image:url('../../assets/s01-generated-v10/command.png')}
+#commands button .art-icon{width:31px;height:31px;filter:brightness(.35)}
+#commands button.active{background:url('../../assets/s01-generated-v10/active.png') center/100% 100% no-repeat;border:0;clip-path:none;box-shadow:none;color:white}
+#commands button.active .art-icon{filter:brightness(1.4)}
+#details h2::before,#notice::before{background-image:url('../../assets/s01-generated-v10/icons.png');background-size:400% 400%;background-position:33.333% 100%}
+#notice::before{background-position:66.667% 100%}
+#details .detail-copy>p{padding-bottom:9px;background:url('../../assets/s01-generated-v10/divider.png') bottom/100% 7px no-repeat}
+#details .stats span{border:7px solid transparent;border-image:url('../../assets/s01-generated-v10/panel.png') 180 / 9px stretch;padding:0 3px}
+
+/* Account for transparent padding in generated canvases without baking text. */
+header .title,header .phase{background-size:103% 245%}
+#commands button{background-size:101% 165%}
+#commands button.active{background-size:103% 202%}
+#details .detail-copy>p{background-size:100% 220px;background-position:center bottom}
+#details .detail-copy>p{position:relative;background:none}
+#details .detail-copy>p::after{content:'';position:absolute;bottom:0;left:0;right:0;height:7px;background:url('../../assets/s01-generated-v10/divider.png') center/100% 220px no-repeat;pointer-events:none}
+
+/* v12: optical centering, consistent columns and the reference lily crest. */
+.art-icon{background-size:var(--is,400%) var(--is,400%);background-position:var(--ix,0%) var(--iy,0%)}
+nav{gap:26px;left:15px}
+nav button{display:grid;place-items:center;width:62px;height:62px;padding:0;margin:0 0 6px;flex:none}
+nav button .art-icon{width:32px;height:32px;margin:0}
+nav button>span{top:auto;bottom:-19px;left:50%;transform:translateX(-50%);width:104px;line-height:18px;white-space:nowrap;font-size:13px;letter-spacing:0}
+#commands button:has(.art-icon){display:grid;grid-template-columns:30px 92px;column-gap:12px;justify-content:center;align-items:center;padding:0 16px}
+#commands button .art-icon{width:27px;height:27px;justify-self:center;align-self:center}
+#commands button>span{text-align:center;line-height:1.2;letter-spacing:3px;white-space:nowrap}
+#commands #end,#commands #cancel{display:flex;align-items:center;justify-content:center;letter-spacing:1px}
+.card .role-emblem{top:141px;left:1px;width:25px;height:25px;transform:none;box-sizing:border-box}
+.card b{padding-left:27px;padding-right:2px;text-align:center;line-height:25px;padding-top:0;padding-bottom:0}
+#details .unit-name{display:flex;align-items:center;justify-content:flex-start;gap:10px;line-height:40px;letter-spacing:4px;white-space:nowrap;margin:3px 0 5px}
+#details .unit-name::before{flex:none;margin:0;width:30px;height:36px;background-position:center;background-size:contain}
+#details .unit-name::before{background-image:url('../../assets/s01-generated-v12/lily-crest.png');background-size:44px 44px}
+#details .lilia-name::before{width:34px;height:40px;background-size:46px 46px}
+header .phase{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 20px}
+header .phase h2{line-height:32px;margin:0}
+header .phase #remaining{line-height:14px;margin:0;text-align:center}
+.objectives .art-icon{width:23px;height:23px;vertical-align:-5px;margin-right:5px}
+
+:root{--lily-emblem:url('../../assets/s01-generated-v12/lily-crest.png')}
+.art-icon.lily-emblem{background-image:var(--lily-emblem);background-position:center;background-size:125% 125%}
+#details h2::before{background-image:var(--lily-emblem);background-position:center;background-size:125% 125%}
+#details .unit-name::before{background-image:var(--lily-emblem)}
+nav button>span{width:90px}
+
+/* v16: keep all header text within the frame and give each command equal space. */
+header .title,header .phase{background:url('../../assets/s01-ui-v3/banner.svg') center/100% 100% no-repeat;border:0;box-shadow:none;height:78px;min-height:78px;padding:12px 34px}
+header .title{width:500px;gap:14px}
+header .title small{font-size:20px;flex:none}
+header .title h1{font-size:22px;letter-spacing:.5px;min-width:0}
+header .phase{width:340px;gap:3px}
+header .phase h2{font-size:26px;line-height:30px;letter-spacing:2px}
+header .phase #remaining{font-size:12px;line-height:16px}
+#commands{position:absolute;right:0;bottom:0;width:236px;height:370px;padding:5px 2px;grid-template-rows:repeat(6,minmax(0,1fr));gap:6px}
+#commands button,#commands #end,#commands #cancel{display:grid;grid-template-columns:32px 1fr;gap:8px;align-items:center;justify-content:center;min-height:0;padding:0 12px;border:0;border-radius:0;background:url('../../assets/s01-generated-v10/command.png') center/101% 165% no-repeat;color:#26344c;font:24px 'Yu Mincho',serif;letter-spacing:1px;text-shadow:0 1px #fff8}
+#commands button>span{font-size:24px;letter-spacing:2px}
+#commands #end>span{font-size:20px;letter-spacing:0}
+#commands button .art-icon{width:32px;height:32px}
+#commands .cancel-icon{font:32px Georgia,serif;text-align:center;font-style:normal}
+#commands button.active{background-image:url('../../assets/s01-generated-v10/active.png');background-size:103% 202%;color:white}
+#notice{right:260px;max-width:450px;bottom:280px}
+#targets{max-height:310px}
+
+/* v18: reserve separate portrait/text columns and shift the party right. */
+footer{grid-template-columns:550px minmax(0,1fr) 236px}
+#commands{width:236px}
+#commands button,#commands button:has(.art-icon),#commands #end,#commands #cancel{grid-template-columns:28px minmax(0,1fr);column-gap:6px;justify-content:stretch;align-items:center;padding:0 20px}
+#commands button .art-icon,#commands .cancel-icon{width:28px;height:28px;margin:0;justify-self:center;align-self:center;text-align:center}
+#commands .cancel-icon{display:grid;place-items:center;line-height:28px}
+#commands button>span{font-size:22px;letter-spacing:1px}
+#commands #end>span{font-size:18px;letter-spacing:0}
+#details .detail-portrait{left:-100px;width:350px;height:370px;mask-image:linear-gradient(to right,#000 0%,#000 88%,transparent 100%)}
+#details .detail-copy{margin-left:320px;padding-right:6px}
+#details .stats{gap:7px;font-size:16px}
+#notice{right:256px}
+
+/* Six stats in the reference's three-row order. */
+#details .detail-copy>small:first-child{display:block;font-size:10px;line-height:12px}
+#details .unit-name{line-height:32px;margin:2px 0}
+#details .detail-copy>p{font-size:11px;margin:2px 0;padding-bottom:5px}
+#details .health{font-size:20px}
+#details .stats{margin-top:5px;gap:3px 7px}
+#details .stats span{border-width:2px;padding:0 4px;line-height:22px}
+
+/* Wide windows expand the field and HUD, while portraits keep their proportions. */
+header .phase{position:absolute;left:50%;transform:translateX(-50%)}
+header .objectives{margin-left:auto}
+.card img.portrait{width:220px;left:calc(50% - 110px)}
+
+/* Full-size portrait stays inside the left screen edge; generated selection glow. */
+#details .detail-portrait{left:-13px;mask-image:linear-gradient(to right,#000 0%,#000 80%,transparent 100%)}
+#details .detail-copy{z-index:1;text-shadow:0 1px 3px #101b2e,0 0 5px #101b2e}
+.card.selected{border-image:url('../../assets/s01-selection-v21/selected-frame.png') 180 / 22px / 9px stretch;box-shadow:0 0 9px #8bd8ff,0 0 19px #287bff88;background:radial-gradient(ellipse at 45% 20%,#586274,#1b2c42 75%)}
+.card.selected::after{content:none}

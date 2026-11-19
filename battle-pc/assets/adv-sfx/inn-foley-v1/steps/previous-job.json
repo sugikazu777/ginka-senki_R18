@@ -1,0 +1,23 @@
+{
+  "job_id": "job_fcfa57f46ff14e7a",
+  "template": "hunyuan_foley",
+  "status": "failed",
+  "params": {
+    "video": "up_54a9f4ca635e4afe",
+    "video_job": null,
+    "video_seconds": 6.0,
+    "prompt": "Four gentle measured leather boot footsteps on an indoor wooden floor, soft dry footfalls.",
+    "negative_prompt": "speech, singing, humming, music, shouting, loud bangs, noisy, harsh",
+    "guidance_scale": 4.5,
+    "steps": 50,
+    "seed": 2026111901
+  },
+  "outputs": [],
+  "error": "generated audio is silent (rms 0.000063)",
+  "created_at": 1794940201.2653465,
+  "started_at": 1794940201.3087761,
+  "finished_at": 1794940251.707012,
+  "progress": {
+    "stage": "generate"
+  }
+}

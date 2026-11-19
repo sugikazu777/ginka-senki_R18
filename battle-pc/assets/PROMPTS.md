@@ -17,3 +17,13 @@ Input reference: `assets/lilia.png`. `transparent_background: true`.
 Use case: stylized-concept. Transparent PNG GAME UI AND VFX ATLAS, exact 2x2 grid with wide transparent padding between four isolated objects. Upper left: elegant thin horizontal rectangular dark navy blue fantasy chapter title plate with elaborate delicate antique gold silver flower filigree only around edges, empty navy center with no letters, ratio 3:1. Upper right: small elegant silver-white five-petaled flower crest with gold leaf flourishes, no text. Lower left: luminous curved ivory and cyan sword slash with sparkling silver flower petals, translucent glow, isolated VFX. Lower right: magical pale blue gold glowing concentric impact ring with little stars and flower petals, isolated VFX. Premium refined Japanese fantasy game ornamental art, matches polished anime RPG silver floral knight theme. No text, no characters, no backdrop, actual transparent alpha. All four objects fully contained in their own equal quadrant with at least 40px outer padding.
 
 `transparent_background: true`. Output object spacing was not an exact equal grid; the measured non-overlapping crop rectangles are recorded in `manifest.json`.
+
+
+## 第1章ADV（2026-11-16）
+
+背景4点・6人36差分。組込imagegenの全プロンプトは [ch01-adv/PROMPTS.md](ch01-adv/PROMPTS.md)、原本ハッシュと出力対応は [ch01-adv/manifest.json](ch01-adv/manifest.json)。設定画を正本とする派生素材。
+
+
+## ADV高精細立ち絵 v2（2026-11-17）
+
+[全生成プロンプト](ch01-adv-hd-v2/PROMPTS.md)。原画18枚、人物36差分。顔以外は同一のベース立ち絵を使用。

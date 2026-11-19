@@ -1,0 +1,26 @@
+{
+  "character": "elis",
+  "direction": "left",
+  "jobId": "job_43d998351c9b4c62",
+  "rawFrames": 144,
+  "fps": 24.0,
+  "loopStart": 1.5416666666666667,
+  "loopDuration": 1.0,
+  "frames": 24,
+  "seamMSE": 0.0011645742472846982,
+  "halfCycleMotionMSE": 0.007611019374559463,
+  "scale": 0.6277310924369748,
+  "rawPositionRange": [
+    53,
+    26,
+    60,
+    57
+  ],
+  "runtimeAnchor": [
+    384,
+    460
+  ],
+  "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+  "translationStabilized": true,
+  "visualAdoption": "pending review"
+}

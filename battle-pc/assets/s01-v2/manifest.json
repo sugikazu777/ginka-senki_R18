@@ -1,0 +1,463 @@
+{
+  "version": 2,
+  "status": "implemented-reference-derived",
+  "assets": [
+    {
+      "name": "portrait-lilia",
+      "source": "docs/s01-reference/characters/lilia.png",
+      "sourceSha256": "3a4a55d80e7106b013354faef284445fa760b2f2de2751541195a3db501b45f9",
+      "method": "sheet-crop-no-upscale",
+      "rect": [
+        190,
+        0,
+        465,
+        480
+      ],
+      "output": "portrait-lilia.webp",
+      "size": [
+        275,
+        480
+      ]
+    },
+    {
+      "name": "portrait-serena",
+      "source": "docs/s01-reference/characters/serena.png",
+      "sourceSha256": "7ac53edca787439800f5648069f24ac74f4f958609a962bbaee79ea923a0dc6b",
+      "method": "sheet-crop-no-upscale",
+      "rect": [
+        185,
+        0,
+        465,
+        480
+      ],
+      "output": "portrait-serena.webp",
+      "size": [
+        280,
+        480
+      ]
+    },
+    {
+      "name": "portrait-mina",
+      "source": "docs/s01-reference/characters/mina.png",
+      "sourceSha256": "0550f9b36b63ee34d01ed51b2ac0354b6efe3fa29bb9398bfe5433bb51b1ebc0",
+      "method": "sheet-crop-no-upscale",
+      "rect": [
+        180,
+        0,
+        465,
+        480
+      ],
+      "output": "portrait-mina.webp",
+      "size": [
+        285,
+        480
+      ]
+    },
+    {
+      "name": "portrait-elis",
+      "source": "docs/s01-reference/characters/elis.png",
+      "sourceSha256": "e6452faac9b297331052ee517a019df196de64e30024da171e55739a70736077",
+      "method": "sheet-crop-no-upscale",
+      "rect": [
+        180,
+        0,
+        477,
+        480
+      ],
+      "output": "portrait-elis.webp",
+      "size": [
+        297,
+        480
+      ]
+    },
+    {
+      "name": "portrait-fiona",
+      "source": "docs/s01-reference/characters/fiona.png",
+      "sourceSha256": "55e8356a0321ba1706971ef7482aacbbfd8c338b1e12f3e5dfae0a438b22207d",
+      "method": "sheet-crop-no-upscale",
+      "rect": [
+        20,
+        20,
+        375,
+        452
+      ],
+      "output": "portrait-fiona.webp",
+      "size": [
+        355,
+        432
+      ]
+    },
+    {
+      "name": "portrait-celia",
+      "source": "docs/s01-reference/characters/celia.png",
+      "sourceSha256": "2353c2063ac7ed26417ca406060e801d4e82759475411846c8bc696e36532f1f",
+      "method": "sheet-crop-no-upscale",
+      "rect": [
+        184,
+        0,
+        494,
+        458
+      ],
+      "output": "portrait-celia.webp",
+      "size": [
+        310,
+        458
+      ]
+    },
+    {
+      "name": "unit-lilia",
+      "source": "battle-pc/assets/s01-v2/unit-lilia-source.png",
+      "sourceSha256": "b9d1908d8226a5fbfc5179726cefa6e5d5d508848fa928111453918d7cc6c2e2",
+      "method": "imagegen-reference-remake-alpha-trim",
+      "alphaCutoff": 12,
+      "rect": [
+        331,
+        39,
+        875,
+        1265
+      ],
+      "output": "unit-lilia.webp",
+      "size": [
+        355,
+        800
+      ],
+      "reference": "docs/s01-reference/characters/lilia.png",
+      "referenceSha256": "3a4a55d80e7106b013354faef284445fa760b2f2de2751541195a3db501b45f9"
+    },
+    {
+      "name": "unit-fiona",
+      "source": "battle-pc/assets/s01-v2/unit-fiona-source.png",
+      "sourceSha256": "1c5aa1c0c6cb71fc369ef50d0d672296801b290a65cc0f87d4129571a4bb40f6",
+      "method": "imagegen-reference-remake-alpha-trim",
+      "alphaCutoff": 12,
+      "rect": [
+        60,
+        15,
+        976,
+        1292
+      ],
+      "output": "unit-fiona.webp",
+      "size": [
+        574,
+        800
+      ],
+      "reference": "docs/s01-reference/characters/fiona.png",
+      "referenceSha256": "55e8356a0321ba1706971ef7482aacbbfd8c338b1e12f3e5dfae0a438b22207d"
+    },
+    {
+      "name": "unit-mina",
+      "source": "battle-pc/assets/s01-v2/unit-mina-source.png",
+      "sourceSha256": "fe0dbc2abe11f41aaf2addfdf0d8be5783eb65c0f0836586e7940ff7b29cf78f",
+      "method": "imagegen-reference-remake-alpha-trim",
+      "alphaCutoff": 12,
+      "rect": [
+        213,
+        11,
+        930,
+        1327
+      ],
+      "output": "unit-mina.webp",
+      "size": [
+        436,
+        800
+      ],
+      "reference": "docs/s01-reference/characters/mina.png",
+      "referenceSha256": "0550f9b36b63ee34d01ed51b2ac0354b6efe3fa29bb9398bfe5433bb51b1ebc0"
+    },
+    {
+      "name": "unit-serena",
+      "source": "battle-pc/assets/s01-v2/unit-serena-source.png",
+      "sourceSha256": "d51a613fa7073e76b632620f4a9c894a973929d2cfef1523861a56247fe18a68",
+      "method": "imagegen-reference-remake-alpha-trim",
+      "alphaCutoff": 12,
+      "rect": [
+        191,
+        13,
+        1120,
+        1306
+      ],
+      "output": "unit-serena.webp",
+      "size": [
+        575,
+        800
+      ],
+      "reference": "docs/s01-reference/characters/serena.png",
+      "referenceSha256": "7ac53edca787439800f5648069f24ac74f4f958609a962bbaee79ea923a0dc6b"
+    },
+    {
+      "name": "unit-elis",
+      "source": "battle-pc/assets/s01-v2/unit-elis-source.png",
+      "sourceSha256": "6870d72040cb8c241d7af9febc8fd3bcf7eafaff3983239a1669ae64c4ef1061",
+      "method": "imagegen-reference-remake-alpha-trim",
+      "alphaCutoff": 12,
+      "rect": [
+        247,
+        12,
+        932,
+        1250
+      ],
+      "output": "unit-elis.webp",
+      "size": [
+        443,
+        800
+      ],
+      "reference": "docs/s01-reference/characters/elis.png",
+      "referenceSha256": "e6452faac9b297331052ee517a019df196de64e30024da171e55739a70736077"
+    },
+    {
+      "name": "unit-celia",
+      "source": "battle-pc/assets/s01-v2/unit-celia-source.png",
+      "sourceSha256": "950b3be2334a5e9e14049692912181822a7f508af45e7f240523a6832c4c09c4",
+      "method": "imagegen-reference-remake-alpha-trim",
+      "alphaCutoff": 12,
+      "rect": [
+        97,
+        65,
+        958,
+        1484
+      ],
+      "output": "unit-celia.webp",
+      "size": [
+        485,
+        800
+      ],
+      "reference": "docs/s01-reference/characters/celia.png",
+      "referenceSha256": "2353c2063ac7ed26417ca406060e801d4e82759475411846c8bc696e36532f1f"
+    },
+    {
+      "name": "unit-wolf",
+      "source": "battle-pc/assets/s01-v2/unit-wolf-source.png",
+      "sourceSha256": "85c845345903670dba4a081978a617ce38d4f76495a4d3ad858ec5b8cd87fb75",
+      "method": "imagegen-reference-remake-alpha-trim",
+      "alphaCutoff": 12,
+      "rect": [
+        220,
+        9,
+        1482,
+        1006
+      ],
+      "output": "unit-wolf.webp",
+      "size": [
+        620,
+        490
+      ],
+      "reference": "docs/s01-reference/concept.png",
+      "referenceSha256": "11e2c1b77792591d42a516917616c6c9e0a860d19774341c22254236400ded81"
+    },
+    {
+      "name": "prop-wheat",
+      "source": "battle-pc/assets/s01-v2/farm-props-source.png",
+      "sourceSha256": "0ecef62a82b64d38e27efc706a124522de53a47e383bb7944de50f84f56d7ba7",
+      "method": "atlas-crop-alpha-cleanup",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "alphaCutoff": 180,
+      "output": "prop-wheat.webp",
+      "size": [
+        418,
+        341
+      ]
+    },
+    {
+      "name": "prop-fence",
+      "source": "battle-pc/assets/s01-v2/farm-props-source.png",
+      "sourceSha256": "0ecef62a82b64d38e27efc706a124522de53a47e383bb7944de50f84f56d7ba7",
+      "method": "atlas-crop-alpha-cleanup",
+      "rect": [
+        512,
+        0,
+        1024,
+        512
+      ],
+      "alphaCutoff": 180,
+      "output": "prop-fence.webp",
+      "size": [
+        431,
+        374
+      ]
+    },
+    {
+      "name": "prop-cart",
+      "source": "battle-pc/assets/s01-v2/farm-props-source.png",
+      "sourceSha256": "0ecef62a82b64d38e27efc706a124522de53a47e383bb7944de50f84f56d7ba7",
+      "method": "atlas-crop-alpha-cleanup",
+      "rect": [
+        1024,
+        0,
+        1536,
+        512
+      ],
+      "alphaCutoff": 180,
+      "output": "prop-cart.webp",
+      "size": [
+        443,
+        375
+      ]
+    },
+    {
+      "name": "prop-tree",
+      "source": "battle-pc/assets/s01-v2/farm-props-source.png",
+      "sourceSha256": "0ecef62a82b64d38e27efc706a124522de53a47e383bb7944de50f84f56d7ba7",
+      "method": "atlas-crop-alpha-cleanup",
+      "rect": [
+        0,
+        512,
+        512,
+        1024
+      ],
+      "alphaCutoff": 180,
+      "output": "prop-tree.webp",
+      "size": [
+        425,
+        436
+      ]
+    },
+    {
+      "name": "prop-barn",
+      "source": "battle-pc/assets/s01-v2/farm-props-source.png",
+      "sourceSha256": "0ecef62a82b64d38e27efc706a124522de53a47e383bb7944de50f84f56d7ba7",
+      "method": "atlas-crop-alpha-cleanup",
+      "rect": [
+        512,
+        512,
+        1024,
+        1024
+      ],
+      "alphaCutoff": 180,
+      "output": "prop-barn.webp",
+      "size": [
+        507,
+        477
+      ]
+    },
+    {
+      "name": "prop-tools",
+      "source": "battle-pc/assets/s01-v2/farm-props-source.png",
+      "sourceSha256": "0ecef62a82b64d38e27efc706a124522de53a47e383bb7944de50f84f56d7ba7",
+      "method": "atlas-crop-alpha-cleanup",
+      "rect": [
+        1024,
+        512,
+        1536,
+        1024
+      ],
+      "alphaCutoff": 180,
+      "output": "prop-tools.webp",
+      "size": [
+        427,
+        411
+      ]
+    }
+  ],
+  "uiAssets": [
+    {
+      "name": "card-frame",
+      "output": "card-frame.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "command-frame",
+      "output": "command-frame.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "crest",
+      "output": "crest.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "hp-frame",
+      "output": "hp-frame.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "icon-bow",
+      "output": "icon-bow.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "icon-heal",
+      "output": "icon-heal.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "icon-move",
+      "output": "icon-move.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "icon-shield",
+      "output": "icon-shield.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "icon-skill",
+      "output": "icon-skill.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "icon-staff",
+      "output": "icon-staff.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "icon-sword",
+      "output": "icon-sword.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "icon-wait",
+      "output": "icon-wait.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "panel-frame",
+      "output": "panel-frame.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "rose",
+      "output": "rose.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    },
+    {
+      "name": "selected-frame",
+      "output": "selected-frame.svg",
+      "method": "editable-svg-reconstruction",
+      "reference": "docs/s01-reference/concept.png",
+      "generator": "battle-pc/tools/build_s01_ui.py"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "job_id": "job_69be1c7db88f4251",
+  "template": "hunyuan_foley",
+  "status": "succeeded",
+  "params": {
+    "video": "up_277822ec04d24af3",
+    "video_job": null,
+    "video_seconds": 6.0,
+    "prompt": "Quiet inn room ambience with audible gentle wooden room creaks, distant dishes and soft air moving, steady low background sound.",
+    "negative_prompt": "speech, singing, humming, music, shouting, loud bangs, noisy, harsh",
+    "guidance_scale": 4.5,
+    "steps": 50,
+    "seed": 2026111906
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "kind": "video",
+      "filename": "video.mp4",
+      "bytes": 1010467,
+      "duration_ms": 5960,
+      "seed": 2026111906,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_69be1c7db88f4251/result?index=0"
+    },
+    {
+      "index": 1,
+      "kind": "audio",
+      "filename": "sound.wav",
+      "bytes": 572204,
+      "duration_ms": 5960,
+      "sample_rate": 48000,
+      "channels": 1,
+      "seed": 2026111906,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_69be1c7db88f4251/result?index=1"
+    }
+  ],
+  "error": null,
+  "created_at": 1794940505.7047374,
+  "started_at": 1794940505.7551494,
+  "finished_at": 1794940545.7302282,
+  "progress": {
+    "stage": "mux"
+  }
+}

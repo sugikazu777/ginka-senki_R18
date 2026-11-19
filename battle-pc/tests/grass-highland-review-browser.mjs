@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from '@playwright/test';
+
+const here=path.dirname(fileURLToPath(import.meta.url));
+const evidence=process.env.GRASS_HIGHLAND_EVIDENCE_DIR||path.resolve(here,'../evidence/grass-highland-h1-20261020');
+fs.mkdirSync(evidence,{recursive:true});
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:1920,height:855},deviceScaleFactor:1});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const base=process.env.BATTLE_URL||'http://127.0.0.1:4174/';
+await page.goto(`${base}?height80=compare&debug=1`,{waitUntil:'networkidle'});
+await page.waitForFunction(()=>typeof window.battleDebug==='object');
+const snap=()=>page.evaluate(()=>window.battleDebug.snapshot());
+const gameState=s=>({phase:s.phase,round:s.round,result:s.result,active:s.active,selected:s.selected,units:s.units.map(u=>[u.id,u.x,u.y,u.hp,u.exp,u.done,u.moved])});
+const clickTile=async(x,y)=>{const s=await snap(),t=s.tiles.find(v=>v.x===x&&v.y===y);assert.ok(t,`tile ${x},${y} exists`);await page.mouse.click(t.screen.x,t.screen.y);return t};
+const idle=()=>page.waitForFunction(()=>!window.battleDebug.snapshot().busy);
+assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight]),[1920,855]);
+let before=await snap();
+assert.equal(before.fullHeight80,false);assert.equal(before.active,2,'normal initial play starts with Fiona');
+const requested=[[0,7],[1,7],[2,7],[1,8],[2,8],[2,9]];
+assert.deepEqual(before.grassHighlandTiles.map(t=>[t.x,t.y,t.h,t.type,t.walk]),requested.map(([x,y])=>[x,y,1,'grass',true]));
+await page.locator('[data-height-mode="uniform"]').click();
+let stone=await snap();assert.equal(stone.fullHeight80,true);assert.equal(stone.fionaGrassCliffMaterial,'stone');assert.equal(stone.grassHighlandWallSegments,6,'only the six exposed height-boundary faces whose upper cell belongs to the Fiona H1 grass shelf are the local comparison target');
+for(const tile of stone.tiles)assert.equal(stone.terrainLift[`${tile.x},${tile.y}`],tile.h*80);
+assert.deepEqual(gameState(stone),gameState(before),'entering full-height mode does not change the combat state');
+await page.screenshot({path:path.join(evidence,'02-stone-wall-full-scene-1920x855.png')});
+await page.screenshot({path:path.join(evidence,'03-stone-wall-left-shelf-closeup.png'),clip:{x:250,y:300,width:500,height:380}});
+await page.locator('#height80-tactics-toggle').uncheck();await page.waitForTimeout(120);
+await page.screenshot({path:path.join(evidence,'04-stone-wall-no-grid-1920x855.png')});
+await page.screenshot({path:path.join(evidence,'05-stone-wall-no-grid-closeup.png'),clip:{x:250,y:300,width:500,height:380}});
+await page.locator('#height80-tactics-toggle').check();
+const stableBeforeMaterial=gameState(await snap());
+await page.locator('#fiona-grass-cliff-mode').click();
+let soil=await snap();assert.equal(soil.fionaGrassCliffMaterial,'soil-rock');assert.equal(soil.grassHighlandWallSegments,6);assert.deepEqual(gameState(soil),stableBeforeMaterial,'material comparison preserves positions, HP, EXP, action and turn state');
+await page.screenshot({path:path.join(evidence,'06-soil-rock-wall-full-scene-1920x855.png')});
+await page.screenshot({path:path.join(evidence,'07-soil-rock-wall-left-shelf-closeup.png'),clip:{x:250,y:300,width:500,height:380}});
+await page.locator('#height80-tactics-toggle').uncheck();await page.waitForTimeout(120);
+await page.screenshot({path:path.join(evidence,'08-soil-rock-wall-no-grid-1920x855.png')});
+await page.screenshot({path:path.join(evidence,'09-soil-rock-wall-no-grid-closeup.png'),clip:{x:250,y:300,width:500,height:380}});
+await page.locator('#height80-tactics-toggle').check();
+
+// A real in-game movement and undo verify the adjacent lower ground remains usable from the raised shelf.
+const fiona=stone.units.find(u=>u.name==='フィオナ');
+await clickTile(3,7);await clickTile(3,7);await idle();let down=await snap();
+assert.deepEqual([down.units.find(u=>u.name==='フィオナ').x,down.units.find(u=>u.name==='フィオナ').y],[3,7],'Fiona descends from the H1 shelf to the exposed adjacent H0 ground through the ordinary two-click move');
+await page.screenshot({path:path.join(evidence,'10-fiona-descended-to-h0.png')});
+await page.locator('#undo-move').click();let restored=await snap();
+assert.deepEqual([restored.units.find(u=>u.name==='フィオナ').x,restored.units.find(u=>u.name==='フィオナ').y],[fiona.x,fiona.y]);
+assert.equal(restored.units.find(u=>u.name==='フィオナ').moved,false);await page.screenshot({path:path.join(evidence,'11-fiona-undo-restores-h1.png')});
+
+// Fiona waits through the normal UI; Lilia then walks from H0 to an adjacent H1 tile.
+await page.locator('#wait').click();await page.waitForFunction(()=>window.battleDebug.snapshot().active===0);
+let liliaState=await snap(),lilia=liliaState.units.find(u=>u.name==='リリア');
+const upTile=liliaState.tiles.find(t=>t.x===2&&t.y===7);assert.ok(upTile&&upTile.h===1&&upTile.walk);
+assert.ok(liliaState.reachable.includes('2,7'),'Lilia can reach the H1 shelf using normal movement rules');
+await page.mouse.click(upTile.screen.x,upTile.screen.y);await page.mouse.click(upTile.screen.x,upTile.screen.y);await idle();
+let up=await snap();assert.deepEqual([up.units.find(u=>u.name==='リリア').x,up.units.find(u=>u.name==='リリア').y],[2,7]);
+await page.screenshot({path:path.join(evidence,'12-lilia-climbed-to-h1.png')});
+await page.locator('#undo-move').click();let undoUp=await snap();
+assert.deepEqual([undoUp.units.find(u=>u.name==='リリア').x,undoUp.units.find(u=>u.name==='リリア').y],[lilia.x,lilia.y]);
+assert.equal(undoUp.units.find(u=>u.name==='リリア').moved,false);
+
+// The exposed vertical face is not an input surface; tile tops still select their own logical cell after pan/zoom.
+const wall=undoUp.wallPolygons.find(w=>w.tile.x===2&&w.tile.y===7);assert.ok(wall,'targeted shelf contributes a sidewall polygon');
+const center={x:wall.poly.reduce((a,p)=>a+p.x,0)/wall.poly.length,y:wall.poly.reduce((a,p)=>a+p.y,0)/wall.poly.length};
+const wallScreen=await page.evaluate(p=>window.battleDebug.screenWorld(p),center),beforeWall=gameState(undoUp);
+await page.mouse.click(wallScreen.x,wallScreen.y);assert.deepEqual(gameState(await snap()),beforeWall,'clicking a side face does not move a unit or change battle state');
+await page.locator('#zoom-in').click();await page.locator('#zoom-in').click();await page.mouse.move(900,400);await page.mouse.down();await page.mouse.move(918,413,{steps:4});await page.mouse.up();
+const movedView=await snap(),target=movedView.tiles.find(t=>t.x===2&&t.y===7);await page.mouse.click(target.screen.x,target.screen.y);
+const panPick=(await snap()).pending;assert.deepEqual([panPick?.x,panPick?.y],[2,7],'after zoom and pan, top surface click selects the matching cell');
+await page.screenshot({path:path.join(evidence,'13-zoom-pan-target-cell-preview.png')});await page.keyboard.press('Escape');
+assert.equal((await snap()).pending,null);
+await page.locator('[data-height-mode="local"]').click();let current=await snap();assert.equal(current.fullHeight80,false);assert.deepEqual(gameState(current),gameState(undoUp),'comparison mode returns to current terrain without resetting combat');
+assert.equal(await page.locator('#fiona-grass-cliff-mode').isEnabled(),false,'local mode does not expose the soil trial');
+assert.deepEqual(errors,[]);
+const result={passed:true,source:'automated Playwright Chromium, 1920x855; in-app Chrome separately inspected visually',target:{tiles:soil.grassHighlandTiles,changedWallSegments:soil.grassHighlandWallSegments,materialToggle:'stone <-> soil-rock'},checks:['comparison toggle keeps game state','H0/H1/H2 lifts remain 0/80/160 world pixels','grid hidden view','ordinary Fiona descent and undo','ordinary Lilia ascent and undo','wall face rejects click','top click after zoom/pan selects (2,7)','returning to current mode preserves combat state'],errors};
+fs.writeFileSync(path.join(evidence,'grass-highland-review-browser-results.json'),JSON.stringify(result,null,2)+'\n');
+await browser.close();console.log(JSON.stringify(result,null,2));

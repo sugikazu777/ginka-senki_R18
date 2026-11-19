@@ -1,0 +1,10 @@
+import {chromium} from '@playwright/test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const browser=await chromium.launch(),page=await browser.newPage();
+try{
+ await page.addInitScript(()=>{window.contexts=[];window.tones=[];const Original=window.AudioContext;window.AudioContext=class extends Original{constructor(...args){super(...args);contexts.push(this)}createOscillator(){const o=super.createOscillator(),start=o.start.bind(o);o.start=(...args)=>{tones.push({hz:o.frequency.value,t:performance.now()});return start(...args)};return o}}});
+ await page.goto('http://127.0.0.1:4191/chapter01.html');
+ const result=await page.evaluate(async()=>{const {CinemaAudio}=await import('/src/adv/cinemaAudio.ts');const a=new CinemaAudio();a.start();a.moodTo('warm');const morning=tones.map(t=>t.hz);tones.length=0;a.moodTo('homecoming');await new Promise(r=>setTimeout(r,1950));const evening=tones.map(t=>t.hz);tones.length=0;a.sfx('lulu');const pet=tones.map(t=>t.hz);a.toggle();const muted=a.muted;a.dispose();await new Promise(r=>setTimeout(r,100));return {morning,evening,pet,muted,closed:contexts[0].state}});
+ assert.notDeepEqual(result.morning,result.evening);assert.deepEqual(result.pet,[960,1320]);assert.ok(result.muted);assert.equal(result.closed,'closed');
+ const data=await page.evaluate(async()=>{const {dinnerScene:d}=await import('/src/adv/spatial/dinner.ts');const {dinnerScene:v1}=await import('/src/adv/spatial/dinnerV1.ts');return {old:v1.beats.map(b=>b.text).filter(Boolean),current:d.beats.map(b=>b.text).filter(Boolean),silence:d.beats.find(b=>b.id==='lilia-relief').duration,total:d.beats.reduce((a,b)=>a+b.duration,0)}});
+ assert.deepEqual(data.old,data.current);assert.equal(data.silence,4600);fs.writeFileSync('evidence/ch01-dinner-v2/audio-results.json',JSON.stringify({distinctScore:true,luluSynthCue:true,muteAndDispose:true,...data,errors:[]},null,2));console.log('PASS evening score, Lulu, mute/disposal, unchanged text, 4.6s silence',data.total);
+}finally{await browser.close()}

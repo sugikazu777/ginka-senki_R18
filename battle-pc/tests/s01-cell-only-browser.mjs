@@ -1,0 +1,6 @@
+import {chromium} from '@playwright/test';import assert from 'node:assert/strict';
+const b=await chromium.launch({args:['--use-angle=d3d11','--enable-gpu']});const p=await b.newPage({viewport:{width:1672,height:941}});const state=()=>p.evaluate(()=>window.s01Debug.snapshot());
+try{await p.goto('http://127.0.0.1:4191/stage01.html?debug=1');await p.waitForFunction(()=>window.s01Debug);let s=await state();const l=s.units.find(u=>u.id==='lilia');
+for(const [dx,dy] of [[0,0],[65,0],[-65,0],[0,28],[0,-28]]){await p.mouse.move(l.screen.x+dx,l.screen.y+dy);await p.waitForTimeout(80);assert.equal((await state()).focus,'lilia');}
+for(const [dx,dy] of [[0,-65],[-44,-18],[55,15],[0,34]]){await p.mouse.move(l.screen.x+dx,l.screen.y+dy);await p.waitForTimeout(80);assert.equal((await state()).focus,null,`outside ${dx},${dy}`);await p.mouse.click(l.screen.x+dx,l.screen.y+dy);assert.equal((await state()).selected,null);}
+await p.mouse.click(l.screen.x+65,l.screen.y);assert.equal((await state()).selected,'lilia');await p.screenshot({path:'evidence/s01-cell-only/selected.png'});console.log('PASS cell edges select; overhanging body and badge do not select; boundary clears hover');}finally{await b.close()}

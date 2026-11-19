@@ -1,0 +1,25 @@
+.episode-one .spatial-fire,.episode-one .spatial-steam{display:none}
+.episode-one .spatial-dialogue{top:auto!important;bottom:11%;left:50%!important;transform:translateX(-50%);width:min(72vw,780px);z-index:50}
+.episode-one .spatial-dialogue::after{display:none}
+.ep-scene-5 [data-layer=sunlit]{z-index:1;object-fit:cover}
+.ep-scene-5 .spatial-header,.ep-scene-5 .spatial-toolbar{z-index:2}
+.ep-scene-1[data-beat=s01-02] [data-actor=lilia]::after{content:"";position:absolute;background:var(--basket) center/contain no-repeat;inset:43% 30% 28% 41%}
+.ep-scene-6 .spatial-actor{filter:sepia(.12) brightness(.95)}
+
+.ep-scene-3:has(:is([data-performance=perched],[data-performance=point])) [data-prop=fence]{visibility:hidden}
+
+.ep-scene-5 [data-layer=sunlit]{display:block!important;visibility:visible;opacity:1;transition:opacity .38s ease-out;pointer-events:none}
+.ep-scene-5 [data-layer=sunlit][hidden]{opacity:0}
+@media(prefers-reduced-motion:reduce){.ep-scene-5 [data-layer=sunlit]{transition:none}}
+
+.spatial-actor-clip{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.clip-playing>.spatial-sprite{visibility:hidden}
+.ep-scene-3[data-beat=s03-05] [data-prop=fence]{animation:ep01-fence-return .4s both}
+@keyframes ep01-fence-return{from{opacity:0}to{opacity:1}}
+
+.ep-scene-3[data-beat=s03-01] [data-actor=mina]:not([hidden]){animation:ep01-mina-reveal .24s ease-out both}
+@keyframes ep01-mina-reveal{from{opacity:0}to{opacity:1}}
+
+.episode-one .spatial-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;visibility:hidden}
+.episode-one .spatial-shot.playing{visibility:visible}
+.episode-one .spatial-header,.episode-one .spatial-toolbar,.episode-one .spatial-next{z-index:2}

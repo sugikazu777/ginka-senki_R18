@@ -1,0 +1,11 @@
+{
+  "template": "hunyuan_foley",
+  "params": {
+    "guidance_scale": 4.5,
+    "seed": 2026111803,
+    "steps": 50,
+    "negative_prompt": "speech, singing, humming, music, melody, people talking, loud impact, breaking glass, repeated banging, harsh, noisy",
+    "video_job": "job_24103e767ea341db",
+    "prompt": "A small metal spoon is gently placed once on a ceramic soup bowl. A delicate quiet clink with a short natural ceramic resonance, subtle hand movement, very quiet indoor room tone."
+  }
+}

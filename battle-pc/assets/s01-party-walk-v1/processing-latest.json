@@ -1,0 +1,28 @@
+[
+  {
+    "character": "mina",
+    "direction": "right",
+    "jobId": "job_b88b9f98a3f44496",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.5416666666666665,
+    "loopDuration": 0.7083333333333334,
+    "frames": 17,
+    "seamMSE": 0.001663774399669999,
+    "halfCycleMotionMSE": 0.01151829437095508,
+    "scale": 0.613747954173486,
+    "rawPositionRange": [
+      116,
+      34,
+      100,
+      39
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review"
+  }
+]

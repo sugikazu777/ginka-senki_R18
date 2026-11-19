@@ -1,0 +1,38 @@
+[
+  {
+    "beat": "elis-lulu",
+    "character": "elis",
+    "text": "こら、ルル。熱いですよ",
+    "index": 0
+  },
+  {
+    "beat": "serena-concern",
+    "character": "serena",
+    "text": "……でも、森の魔力は気になりますね",
+    "index": 1
+  },
+  {
+    "beat": "lilia-tomorrow",
+    "character": "lilia",
+    "text": "ええ。明日、もう一度調べましょう",
+    "index": 2
+  },
+  {
+    "beat": "celia-before",
+    "character": "celia",
+    "text": "そうしましょう。……でも、その前に",
+    "index": 3
+  },
+  {
+    "beat": "celia-soup",
+    "character": "celia",
+    "text": "隊長、スープが冷めてしまうわ",
+    "index": 4
+  },
+  {
+    "beat": "lilia-smile",
+    "character": "lilia",
+    "text": "……そうね。いただきましょう！",
+    "index": 5
+  }
+]

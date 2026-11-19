@@ -1,0 +1,1 @@
+[{"character": "fiona", "direction": "up", "folder": "assets\\s01-fiona-lace-walk\\retry-up\\fiona\\up", "seed": 2026113291, "background": [0, 255, 0], "atlas": "fiona", "frames": [4, 5, 6, 7], "cell": [768, 512], "anchor": [0.5, 0.8984375], "frameMs": 110, "heightRatio": 1, "forwardLean": 0, "referenceCount": 1}]
