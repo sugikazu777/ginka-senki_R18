@@ -1,0 +1,118 @@
+[
+  {
+    "character": "fiona",
+    "direction": "up",
+    "folder": "assets\\s01-fiona-guard\\fiona\\up",
+    "seed": 2026112000,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "fiona",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "heightRatio": 0.93,
+    "forwardLean": 0.11
+  },
+  {
+    "character": "fiona",
+    "direction": "down",
+    "folder": "assets\\s01-fiona-guard\\fiona\\down",
+    "seed": 2026112001,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "fiona-left",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "heightRatio": 0.93,
+    "forwardLean": 0.11
+  },
+  {
+    "character": "fiona",
+    "direction": "left",
+    "folder": "assets\\s01-fiona-guard\\fiona\\left",
+    "seed": 2026112002,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "fiona-left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "heightRatio": 0.93,
+    "forwardLean": 0.11
+  },
+  {
+    "character": "fiona",
+    "direction": "right",
+    "folder": "assets\\s01-fiona-guard\\fiona\\right",
+    "seed": 2026112003,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "fiona",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "heightRatio": 0.93,
+    "forwardLean": 0.11
+  }
+]

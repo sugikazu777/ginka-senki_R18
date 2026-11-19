@@ -1,0 +1,22 @@
+{
+  "template": "h3_r2v",
+  "params": {
+    "aspect": "16:9",
+    "mode": "A",
+    "prompt": "Match exactly the two adult women in picture 1, same warm field edge, a steady medium close two-shot. Only silver-haired Lilia on the left and brown-haired Mina on the right. Immediately after Mina has looked away in embarrassment. First 4 seconds Lilia tilts her head a little, brows lift, asks softly in Japanese: えっ？ 私、何かおかしなことを……？ Mina listens mouth closed, eyes averted and blushing. Then Mina catches Lilia's eyes, hesitates, says ち、違うって！ もう、そういうの、急に言わないでよ！ Distinct readable talking lips, small pauses. The protest is affectionate. Mina glances down and back up with a small relieved smile, Lilia listens with a closed smile. Preserve original hair, equipment, physical left-right asymmetry. Keep Mina's quiver attached to the same shoulder throughout; no swapping, no moving quiver across the frame. Nobody else enters; fixed camera, no cuts, no subtitles, natural subtle acting.",
+    "images": [
+      "up_25269d97f57b430f",
+      "up_abc3e117b426453b"
+    ]
+  },
+  "seeds": [
+    70541,
+    70542
+  ],
+  "criteria": [
+    "two consistent identities and equipment",
+    "natural eye lines and alternating speakers",
+    "readable changes of mouth shape",
+    "no crowd or duplicate, clean entry and exit"
+  ]
+}

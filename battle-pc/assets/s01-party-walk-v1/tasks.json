@@ -1,0 +1,542 @@
+[
+  {
+    "character": "fiona",
+    "direction": "up",
+    "folder": "assets\\s01-party-walk-v1\\fiona\\up",
+    "seed": 2026112000,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "fiona",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "fiona",
+    "direction": "down",
+    "folder": "assets\\s01-party-walk-v1\\fiona\\down",
+    "seed": 2026112001,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "fiona-left",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "fiona",
+    "direction": "left",
+    "folder": "assets\\s01-party-walk-v1\\fiona\\left",
+    "seed": 2026112002,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "fiona-left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "fiona",
+    "direction": "right",
+    "folder": "assets\\s01-party-walk-v1\\fiona\\right",
+    "seed": 2026112003,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "fiona",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "mina",
+    "direction": "up",
+    "folder": "assets\\s01-party-walk-v1\\mina\\up",
+    "seed": 2026112004,
+    "background": [
+      255,
+      0,
+      255
+    ],
+    "atlas": "mina",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "mina",
+    "direction": "down",
+    "folder": "assets\\s01-party-walk-v1\\mina\\down",
+    "seed": 2026112005,
+    "background": [
+      255,
+      0,
+      255
+    ],
+    "atlas": "mina-left",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "mina",
+    "direction": "left",
+    "folder": "assets\\s01-party-walk-v1\\mina\\left",
+    "seed": 2026112006,
+    "background": [
+      255,
+      0,
+      255
+    ],
+    "atlas": "mina-left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "mina",
+    "direction": "right",
+    "folder": "assets\\s01-party-walk-v1\\mina\\right",
+    "seed": 2026112007,
+    "background": [
+      255,
+      0,
+      255
+    ],
+    "atlas": "mina",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "serena",
+    "direction": "up",
+    "folder": "assets\\s01-party-walk-v1\\serena\\up",
+    "seed": 2026112008,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "serena",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "serena",
+    "direction": "down",
+    "folder": "assets\\s01-party-walk-v1\\serena\\down",
+    "seed": 2026112009,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "serena-left",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "serena",
+    "direction": "left",
+    "folder": "assets\\s01-party-walk-v1\\serena\\left",
+    "seed": 2026112010,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "serena-left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "serena",
+    "direction": "right",
+    "folder": "assets\\s01-party-walk-v1\\serena\\right",
+    "seed": 2026112011,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "serena",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "elis",
+    "direction": "up",
+    "folder": "assets\\s01-party-walk-v1\\elis\\up",
+    "seed": 2026112012,
+    "background": [
+      255,
+      0,
+      255
+    ],
+    "atlas": "elis",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "elis",
+    "direction": "down",
+    "folder": "assets\\s01-party-walk-v1\\elis\\down",
+    "seed": 2026112013,
+    "background": [
+      255,
+      0,
+      255
+    ],
+    "atlas": "elis-left",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "elis",
+    "direction": "left",
+    "folder": "assets\\s01-party-walk-v1\\elis\\left",
+    "seed": 2026112014,
+    "background": [
+      255,
+      0,
+      255
+    ],
+    "atlas": "elis-left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "elis",
+    "direction": "right",
+    "folder": "assets\\s01-party-walk-v1\\elis\\right",
+    "seed": 2026112015,
+    "background": [
+      255,
+      0,
+      255
+    ],
+    "atlas": "elis",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "celia",
+    "direction": "up",
+    "folder": "assets\\s01-party-walk-v1\\celia\\up",
+    "seed": 2026112016,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "celia",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "celia",
+    "direction": "down",
+    "folder": "assets\\s01-party-walk-v1\\celia\\down",
+    "seed": 2026112017,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "celia-left",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "celia",
+    "direction": "left",
+    "folder": "assets\\s01-party-walk-v1\\celia\\left",
+    "seed": 2026112018,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "celia-left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  },
+  {
+    "character": "celia",
+    "direction": "right",
+    "folder": "assets\\s01-party-walk-v1\\celia\\right",
+    "seed": 2026112019,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "celia",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110
+  }
+]

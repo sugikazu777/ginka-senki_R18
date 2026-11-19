@@ -1,0 +1,11 @@
+{
+  "template": "hunyuan_foley",
+  "params": {
+    "video": "up_54a9f4ca635e4afe",
+    "prompt": "A wooden inn door gently opens with a brief quiet hinge creak and a soft wooden latch click.",
+    "negative_prompt": "speech, singing, humming, music, shouting, loud bangs, noisy, harsh",
+    "steps": 50,
+    "guidance_scale": 4.5,
+    "seed": 2026111902
+  }
+}

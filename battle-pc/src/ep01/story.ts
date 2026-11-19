@@ -1,0 +1,195 @@
+import {SpatialPlayer} from '../adv/spatial/player';
+import type {ActorSpec,Beat,Cue,Performance,SpatialScene} from '../adv/spatial/types';
+import {asset} from '../adv/data';
+import dialogue from './dialogue.json';
+import returnReview from './return-review.json';
+import durations from '../../assets/ep01/voice/duration.json';
+import morning from '../../assets/adv-bgm/breakfast-yue2-full/song.mp3?url';
+import evening from '../../assets/adv-bgm/dinner-yue2-full/song.mp3?url';
+import resident from '../../assets/inn-dining-common-v2/landlady.png?url';
+import fence from '../../assets/s01-v2/prop-fence.webp?url';
+import basket from '../../assets/inn-dining-common-v2/turnips.png?url';
+import {initial,load,store,type Progress} from './progress';
+import './style.css';
+const images=import.meta.glob('../../assets/ep01/*.{png,webp}',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const audio=import.meta.glob('../../assets/ep01/voice/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const image=(name:string)=>images['../../assets/ep01/'+name];
+const shot=(name:string)=>new URL(`../../assets/ep01/cinematics/${name}.mp4`,import.meta.url).href;
+const titles=['まだ一人の朝','農地の異変','緑の弓使い','初めての共闘','な、なに急に！','ベルナへの帰り道'];
+const names:Record<string,string>={lilia:'リリア',mina:'ミーナ',hanna:'ハンナ',resident:'街の住民'};
+const cue=(action:Cue['action'],at=0):Cue=>({at,action});
+const step=(id:string,x:number,y:number,duration=850)=>cue({type:'move',id,x,y,duration});
+const sound=(value:string,at=0)=>cue({type:'sound',value},at);
+const act=(id:string,key:string,at=0)=>cue({type:'perform',id,key},at);
+const focus=(ids:string[],zoom=1.14)=>cue({type:'cameraFocus',ids,zoom,duration:850});
+const look=(id:string,target:string)=>cue({type:'lookAt',id,target});
+const leave=(id:string)=>cue({type:'exit',id,x:110,y:78,duration:1200});
+const camera=(x:number,y:number,zoom:number,duration:number)=>cue({type:'camera',x,y,zoom,duration});
+const arrive=(id:string,x:number,y:number,at:number)=>cue({type:'enter',id,from:{x,y},x,y,duration:0},at);
+const focusAt=(ids:string[],zoom:number,at:number)=>cue({type:'cameraFocus',ids,zoom,duration:720},at);
+const poses=['neutral','smile','blush','surprise','serious','worried'];
+function actor(id:string,x:number,y:number,close=false):ActorSpec{
+ const npc=id==='hanna'||id==='resident';
+ const atlas=id==='hanna'?image('hanna.webp'):npc?resident:image(id+(close?'-emotion.webp':'-journey-hem.webp'));
+ const performances:Record<string,Performance>={};
+ if(close)poses.forEach((key,frame)=>performances[key]={atlas,frame});
+ if(!npc&&!close)performances.ready={atlas,frame:id==='lilia'?2:5};
+ return {id,name:names[id],walkFrames:!npc&&!close?{left:[3,4],right:[0,1]}:undefined,standingImage:!npc&&!close?image(id+'-standing.webp'):undefined,x,y,height:close?80:npc?45:52,atlas,facing:id==='lilia'?'right':'left',performances,initialPerformance:close?'neutral':undefined};
+}
+const actions:Record<string,Cue[]>={
+ 's01-01':[sound('birds'),camera(46,52,1.045,1500),
+  cue({type:'enter',id:'lilia',from:{x:23,y:84},x:37,y:82,duration:1150},1100),
+  cue({type:'enter',id:'resident',from:{x:81,y:78},x:64,y:75,duration:980},1100),sound('steps',1200)],
+ 's01-02':[look('lilia','resident'),step('lilia',54,78),sound('cloth',420)],
+ 's01-03':[leave('resident'),step('lilia',62,79,1200)],
+ 's02-01':[sound('birds'),camera(58,49,1.06,1900),arrive('lilia',35,80,1800),arrive('hanna',69,76,1800),focusAt(['lilia','hanna'],1.13,1950)],
+ 's02-02':[look('lilia','hanna'),focus(['lilia','hanna'],1.17)],
+ 's02-04':[camera(54,65,1.22,700)],'s02-05':[focus(['lilia'],1.22)],
+ 's02-07':[leave('hanna')],'s02-08':[step('lilia',43,79,650),act('lilia','inspect',680),camera(49,65,1.28,920)],
+ 's03-01':[act('lilia','inspect'),camera(42,72,1.32,0),arrive('mina',64,78,550),act('mina','perched',550),
+  cue({type:'perform',id:'lilia',key:null},570),cue({type:'camera',x:59,y:46,zoom:1.20,duration:1150},550)],
+ 's03-05':[cue({type:'perform',id:'mina',key:null}),camera(55,54,1.17,380),sound('landing',1830),
+  cue({type:'move',id:'lilia',x:39,y:79,duration:290},1850)],
+ 's03-06':[look('lilia','mina'),cue({type:'react',id:'lilia',duration:220})],
+ 's03-09':[look('lilia','mina')],'s03-10':[look('mina','lilia'),focus(['mina'],1.24)],
+ 's03-11':[focus(['lilia','mina'],1.22)],'s03-12':[cue({type:'lean',id:'mina',amount:2,duration:280})],
+ 's03-14':[cue({type:'lean',id:'mina',amount:0,duration:260}),step('mina',58,79,620)],
+ 's04-01':[sound('wind'),act('mina','scout'),camera(64,49,1.20,760),sound('growl',450),cue({type:'bgm',level:.35})],
+ 's04-02':[look('lilia','mina'),focus(['lilia','mina'],1.22)],
+ 's04-03':[act('mina','scout'),camera(62,47,1.27,640)],
+ 's04-04':[step('lilia',47,81,650),act('lilia','ready',670),sound('blade',670),focus(['lilia'],1.26)],
+ 's04-05':[cue({type:'perform',id:'mina',key:null}),focus(['mina'],1.25)],
+ 's04-06':[focus(['lilia','mina'],1.22)],
+ 's04-08':[act('mina','ready'),sound('cloth'),focus(['mina'],1.26)],
+ 's04-09':[focus(['lilia','mina'],1.23)],
+ 's04-10':[act('mina','watch',330),sound('bow',420),camera(63,48,1.25,790)],
+ 's05-01':[sound('birds',300),cue({type:'bgm',level:.22}),focus(['lilia','mina'],1.05)],
+ 's05-02':[look('lilia','mina'),cue({type:'lean',id:'lilia',amount:1.3,duration:430})],
+ 's05-03':[look('mina','lilia'),cue({type:'lean',id:'mina',amount:1.7,duration:300})],
+ 's05-04':[cue({type:'lean',id:'lilia',amount:0,duration:350})],
+ 's05-05':[cue({type:'lean',id:'mina',amount:0,duration:330})],
+ 's05-07':[camera(45,51,1.12,900),cue({type:'bgm',level:.32})],
+ 's05-09':[camera(52,51,1.14,920)],
+ 's05-11':[act('mina','surprise',220),camera(59,51,1.16,780)],
+ 's05-12':[act('mina','blush'),cue({type:'layer',id:'sunlit',visible:true},180)],
+ 's05-13':[cue({type:'layer',id:'sunlit',visible:false}),act('lilia','surprise',180),camera(50,52,1.06,800)],
+ 's05-14':[cue({type:'perform',id:'lilia',key:null}),cue({type:'lean',id:'mina',amount:-2,duration:450}),cue({type:'bgm',level:.75})],
+ 's06-01':[sound('wind'),step('lilia',46,82,1800),step('mina',55,80,1800),sound('steps')],
+ 's06-03':[step('mina',59,79,900),step('lilia',50,81,1000)],
+ 's06-05':[look('mina','lilia'),focus(['lilia','mina'],1.12)],
+ 's06-06':[cue({type:'lean',id:'lilia',amount:1.1,duration:350})],
+ 's06-07':[cue({type:'lean',id:'lilia',amount:0,duration:350})],
+ 's06-09':[step('mina',65,75,1700),step('lilia',57,77,1800),sound('steps',200)]
+
+};
+export type LandingReview='latent'|'vsr'|'wide'|'clearing'|'high-4k'|'high-native'|'previous'|'search-standard-native'|'search-high-native'|'search-high-4k'|'search-synced';
+export type ReplyReview='synced'|'standard'|'original';
+export type ReturnReview='standard'|'high'|'original'|'previous';
+function scene(n:number, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion?:ReturnReview):SpatialScene{
+ const actors=n===1?[actor('lilia',23,84),actor('resident',81,78)]:n===2?[actor('lilia',38,82),actor('hanna',83,78)]:[actor('lilia',n===5?27:40,n===5?98:83,n===5),actor('mina',n===5?74:68,n===5?98:81,n===5)];
+ const forest=image('forest-acting.webp');
+ if(n===2||n===3)actors[0].performances!.inspect={atlas:forest,frame:0};
+ if(n===1||n===2)for(const a of actors)a.visible=false;
+ if(n===3){actors[0].x=41;actors[0].y=78}
+ if(n===5){
+  for(const a of actors){a.standingImage=image(a.id+'-conversation.webp');a.initialPerformance=undefined;a.height=96;a.y=a.id==='lilia'?103:101;a.x=a.id==='lilia'?34:65}
+ }
+ if(n===6){actors[1].x=50;actors[1].facing='right';actors[1].rightStandingImage=image('mina-road-right.webp');for(const a of actors)a.depth=true}
+ if(n===4){
+  actors[1].x=62;actors[1].y=77;
+  actors[1].performances!.scout={atlas:actors[1].atlas,frame:0,facing:'right'};
+  actors[1].performances!.watch={atlas:forest,frame:2,facing:'right'};
+ }
+ if(n===3){actors[1].visible=false;actors[1].performances!.perched={atlas:image('mina-fence.webp'),frame:0}}
+ const lines=dialogue[n-1].filter(line=>n!==3||!['s03-02','s03-03','s03-04','s03-08'].includes(line.id));
+ const beats:Beat[]=lines.map(line=>{
+  const durationMs=(durations as Record<string,number>)[line.id];
+  const lead=line.id==='s01-01'?1550:line.id==='s02-01'?2100:line.id==='s04-01'?850:line.id==='s05-01'?980:line.id==='s05-11'?480:line.id==='s05-12'?470:300;
+  return {id:line.id,speaker:line.actor,text:line.text,lead,duration:lead+durationMs+750,voice:{src:audio['../../assets/ep01/voice/'+line.id+'.wav'],durationMs},actions:actions[line.id]??[]};
+ });
+ // The approved continuous shot carries across the scene boundary at Mina's call.
+ const callAt=4750;
+ if(n===2){
+  const tracks=beats.find(beat=>beat.id==='s02-08')!;
+  Object.assign(tracks,{clip:{src:shot('tracks-lipsync')},timedCut:true,duration:callAt});
+ }
+ if(n===3){
+  const previous=landingReview==='previous';
+  const landing=previous?shot('mina-fence-to-landing'):shot('landing-'+(landingReview??'search-synced')+'-review');
+  const start=previous?4.25:0;
+  Object.assign(beats[0],{clip:{src:shot('tracks-lipsync'),startAt:callAt/1000},lead:0,timedCut:true,duration:4250});
+  Object.assign(beats[1],{clip:{src:landing,startAt:start},lead:1050,timedCut:true,duration:4850});
+  beats[2].lead=0;beats[2].clip={src:landing,startAt:start+4.85};
+ }
+ if(n===5){
+  // Boundaries fall in pauses in the approved mix, keeping one video across all three subtitles.
+  const reply=shot(replyReview && replyReview!=='original' ? 'reply-review-'+replyReview : 'mina-reply');
+  for(const [id,start,end,lead,voiceMs] of [
+   ['10',0,3550,100,3450],['11',3550,6250,0,2700],['12',6250,11333,0,3050]
+  ] as const){
+   const beat=beats.find(b=>b.id==='s05-'+id)!;
+   beat.clip={src:reply,startAt:start/1000};beat.lead=lead;beat.timedCut=true;beat.duration=end-start;
+   beat.voice={src:new URL(`../../assets/ep01/cinematics/reply-${id}.wav`,import.meta.url).href,durationMs:voiceMs};
+  }
+ }
+ const conversationShots:Record<string,[string,number]>={'s05-13':['conversation',1350],'s06-05':['look-back',950]};
+ for(const beat of beats){
+  const entry=conversationShots[beat.id];if(!entry)continue;
+  beat.clip={src:shot(entry[0])};beat.lead=entry[1];beat.duration=Math.max(6000,beat.lead+(beat.voice?.durationMs??0)+350);
+ }
+ if(returnVersion && returnVersion!=='original'){
+  for(const [name,lines] of Object.entries(returnReview)){
+   for(const line of lines){
+    const beat=beats.find(b=>b.id===line.id);
+    if(!beat)continue;
+    const version=returnVersion==='previous'?'high':returnVersion;
+    const clip=name==='answer' && returnVersion!=='previous'?'answer-field':name;
+    beat.clip={src:shot('return-'+clip+'-'+version),startAt:line.start/24};
+    beat.lead=line.lead;
+    beat.duration=line.frames*1000/24;
+    beat.timedCut=true;
+   }
+  }
+ }
+ if(n===4)beats.push({id:'forest-threshold',text:'',duration:1300,timedCut:true,actions:[
+  act('lilia','ready'),act('mina','watch'),sound('growl'),cue({type:'bgm',level:.2}),
+  cue({type:'fade',opacity:1,duration:520},720)
+ ]});
+ if(n===6){
+  // In the review cut, change viewpoints after both walkers are already facing home.
+  const newEnding=returnVersion==='high'||returnVersion==='standard';
+  const src=newEnding?shot('return-home-'+returnVersion):shot('homeward');
+  const startAt=returnVersion==='previous'?4.75:0;
+  const duration=newEnding?13500:15000-startAt*1000;
+  beats.push({id:'walk-home',text:'',clip:{src,startAt},timedCut:true,duration,actions:[camera(57,48,1,1900),step('lilia',67,59,2900),step('mina',73,57,2900),sound('steps'),cue({type:'fade',opacity:1,duration:930},duration-930)]});
+ }
+ return {soundFiles:import.meta.glob('../../assets/ep01/sfx/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>,title:'第'+['一','二','三','四','五','六'][n-1]+'場　'+titles[n-1],background:n===1?asset('bg-street.webp'):n===6?image('road-evening.webp'):asset('bg-field.webp'),music:n>=5?evening:n<=2?morning:undefined,musicMood:n===4?'tense':'warm',actors,beats,uiSound:true,
+ props:n===2||n===3?[{id:'tracks',src:image('tracks.webp'),x:48,y:78,height:10,depth:40},{id:'fence',src:fence,x:69,y:83,height:29,depth:57}]:undefined,
+ layers:n===5?[{id:'sunlit',src:image('sunlit-conversation.png')}]:undefined};
+}
+export function startEpisode(resume:boolean, previewStart?:2|3|5, previewLine=0, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion?:ReturnReview){
+ const s:Progress=previewStart?{...initial(),scene:previewStart,line:previewLine}:resume?(load()??initial()):initial();
+ if(!previewStart)store(s);
+ const title=document.querySelector<HTMLElement>('#chapter-title')!;title.hidden=true;
+ function run(){
+  if(s.episode01Completed){title.hidden=false;document.querySelector('#episode-clear')!.removeAttribute('hidden');return}
+  if(s.scene===7){location.href='./stage01.html?story=ep01';return}
+  const n=s.scene;
+  const staged=scene(n,landingReview,replyReview,returnVersion);
+  // Stored lines refer to the original script even when its opening is condensed into two shots.
+  const originalIndex=(i:number)=>n===3?dialogue[2].findIndex(line=>line.id===staged.beats[i].id):i;
+  const startBeat=n===3?staged.beats.findIndex((_,i)=>originalIndex(i)>=s.line):s.line;
+  const player=new SpatialPlayer(staged,{autoStart:previewStart===5,startBeat:Math.max(0,startBeat),onBeat:i=>{s.line=originalIndex(i);if(n===3&&s.line>=9)s.minaMet=true;if(n===5&&i>=9)s.minaTrustEstablished=true;if(!previewStart)store(s)},onClose:()=>location.assign(returnVersion?'./chapter01.html?preview=return':replyReview?'./chapter01.html?preview=reply-quality':landingReview?'./chapter01.html?preview='+(landingReview.startsWith('search-')?'seeds':(landingReview.startsWith('high-')||landingReview==='previous')?'high':'landing'):'./chapter01.html'),onContinue:next,onEnd:next});
+  if(n===5){
+   const cg=player.root.querySelector<HTMLElement>('[data-layer=sunlit]')!;
+   player.root.querySelector('.spatial-world')!.after(cg);
+  }
+  player.root.classList.add('episode-one','ep-scene-'+n);player.root.style.setProperty('--basket','url("'+basket+'")');
+  player.root.querySelector('.spatial-log h2')!.textContent=titles[n-1];player.root.querySelector('.spatial-loading')!.textContent='場面を読み込み中…';
+ }
+ function next(){
+  const previewEnd=returnVersion?6:previewStart===5?5:3;
+  if(previewStart && s.scene===previewEnd){title.hidden=false;return}
+  s.line=0;if(s.scene===6){document.querySelector('#episode-resume')!.setAttribute('hidden','');s.episode01Completed=true;s.minaTemporaryAlly=false;s.collaborators=['mina']}else if(s.scene===4){s.minaTemporaryAlly=true;s.scene=7}else s.scene++;if(!previewStart)store(s);run()}
+ run();
+}

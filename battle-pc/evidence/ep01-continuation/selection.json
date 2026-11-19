@@ -1,0 +1,13 @@
+{
+ "scene": "E01-S05-13 through E01-S06 ending",
+ "status": "review",
+ "dialogueSource": "assets/ep01/voice",
+ "timingSource": "src/ep01/return-review.json",
+ "shots": [
+  {"name":"answer","seed":70542,"alternate":70541,"reason":"リリアの困惑が口元に出て、問いかけの後にミーナが目を伏せる。","treatment":"本編音声を基にした時間調整と、Highの顔寄りでの唇の開きの局所調整。"},
+  {"name":"road","seed":70642,"alternate":70641,"reason":"二人の装備を見分けやすく、街道の奥行きと会話中の視線が同じ構図で読める。","treatment":"本編音声を基に歩きながらの話者交代を時間調整。"},
+  {"name":"banter","seed":70671,"alternate":70672,"reason":"ミーナがリリアを見て笑い、進行方向へ視線を戻す流れが終幕につながる。","treatment":"本編音声を基に会話と笑いの間を時間調整。"}
+ ],
+ "retainedShots":{"s06-05":"look-back","walk-home":"homeward"},
+ "generation":"各カットのplan.jsonにプロンプトと参照IDを保存。各seed-qualityディレクトリのjob.jsonは送信条件、metadata.jsonは生成結果、timing.jsonは採用候補のフレーム対応。"
+}

@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from '@playwright/test';
+
+const here=path.dirname(fileURLToPath(import.meta.url));
+const evidence=process.env.GRASS_HIGHLAND_VIDEO_DIR||path.resolve(here,'../evidence/grass-highland-h1-20261020/video-run-01');
+fs.mkdirSync(evidence,{recursive:true});
+const browser=await chromium.launch({headless:true});
+const context=await browser.newContext({viewport:{width:1920,height:855},deviceScaleFactor:1,recordVideo:{dir:evidence,size:{width:1920,height:855}}});
+const page=await context.newPage();
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.goto(`${process.env.BATTLE_URL||'http://127.0.0.1:4174/'}?height80=compare&debug=1`,{waitUntil:'networkidle'});
+await page.waitForFunction(()=>typeof window.battleDebug==='object');
+const snap=()=>page.evaluate(()=>window.battleDebug.snapshot());
+const clickTile=async(x,y)=>{const s=await snap(),t=s.tiles.find(v=>v.x===x&&v.y===y);assert.ok(t);await page.mouse.click(t.screen.x,t.screen.y)};
+const idle=()=>page.waitForFunction(()=>!window.battleDebug.snapshot().busy);
+await page.locator('[data-height-mode="uniform"]').click();await page.locator('#fiona-grass-cliff-mode').click();await page.waitForTimeout(350);
+// Fiona descends from the usual start; undo, then Lilia ascends using ordinary UI and turn order.
+await clickTile(3,7);await page.waitForTimeout(250);await clickTile(3,7);await idle();await page.waitForTimeout(550);
+assert.deepEqual([((await snap()).units.find(u=>u.name==='フィオナ')).x,((await snap()).units.find(u=>u.name==='フィオナ')).y],[3,7]);
+await page.locator('#undo-move').click();await page.waitForTimeout(350);
+await page.locator('#wait').click();await page.waitForFunction(()=>window.battleDebug.snapshot().active===0);
+const l=await snap(),t=l.tiles.find(v=>v.x===2&&v.y===7);assert.ok(l.reachable.includes('2,7'));
+await page.mouse.click(t.screen.x,t.screen.y);await page.waitForTimeout(250);await page.mouse.click(t.screen.x,t.screen.y);await idle();await page.waitForTimeout(550);
+let final=await snap();assert.deepEqual([final.units.find(u=>u.name==='リリア').x,final.units.find(u=>u.name==='リリア').y],[2,7]);
+await page.locator('#undo-move').click();await page.waitForTimeout(400);assert.deepEqual(errors,[]);
+const video=page.video();await context.close();await video.saveAs(path.join(evidence,'fiona-down-undo-lilia-up-1920x855.webm'));await browser.close();
+fs.writeFileSync(path.join(evidence,'motion-video-results.json'),JSON.stringify({passed:true,source:'automated Playwright Chromium recording, normal game speed, 1920x855',video:'fiona-down-undo-lilia-up-1920x855.webm',sequence:['Fiona H1 to H0 via ordinary move','undo restores Fiona to H1','Fiona waits through UI','Lilia H0 to H1 via ordinary move','undo restores Lilia to H0'],errors},null,2)+'\n');
+console.log('grass highland motion video captured');

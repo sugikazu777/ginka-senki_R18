@@ -1,0 +1,26 @@
+{
+  "character": "fiona",
+  "direction": "left",
+  "jobId": "job_3acb68151ea04c8d",
+  "rawFrames": 144,
+  "fps": 24.0,
+  "loopStart": 3.1666666666666665,
+  "loopDuration": 1.0,
+  "frames": 24,
+  "seamMSE": 0.0009016989659425862,
+  "halfCycleMotionMSE": 0.009892208926054082,
+  "scale": 0.6378708551483421,
+  "rawPositionRange": [
+    46,
+    30,
+    44,
+    62
+  ],
+  "runtimeAnchor": [
+    384,
+    460
+  ],
+  "alphaMethod": "green chroma key and edge despill",
+  "translationStabilized": true,
+  "visualAdoption": "pending review"
+}

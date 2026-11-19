@@ -7,12 +7,7 @@ export type Unit=Pos & {id:number;name:string;side:Side;hp:number;max:number;atk
 export const key=(p:Pos)=>`${p.x},${p.y}`;
 export const dist=(a:Pos,b:Pos)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
-const growth:Record<string,{hp:number;atk:number|number[];def:number|number[];speed:number|number[]}>= {
- 'リリア':{hp:2,atk:1,def:[0,1],speed:[0,0,1]},
- 'セレス':{hp:3,atk:[0,1],def:1,speed:[0,0,1]},
- 'フィオナ':{hp:2,atk:1,def:[0,0,1],speed:[0,1]},
- 'ミレイユ':{hp:2,atk:1,def:[0,0,1],speed:[0,0,1]}
-};
+import {applyExperience} from './growth';
 export class Battle {
  readonly width=8;readonly height=10;
  tiles:Tile[]=[];units:Unit[]=[];phase:Side='ally';round=1;result:''|'win'|'lose'='';log:string[]=[];objective:Pos;
@@ -47,7 +42,11 @@ export class Battle {
  threats(a:Unit){const result=new Set<string>();for(const k of this.moveRange(a).out.keys()){const [x,y]=k.split(',').map(Number);for(const t of this.targets(a,{x,y}))result.add(t)}return result}
  canAct(a:Unit){return !this.result&&this.phase==='ally'&&this.active===a&&a.hp>0&&!a.done}
  move(a:Unit,to:Pos){if(!this.canAct(a)||a.moved||this.occupied(to)||!this.moveRange(a).out.has(key(to)))return false;this.moveUndo={unit:a,from:{x:a.x,y:a.y},wasMoved:a.moved};a.x=to.x;a.y=to.y;a.moved=true;this.say(`${a.name}が移動しました。`);this.check();return true}
- earnExp(a:Unit,amount:number){if(a.side!=='ally'||a.hp<=0)return;a.exp+=amount;while(a.exp>=100){a.exp-=100;a.level++;const g=growth[a.name]||{hp:2,atk:1,def:0,speed:0};const step=(v:number|number[])=>Array.isArray(v)?v[(a.level-2)%v.length]:v;const dh=step(g.hp);a.hp+=dh;a.max+=dh;a.atk+=step(g.atk);a.def+=step(g.def);a.speed+=step(g.speed);this.say(`${a.name} Lv.${a.level} に成長！`)}}
+ earnExp(a:Unit,amount:number){
+  if(a.side!=='ally'||a.hp<=0)return;
+  const gain=applyExperience(a,amount,level=>this.say(`${a.name} Lv.${level} に成長！`));
+  a.hp+=gain.hp;a.max+=gain.hp;a.atk+=gain.atk;a.def+=gain.def;a.speed+=gain.speed;
+ }
  damage(a:Unit,b:Unit){return Math.max(1,a.atk-b.def)}
  fight(a:Unit,b:Unit){const damage=this.damage(a,b);b.hp=Math.max(0,b.hp-damage);this.say(`${a.name} → ${b.name}  ${damage}ダメージ${b.hp===0?'・撃破':''}`);if(a.side==='ally'&&b.side==='enemy')this.earnExp(a,b.hp===0?30:10);this.check();return damage}
  attack(a:Unit,b:Unit){if(!this.canAct(a)||b.side!=='enemy'||b.hp<=0||!this.targets(a).has(key(b)))return false;this.fight(a,b);a.done=true;this.moveUndo=undefined;return true}

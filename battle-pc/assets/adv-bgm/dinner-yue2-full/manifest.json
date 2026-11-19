@@ -1,0 +1,13 @@
+{
+  "scene": "stage1-dinner-v3",
+  "jobId": "job_ea2d93c6839942dd",
+  "runtimeFile": "song.mp3",
+  "masterFile": "song.flac",
+  "durationMs": 208719,
+  "durationLimitReached": false,
+  "loop": "whole track, no crossfade",
+  "baseGain": 0.16,
+  "scoreVocalNoteLines": [],
+  "audioVocalAbsenceVerifiedByListening": false,
+  "retainedPriorTrials": true
+}

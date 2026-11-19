@@ -1,0 +1,124 @@
+[
+  {
+    "character": "fiona",
+    "direction": "up",
+    "folder": "assets\\s01-fiona-lace-walk\\fiona\\up",
+    "seed": 2026113291,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "fiona",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "heightRatio": 1,
+    "forwardLean": 0,
+    "referenceCount": 1
+  },
+  {
+    "character": "fiona",
+    "direction": "down",
+    "folder": "assets\\s01-fiona-lace-walk\\fiona\\down",
+    "seed": 2026113201,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "fiona-left",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "heightRatio": 1,
+    "forwardLean": 0,
+    "referenceCount": 1,
+    "largestComponentOnly": true
+  },
+  {
+    "character": "fiona",
+    "direction": "left",
+    "folder": "assets\\s01-fiona-lace-walk\\fiona\\left",
+    "seed": 2026113202,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "fiona-left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "heightRatio": 1,
+    "forwardLean": 0,
+    "referenceCount": 1
+  },
+  {
+    "character": "fiona",
+    "direction": "right",
+    "folder": "assets\\s01-fiona-lace-walk\\fiona\\right",
+    "seed": 2026113203,
+    "background": [
+      0,
+      255,
+      0
+    ],
+    "atlas": "fiona",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "heightRatio": 1,
+    "forwardLean": 0,
+    "referenceCount": 1,
+    "largestComponentOnly": true
+  }
+]

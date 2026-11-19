@@ -1,0 +1,37 @@
+{
+  "voices": [
+    "s05-13",
+    "s05-14",
+    "s06-01",
+    "s06-02",
+    "s06-03",
+    "s06-04",
+    "s06-05",
+    "s06-06",
+    "s06-07",
+    "s06-08",
+    "s06-09"
+  ],
+  "shots": {
+    "s05-13": [
+      "conversation-BLXiKg7g.mp4",
+      1280,
+      720,
+      true
+    ],
+    "s06-05": [
+      "look-back-BXDVgUuy.mp4",
+      1280,
+      720,
+      true
+    ],
+    "walk-home": [
+      "homeward-CcKKEZjk.mp4",
+      1280,
+      720,
+      true
+    ]
+  },
+  "storage": 0,
+  "errors": []
+}

@@ -1,0 +1,13 @@
+{
+  "params": {
+    "max_duration": 90,
+    "instrumental": true,
+    "seed": 2026111802,
+    "format": "flac",
+    "title": "銀の小鹿亭 — 帰る場所（器楽再試作02）",
+    "profile": "balance1",
+    "cfg": 2.0,
+    "style": "instrumental, no vocals, acoustic chamber instrumental, solo nylon string classical guitar melody, soft piano accompaniment, instrumental fantasy game soundtrack, quiet evening inn, warm, peaceful, tender relief, 68 BPM, gentle waltz, sparse acoustic arrangement, delicate fingerpicking, small melodic variations, intimate room, soft dynamics, short instrumental miniature, gentle final cadence, guitar and piano only, no singing, no humming, no choir, no human voice"
+  },
+  "template": "yue2_music"
+}

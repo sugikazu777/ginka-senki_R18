@@ -1,0 +1,22 @@
+{
+  "template": "h3_r2v",
+  "params": {
+    "aspect": "16:9",
+    "mode": "A",
+    "prompt": "Intimate bust-up side view of the same two adult companions on the evening path from picture 1, Lilia left and Mina right. Start already walking side by side in warm sunset light. Their unhurried walk continues throughout. Camera gently tracks them, preserving the screen axis. Silver-haired Lilia turns to short brown-haired Mina, saying 本当ですか？ それは助かります. Mina brightens, smiles and replies もう、ほんっと真面目だなあ！ Lilia's expression turns gently puzzled, she begins また、からかわれているのでしょうか？. Finally Mina laughs warmly あはは！ さあ、どっちでしょ？ then turns her gaze down the lane while Lilia smiles. Let the listener's lips close and eyes react; keep the same character faces, clothing and relative height. Only Mina carries a bow and quiver on her own back. Lilia carries only her sword. Do not switch equipment or sides. No people in the distance or at frame edges. A single unbroken shot, no titles, no exaggerated laughter.",
+    "images": [
+      "up_bc3b8c065ed641be",
+      "up_90f75bc030e14646"
+    ]
+  },
+  "seeds": [
+    70671,
+    70672
+  ],
+  "criteria": [
+    "two consistent identities and equipment",
+    "natural eye lines and alternating speakers",
+    "readable changes of mouth shape",
+    "no crowd or duplicate, clean entry and exit"
+  ]
+}

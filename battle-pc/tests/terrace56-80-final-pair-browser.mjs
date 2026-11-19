@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from '@playwright/test';
+
+const here=path.dirname(fileURLToPath(import.meta.url));
+const evidence=path.resolve(here,'../evidence/terrace56-80-background-review-20261020');
+const browser=await chromium.launch({headless:true}),page=await browser.newPage({viewport:{width:1920,height:855},deviceScaleFactor:1}),errors=[];
+page.on('pageerror',e=>errors.push(e.message));
+await page.goto(`${process.env.BATTLE_URL||'http://127.0.0.1:4174/'}?terrace56=1&debug=1&terrace56-side=y`);await page.waitForFunction(()=>typeof window.battleDebug==='object');
+await page.locator('[data-terrace56-condition="3"]').click();
+const summary=s=>({height:s.terrace56Height,units:s.units.map(u=>[u.id,u.x,u.y,u.hp,u.exp,u.done,u.moved]),round:s.round,phase:s.phase,active:s.active,selected:s.selected,zoom:s.zoom,pan:s.pan});
+const before=await page.evaluate(()=>window.battleDebug.snapshot());assert.equal(before.terrace56Style,'c');assert.equal(before.terrace56Height,80);
+await page.screenshot({path:path.join(evidence,'10-final-before-80-full-1920x855.png')});
+await page.locator('#terrace56-guides').uncheck();await page.locator('#terrace56-tactics').uncheck();
+await page.screenshot({path:path.join(evidence,'11-final-before-80-clean-1920x855.png')});
+await page.locator('#terrace56-blend').click();const after=await page.evaluate(()=>window.battleDebug.snapshot());assert.equal(after.terrace56Style,'d');assert.deepEqual(summary(after),summary(before),'only material changed');
+await page.locator('#terrace56-guides').check();await page.locator('#terrace56-tactics').check();
+await page.screenshot({path:path.join(evidence,'12-final-after-80-full-1920x855.png')});
+await page.locator('#terrace56-guides').uncheck();await page.locator('#terrace56-tactics').uncheck();
+await page.screenshot({path:path.join(evidence,'13-final-after-80-clean-1920x855.png')});
+await page.screenshot({path:path.join(evidence,'14-final-after-80-closeup.png'),clip:{x:1080,y:65,width:550,height:420}});
+assert.deepEqual(errors,[]);const result={source:'automated Playwright UI comparison',viewport:'1920x855',before:'option ③ unchanged material style c / 80 world px',after:'local background blend finish style d / 80 world px',cameraAndBattleStateUnchanged:true,errors};
+fs.writeFileSync(path.join(evidence,'terrace56-80-final-pair-results.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));await browser.close();

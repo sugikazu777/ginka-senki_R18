@@ -1,0 +1,11 @@
+{
+  "template": "hunyuan_foley",
+  "params": {
+    "video": "up_277822ec04d24af3",
+    "prompt": "Quiet inn room ambience with audible gentle wooden room creaks, distant dishes and soft air moving, steady low background sound.",
+    "negative_prompt": "speech, singing, humming, music, shouting, loud bangs, noisy, harsh",
+    "steps": 50,
+    "guidance_scale": 4.5,
+    "seed": 2026111906
+  }
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "beat": "elis-lulu",
+    "durationMs": 2600,
+    "peak": 0.66278076171875,
+    "rms": 0.15726965587299052,
+    "clippedSamples": 0
+  },
+  {
+    "beat": "serena-concern",
+    "durationMs": 4560,
+    "peak": 0.67913818359375,
+    "rms": 0.15402153869864016,
+    "clippedSamples": 0
+  },
+  {
+    "beat": "lilia-tomorrow",
+    "durationMs": 3200,
+    "peak": 1.0,
+    "rms": 0.14858396025577353,
+    "clippedSamples": 3
+  },
+  {
+    "beat": "celia-before",
+    "durationMs": 4320,
+    "peak": 0.98736572265625,
+    "rms": 0.13609268329688765,
+    "clippedSamples": 0
+  },
+  {
+    "beat": "celia-soup",
+    "durationMs": 3160,
+    "peak": 0.99078369140625,
+    "rms": 0.14333110304588603,
+    "clippedSamples": 0
+  },
+  {
+    "beat": "lilia-smile",
+    "durationMs": 2680,
+    "peak": 0.999969482421875,
+    "rms": 0.11987970537611807,
+    "clippedSamples": 3
+  }
+]

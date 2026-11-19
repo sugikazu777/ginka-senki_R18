@@ -1,0 +1,30 @@
+{
+  "job_id": "job_1e7b3e4434f644a5",
+  "template": "h3_r2v",
+  "status": "succeeded",
+  "params": {
+    "images": [
+      "up_e6c1758d8ee2429f",
+      "up_9554b2ab43074348",
+      "up_039dd79b090f47f7",
+      "up_0126ec66fa4b4bbb"
+    ],
+    "prompt": "One single adult long light blonde-haired female healer, white flower hair ornament, pale green cream-colored outfit, boots and ornate golden staff with green orb, exactly matching the reference images. All four references show successive walking phases of ONE character. Preserve exact identity, face, hairstyle, hair accessories, colors, costume, proportions, equipment and the original hand holding each weapon. Preserve this precise orientation throughout: front three-quarter, facing diagonally lower right. Fixed orthographic isometric game camera, no camera movement or zoom. A stationary treadmill walking cycle, fixed character position and scale, foot anchor at 50 percent width and 89.84 percent height. Restrained natural alternating steps, right leg with left arm and left leg with right arm; weapon-bearing arms move only naturally with their load. Slight cloth and hair follow-through, little vertical bounce. No attack, no weapon flourishes, no turning, no jumping. Keep entire body and all equipment inside frame. One continuous shot. Seamless repeating walking motion. Uniform solid pure magenta RGB 255,0,255 background throughout, no floor, no shadows, no gradients, no scenery. No new characters, no duplicates, no extra limbs, no costume changes, no transitions, no text, no visual effects. Silent.",
+    "aspect": "3:2",
+    "mode": "A",
+    "seed": 2026112015
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "kind": "video",
+      "filename": "0.mp4",
+      "bytes": 8325275,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_1e7b3e4434f644a5/result?index=0"
+    }
+  ],
+  "error": null,
+  "created_at": 1794967620.6781108,
+  "started_at": 1794967718.5548878,
+  "finished_at": 1794967814.9857123
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "lilia",
+    "pair": "01",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-895f43d8-e279-4f96-9b50-0d9d0d905b04.png",
+    "slots": [
+      0,
+      1
+    ],
+    "source": "sources/lilia-01.png"
+  },
+  {
+    "id": "fiona",
+    "pair": "01",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-2a7dae56-38e6-4b9a-b7e4-a4e0ccafba13.png",
+    "slots": [
+      0,
+      1
+    ],
+    "source": "sources/fiona-01.png"
+  },
+  {
+    "id": "mina",
+    "pair": "01",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-80275899-f8b4-4af3-b2c9-c0c09181d3ab.png",
+    "slots": [
+      0,
+      1
+    ],
+    "source": "sources/mina-01.png"
+  },
+  {
+    "id": "serena",
+    "pair": "01",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-ec461a6e-ed7b-4ab1-9d24-8f7ea785104b.png",
+    "slots": [
+      0,
+      1
+    ],
+    "source": "sources/serena-01.png"
+  },
+  {
+    "id": "elis",
+    "pair": "01",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-f2bb99fc-6729-4876-801f-9615e723bf3c.png",
+    "slots": [
+      3,
+      4
+    ],
+    "source": "sources/elis-01.png"
+  },
+  {
+    "id": "celia",
+    "pair": "01",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-2dff735e-ba2d-49d9-9a47-2f08c60efe52.png",
+    "slots": [
+      0,
+      1
+    ],
+    "source": "sources/celia-01.png"
+  },
+  {
+    "id": "lilia",
+    "pair": "23",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-4ca88dc7-530e-4d9b-ab8f-c4f5c40801fa.png",
+    "slots": [
+      2,
+      3
+    ],
+    "source": "sources/lilia-23.png"
+  },
+  {
+    "id": "lilia",
+    "pair": "45",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-43af3ca8-7cee-4f9b-83f0-dcde3d7316c6.png",
+    "slots": [
+      4,
+      5
+    ],
+    "source": "sources/lilia-45.png"
+  },
+  {
+    "id": "fiona",
+    "pair": "23",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-7b31a530-0067-4184-84bc-b859899fbade.png",
+    "slots": [
+      2,
+      3
+    ],
+    "source": "sources/fiona-23.png"
+  },
+  {
+    "id": "fiona",
+    "pair": "45",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-529e3085-2497-4746-847f-2f598c757210.png",
+    "slots": [
+      4,
+      5
+    ],
+    "source": "sources/fiona-45.png"
+  },
+  {
+    "id": "mina",
+    "pair": "23",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-c72cb8ee-006f-4d68-b02e-9a87c7a63f5d.png",
+    "slots": [
+      2,
+      3
+    ],
+    "source": "sources/mina-23.png"
+  },
+  {
+    "id": "mina",
+    "pair": "45",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-17dad63b-64ef-4ad0-80c6-e75b50b06b48.png",
+    "slots": [
+      4,
+      5
+    ],
+    "source": "sources/mina-45.png"
+  },
+  {
+    "id": "serena",
+    "pair": "23",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-70390e01-71a8-4ae3-bc34-67805a392604.png",
+    "slots": [
+      2,
+      3
+    ],
+    "source": "sources/serena-23.png"
+  },
+  {
+    "id": "serena",
+    "pair": "45",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-b169e9eb-26f4-4b68-a6eb-8dcc70be664b.png",
+    "slots": [
+      4,
+      5
+    ],
+    "source": "sources/serena-45.png"
+  },
+  {
+    "id": "celia",
+    "pair": "23",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-4b9d4eac-3467-45a4-852b-2001e00c547c.png",
+    "slots": [
+      2,
+      3
+    ],
+    "source": "sources/celia-23.png"
+  },
+  {
+    "id": "celia",
+    "pair": "45",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-ca45ea9f-d2b9-43ff-a7b9-8d0bb3689bcd.png",
+    "slots": [
+      4,
+      5
+    ],
+    "source": "sources/celia-45.png"
+  },
+  {
+    "id": "elis",
+    "pair": "apron",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-0e6dddc8-5062-4ace-950e-a124dbdc4c8e.png",
+    "slots": [
+      0,
+      1
+    ],
+    "source": "sources/elis-apron.png"
+  },
+  {
+    "id": "elis",
+    "pair": "25",
+    "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-f74ce72b-9205-4b5a-9fb0-de581cbcd2f8.png",
+    "slots": [
+      2,
+      5
+    ],
+    "source": "sources/elis-25.png"
+  }
+]

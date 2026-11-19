@@ -1,1 +1,25 @@
-{"name":"ginka-senki-battle-pc","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"vite --host 127.0.0.1","build":"tsc --noEmit && vite build","test":"tsx --test tests/core.test.ts","test:browser":"node tests/browser.mjs","test:g02":"node tests/g02-browser.mjs"},"dependencies":{"pixi.js":"^8.14.3"},"devDependencies":{"typescript":"^5.9.3","vite":"^7.1.12","tsx":"^4.20.6","@playwright/test":"^1.56.1","@types/node":"^24.9.1"}}
+{
+  "name": "ginka-senki-battle-pc",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "test": "tsx --test tests/core.test.ts tests/s01.test.ts tests/s01-motion.test.ts tests/ch01.test.ts",
+    "test:ch01:browser": "node tests/ch01-browser.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:g02": "node tests/g02-browser.mjs",
+    "test:s01:browser": "node tests/s01-browser.mjs"
+  },
+  "dependencies": {
+    "pixi.js": "^8.14.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12",
+    "tsx": "^4.20.6",
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^24.9.1"
+  }
+}

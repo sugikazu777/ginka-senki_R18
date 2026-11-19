@@ -1,0 +1,56 @@
+{
+  "elis-lulu": {
+    "file": "elis-lulu.wav",
+    "durationMs": 2600,
+    "voiceId": "vo_8f52b04e083642b7",
+    "text": "こら、ルル。熱いですよ",
+    "character": "elis",
+    "jobId": "job_bc7c4fc9e79649c7",
+    "index": 0
+  },
+  "serena-concern": {
+    "file": "serena-concern.wav",
+    "durationMs": 4560,
+    "voiceId": "vo_d29b61896c9a41e1",
+    "text": "……でも、森の魔力は気になりますね",
+    "character": "serena",
+    "jobId": "job_bc7c4fc9e79649c7",
+    "index": 1
+  },
+  "lilia-tomorrow": {
+    "file": "lilia-tomorrow.wav",
+    "durationMs": 3200,
+    "voiceId": "vo_29b69614559041ad",
+    "text": "ええ。明日、もう一度調べましょう",
+    "character": "lilia",
+    "jobId": "job_bc7c4fc9e79649c7",
+    "index": 2
+  },
+  "celia-before": {
+    "file": "celia-before.wav",
+    "durationMs": 4320,
+    "voiceId": "vo_8f9caec4035e4a81",
+    "text": "そうしましょう。……でも、その前に",
+    "character": "celia",
+    "jobId": "job_bc7c4fc9e79649c7",
+    "index": 3
+  },
+  "celia-soup": {
+    "file": "celia-soup.wav",
+    "durationMs": 3160,
+    "voiceId": "vo_8f9caec4035e4a81",
+    "text": "隊長、スープが冷めてしまうわ",
+    "character": "celia",
+    "jobId": "job_bc7c4fc9e79649c7",
+    "index": 4
+  },
+  "lilia-smile": {
+    "file": "lilia-smile.wav",
+    "durationMs": 2680,
+    "voiceId": "vo_29b69614559041ad",
+    "text": "……そうね。いただきましょう！",
+    "character": "lilia",
+    "jobId": "job_bc7c4fc9e79649c7",
+    "index": 5
+  }
+}

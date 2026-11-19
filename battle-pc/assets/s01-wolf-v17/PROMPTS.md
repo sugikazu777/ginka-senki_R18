@@ -1,0 +1,7 @@
+# Wolf v17
+
+Built-in imagegen. Reference: ../s01-art-v16/reference.png. Original candidate exec-bb50efe9-0595-4fa3-a724-264050cfce67.png; cutout pass exec-7787c33d-c9ba-40b1-aa86-44c51e71f30b.png.
+
+Generate ONE isolated enemy wolf sprite closely matching the wolves in the supplied tactical RPG screenshot (reference image). Not the UI. Full body facing diagonally screen lower-left, elevated isometric 3/4 camera around 30 degrees. Match reference proportions: lean agile silver-gray wolf, relatively small pointed narrow muzzle, long slim straight forelegs, compact torso, high shoulder silhouette, swept angular violet-gray mane running from neck along spine, slender bushy tail swept toward upper-right, subtle purple highlights only in mane. Pale silver face and legs, dark charcoal violet back. Four clearly distinguishable paws grounded on same isometric plane, ready stalking stance. Refined hand-painted semi-realistic fantasy game miniature, restrained fine fur detail and strong clean silhouette readable at 85 pixels tall. Do not make a bulky werewolf, giant head, oversized paws, heavy hairy bear body, photoreal closeup, purple all over, armor or glowing aura. No ground, no cast shadow, no effects, no labels, no other sprites. True transparent background, tight but safe clear margins around all fur and paws. Landscape 3:2 canvas.
+
+Cutout pass: Remove all background and outer glow; preserve full wolf pose, paws, tail, fur and purple highlights within the body. True transparent PNG with safe margins.

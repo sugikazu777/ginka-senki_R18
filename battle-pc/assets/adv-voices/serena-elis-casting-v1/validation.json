@@ -1,0 +1,50 @@
+[
+  {
+    "file": "00.wav",
+    "seconds": 12.24,
+    "sampleRate": 48000,
+    "peak": 0.732757568359375,
+    "rms": 0.13662448955730752,
+    "clippedSamples": 0
+  },
+  {
+    "file": "01.wav",
+    "seconds": 12.12,
+    "sampleRate": 48000,
+    "peak": 0.999969482421875,
+    "rms": 0.13097561056551013,
+    "clippedSamples": 1
+  },
+  {
+    "file": "02.wav",
+    "seconds": 12.8,
+    "sampleRate": 48000,
+    "peak": 0.910888671875,
+    "rms": 0.13255887496247215,
+    "clippedSamples": 0
+  },
+  {
+    "file": "03.wav",
+    "seconds": 13.4,
+    "sampleRate": 48000,
+    "peak": 0.98101806640625,
+    "rms": 0.13926008672271184,
+    "clippedSamples": 0
+  },
+  {
+    "file": "04.wav",
+    "seconds": 13.48,
+    "sampleRate": 48000,
+    "peak": 0.999969482421875,
+    "rms": 0.13644733448951174,
+    "clippedSamples": 2
+  },
+  {
+    "file": "05.wav",
+    "seconds": 13.56,
+    "sampleRate": 48000,
+    "peak": 0.900360107421875,
+    "rms": 0.14384402628376652,
+    "clippedSamples": 0
+  }
+]

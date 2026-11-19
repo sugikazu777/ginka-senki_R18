@@ -1,0 +1,13 @@
+{
+  "file": "fiona-breakfast.png",
+  "bytes": 1796034,
+  "sha256": "4335e382dcc16afdf720acd6cab59bc6eba8d6a1dd8e4f03fce0be2d0ffe3997",
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "cellWidth": 512,
+    "cellHeight": 512
+  },
+  "production": "production.json",
+  "existingAssets": "../ch01-spatial-v1/manifest.json"
+}

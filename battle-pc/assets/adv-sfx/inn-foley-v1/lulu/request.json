@@ -1,0 +1,11 @@
+{
+  "template": "hunyuan_foley",
+  "params": {
+    "video": "up_52a7d9f4f8ea470d",
+    "prompt": "One tiny cute fantasy animal makes a short soft high pitched squeak, gentle curious chirp, quiet background.",
+    "negative_prompt": "speech, singing, humming, music, shouting, loud bangs, noisy, harsh",
+    "steps": 50,
+    "guidance_scale": 4.5,
+    "seed": 2026111904
+  }
+}

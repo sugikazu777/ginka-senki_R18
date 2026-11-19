@@ -1,0 +1,30 @@
+{
+  "job_id": "job_cec069b3b2584dea",
+  "template": "h3_r2v",
+  "status": "succeeded",
+  "params": {
+    "images": [
+      "up_b92b3ba750b04c60",
+      "up_765a66c7e43c4876",
+      "up_f386706048bb4b31",
+      "up_1ced86de75024d66"
+    ],
+    "prompt": "One single full-body silver-haired female knight, exactly the character in all four reference images. The four images are successive walking phases of ONE character, not four characters. Preserve the exact face, white flower and blue ribbon, silver armor, blue cape, short white skirt, boots and sword. Preserve the exact back three-quarter view, facing diagonally upper right. Locked orthographic isometric game camera. Stationary treadmill walking in place, NO translation across the image. Constant size and foot anchor at x=50%, y=89.84%, matching references. Repeat a restrained natural alternating walk cycle, opposing arm and leg, slight cloth and hair follow-through, little vertical bounce. Keep the sword in the original hand, do not mirror the costume. Exactly solid pure chroma green RGB 0,255,0 background, no floor, no cast shadow, no gradient, no scenery. Entire figure and sword inside frame at all times. Seamless repeating motion. No camera motion, no zoom, no turning, no transition, no duplicate people, no additional limbs, no design changes. Silent.",
+    "aspect": "3:2",
+    "mode": "A",
+    "seed": 2026111820
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "kind": "video",
+      "filename": "0.mp4",
+      "bytes": 3537547,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_cec069b3b2584dea/result?index=0"
+    }
+  ],
+  "error": null,
+  "created_at": 1794950066.7338054,
+  "started_at": 1794950917.6844308,
+  "finished_at": 1794951020.4693553
+}

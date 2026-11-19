@@ -7,6 +7,10 @@
 
 ## 遊ぶ
 
+第1章の冒頭から遊ぶ入口は **`/chapter01.html`**（`battle-pc` の開発サーバー）。第一場・任意会話・第二場・第三場からS01へ進み、ROUND 2/3の合流会話まで接続しています。[実装・画像一覧・検証・脚本差異](battle-pc/CH01-ADV.md)。
+
+ステージ1「東の畑に響く遠吠え」のGUI v0.1を追加しました。`battle-pc` で `npm run dev` を起動し、`/stage01.html` を開いてください。任意順の6人操作と段階合流に対応します。[実装範囲・暫定素材](battle-pc/S01-IMPLEMENTATION.md)。
+
 | 画面 | 公開URL | 位置付け |
 | --- | --- | --- |
 | **PC版戦闘 B01：風紡ぐ橋** | https://sugikazu777.github.io/ginka-senki/battle-pc/ | **現行の主開発対象**。PC横長19:9基準。PixiJS＋TypeScript |

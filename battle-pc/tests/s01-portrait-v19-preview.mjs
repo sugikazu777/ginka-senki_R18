@@ -1,0 +1,10 @@
+import {chromium} from '@playwright/test';
+import fs from 'node:fs';
+const b=await chromium.launch({args:['--use-angle=d3d11','--enable-gpu']});
+const p=await b.newPage({viewport:{width:1672,height:941}});
+await p.goto('http://127.0.0.1:4191/stage01.html?debug=1');await p.waitForFunction(()=>window.s01Debug);
+await p.locator('[data-unit=lilia]').click();await p.mouse.move(1650,10);
+await p.screenshot({path:'evidence/s01-portrait-v19/lilia.png'});
+const layout=await p.evaluate(()=>{const r=s=>{const b=document.querySelector(s).getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom}};return {portrait:r('.detail-portrait'),text:r('.detail-copy'),panel:r('#details')}});
+if(layout.portrait.right>layout.text.left)throw Error('portrait overlaps status');
+console.log(layout);fs.writeFileSync('evidence/s01-portrait-v19/layout.json',JSON.stringify(layout,null,2));await b.close();

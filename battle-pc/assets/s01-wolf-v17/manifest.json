@@ -1,0 +1,20 @@
+{
+  "sourceSha256": "29666b0e6e3c8fa599d25b99d99d256c2c5cf74e6f63af1419802bcfb1e333ca",
+  "crop": [
+    204,
+    8,
+    1451,
+    1016
+  ],
+  "alphaCutoff": 180,
+  "size": [
+    900,
+    728
+  ],
+  "output": "wolf.webp",
+  "anchor": [
+    0.43,
+    0.94
+  ],
+  "displayHeight": 82
+}

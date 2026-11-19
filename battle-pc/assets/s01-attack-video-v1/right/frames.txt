@@ -1,0 +1,11 @@
+file 'ref-0.png'
+duration 0.192
+file 'ref-1.png'
+duration 0.25
+file 'ref-2.png'
+duration 0.26
+file 'ref-3.png'
+duration 0.258
+file 'ref-0.png'
+duration 0.4
+file 'ref-0.png'

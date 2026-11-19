@@ -1,0 +1,26 @@
+{
+  "character": "celia",
+  "direction": "left",
+  "jobId": "job_467ff87b81544ebf",
+  "rawFrames": 144,
+  "fps": 24.0,
+  "loopStart": 2.625,
+  "loopDuration": 1.0416666666666667,
+  "frames": 25,
+  "seamMSE": 0.005824379320253428,
+  "halfCycleMotionMSE": 0.044491993514113155,
+  "scale": 0.6192052980132451,
+  "rawPositionRange": [
+    48,
+    36,
+    8,
+    72
+  ],
+  "runtimeAnchor": [
+    384,
+    460
+  ],
+  "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+  "translationStabilized": true,
+  "visualAdoption": "pending review"
+}

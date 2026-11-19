@@ -1,0 +1,102 @@
+[
+  {
+    "direction": "up",
+    "jobId": "job_cec069b3b2584dea",
+    "rawFrames": 362,
+    "fps": 24.0,
+    "loopStart": 3.375,
+    "loopDuration": 0.9166666666666666,
+    "frames": 22,
+    "seamMSE": 0.0006716004161059848,
+    "halfCycleMotionMSE": 0.0258830193765619,
+    "scale": 0.6283557046979866,
+    "rawPositionRange": [
+      58,
+      25,
+      120,
+      61
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "near-black border key, interior-gap key, edge feather",
+    "translationStabilized": true,
+    "visualAdoption": "user adopted 2026-11-18; default enabled for Lilia walking"
+  },
+  {
+    "direction": "down",
+    "jobId": "job_3fefd1fe35d44299",
+    "rawFrames": 362,
+    "fps": 24.0,
+    "loopStart": 6.208333333333333,
+    "loopDuration": 0.9583333333333334,
+    "frames": 23,
+    "seamMSE": 0.0009890251545879788,
+    "halfCycleMotionMSE": 0.01781134797413655,
+    "scale": 0.6290050590219224,
+    "rawPositionRange": [
+      130,
+      44,
+      112,
+      56
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "green chroma key and edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "user adopted 2026-11-18; default enabled for Lilia walking"
+  },
+  {
+    "direction": "left",
+    "jobId": "job_676e8eca6ef44235",
+    "rawFrames": 362,
+    "fps": 24.0,
+    "loopStart": 11.916666666666666,
+    "loopDuration": 0.9166666666666666,
+    "frames": 22,
+    "seamMSE": 0.0007257587726675636,
+    "halfCycleMotionMSE": 0.013786984973728053,
+    "scale": 0.6248955722639933,
+    "rawPositionRange": [
+      96,
+      22,
+      30,
+      52
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "green chroma key and edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "user adopted 2026-11-18; default enabled for Lilia walking"
+  },
+  {
+    "direction": "right",
+    "jobId": "job_57b2e6fd2dbe4c02",
+    "rawFrames": 362,
+    "fps": 24.0,
+    "loopStart": 5.208333333333333,
+    "loopDuration": 1.0833333333333333,
+    "frames": 26,
+    "seamMSE": 0.0006502187910499167,
+    "halfCycleMotionMSE": 0.016305230285026593,
+    "scale": 0.6125611745513866,
+    "rawPositionRange": [
+      116,
+      50,
+      111,
+      73
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "near-black border key, interior-gap key, edge feather",
+    "translationStabilized": true,
+    "visualAdoption": "user adopted 2026-11-18; default enabled for Lilia walking"
+  }
+]

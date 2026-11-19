@@ -115,3 +115,18 @@ Windowsローカル / Node 24.19 / Chromium 156 / PixiJS WebGL / Playwright。�
 | 集計 | 80マス、高さ0/1/2、通行可能65、不可15。ゲーム内の現行マップから算出 |
 
 診断デモ、観察した地点、分類と残る不確実性は [`../docs/G02_SPATIAL_DIAGNOSTICS.md`](../docs/G02_SPATIAL_DIAGNOSTICS.md)。証拠画像と機械可読結果は `evidence/g02-20261019/` に保存しています。
+
+
+## 第1章ADV → S01（2026-11-16）
+
+- `npm test`: 25/25 PASS。原文全行・61台詞、両分岐、合流の分離、既存戦術を検証。
+- `npm run build`: PASS。
+- `npm run test:ch01:browser`: 開発サーバー4191と製品ビルドpreview4192の両方でPASS。全82本文ノードを実表示と照合、任意会話・直行分岐、再開、履歴、消音、スキップ選択肢停止、1280×720、R1→R2→R3、人数3→5→6と新加入者の操作可否。例外0。
+- `S01_EVIDENCE_DIR=evidence/ch01-adv/battle-regression node tests/s01-browser.mjs`: ROUND 6勝利、32操作ループ、迎撃1回、例外0。移動取消・攻撃予測・回復・敵フェイズ・合流・結果まで通常UIで操作。
+- 原文と既存増援仕様の差異、画像の精度限界、専用演技CGの未制作範囲は [CH01-ADV.md](CH01-ADV.md)。
+- [スクリーンショット一覧](evidence/ch01-adv/index.html)、[通し結果](evidence/ch01-adv/results.json)、[戦闘結果](evidence/ch01-adv/battle-regression/results.json)。
+
+
+## ADV高精細立ち絵 v2（2026-11-17）
+
+36差分×4サイズの144表示検査PASS。上・左右の見切れなし、元画像以上の拡大なし。顔以外の体・髪・衣装を同一にする生成後合成検査PASS。25既存テストとビルドPASS。製品版で全82本文・両分岐・R2/R3合流まで通しPASS、例外0。証跡は `evidence/ch01-adv-hd-v2/`、詳細は [CH01-ADV-HD.md](CH01-ADV-HD.md)。

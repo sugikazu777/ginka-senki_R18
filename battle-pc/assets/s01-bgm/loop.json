@@ -1,0 +1,16 @@
+{
+  "title": "銀花、風に立つ",
+  "sourceFile": "銀花、風に立つ.mp3",
+  "sourceSha256": "6ce6949c0af5ddbe29ba8b0e79a5f69608b140d24e091e28037a89e892194ca9",
+  "sourceDurationSeconds": 177.2,
+  "sourceStartSeconds": 0,
+  "sourceEndSeconds": 177.2,
+  "mode": "full-track-no-crossfade",
+  "sampleRate": 48000,
+  "selected": {
+    "beats": 0,
+    "crossfadeSeconds": 0,
+    "loopStartSeconds": 0,
+    "loopEndSeconds": 177.2
+  }
+}

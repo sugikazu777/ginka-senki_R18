@@ -1,0 +1,15 @@
+{
+  "template": "h3_r2v",
+  "params": {
+    "images": [
+      "up_800c8c13a987474b"
+    ],
+    "mode": "A",
+    "aspect": "16:9",
+    "prompt": "The last shot of a Japanese fantasy adventure. Picture 1 shows the two travelers from behind, already walking away. From the very first frame depict them in back three-quarter view mid-stride, moving diagonally from the lower left of the frame into the upper RIGHT distance on the same sunset lane. A stationary observer behind and beside the road watches them continue in exactly the same direction as before. The two NEVER turn around or look back, never walk toward the lens. Physically translate into the distance; every second slightly farther and smaller. Silver-haired Lilia on the left in white armor, blue cape and sword only. Short-haired Mina on the right half a stride ahead with green cape, quiver and bow. Natural alternating gait; small delayed cloth motion. Wheat, old timber fence, warm dusk. Same designs as references. Gentle, quiet ending. One continuous stable shot, no cuts, no camera orbit, no extra travelers or words."
+  },
+  "seeds": [
+    70851,
+    70852
+  ]
+}

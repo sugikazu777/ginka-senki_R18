@@ -1,0 +1,54 @@
+{
+  "liveLoops": [
+    5.56,
+    5.56
+  ],
+  "effects": [
+    {
+      "id": "spoon",
+      "created": 1,
+      "duration": 1.1
+    },
+    {
+      "id": "cup",
+      "created": 1,
+      "duration": 1.2
+    },
+    {
+      "id": "steps",
+      "created": 1,
+      "duration": 0.95
+    },
+    {
+      "id": "door",
+      "created": 1,
+      "duration": 2.1
+    },
+    {
+      "id": "cloth",
+      "created": 1,
+      "duration": 0.7
+    },
+    {
+      "id": "lulu",
+      "created": 1,
+      "duration": 0.9
+    }
+  ],
+  "canceled": true,
+  "mutedGain": true,
+  "gainValues": [
+    0.028003094717860222,
+    0.16859197616577148,
+    0.003865633625537157,
+    0.003092507366091013
+  ],
+  "clock": [
+    {
+      "time": 0.512,
+      "state": "running"
+    }
+  ],
+  "paused": true,
+  "closed": true
+}

@@ -1,5 +1,13 @@
 # 銀花戦記 — PC戦闘版「風紡ぐ橋」
 
+S01美術・操作v16と全曲BGMリピート：[変更内容](../docs/S01-ART-V16.md)／[参考画像・変更前後の比較](evidence/s01-art-v16/index.html)。
+
+S01の6人の駒原画・左右アニメーションv15：[変更内容](../docs/S01-MOTION-V15.md)／[変更前後と動く素材一覧](evidence/s01-motion-v15/index.html)。
+
+**第1章を冒頭から遊ぶ：[`chapter01.html`](chapter01.html)**。`npm run dev` のURLに `/chapter01.html` を付けて開きます。任意会話を含むADVからステージ1へ連続プレイできます。[実装内容・新素材・動作確認・残課題](CH01-ADV.md)。
+
+新しい任意順・6人編成のステージ1は [`stage01.html`](stage01.html)。`npm run dev` 起動後に `/stage01.html` を開く。操作・試作値・未達項目は [S01-IMPLEMENTATION.md](S01-IMPLEMENTATION.md)。以下は既存B01の説明。
+
 > **設計判断の正本**：[../docs/DESIGN_DECISIONS.md](../docs/DESIGN_DECISIONS.md)  
 > このREADMEは**現行実装の操作方法・構成・起動手順**を説明します。記載されているキャラクター配置、クリック手順、実装範囲、素材はユーザーの最終承認を意味しません。判断と未決論点は正本、試験結果は [VALIDATION.md](VALIDATION.md)、素材の承認状態は [assets/manifest.json](assets/manifest.json) を優先してください。
 >

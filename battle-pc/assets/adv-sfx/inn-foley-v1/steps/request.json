@@ -1,0 +1,11 @@
+{
+  "template": "hunyuan_foley",
+  "params": {
+    "video": "up_54a9f4ca635e4afe",
+    "prompt": "Clear audible measured leather boot footsteps walking across wooden floor, four distinct soft thuds and floorboard creaks, close microphone.",
+    "negative_prompt": "speech, singing, humming, music, shouting, loud bangs, noisy, harsh",
+    "steps": 50,
+    "guidance_scale": 6.5,
+    "seed": 2026112001
+  }
+}

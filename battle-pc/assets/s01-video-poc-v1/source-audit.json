@@ -1,0 +1,90 @@
+{
+  "up": {
+    "atlas": "lilia",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "frameMs": 110,
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "description": "back three-quarter view, facing diagonally upper right",
+    "alpha": true,
+    "api": "h3_r2v",
+    "videoInput": false
+  },
+  "down": {
+    "atlas": "lilia-left",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "frameMs": 110,
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "description": "front three-quarter view, facing diagonally lower left",
+    "alpha": true,
+    "api": "h3_r2v",
+    "videoInput": false
+  },
+  "left": {
+    "atlas": "lilia-left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "frameMs": 110,
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "description": "back three-quarter view, facing diagonally upper left",
+    "alpha": true,
+    "api": "h3_r2v",
+    "videoInput": false
+  },
+  "right": {
+    "atlas": "lilia",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "frameMs": 110,
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "description": "front three-quarter view, facing diagonally lower right",
+    "alpha": true,
+    "api": "h3_r2v",
+    "videoInput": false
+  }
+}

@@ -1,0 +1,602 @@
+[
+  {
+    "character": "fiona",
+    "direction": "up",
+    "jobId": "job_3ec48d8b5cf246d6",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.0,
+    "loopDuration": 0.9583333333333334,
+    "frames": 23,
+    "seamMSE": 0.0009512148021994745,
+    "halfCycleMotionMSE": 0.02875270891904556,
+    "scale": 0.6320675105485232,
+    "rawPositionRange": [
+      74,
+      44,
+      128,
+      67
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "green chroma key and edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_fiona_up.webm",
+    "sha256": "d33074dc8f8e0dad8bca12d4751b4de79088b5389d7f3850d41577158e91cab8",
+    "referenceCount": 4,
+    "bytes": 454610
+  },
+  {
+    "character": "fiona",
+    "direction": "down",
+    "jobId": "job_fe160a3ccda5494c",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.2916666666666665,
+    "loopDuration": 0.9166666666666666,
+    "frames": 22,
+    "seamMSE": 0.0010145142743576187,
+    "halfCycleMotionMSE": 0.012095688357042162,
+    "scale": 0.625615763546798,
+    "rawPositionRange": [
+      62,
+      30,
+      78,
+      48
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "green chroma key and edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_fiona_down.webm",
+    "sha256": "fb39d07c2f1b4c3bc7ba88f5ecc5b3646299b7229b64f9f11cd005b12b797350",
+    "referenceCount": 4,
+    "bytes": 496564
+  },
+  {
+    "character": "fiona",
+    "direction": "left",
+    "jobId": "job_3acb68151ea04c8d",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.1666666666666665,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0009016989659425862,
+    "halfCycleMotionMSE": 0.009892208926054082,
+    "scale": 0.6378708551483421,
+    "rawPositionRange": [
+      46,
+      30,
+      44,
+      62
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "green chroma key and edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_fiona_left.webm",
+    "sha256": "584a1ede02e938a4f42174927a5490d284f735de1d62034ff0c1861165045993",
+    "referenceCount": 4,
+    "bytes": 456498
+  },
+  {
+    "character": "fiona",
+    "direction": "right",
+    "jobId": "job_f9105c518cea4fef",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.875,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.001293179381127451,
+    "halfCycleMotionMSE": 0.013669358189558506,
+    "scale": 0.6228143213988343,
+    "rawPositionRange": [
+      354,
+      156,
+      522,
+      119
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "green chroma key and edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_fiona_right.webm",
+    "sha256": "7f6954be525cfd41b54310f91a0a265db723eb0a0417ab58641ac4f3030bd70a",
+    "referenceCount": 4,
+    "bytes": 432955
+  },
+  {
+    "character": "mina",
+    "direction": "up",
+    "jobId": "job_f8d271ee5abe479b",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 1.4166666666666667,
+    "loopDuration": 0.7083333333333334,
+    "frames": 17,
+    "seamMSE": 0.0006073441554930796,
+    "halfCycleMotionMSE": 0.01577178724328784,
+    "scale": 0.6127450980392157,
+    "rawPositionRange": [
+      502,
+      154,
+      454,
+      106
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_mina_up.webm",
+    "sha256": "c6b217af00f887781220551fabdeff76c2b1af85d520afdcee24cde768e257cd",
+    "referenceCount": 4,
+    "bytes": 301369
+  },
+  {
+    "character": "mina",
+    "direction": "down",
+    "jobId": "job_ec1e996d8e794679",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.8333333333333335,
+    "loopDuration": 0.8333333333333334,
+    "frames": 20,
+    "seamMSE": 0.0015572335960528,
+    "halfCycleMotionMSE": 0.014162994701557094,
+    "scale": 0.6272040302267002,
+    "rawPositionRange": [
+      532,
+      177,
+      438,
+      120
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_mina_down.webm",
+    "sha256": "1ca1641d24bb6ec831f78cc950f3941023135de71657c5052c6265b727ac047b",
+    "referenceCount": 4,
+    "bytes": 469247
+  },
+  {
+    "character": "mina",
+    "direction": "left",
+    "jobId": "job_cd727bf6d56e4107",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.25,
+    "loopDuration": 0.8333333333333334,
+    "frames": 20,
+    "seamMSE": 0.0014281334853181468,
+    "halfCycleMotionMSE": 0.01257404253572344,
+    "scale": 0.6212624584717608,
+    "rawPositionRange": [
+      112,
+      50,
+      148,
+      58
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_mina_left.webm",
+    "sha256": "ddaff478469837b9279178fdf23a874e510dbd27b52b8d01bf5ba42fc7fd8169",
+    "referenceCount": 4,
+    "bytes": 350411
+  },
+  {
+    "character": "mina",
+    "direction": "right",
+    "jobId": "job_b88b9f98a3f44496",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.5416666666666665,
+    "loopDuration": 0.7083333333333334,
+    "frames": 17,
+    "seamMSE": 0.001663774399669999,
+    "halfCycleMotionMSE": 0.01151829437095508,
+    "scale": 0.613747954173486,
+    "rawPositionRange": [
+      116,
+      34,
+      100,
+      39
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_mina_right.webm",
+    "sha256": "06fc8b0b5dd476bef0fb6a030cf8171d179cf48b5e46f416bccfdafe1e1023bf",
+    "referenceCount": 4,
+    "bytes": 351889
+  },
+  {
+    "character": "serena",
+    "direction": "up",
+    "jobId": "job_ff79bf3adb3a47a0",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.875,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.001338368706346918,
+    "halfCycleMotionMSE": 0.01567978974933519,
+    "scale": 0.6362098138747885,
+    "rawPositionRange": [
+      46,
+      40,
+      26,
+      42
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_serena_up.webm",
+    "sha256": "e346f723bf137e6d5f5b4a3e4001d648478e5446fff59697901be7d14fefdf45",
+    "referenceCount": 4,
+    "bytes": 569751
+  },
+  {
+    "character": "serena",
+    "direction": "down",
+    "jobId": "job_fbfd4fac80754bc7",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.9583333333333335,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0017020421832948868,
+    "halfCycleMotionMSE": 0.00987036298639145,
+    "scale": 0.6171617161716172,
+    "rawPositionRange": [
+      122,
+      28,
+      118,
+      38
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_serena_down.webm",
+    "sha256": "dded8af961b4d31bbc93073720bb4f019a1a6a66508ff9a9074855bbd026658b",
+    "referenceCount": 4,
+    "bytes": 546943
+  },
+  {
+    "character": "serena",
+    "direction": "left",
+    "jobId": "job_b9cfb3eeee9a4fa3",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 1.0416666666666667,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0016648751131375754,
+    "halfCycleMotionMSE": 0.011732435391435985,
+    "scale": 0.628140703517588,
+    "rawPositionRange": [
+      62,
+      20,
+      46,
+      46
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_serena_left.webm",
+    "sha256": "1429ef7656a0897a8a7ac51df1c0f81730adfccad189d2f35993cb4c6db34282",
+    "referenceCount": 4,
+    "bytes": 571385
+  },
+  {
+    "character": "serena",
+    "direction": "right",
+    "jobId": "job_901be1edf1dd4269",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.4583333333333335,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0006923875682830321,
+    "halfCycleMotionMSE": 0.015557022964925352,
+    "scale": 0.6169154228855721,
+    "rawPositionRange": [
+      24,
+      18,
+      28,
+      34
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_serena_right.webm",
+    "sha256": "9b4ff0afd12f39f9c130f01732cad705004329633de8070ec9ce001f9a8b8288",
+    "referenceCount": 1,
+    "bytes": 475594
+  },
+  {
+    "character": "elis",
+    "direction": "up",
+    "jobId": "job_6eb24e148e66456d",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.7083333333333335,
+    "loopDuration": 0.875,
+    "frames": 21,
+    "seamMSE": 0.0013023499074875048,
+    "halfCycleMotionMSE": 0.019697258741629822,
+    "scale": 0.6231527093596059,
+    "rawPositionRange": [
+      110,
+      62,
+      99,
+      80
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_elis_up.webm",
+    "sha256": "0b1044ee9940c06383abbc5bec8c390889022de083000cde69fb0e6124e55785",
+    "referenceCount": 4,
+    "bytes": 477955
+  },
+  {
+    "character": "elis",
+    "direction": "down",
+    "jobId": "job_a503de0f17c741bc",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.5,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0008976177531878764,
+    "halfCycleMotionMSE": 0.013625026156806677,
+    "scale": 0.6298157453936348,
+    "rawPositionRange": [
+      46,
+      24,
+      54,
+      30
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_elis_down.webm",
+    "sha256": "ae73c9e99e1914ad90cac0410f54fb7caab899a73c6629066aae2184a6382b95",
+    "referenceCount": 4,
+    "bytes": 465917
+  },
+  {
+    "character": "elis",
+    "direction": "left",
+    "jobId": "job_43d998351c9b4c62",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 1.5416666666666667,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0011645742472846982,
+    "halfCycleMotionMSE": 0.007611019374559463,
+    "scale": 0.6277310924369748,
+    "rawPositionRange": [
+      53,
+      26,
+      60,
+      57
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_elis_left.webm",
+    "sha256": "c0b9d37d1fd8fecade1e077add665f088523fc12e3c49f190e3c3ce3994bb3cf",
+    "referenceCount": 4,
+    "bytes": 488135
+  },
+  {
+    "character": "elis",
+    "direction": "right",
+    "jobId": "job_1e7b3e4434f644a5",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 2.4583333333333335,
+    "loopDuration": 1.0416666666666667,
+    "frames": 25,
+    "seamMSE": 0.002478096490332244,
+    "halfCycleMotionMSE": 0.021906428842472445,
+    "scale": 0.6174773289365211,
+    "rawPositionRange": [
+      370,
+      172,
+      508,
+      107
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_elis_right.webm",
+    "sha256": "e9f7a85cb389bcb79d2e81bc57c6cd6a329c07b074a8ead8786f775c004a16db",
+    "referenceCount": 4,
+    "bytes": 591117
+  },
+  {
+    "character": "celia",
+    "direction": "up",
+    "jobId": "job_0e9a0ee5509c4d99",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 1.5,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.002029327662437524,
+    "halfCycleMotionMSE": 0.025460936749086893,
+    "scale": 0.6239600665557404,
+    "rawPositionRange": [
+      54,
+      40,
+      114,
+      60
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_celia_up.webm",
+    "sha256": "a7cff517f2212247846fc5d29b3540abc19ba6921417e156628498e7e67ab497",
+    "referenceCount": 4,
+    "bytes": 505890
+  },
+  {
+    "character": "celia",
+    "direction": "down",
+    "jobId": "job_40d2beee65d641f2",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 1.375,
+    "loopDuration": 0.7083333333333334,
+    "frames": 17,
+    "seamMSE": 0.0013930420641500064,
+    "halfCycleMotionMSE": 0.02809423947019576,
+    "scale": 0.6260434056761269,
+    "rawPositionRange": [
+      68,
+      20,
+      48,
+      60
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_celia_down.webm",
+    "sha256": "0e722758ec58759f0fc2fc07e670b62f5825836dab658e3f72fdbc38fcf63413",
+    "referenceCount": 1,
+    "bytes": 378461
+  },
+  {
+    "character": "celia",
+    "direction": "left",
+    "jobId": "job_f8e8accddea84543",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 3.125,
+    "loopDuration": 1.0,
+    "frames": 24,
+    "seamMSE": 0.0007859075385668973,
+    "halfCycleMotionMSE": 0.024244559509363384,
+    "scale": 0.6254180602006689,
+    "rawPositionRange": [
+      76,
+      20,
+      34,
+      61
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_celia_left.webm",
+    "sha256": "bb616cae38317870448252f6981d94567a90bac58e1a454e68d0cd18e4d65bf9",
+    "referenceCount": 1,
+    "bytes": 462062
+  },
+  {
+    "character": "celia",
+    "direction": "right",
+    "jobId": "job_e315d00c4e1c446c",
+    "rawFrames": 144,
+    "fps": 24.0,
+    "loopStart": 1.2083333333333333,
+    "loopDuration": 1.3333333333333333,
+    "frames": 32,
+    "seamMSE": 0.0020545933855568373,
+    "halfCycleMotionMSE": 0.02836028297910259,
+    "scale": 0.6218905472636815,
+    "rawPositionRange": [
+      54,
+      26,
+      100,
+      42
+    ],
+    "runtimeAnchor": [
+      384,
+      460
+    ],
+    "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+    "translationStabilized": true,
+    "visualAdoption": "pending review",
+    "file": "assets\\s01-party-walk-v1\\runtime\\walk_celia_right.webm",
+    "sha256": "4f98e33c4655af3677ded3e6f9230d8ab97916bcea4a6b3f91b24dd0b733fdfa",
+    "referenceCount": 4,
+    "bytes": 676768
+  }
+]

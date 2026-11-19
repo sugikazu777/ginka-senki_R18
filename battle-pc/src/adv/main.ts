@@ -1,0 +1,85 @@
+import './style.css';
+import {AdvPlayer} from './player';
+import {asset,story,savedProgress} from './data';
+const root=document.querySelector<HTMLElement>('#chapter-title')!;
+root.style.backgroundImage=`linear-gradient(90deg,rgba(11,23,39,.92),rgba(11,23,39,.05)),url("${asset('bg-street.webp')}")`;
+const saved=savedProgress();const name=document.querySelector<HTMLInputElement>('#player-name')!;
+try{name.value=localStorage.getItem('ginka.playerName')||''}catch{}
+function start(resume=false){const playerName=(resume?saved?.name:name.value)?.trim().slice(0,20)||'従者';try{localStorage.setItem('ginka.playerName',playerName)}catch{}root.hidden=true;new AdvPlayer({entry:resume&&saved?saved.id:story.entries.scene1,name:playerName,onComplete:()=>{location.href=`./stage01.html?story=ch01${new URLSearchParams(location.search).has('debug')?'&debug=1':''}`}})}
+document.querySelector<HTMLButtonElement>('#begin')!.onclick=()=>start();const cont=document.querySelector<HTMLButtonElement>('#continue')!;cont.disabled=!saved;cont.onclick=()=>start(true);
+
+const cinemaButton=document.querySelector<HTMLButtonElement>('#cinema-begin')!;
+cinemaButton.onclick=async()=>{cinemaButton.disabled=true;try{const {BreakfastCinema}=await import('./cinema');root.hidden=true;new BreakfastCinema({onClose:()=>{root.hidden=false},onContinue:()=>{new AdvPlayer({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{cinemaButton.disabled=false}};
+
+const spatialButton=document.querySelector<HTMLButtonElement>('#spatial-begin')!;
+spatialButton.onclick=async()=>{spatialButton.disabled=true;try{const [{SpatialPlayer},{breakfastSpatial}]=await Promise.all([import('./spatial/player'),import('./spatial/breakfast')]);root.hidden=true;new SpatialPlayer(breakfastSpatial,{onClose:()=>{root.hidden=false;spatialButton.focus()},onContinue:()=>{new AdvPlayer({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{spatialButton.disabled=false}};
+const spatialV3Button=document.querySelector<HTMLButtonElement>('#spatial-v3-begin')!;
+spatialV3Button.onclick=async()=>{spatialV3Button.disabled=true;try{const [{SpatialPlayer},{breakfastV3}]=await Promise.all([import('./spatial/player'),import('./spatial/breakfastV3')]);root.hidden=true;new SpatialPlayer(breakfastV3,{onClose:()=>{root.hidden=false;spatialV3Button.focus()},onContinue:()=>{new AdvPlayer({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{spatialV3Button.disabled=false}};
+
+const spatialV4Button=document.querySelector<HTMLButtonElement>('#spatial-v4-begin')!;
+spatialV4Button.onclick=async()=>{spatialV4Button.disabled=true;try{const [{SpatialPlayer},{breakfastV4}]=await Promise.all([import('./spatial/player'),import('./spatial/breakfastV4')]);root.hidden=true;new SpatialPlayer(breakfastV4,{onClose:()=>{root.hidden=false;spatialV4Button.focus()},onContinue:()=>{new AdvPlayer({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{spatialV4Button.disabled=false}};
+
+const dinnerButton=document.querySelector<HTMLButtonElement>('#dinner-begin')!;
+dinnerButton.onclick=async()=>{dinnerButton.disabled=true;try{const [{SpatialPlayer},{dinnerScene}]=await Promise.all([import('./spatial/player'),new URLSearchParams(location.search).get('dinner')==='v1'?import('./spatial/dinnerV1'):new URLSearchParams(location.search).get('dinner')==='v2'?import('./spatial/dinnerV2'):import('./spatial/dinner')]);root.hidden=true;const done=()=>{root.hidden=false;dinnerButton.focus()};new SpatialPlayer({...dinnerScene,ending:{...dinnerScene.ending!,continueLabel:'夕食を終える',closeLabel:'タイトルへ'}},{onClose:done,onContinue:done})}finally{dinnerButton.disabled=false}};
+
+import {load as episodeProgress} from '../ep01/progress';
+async function openEpisode(resume:boolean){
+ const {startEpisode}=await import('../ep01/story');startEpisode(resume);
+}
+document.querySelector<HTMLButtonElement>('#episode-begin')!.onclick=()=>void openEpisode(false);
+const episodeResume=document.querySelector<HTMLButtonElement>('#episode-resume')!;
+episodeResume.hidden=!episodeProgress()||!!episodeProgress()?.episode01Completed;
+episodeResume.onclick=()=>void openEpisode(true);
+if(episodeProgress()?.episode01Completed)document.querySelector('#episode-clear')!.removeAttribute('hidden');
+if(new URLSearchParams(location.search).get('resume')==='ep01'&&episodeProgress())void openEpisode(true);
+
+const preview=new URLSearchParams(location.search).get('preview');
+const previewEntries={
+ return:[5,12,'第五場から帰り道へ','リリアの「えっ？」から、二人が夕暮れの街道を歩き去るまで。','High・音声調整版で再生'],
+ 'reply-quality':[5,9,'第五場　な、なに急に！','リリアの感謝を聞いたミーナの反応を見比べます。','High・口元調整版で再生'],
+ seeds:[3,0,'第三場　ミーナの初登場','ミーナの着地と、呼びかけに合わせた口元を確認できます。','High・口元調整版で再生'],
+ high:[3,0,'第三場　ミーナの初登場','採用テイクと、Quality Highで生成した同じ演技の原寸・4K版を比較できます。','Quality High・4Kで再生'],
+ landing:[3,0,'第三場　ミーナの初登場','柵の上の呼びかけから着地まで。再生する飛び降り映像を選んでください。','21:9・今回のテイクで再生'],
+ s02:[2,0,'第二場　農地の異変','ハンナの依頼から、森の入口でのミーナとの出会いへ。','S02から再生'],
+ s03:[3,0,'第三場　緑の弓使い','森の入口。頭上の柵から、明るい声がする。','S03を再生'],
+ tracks:[2,7,'第二場　リリアが足跡を調べる','リリアが足跡をたどると、頭上の柵から声がする。','足跡を調べる場面から再生'],
+ praise:[5,6,'第五場　な、なに急に！','戦闘を終えたリリアが、ミーナに向き直る。','リリアがミーナを褒めるところから再生']
+} as const;
+if(preview && Object.prototype.hasOwnProperty.call(previewEntries,preview)){
+ const [scene,line,heading,description,label]=previewEntries[preview as keyof typeof previewEntries];
+ const launch=document.querySelector<HTMLButtonElement>('#episode-begin')!;
+ root.querySelector('h2')!.textContent=heading;
+ root.querySelector('p')!.textContent=description;
+ for(const item of Array.from(root.querySelectorAll<HTMLElement>('button, a, label, input, #episode-clear, .adv-title-copy > small:last-child'))){
+  if(item!==launch)item.style.display='none';
+ }
+ launch.textContent=label+'　→';
+ const play=async(method?:import('../ep01/story').LandingReview)=>{const {startEpisode}=await import('../ep01/story');startEpisode(false,scene,line,method)};
+ launch.onclick=()=>void play(preview==='seeds'?'search-synced':preview==='high'?'high-4k':preview==='landing'?'clearing':undefined);
+ if(preview==='return'){
+  const review=async(variant:import('../ep01/story').ReturnReview)=>{const {startEpisode}=await import('../ep01/story');startEpisode(false,scene,line,undefined,undefined,variant)};
+  launch.onclick=()=>void review('high');
+  let previous=launch;
+  for(const [variant,caption] of [['standard','選定したStandard'],['previous','前回のHigh＋終幕短縮案'],['original','現在の本編']] as const){
+   const button=document.createElement('button');button.className=launch.className;button.textContent=caption+'で再生　→';
+   button.onclick=()=>void review(variant);previous.after(button);previous=button;
+  }
+ }
+ if(preview==='reply-quality'){
+  const reply=async(variant:import('../ep01/story').ReplyReview)=>{const {startEpisode}=await import('../ep01/story');startEpisode(false,scene,line,undefined,variant)};
+  launch.onclick=()=>void reply('synced');
+  let previous=launch;
+  for(const [variant,caption] of [['standard','選定したStandard'],['original','現在の本編']] as const){
+   const button=document.createElement('button');button.className=launch.className;button.textContent=caption+'で再生　→';
+   button.onclick=()=>void reply(variant);previous.after(button);previous=button;
+  }
+ }
+ if(preview==='landing'||preview==='high'||preview==='seeds'){
+  let previous=launch;
+  const alternatives=preview==='seeds'?([['search-high-4k','調整前のHigh・4Kで再生'],['search-standard-native','選定したStandardで再生'],['search-high-native','High・拡大前で再生']] as const):preview==='high'?([['high-native','Quality High・生成原寸で再生'],['previous','旧本編テイクで再生']] as const):([['wide','21:9・前回のテイクで再生'],['latent','16:9・生成時2倍で再生'],['vsr','16:9・後処理2倍で再生']] as const);
+  for(const [method,label] of alternatives){
+   const button=document.createElement('button');button.className=launch.className;button.textContent=label+'　→';
+   button.onclick=()=>void play(method);previous.after(button);previous=button;
+  }
+ }
+}

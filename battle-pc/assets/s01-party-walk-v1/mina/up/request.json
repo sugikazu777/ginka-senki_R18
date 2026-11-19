@@ -1,0 +1,15 @@
+{
+  "template": "h3_r2v",
+  "params": {
+    "images": [
+      "up_9f9b2db19a4c43a8",
+      "up_8cb04e57c2ec404a",
+      "up_247299ea15664b09",
+      "up_70133f3a5f8347b1"
+    ],
+    "prompt": "One single adult short brown-haired female archer, white flower hair ornament, green gold-trimmed cape, light armor, bow and quiver, exactly matching the reference images. All four references show successive walking phases of ONE character. Preserve exact identity, face, hairstyle, hair accessories, colors, costume, proportions, equipment and the original hand holding each weapon. Preserve this precise orientation throughout: back three-quarter, facing diagonally upper right. Fixed orthographic isometric game camera, no camera movement or zoom. A stationary treadmill walking cycle, fixed character position and scale, foot anchor at 50 percent width and 89.84 percent height. Restrained natural alternating steps, right leg with left arm and left leg with right arm; weapon-bearing arms move only naturally with their load. Slight cloth and hair follow-through, little vertical bounce. No attack, no weapon flourishes, no turning, no jumping. Keep entire body and all equipment inside frame. One continuous shot. Seamless repeating walking motion. Uniform solid pure magenta RGB 255,0,255 background throughout, no floor, no shadows, no gradients, no scenery. No new characters, no duplicates, no extra limbs, no costume changes, no transitions, no text, no visual effects. Silent.",
+    "aspect": "3:2",
+    "mode": "A",
+    "seed": 2026112004
+  }
+}

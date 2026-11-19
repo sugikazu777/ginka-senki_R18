@@ -1,0 +1,122 @@
+X:1
+T:
+M:3/4
+L:1/32
+Q:1/4=87
+V: Vocal clef=treble name="Vocal Melody" snm="Vocal"
+V: Ins clef=treble name="Ins Melody" snm="Inst."
+K:D
+% intro
+V: Vocal
+z16z4"D"z4|"D"z24|"D"z24|"D"z24|
+V: Ins
+Z|D4F4A4D4F4A4|D4F4A4d4f4a4|d'12a12|
+V: Vocal
+"D"z24|"D"z24|"D"z24|"D"z24|
+V: Ins
+e'12f'12|f16z8|z8f4g8f2e2|d24-|
+V: Vocal
+"D"z24|"G"z24|"G"z24|"D"z24|
+V: Ins
+d8d4e8d2c2|B24-|B8B4c8B2A2|F24-|
+V: Vocal
+"D"z24|"D"z24|"D"z24|"D"z24|
+V: Ins
+F8z16|F12A12|e12f12|F24-|
+V: Vocal
+"D"z24|"G"z24|"G"z24|"D"z24|
+V: Ins
+F8F4G8F2E2|D24-|D8D4E8D2C2|D24-|
+V: Vocal
+"D"z24|
+V: Ins
+D8z8F4A4|
+% verse
+V: Vocal
+"D"z24|"D"z24|"D"z24|"D"z24|
+V: Ins
+d12A12|e12f12|F16z8|z8F4G8F4|
+V: Vocal
+"G"z24|"G"z24|"D"z24|"D"z24|
+V: Ins
+D24|z8B,4E8D4|D24|z16F4A4|
+V: Vocal
+"D"z24|"D"z24|"D"z24|"D"z24|
+V: Ins
+d12A12|e12f12|F16z8|z8F4G8F2E2|
+V: Vocal
+"G"z24|"G"z24|"D"z24|"D"z24|
+V: Ins
+D24|z8B,4E8D4|D24|z16f4a4|
+% interlude
+V: Vocal
+"D"z24|"D"z24|"D"z24|"D"z24|
+V: Ins
+d'12a12|e'12f'12|f24-|f8f4g8f2e2|
+V: Vocal
+"G"z24|"G"z24|"D"z24|"D"z24|
+V: Ins
+d24-|d8d4e8d2c2|d24-|d8z8F4A4|
+% verse
+V: Vocal
+"D"z24|"D"z24|"D"z24|"D"z24|
+V: Ins
+d12A12|e12f12|F16z8|z8F4G8F2E2|
+V: Vocal
+"G"z24|"G"z24|"D"z24|"D"z24|
+V: Ins
+D24|z8B,4E8D4|D16z8|z16F4A4|
+V: Vocal
+"D"z24|"D"z24|"D"z24|"D"z24|
+V: Ins
+d12A12|e12f12|F16z8|z8F4G8F2E2|
+V: Vocal
+"G"z24|"G"z24|"D"z24|"D"z24|
+V: Ins
+D24|z8B,4E8D4|D24|z16F4A4|
+% chorus
+V: Vocal
+"D"z24|"D"z24|"D"z24|"D"z24|
+V: Ins
+d12A12|e12f12|F16z8|z8F4G8F2E2|
+V: Vocal
+"G"z24|"G"z24|"D"z24|"D"z24|
+V: Ins
+D24|z8B,4E8D4|D16z8|z16F4A4|
+V: Vocal
+"D"z24|"D"z24|"D"z24|"D"z24|
+V: Ins
+d12A12|e12f12|F16z8|z8F4G8F2E2|
+V: Vocal
+"G"z24|"G"z24|"D"z24|"D"z24|
+V: Ins
+D24|z8B,4E8D4|D16z8|z16f4a4|
+V: Vocal
+"D"z24|"D"z24|"D"z24|"D"z24|
+V: Ins
+d'12a12|e'12f'12|f16z8|z8f4g8f2e2|
+V: Vocal
+"G"z24|"G"z24|"D"z24|"D"z24|
+V: Ins
+d24|z8B4e8d4|d16z8|z16f4a4|
+V: Vocal
+"D"z24|"D"z24|"D"z24|"D"z24|
+V: Ins
+d'12a12|e'12f'12|f16z8|z8f4g8f2e2|
+V: Vocal
+"G"z24|"G"z24|"D"z24|"D"z24|
+V: Ins
+d24|z8B4e8d4|d24-|d8z8f4a4|
+% outro
+V: Vocal
+"D"z24|"D"z24|"D"z24|"D"z24|
+V: Ins
+d'12a12|e'12f'12|f24-|f8f4g8f2e2|
+V: Vocal
+"G"z24|"G"z24|"D"z24|"D"z24|
+V: Ins
+d24-|d8d4e8d2c2|d24-|d8z16|
+V: Vocal
+"D"z24|
+V: Ins
+Z|

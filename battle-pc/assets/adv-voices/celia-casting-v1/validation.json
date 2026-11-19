@@ -1,0 +1,23 @@
+[
+  {
+    "file": "00.wav",
+    "duration": 13.4,
+    "rms": 0.13516247239600962,
+    "peak": 0.78851318359375,
+    "clippedSamples": 0
+  },
+  {
+    "file": "01.wav",
+    "duration": 12.8,
+    "rms": 0.13077924124998358,
+    "peak": 1.0,
+    "clippedSamples": 1
+  },
+  {
+    "file": "02.wav",
+    "duration": 12.64,
+    "rms": 0.13165071816826754,
+    "peak": 0.906219482421875,
+    "clippedSamples": 0
+  }
+]

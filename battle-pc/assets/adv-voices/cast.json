@@ -1,0 +1,115 @@
+{
+  "fiona": {
+    "status": "approved",
+    "candidate": "B2",
+    "voice_id": "vo_44a02a93ec4f4634",
+    "referenceFiles": [
+      "fiona-b2-reference-short.wav",
+      "fiona-b2-reference-meal.wav"
+    ],
+    "sourceJob": "job_d68beff9970e4ca1",
+    "sourceIndices": [
+      3,
+      5
+    ],
+    "direction": "若い成人女性の透明感と柔らかな明るさ。優しくおっとりしたテンポ。",
+    "runtimeIntegrated": true,
+    "integratedScenes": [
+      "stage1-dinner"
+    ]
+  },
+  "mina": {
+    "status": "approved",
+    "candidate": "D3",
+    "voice_id": "vo_5323876232104263",
+    "sourceJob": "job_434250072f934f9e",
+    "sourceIndices": [
+      2
+    ],
+    "runtimeIntegrated": true,
+    "note": "ユーザーがD3を採用。基準声はD3、演技方針はユーザー指定文を維持。",
+    "direction": "20歳の成人女性。声そのものは若々しく、澄んでいて、自然に可愛らしい女性の声。少し高めの明るい声域で、少年っぽさや低いハスキーさは避ける。普段の話し方は快活で歯切れがよく、テンポが軽快。いたずらっぽい笑いと親しみやすい抑揚がある。元気さを大声や甲高い叫びで表現しない。照れるときは声質を変えず、話す速度と勢いが落ち、少し言葉に詰まる。同じ人物の声として一貫性を維持する。",
+    "referenceFiles": [
+      "mina-d3-reference.wav"
+    ],
+    "approvedDate": "2026-11-17",
+    "integratedScenes": [
+      "stage1-dinner"
+    ]
+  },
+  "lilia": {
+    "status": "approved",
+    "candidate": "A",
+    "voice_id": "vo_29b69614559041ad",
+    "sourceJob": "job_dfc4091f7ecd481f",
+    "sourceIndices": [
+      0
+    ],
+    "referenceFiles": [
+      "lilia-a-reference.wav"
+    ],
+    "direction": "若い成人女性の声。凛とした透明感を最優先し、澄んだ中高音域、芯があって上品な隊長の声。甘すぎず、幼児的でも少年声でもない。最初は落ち着いて仲間に方針を伝える。『こ、これは』で一瞬だけ言葉に詰まり、軽く慌てて言い訳するが、甲高く叫ばない。最後は安堵して口元がほころび、親しい仲間へ柔らかく語りかける。声質は終始一貫。自然な日本語、台詞間に短い間。",
+    "approvedDate": "2026-11-18",
+    "runtimeIntegrated": true,
+    "integratedScenes": [
+      "stage1-dinner"
+    ]
+  },
+  "celia": {
+    "status": "approved",
+    "candidate": "B-mid",
+    "voice_id": "vo_8f9caec4035e4a81",
+    "sourceJob": "job_78275ad059684e42",
+    "sourceIndices": [
+      0
+    ],
+    "referenceFiles": [
+      "celia-b-mid-reference.wav"
+    ],
+    "direction": "成人女性。端正で頼れる副隊長の落ち着き、澄んだ芯のある、自然な女性の普通の中音域。低めには寄せず、高く甘い声にも寄せない。低いハスキー声や男性的な声にはせず、明瞭でなめらかな女性声。最初は背筋の伸びた上品な挨拶。パンくずを指摘する直前に小さな間を置き、普段の端正さが親しいリリアに向けてふっと柔らかくなる。スープの台詞は余裕のある優しい微笑み。最後は控えめに口元で笑う。皮肉や叱責ではなく親愛のからかい。声質は終始一貫。自然な日本語。過剰な色気や大げさな抑揚を避ける。",
+    "approvedDate": "2026-11-18",
+    "selectionBasis": "User delegated BC vs B-mid selection based on ensemble balance; chose clear composed mid register distinct from Fiona softness, Mina brightness, Lilia mid-high clarity. Based on user feedback and casting direction, not a claimed perceptual listening assessment.",
+    "runtimeIntegrated": true,
+    "integratedScenes": [
+      "stage1-dinner"
+    ]
+  },
+  "serena": {
+    "status": "approved",
+    "candidate": "A",
+    "voice_id": "vo_d29b61896c9a41e1",
+    "sourceJob": "job_6fcc912fefce4e3f",
+    "sourceIndices": [
+      0
+    ],
+    "referenceFiles": [
+      "serena-a-reference.wav"
+    ],
+    "direction": "澄んだ自然な中音域。音量は控えめでも、言葉の輪郭に細く明瞭な芯がある。淡々として柔らかい女性声。感情を大きく揺らさず、知的で繊細。成人女性。同じ声質を一貫して保つ。朝の挨拶は少し眠たげだが呂律は明瞭。森の魔力の話では意識が澄み、静かな知性と集中が伝わる。最後は短く落ち着いて了承する。小さな間で気持ちを表し、棒読みや極端な遅さ、大声、幼い声、過剰な色気は避ける。",
+    "approvedDate": "2026-11-18",
+    "runtimeIntegrated": true,
+    "selectionBasis": "User explicitly approved Serena A and Elis C after ensemble-balance review.",
+    "integratedScenes": [
+      "stage1-dinner"
+    ]
+  },
+  "elis": {
+    "status": "approved",
+    "candidate": "C",
+    "voice_id": "vo_8f52b04e083642b7",
+    "sourceJob": "job_6fcc912fefce4e3f",
+    "sourceIndices": [
+      5
+    ],
+    "referenceFiles": [
+      "elis-c-reference.wav"
+    ],
+    "direction": "柔らかな中高音域の女性声。普段は少し控えめで慎ましいが、発音は明瞭。優しさの中に人を助けようとする芯がある。心配する場面でも弱々しくなりすぎず、短い言葉に意志を感じさせる。成人女性。同じ声質を一貫して保つ。仲間の朝食を見て安心して微笑み、ルルには小さな相手を気遣う優しい注意。最後は少し慌てつつも手当てをしようと一生懸命になり、声に芯が入る。甘ったるい引き延ばし、幼児語、甲高い叫び、過剰な息や色気、芝居がかった笑いは避ける。",
+    "approvedDate": "2026-11-18",
+    "runtimeIntegrated": true,
+    "selectionBasis": "User explicitly approved Serena A and Elis C after ensemble-balance review.",
+    "integratedScenes": [
+      "stage1-dinner"
+    ]
+  }
+}

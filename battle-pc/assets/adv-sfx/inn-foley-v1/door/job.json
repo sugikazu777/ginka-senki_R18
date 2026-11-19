@@ -1,0 +1,44 @@
+{
+  "job_id": "job_b3096d048d7b4bbf",
+  "template": "hunyuan_foley",
+  "status": "succeeded",
+  "params": {
+    "video": "up_54a9f4ca635e4afe",
+    "video_job": null,
+    "video_seconds": 6.0,
+    "prompt": "A wooden inn door gently opens with a brief quiet hinge creak and a soft wooden latch click.",
+    "negative_prompt": "speech, singing, humming, music, shouting, loud bangs, noisy, harsh",
+    "guidance_scale": 4.5,
+    "steps": 50,
+    "seed": 2026111902
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "kind": "video",
+      "filename": "video.mp4",
+      "bytes": 788352,
+      "duration_ms": 5960,
+      "seed": 2026111902,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_b3096d048d7b4bbf/result?index=0"
+    },
+    {
+      "index": 1,
+      "kind": "audio",
+      "filename": "sound.wav",
+      "bytes": 572204,
+      "duration_ms": 5960,
+      "sample_rate": 48000,
+      "channels": 1,
+      "seed": 2026111902,
+      "url": "http://192.168.1.34:8700/v1/jobs/job_b3096d048d7b4bbf/result?index=1"
+    }
+  ],
+  "error": null,
+  "created_at": 1794940338.880054,
+  "started_at": 1794940338.9352653,
+  "finished_at": 1794940379.1671288,
+  "progress": {
+    "stage": "mux"
+  }
+}

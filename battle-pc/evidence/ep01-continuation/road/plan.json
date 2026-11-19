@@ -1,0 +1,22 @@
+{
+  "template": "h3_r2v",
+  "params": {
+    "aspect": "16:9",
+    "mode": "A",
+    "prompt": "Two adult companions walking home, exactly the same painterly women, same golden-hour country lane as picture 1. Stable medium two-shot from slightly in front, camera eases back at their walking pace. Show their expressions. Lilia, silver braid and blue cape, on left with only her sheathed sword; Mina short brown hair and green mantle, on right, with her own bow and quiver on the same shoulder throughout. Mina leads half a step, glances to her left at Lilia and says ねえ、隊長さん. Lilia turns her eyes toward her with a gentle questioning look はい？. Mina teases her この辺、まだ知らないこと多いでしょ？ Lilia nods and responds thoughtfully. By the final third they are both smiling and looking down the lane again. One continuous walk, natural alternating strides, minimal hand gestures, preserve facial identity, no other figures in the background or foreground, no duplication, no switching sides, no text, no cuts.",
+    "images": [
+      "up_bc3b8c065ed641be",
+      "up_90f75bc030e14646"
+    ]
+  },
+  "seeds": [
+    70641,
+    70642
+  ],
+  "criteria": [
+    "two consistent identities and equipment",
+    "natural eye lines and alternating speakers",
+    "readable changes of mouth shape",
+    "no crowd or duplicate, clean entry and exit"
+  ]
+}

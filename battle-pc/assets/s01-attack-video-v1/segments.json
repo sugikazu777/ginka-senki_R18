@@ -1,0 +1,15 @@
+{
+  "left": {
+    "file": "left/0.mp4",
+    "start": 0.125,
+    "hit": 2.0,
+    "end": 3.0
+  },
+  "right": {
+    "file": "right/attempt-2/0.mp4",
+    "start": 0.5,
+    "hit": 3.17,
+    "end": 4.4,
+    "windupEnd": 2.7
+  }
+}

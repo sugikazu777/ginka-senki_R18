@@ -1,0 +1,13 @@
+{
+  "template": "yue2_music",
+  "params": {
+    "seed": 2026111801,
+    "title": "銀の小鹿亭 — 帰る場所（夕食BGM試作）",
+    "instrumental": true,
+    "style": "Instrumental, no vocals, no singing, no choir. Gentle intimate fantasy RPG inn dinner background music, 68 BPM, relaxed 6/8 feel. Warm acoustic nylon-string guitar and soft piano, delicate harp accents, understated cello, very sparse arrangement. Six close friends safely home after a difficult battle, sharing a quiet meal by the fireplace. Tender relief, everyday warmth, friendly and comforting, a little wistful but hopeful. Modest memorable melody with spacious pauses, stable soft dynamics, suitable under Japanese spoken dialogue. No dramatic climax, no triumphant fanfare, no heavy percussion, no sound effects. A short self-contained piece, soft opening, small melodic variations, gentle natural cadence and lingering ending.",
+    "profile": "balance1",
+    "cfg": 1.0,
+    "format": "flac",
+    "max_duration": 180
+  }
+}

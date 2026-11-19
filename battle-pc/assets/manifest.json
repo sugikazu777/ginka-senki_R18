@@ -493,6 +493,183 @@
       "alpha": true,
       "status": "candidate-unreviewed",
       "sha256": "de3d9328fd88274338f6ae330eed746b2049a1a236e87e1484a40d5d0893ad6e"
+    },
+    {
+      "asset_id": "unit-lilia-map-20261026",
+      "file": "assets/unit-lilia-map-20261026.png",
+      "purpose": "Lilia map-only idle sprite based on the user-supplied 2.5D tactical map reference",
+      "reference_version": "evidence/lilia-map-sprite-20261026-01/user-reference.png",
+      "generator": "built-in image_gen",
+      "created_date": "2026-10-26",
+      "source_generation": "exec-033045dd-2ad8-4dcc-be3c-7f1f706b6342.png",
+      "source_edit": "exec-06c3cdba-dd18-4e1e-b7ad-605f2c1e3cd6.png",
+      "prompt": "Edit this transparent tactical character sprite, preserve the exact character face, hair, outfit, top-down isometric viewing angle and beautiful render style. Deliver a PORTRAIT 3:4 canvas (e.g. 1024 wide x 1365 high), NOT landscape or square. Pose adjustment only: lower the sword so it points almost straight downward close beside her right leg, compact idle silhouette. Keep full body including both short boots and whole sword. Character head near top with 2% clear padding; weight-bearing boot bottom at 98% canvas height, directly centered at x=50%. Silver hair and blue cape should be relaxed, not extremely spread sideways. Preserve bare legs, short boots, silver breastplate, flower hair ornament and pale blue white skirt. Maintain a true transparent background with NO ground, no cast shadow, no text and no effects. This is a 128px tall in-game sprite, make the character readable and compact; do not stretch anatomy.",
+      "resolution": [
+        1086,
+        1448
+      ],
+      "alpha": true,
+      "sha256": "67c3474d85d49e0b7792c16150abbea47d7272803a3ebb08165b3002040e746b",
+      "status": "local-integrated-for-user-review",
+      "display": {
+        "height": 128,
+        "width": 96,
+        "anchor": [
+          0.5,
+          1
+        ],
+        "foot_offset_y": 4
+      },
+      "previous_asset": "assets/unit-lilia.png",
+      "comparison_query": "lilia-sprite=previous",
+      "portrait": "assets/portrait-lilia.png",
+      "scope": "PC battle map sprite only; portrait and standalone terrace lab retain previous assets"
+    },
+    {
+      "asset_id": "unit-lilia-map-chibi-20261026",
+      "file": "assets/unit-lilia-map-chibi-20261026.png",
+      "purpose": "Lilia map sprite with enlarged head and compact tactical miniature proportions",
+      "generator": "built-in image_gen",
+      "created_date": "2026-10-26",
+      "reference_version": [
+        "assets/unit-lilia-map-20261026.png",
+        "evidence/lilia-map-proportions-20261026-01/proportion-reference.png"
+      ],
+      "source_generation": "exec-f8677a1b-a363-4ee4-b7d7-4c507fe5f612.png",
+      "prompt": "Edit reference image 1, Lilia transparent game sprite. Reference image 2 is ONLY the desired stylized head-to-body proportion and elevated tactical map viewing angle. About 4 heads tall, head about 25% larger relative to torso, compact torso and slightly shorter legs. Preserve mature gentle face, pale blue eyes, silver lavender hair, braid/white flower/navy ribbon, silver armor, blue-white skirt, blue cape, bare legs, short ankle boots and lowered sword. Elevated three-quarter camera. One full-body idle sprite, transparent alpha, no terrain, shadow, UI, text or effects. Portrait 3:4 canvas, crown at 2%, sole near 98%, supporting foot centered. Same 128px game height.",
+      "resolution": [
+        1086,
+        1448
+      ],
+      "alpha": true,
+      "sha256": "5f02f5636f179fd12251b31d44b7bee25a5e93e57288d5e5e6ce66f289d8a133",
+      "status": "local-integrated-for-user-review",
+      "display": {
+        "height": 128,
+        "width": 96,
+        "anchor": [
+          0.5,
+          1
+        ],
+        "foot_offset_y": 4
+      },
+      "previous_asset": "assets/unit-lilia-map-20261026.png",
+      "comparison_query": "lilia-sprite=slender"
+    },
+    {
+      "asset_id": "unit-lilia-map-chibi-anime-20261026",
+      "file": "assets/unit-lilia-map-chibi-anime-20261026.png",
+      "purpose": "Enlarged-head Lilia tactical sprite with anime facial features",
+      "generator": "built-in image_gen",
+      "created_date": "2026-10-26",
+      "reference_version": "assets/unit-lilia-map-chibi-20261026.png",
+      "source_generation": "exec-32f50d0c-4a81-427b-9d09-c6a23f035acb.png",
+      "prompt": "Edit ONLY the face rendering of this transparent Lilia tactical miniature sprite to a beautiful Japanese anime game style suitable for this enlarged-head chibi proportion. Preserve exactly the full-body silhouette, head size, head tilt, body proportions, pose, camera, hair, flower ribbon, armor, clothing, skin exposed legs, sword, boot positions, canvas framing and transparency. Face: clearer slightly larger pale blue anime eyes with clean upper eyelash lines and softly simplified irises, tiny understated nose and mouth, gentle dignified expression. Smooth clean pale skin with simple soft cel shading; remove realistic facial anatomy, photorealistic skin shading, pronounced nose bridge and realistic lip detail. Elegant refined anime, not baby-like, no exaggerated smile or blush. Keep the existing silver hair and costume rendered in the same detailed soft fantasy game style so the face harmonizes. Do not change anything outside face features and face shading. One full-body idle sprite, portrait 3:4 same canvas, true transparent alpha, no ground shadow, no scenery, no UI, no text. Keep crown and boots at their current positions.",
+      "resolution": [
+        1086,
+        1448
+      ],
+      "alpha": true,
+      "sha256": "702a0e0b8cd4b49e89eecd1b5d0f4779612814bb39217911cd7a24e74e17a665",
+      "status": "local-integrated-for-user-review",
+      "display": {
+        "height": 128,
+        "width": 96,
+        "anchor": [
+          0.5,
+          1
+        ],
+        "foot_offset_y": 4
+      },
+      "previous_asset": "assets/unit-lilia-map-chibi-20261026.png",
+      "comparison_query": "lilia-sprite=chibi-realistic"
+    },
+    {
+      "asset_id": "unit-lilia-map-gentle-20261026",
+      "file": "assets/unit-lilia-map-gentle-20261026.png",
+      "purpose": "Lilia enlarged-head map sprite with kind rounded anime eyes and relaxed eyebrows",
+      "generator": "built-in image_gen",
+      "created_date": "2026-10-26",
+      "reference_version": "assets/unit-lilia-map-chibi-anime-20261026.png",
+      "source_generation": "exec-1b5d809e-2d8a-49bb-8add-78e65fa71609.png",
+      "prompt": "Modify this Lilia sprite with a CLEAR visible expression change, ONLY in her face. Her current sharply slanted eyes look cold and stern. Give her a very kind gentle anime heroine gaze (Japanese tareme / soft downward-corner eyes): noticeably lower and round the outer corners of both eyes, smooth curved upper lids with much thinner soft brown lash lines instead of heavy pointed black lashes; rounder pale blue irises with larger softly shaded pupils and small sparkling highlights. Eyebrows relaxed, shallow softly curved arches, never angled down toward the nose. A faint friendly smile at mouth corners is permitted to support the warm gaze. Not sad, not sleepy, not angry, not seductive, not a blank expression. Keep the eyes open and make the kindness readable at miniature game size. Keep her recognizable same face, head outline and head size, skin tone and anime rendering. Preserve everything else: hair, hair accessories, entire outfit, sword, pose, boots, body proportions, top-down camera and framing. Full body portrait 3:4 true transparent alpha background, no background or cast shadow, no text or UI. This is an expression edit, not a redesign.",
+      "resolution": [
+        1086,
+        1448
+      ],
+      "alpha": true,
+      "sha256": "b223d6cec650fa1207e297d57c4854b8e9074fd5802cf43262fbde196f542e47",
+      "status": "local-integrated-for-user-review",
+      "display": {
+        "height": 128,
+        "width": 96,
+        "anchor": [
+          0.5,
+          1
+        ],
+        "foot_offset_y": 4
+      },
+      "previous_asset": "assets/unit-lilia-map-chibi-anime-20261026.png",
+      "comparison_query": "lilia-sprite=anime-sharp"
+    },
+    {
+      "asset_id": "unit-lilia-map-sheet-selected-20261026",
+      "file": "assets/unit-lilia-map-sheet-selected-20261026.png",
+      "purpose": "User-selected large upper-left full-body Lilia from supplied character sheet, isolated for PC map",
+      "generator": "built-in image_gen",
+      "created_date": "2026-10-26",
+      "reference_version": "evidence/lilia-sheet-selected-20261026-01/user-selected-sheet.png",
+      "source_generation": "exec-5c78fc2d-63e5-4372-a36f-fc71561e6f4d.png",
+      "operation": "Reference-based isolation and transparent cleanup; not a lossless pixel crop",
+      "prompt": "Extract ONLY the LARGE full-body Lilia figure occupying the LEFT and UPPER LEFT of the supplied character sheet, sword down toward image left and open hand extended right. Preserve chosen face, kind eyes, hair, head/body proportions, pose, hands, costume details, silver gold armor, blue white skirt and cape, sword, bare legs and short boots. Remove all other panels, small figures, portraits, floor, cast ground shadow and stray sheet elements. True transparent alpha. Entire sword, hair, cape, hands and both boots included without clipping. Portrait 3:4 canvas, crown near 2% top and boot sole at 98% bottom; grounded feet anchor centered. No new shadow, scenery, text, UI or effects. Faithful extraction, not redesign.",
+      "resolution": [
+        1086,
+        1448
+      ],
+      "alpha": true,
+      "sha256": "250ae1ac5d449bbf27030cc558788222e66932454a6c84c5bc5b243fb40a816d",
+      "status": "user-selected-design-local-integrated",
+      "display": {
+        "height": 128,
+        "width": 96,
+        "anchor": [
+          0.5,
+          1
+        ],
+        "foot_offset_y": 4
+      },
+      "previous_asset": "assets/unit-lilia-map-gentle-20261026.png",
+      "comparison_query": "lilia-sprite=gentle"
+    },
+    {
+      "asset_id": "ch01-adv-v1",
+      "status": "implemented-derived-art-awaiting-final-art-review",
+      "manifest": "assets/ch01-adv/manifest.json",
+      "prompts": "assets/ch01-adv/PROMPTS.md",
+      "reference": "docs/s01-reference/characters/",
+      "runtime_images": 40,
+      "character_expressions": 36,
+      "backgrounds": 4,
+      "consumer": "chapter01.html and stage01.html round arrivals",
+      "note": "Canonical sheets remain authority. User requested implementation; no new character canon inferred."
+    },
+    {
+      "asset_id": "ch01-adv-hd-v2",
+      "status": "integrated-per-user-refinement-request",
+      "manifest": "assets/ch01-adv-hd-v2/manifest.json",
+      "prompts": "assets/ch01-adv-hd-v2/PROMPTS.md",
+      "runtime_images": 36,
+      "canonical": "docs/s01-reference/characters/",
+      "replaces": "ch01-adv-v1 character portraits only; originals retained",
+      "nativePanel": [
+        768,
+        1024
+      ],
+      "canvas": [
+        1024,
+        1152
+      ],
+      "enlargement": false
     }
   ]
 }

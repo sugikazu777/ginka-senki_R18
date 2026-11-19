@@ -1,0 +1,15 @@
+{
+  "params": {
+    "seed": 2026111832,
+    "images": [
+      "up_88e90d2cdd504399",
+      "up_bed55dfaa8c042c1",
+      "up_0956afc7140f4113",
+      "up_ee6529e7e5eb4d10"
+    ],
+    "prompt": "A single silver-haired adult female knight, exactly matching the four reference images of the SAME person in successive sword attack poses. Keep the exact rear three-quarter view facing diagonally upper left. Preserve face, hair, flower, blue ribbon, silver armor, blue cape with gold embroidery, short white skirt, boots and sword in the SAME hand as the references. Fixed isometric orthographic camera, full body, fixed scale. Perform a restrained one-handed sword attack: relaxed ready stance, draw the sword back, extend the sword decisively toward the imaginary enemy in front, then recover to the exact original ready stance. The arm and sword must follow the pose progression of the references. No spins, no turning, no jumping, no flourish. Feet stay at the same ground location; the game handles the forward lunge. One complete attack takes about 1.5 seconds, then pause in the ready stance for 1.5 seconds before repeating. Four clean complete attacks separated by still ready poses. Keep the entire sword, hair and boots inside the image. Solid pure green RGB 0,255,0 background at all times, no floor, no shadow, no gradient. No camera movement, no zoom, no additional characters, no target, no text, no effects, no duplicates, no extra limbs. Consistent identity and equipment. Silent.",
+    "aspect": "3:2",
+    "mode": "A"
+  },
+  "template": "h3_r2v"
+}

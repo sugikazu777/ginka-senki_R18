@@ -1,0 +1,26 @@
+{
+  "character": "serena",
+  "direction": "right",
+  "jobId": "job_4a7b22832ec0434e",
+  "rawFrames": 144,
+  "fps": 24.0,
+  "loopStart": 3.875,
+  "loopDuration": 0.8333333333333334,
+  "frames": 20,
+  "seamMSE": 0.004125194361343394,
+  "halfCycleMotionMSE": 0.024506404162461554,
+  "scale": 0.5391304347826087,
+  "rawPositionRange": [
+    0,
+    30,
+    30,
+    38
+  ],
+  "runtimeAnchor": [
+    384,
+    460
+  ],
+  "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+  "translationStabilized": true,
+  "visualAdoption": "pending review"
+}

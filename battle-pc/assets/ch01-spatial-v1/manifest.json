@@ -1,0 +1,66 @@
+{
+  "tool": "built-in image_gen",
+  "activeAssets": [
+    {
+      "file": "dining-stage.png",
+      "bytes": 2494722,
+      "sha256": "2604059ae33961a691589c74fa843f68d9bec7016990147a0bbd5f9c0fbbe205",
+      "source": "original generation"
+    },
+    {
+      "file": "dining-door-open.png",
+      "bytes": 2203419,
+      "sha256": "97110b981c6d48679a3d3aa627708be88d523fc18b79aa3a3b28698d3a171c34",
+      "source": "dining-stage.png"
+    },
+    {
+      "file": "lilia-plain-v4.png",
+      "bytes": 1799792,
+      "sha256": "99fe9e37974cd89eb85646f4c6fd629d7acceeb0d145545f2eba874ee2f71699",
+      "source": {
+        "editTarget": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-18748cc4-9b38-443d-ba0d-97cc8cd67901.png",
+        "originalAtlas": "lilia.png",
+        "canonical": "docs/s01-reference/characters/lilia.png"
+      }
+    },
+    {
+      "file": "fiona-plain-v4.png",
+      "bytes": 1788184,
+      "sha256": "65acc4f82ff0718693c361203ccb935e4bc97bdae835c02972c3809fb3c2f044",
+      "source": {
+        "editTarget": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-ec9925d6-6bfb-486d-846a-ec7653e93279.png",
+        "originalAtlas": "fiona.png",
+        "canonical": "docs/s01-reference/characters/fiona.png"
+      }
+    },
+    {
+      "file": "mina-plain-v4.png",
+      "bytes": 1723152,
+      "sha256": "b5703fce9b22bfe00be98123c55a5144fb9d3c499f941ab3fc6c174bc85ee94b",
+      "source": {
+        "editTarget": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-71c9d56f-a871-46df-b7f8-b80e2eecb0a0.png",
+        "originalAtlas": "mina.png",
+        "canonical": "docs/s01-reference/characters/mina.png"
+      }
+    },
+    {
+      "file": "celia-plain-v4.png",
+      "bytes": 1769620,
+      "sha256": "edb46dba13de5f2fe735f01b95ce5f90742cfed60ddc17179a805331c8108bf6",
+      "source": {
+        "editTarget": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-99dac656-ba05-4f49-bfad-3b3d54846c04.png",
+        "originalAtlas": "celia.png",
+        "canonical": "docs/s01-reference/characters/celia.png"
+      }
+    }
+  ],
+  "characterGrid": {
+    "columns": 3,
+    "rows": 2,
+    "cellWidth": 512,
+    "cellHeight": 512
+  },
+  "promptFile": "prompts.json",
+  "decision": "Latest user correction: single-layer ordinary miniskirt, no layered hem; match canonical under-armor skirt length, not micro-mini. Earlier long-skirt atlases retained as sources. Intermediate micro-mini generations are not adopted.",
+  "limits": "Six poses only; some right poses mirrored; no seated or rear pose; source alpha retained."
+}

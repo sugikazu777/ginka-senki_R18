@@ -1,0 +1,15 @@
+import type {Cue,Beat} from './types';
+export const characterPerform=(id:string,key:string|null,at=0):Cue=>({at,action:{type:'perform',id,key}});
+export const cameraWide=(duration=1500):Cue=>({at:0,action:{type:'camera',x:50,y:50,zoom:1,duration}});
+export const cameraFocusOne=(id:string,zoom=1.4,duration=1400):Cue=>({at:0,action:{type:'cameraFocus',ids:[id],zoom,duration}});
+export const cameraFocusTwo=(a:string,b:string,zoom=1.35,duration=1500):Cue=>({at:0,action:{type:'cameraFocus',ids:[a,b],zoom,duration}});
+export const characterLookAt=(id:string,target:string,at=0):Cue=>({at,action:{type:'lookAt',id,target}});
+export const characterLean=(id:string,amount=2,at=0,duration=600):Cue=>({at,action:{type:'lean',id,amount,duration}});
+export const characterReact=(id:string,at=0,duration=500):Cue=>({at,action:{type:'react',id,duration}});
+export const characterEnter=(id:string,from:{x:number;y:number},to:{x:number;y:number},duration=2200,at=0):Cue=>({at,action:{type:'enter',id,from,...to,duration}});
+export const characterExit=(id:string,to:{x:number;y:number},duration=2200):Cue=>({at:0,action:{type:'exit',id,...to,duration}});
+export const characterSit=(id:string,at=0):Cue=>({at,action:{type:'posture',id,value:'sit'}});
+export const characterStand=(id:string,at=0):Cue=>({at,action:{type:'posture',id,value:'stand'}});
+export const dialogueBubble=():Beat['dialogue']=>({mode:'bubble'});
+export const dialogueDuo=(retain:string):Beat['dialogue']=>({mode:'duo',retain});
+export const ambientMotion=(enabled=true):Cue=>({at:0,action:{type:'ambient',enabled}});

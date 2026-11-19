@@ -1,0 +1,982 @@
+[
+  {
+    "character": "fiona",
+    "direction": "up",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\fiona-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "cb3edaf0b7cb130404b5cb20cd33d6db1764d59bc73e2aa43ca80e7ad3e566ce"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\fiona.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "30584509d3bfea8098155882f3bab42220da87a867595823d55cffd1b756dc05"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\fiona-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "8da1f2083d9cf0070e671016c113f2a1dabeaf99eba7143ffaf46b166f245274"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "fiona",
+    "direction": "down",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\fiona-left-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "5bb31464861575c056ff30a89b6ec4126cf0adddd6afba91632d9c40968347d5"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\fiona-left.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "015156c163e4975845cd72c7a0afaf50c4dd04bf415448ca30bdc5073e19beab"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\fiona-left-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "f974f7e1d44dfb60db9668ee43b7b90e08d2080f3de93307addb7d4bb288c417"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "fiona",
+    "direction": "left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\fiona-left-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "5bb31464861575c056ff30a89b6ec4126cf0adddd6afba91632d9c40968347d5"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\fiona-left.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "015156c163e4975845cd72c7a0afaf50c4dd04bf415448ca30bdc5073e19beab"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\fiona-left-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "f974f7e1d44dfb60db9668ee43b7b90e08d2080f3de93307addb7d4bb288c417"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "fiona",
+    "direction": "right",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\fiona-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "cb3edaf0b7cb130404b5cb20cd33d6db1764d59bc73e2aa43ca80e7ad3e566ce"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\fiona.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "30584509d3bfea8098155882f3bab42220da87a867595823d55cffd1b756dc05"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\fiona-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "8da1f2083d9cf0070e671016c113f2a1dabeaf99eba7143ffaf46b166f245274"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "mina",
+    "direction": "up",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\mina-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "a8a7c64af640765e637e38fd984515e51e424de8cb03b179df67fcc0d1da29d8"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\mina.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "aa6f471534f20853ef87521989f3a1d8903cc505ac4a488c6d6fa344d242c67c"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\mina-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "47d69b79df17cbef8c02f1fa473cd925ccf139570d606531cf7d4ac648cfdbc2"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "mina",
+    "direction": "down",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\mina-left-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "d930f796167e202c72570797eace3421edc25ca866db90adc44d957f47e620ae"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\mina-left.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "ec9f4efa0c7279dcfc36f7c514e40e1b4e75f5f2f6ed7229d1698101645d1a52"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\mina-left-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "8df46c7d4f7efdca0b9b058ab776776f1329086291d11818ebc1001bfb1c7f75"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "mina",
+    "direction": "left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\mina-left-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "d930f796167e202c72570797eace3421edc25ca866db90adc44d957f47e620ae"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\mina-left.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "ec9f4efa0c7279dcfc36f7c514e40e1b4e75f5f2f6ed7229d1698101645d1a52"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\mina-left-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "8df46c7d4f7efdca0b9b058ab776776f1329086291d11818ebc1001bfb1c7f75"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "mina",
+    "direction": "right",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\mina-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "a8a7c64af640765e637e38fd984515e51e424de8cb03b179df67fcc0d1da29d8"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\mina.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "aa6f471534f20853ef87521989f3a1d8903cc505ac4a488c6d6fa344d242c67c"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\mina-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "47d69b79df17cbef8c02f1fa473cd925ccf139570d606531cf7d4ac648cfdbc2"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "serena",
+    "direction": "up",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\serena-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "1e83ed8efa312cf43f582bce37f463e90bd77d8d7cc1e68d0ba196d607aaace6"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\serena.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "e612409d54fe11a4aa0f04f93e14d611e666be4c82fcea4914c8318794f79fa2"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\serena-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "3b3cccd77c35bbcb4a2d9231fac31226624a37cda7a829da0eddabbf1262cb07"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "serena",
+    "direction": "down",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\serena-left-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "21fa323f6871c90c5be4d5c87a57090dc03a3b4e3d8b6e5f15c3362f4fcaac89"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\serena-left.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "066b9fcbda43ee42e55a9b3b359b807be3d3f10e5ec4e422e6211e3908301ed0"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\serena-left-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "6e1d6c6b38edfc9d571ec469d9d3f05b817c62c49ce58a52429bbdf040eb9d5b"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "serena",
+    "direction": "left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\serena-left-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "21fa323f6871c90c5be4d5c87a57090dc03a3b4e3d8b6e5f15c3362f4fcaac89"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\serena-left.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "066b9fcbda43ee42e55a9b3b359b807be3d3f10e5ec4e422e6211e3908301ed0"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\serena-left-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "6e1d6c6b38edfc9d571ec469d9d3f05b817c62c49ce58a52429bbdf040eb9d5b"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "serena",
+    "direction": "right",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\serena-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "1e83ed8efa312cf43f582bce37f463e90bd77d8d7cc1e68d0ba196d607aaace6"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\serena.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "e612409d54fe11a4aa0f04f93e14d611e666be4c82fcea4914c8318794f79fa2"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\serena-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "3b3cccd77c35bbcb4a2d9231fac31226624a37cda7a829da0eddabbf1262cb07"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "elis",
+    "direction": "up",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\elis-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "8ca81422523650f80615381933ec5cfe90813f5d9834af7efa8c79c41ee1ed39"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\elis.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "e8a33c32566e4a953c4ba4b084200da21eff22f3fbe334818750e72dc6803745"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\elis-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "65ded130b587372ecd3c0431d1817b21646562e314af5c20b73ca78caca57d37"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "elis",
+    "direction": "down",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\elis-left-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "eb6da78ab0d8813f3e843a4dff53d2ca4a036b9cf7469cc16d6a965bfcfa7794"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\elis-left.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "3ada9e424482b1bdf980d793460778c4b318b5793791f3781910f363b9268788"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\elis-left-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "7aeba0e01591006d85042599aa2bf17e82a498389bb6546a95c0239d839daafd"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "elis",
+    "direction": "left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\elis-left-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "eb6da78ab0d8813f3e843a4dff53d2ca4a036b9cf7469cc16d6a965bfcfa7794"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\elis-left.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "3ada9e424482b1bdf980d793460778c4b318b5793791f3781910f363b9268788"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\elis-left-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "7aeba0e01591006d85042599aa2bf17e82a498389bb6546a95c0239d839daafd"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "elis",
+    "direction": "right",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\elis-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "8ca81422523650f80615381933ec5cfe90813f5d9834af7efa8c79c41ee1ed39"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\elis.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "e8a33c32566e4a953c4ba4b084200da21eff22f3fbe334818750e72dc6803745"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\elis-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "65ded130b587372ecd3c0431d1817b21646562e314af5c20b73ca78caca57d37"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "celia",
+    "direction": "up",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\celia-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "51aa9a01d6753de847185ee84ec46f0b53559435f247375d74aa5ef1148ae774"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\celia.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "465b0263b28752c7208eca57b94aa8f937ad578d35967231496dfe797c2a7c3a"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\celia-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "6424eb14c4bbfda804c4c15f51b6c8d20321fe7742393ecf7f8972502f78029e"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "celia",
+    "direction": "down",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\celia-left-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "536fa6cd3928e30f66c01cc4d8abe1039b14ff670e5bf79999273a5cf26546db"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\celia-left.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "b643e848611de75c35f7adf76b64701b22fc1f8c4b9d5cbc572ffa919771fe54"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\celia-left-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "1ac0b382f82fd9d6372e0639bfb00c4313da0c8cd8537455e096d56c42ab134e"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "celia",
+    "direction": "left",
+    "frames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\celia-left-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "536fa6cd3928e30f66c01cc4d8abe1039b14ff670e5bf79999273a5cf26546db"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\celia-left.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "b643e848611de75c35f7adf76b64701b22fc1f8c4b9d5cbc572ffa919771fe54"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\celia-left-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "1ac0b382f82fd9d6372e0639bfb00c4313da0c8cd8537455e096d56c42ab134e"
+      }
+    ],
+    "mirrored": false
+  },
+  {
+    "character": "celia",
+    "direction": "right",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cell": [
+      768,
+      512
+    ],
+    "anchor": [
+      0.5,
+      0.8984375
+    ],
+    "frameMs": 110,
+    "sources": [
+      {
+        "file": "assets\\s01-motion-v15\\celia-source.png",
+        "size": [
+          1448,
+          1086
+        ],
+        "mode": "RGBA",
+        "sha256": "51aa9a01d6753de847185ee84ec46f0b53559435f247375d74aa5ef1148ae774"
+      },
+      {
+        "file": "assets\\s01-motion-v15\\celia.webp",
+        "size": [
+          1536,
+          768
+        ],
+        "mode": "RGBA",
+        "sha256": "465b0263b28752c7208eca57b94aa8f937ad578d35967231496dfe797c2a7c3a"
+      },
+      {
+        "file": "assets\\s01-party-walk-v1\\celia-rendered.png",
+        "size": [
+          3072,
+          1536
+        ],
+        "mode": "RGBA",
+        "sha256": "6424eb14c4bbfda804c4c15f51b6c8d20321fe7742393ecf7f8972502f78029e"
+      }
+    ],
+    "mirrored": false
+  }
+]

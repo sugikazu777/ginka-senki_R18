@@ -1,0 +1,35 @@
+{
+  "fiona-delight": {
+    "file": "fiona-delight.wav",
+    "durationMs": 1520,
+    "voiceId": "vo_44a02a93ec4f4634",
+    "text": "まあ……！",
+    "jobId": "job_fafc0d55b4c64943",
+    "index": 0
+  },
+  "mina-tease": {
+    "file": "mina-tease.wav",
+    "durationMs": 3920,
+    "voiceId": "vo_5323876232104263",
+    "text": "フィオナ、もうおかわりのこと考えてる？",
+    "jobId": "job_434250072f934f9e",
+    "index": 2,
+    "note": "採用済みD3の基準音声が同一台詞のため直接再利用。"
+  },
+  "fiona-shy": {
+    "file": "fiona-shy.wav",
+    "durationMs": 1760,
+    "voiceId": "vo_44a02a93ec4f4634",
+    "text": "……わかりますか？",
+    "jobId": "job_fafc0d55b4c64943",
+    "index": 2
+  },
+  "mina-laugh": {
+    "file": "mina-laugh.wav",
+    "durationMs": 2600,
+    "voiceId": "vo_5323876232104263",
+    "text": "わかるよ！",
+    "jobId": "job_e7b02d180c254df3",
+    "index": 1
+  }
+}
