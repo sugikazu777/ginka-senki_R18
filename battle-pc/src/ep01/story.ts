@@ -85,7 +85,7 @@ const actions:Record<string,Cue[]>={
 export type LandingReview='latent'|'vsr'|'wide'|'clearing'|'high-4k'|'high-native'|'previous'|'search-standard-native'|'search-high-native'|'search-high-4k'|'search-synced';
 export type ReplyReview='synced'|'standard'|'original';
 export type ReturnReview='standard'|'high'|'original'|'previous';
-function scene(n:number, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion?:ReturnReview):SpatialScene{
+function scene(n:number, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion:ReturnReview='high'):SpatialScene{
  const actors=n===1?[actor('lilia',23,84),actor('resident',81,78)]:n===2?[actor('lilia',38,82),actor('hanna',83,78)]:[actor('lilia',n===5?27:40,n===5?98:83,n===5),actor('mina',n===5?74:68,n===5?98:81,n===5)];
  const forest=image('forest-acting.webp');
  if(n===2||n===3)actors[0].performances!.inspect={atlas:forest,frame:0};
@@ -137,7 +137,7 @@ function scene(n:number, landingReview?:LandingReview, replyReview?:ReplyReview,
   const entry=conversationShots[beat.id];if(!entry)continue;
   beat.clip={src:shot(entry[0])};beat.lead=entry[1];beat.duration=Math.max(6000,beat.lead+(beat.voice?.durationMs??0)+350);
  }
- if(returnVersion && returnVersion!=='original'){
+ if(returnVersion!=='original'){
   for(const [name,lines] of Object.entries(returnReview)){
    for(const line of lines){
     const beat=beats.find(b=>b.id===line.id);
@@ -156,7 +156,7 @@ function scene(n:number, landingReview?:LandingReview, replyReview?:ReplyReview,
   cue({type:'fade',opacity:1,duration:520},720)
  ]});
  if(n===6){
-  // In the review cut, change viewpoints after both walkers are already facing home.
+  // The adopted ending opens with both travelers already walking home.
   const newEnding=returnVersion==='high'||returnVersion==='standard';
   const src=newEnding?shot('return-home-'+returnVersion):shot('homeward');
   const startAt=returnVersion==='previous'?4.75:0;

@@ -60,7 +60,7 @@ if(preview && Object.prototype.hasOwnProperty.call(previewEntries,preview)){
   const review=async(variant:import('../ep01/story').ReturnReview)=>{const {startEpisode}=await import('../ep01/story');startEpisode(false,scene,line,undefined,undefined,variant)};
   launch.onclick=()=>void review('high');
   let previous=launch;
-  for(const [variant,caption] of [['standard','選定したStandard'],['previous','前回のHigh＋終幕短縮案'],['original','現在の本編']] as const){
+  for(const [variant,caption] of [['standard','選定したStandard'],['previous','前回のHigh＋終幕短縮案'],['original','採用前の本編']] as const){
    const button=document.createElement('button');button.className=launch.className;button.textContent=caption+'で再生　→';
    button.onclick=()=>void review(variant);previous.after(button);previous=button;
   }
