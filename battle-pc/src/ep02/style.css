@@ -24,6 +24,11 @@ body {
 .episode-two .spatial-dialogue {
   z-index: 1500;
 }
+.episode-two .spatial-previous {
+  opacity: .76;
+  pointer-events: none;
+  z-index: 1499;
+}
 .episode-two .spatial-loading {
   z-index: 1600;
 }

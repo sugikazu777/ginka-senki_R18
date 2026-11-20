@@ -1,6 +1,4 @@
 .episode-one .spatial-fire,.episode-one .spatial-steam{display:none}
-.episode-one .spatial-dialogue{top:auto!important;bottom:11%;left:50%!important;transform:translateX(-50%);width:min(72vw,780px);z-index:50}
-.episode-one .spatial-dialogue::after{display:none}
 .ep-scene-5 [data-layer=sunlit]{z-index:1;object-fit:cover}
 .ep-scene-5 .spatial-header,.ep-scene-5 .spatial-toolbar{z-index:2}
 .ep-scene-1[data-beat=s01-02] [data-actor=lilia]::after{content:"";position:absolute;background:var(--basket) center/contain no-repeat;inset:43% 30% 28% 41%}

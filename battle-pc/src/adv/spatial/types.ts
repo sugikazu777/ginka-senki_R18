@@ -2,7 +2,7 @@ export type Facing='left'|'right'|'front';
 export type Expression='smile'|'surprise'|'bashful'|'calm';
 export type Pose='stand'|'lean'|'walk';
 export type Performance={atlas:string;frame:number;sequence?:{columns:number;rows:number;frames:number;fps:number};posture?:'sit'|'stand';facing?:Facing};
-export type ActorSpec={id:string;name:string;atlas:string;actingAtlas?:string;standingImage?:string;rightStandingImage?:string;walkFrames?:Record<"left"|"right",number[]>;x:number;y:number;height:number;facing:Facing;visible?:boolean;depth?:boolean;layerDepth?:number;performances?:Record<string,Performance>;initialPerformance?:string};
+export type ActorSpec={avoidDialogue?:boolean;id:string;name:string;atlas:string;actingAtlas?:string;standingImage?:string;rightStandingImage?:string;walkFrames?:Record<"left"|"right",number[]>;x:number;y:number;height:number;facing:Facing;visible?:boolean;depth?:boolean;layerDepth?:number;performances?:Record<string,Performance>;initialPerformance?:string};
 export type Action=
  | {type:'fade';opacity:number;duration:number}
  | {type:'bgm';level:number}
