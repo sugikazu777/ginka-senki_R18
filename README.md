@@ -1,44 +1,53 @@
-# 銀花戦記 — Ginka Senki
+# 銀花戦記 R18
 
-美麗な固定視点2.5D戦場、シンプルな戦術、女性キャラクターの成長と愛着を核とするファンタジー戦術SLGの開発プロジェクトです。
+宿場町ベルナを拠点に、白銀騎士団のリリアと仲間たちの日々を描くファンタジー戦術SLGです。森の入口で交わした一言が、次の戦場で隣に立つ相手との出会いになります。人物の表情や声で物語を進めるADVと、ひし形のマスを使ったターン制の戦闘を、ブラウザで続けて遊べます。
 
-> **設計判断の唯一の正本**：[docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md)  
-> 確定仕様・暫定実装・未決論点・技術選定の経緯を集約しています。Codex等の開発エージェントは実装変更の前に確認してください。
+**18歳以上対象の同人ゲームとして制作している成人向け版の開発リポジトリです。** 以下は、現在この版で遊べるエピソードと試遊手順です。
 
-## 遊ぶ
+## 遊べるエピソード
 
-第1章の冒頭から遊ぶ入口は **`/chapter01.html`**（`battle-pc` の開発サーバー）。第一場・任意会話・第二場・第三場からS01へ進み、ROUND 2/3の合流会話まで接続しています。[実装・画像一覧・検証・脚本差異](battle-pc/CH01-ADV.md)。
+| 入口 | 物語と戦闘 |
+| --- | --- |
+| **第1話「白銀の朝、緑の矢」** · `/chapter01.html` | ベルナ東の畑に残った足跡を調べるリリアに、木柵の上からミーナが声をかけます。二人の初戦闘から夕暮れの帰路までを、ボイスと短い映像演出で描きます。 |
+| **第2話「消えた薬草籠と、嘘のない手」** · `/chapter02.html` | 薬草を採りに来たエリスとルルが、森の小獣に出会います。倒木の奥では、窪みを守りながら負傷した仲間を手当てできます。冒頭のエリスの独白はボイス付きです。 |
+| **中盤の物語「銀の小鹿亭」** · 第1話タイトル内 | 宿の朝食から東の畑の魔狼戦へ。六人が順次合流して戦い、帰還後は同じ食堂で夕食を囲みます。タイトルから朝食や夕食を個別に試すこともできます。 |
 
-ステージ1「東の畑に響く遠吠え」のGUI v0.1を追加しました。`battle-pc` で `npm run dev` を起動し、`/stage01.html` を開いてください。任意順の6人操作と段階合流に対応します。[実装範囲・暫定素材](battle-pc/S01-IMPLEMENTATION.md)。
+![第2話の防衛戦。ひし形の戦場と画面下のユニット情報](battle-pc/evidence/ep02/ep02-battle-ui.jpg)
 
-| 画面 | 公開URL | 位置付け |
-| --- | --- | --- |
-| **PC版戦闘 B01：風紡ぐ橋** | https://sugikazu777.github.io/ginka-senki/battle-pc/ | **現行の主開発対象**。PC横長19:9基準。PixiJS＋TypeScript |
-| 街探索 E01 | https://sugikazu777.github.io/ginka-senki/town/ | 既存HTMLプロトタイプ。PC版再設計は未実施 |
-| 旧戦闘 P05.4 | https://sugikazu777.github.io/ginka-senki/ | 旧スマホ9:16向け単体HTML。戦術実装の参照資産として維持 |
+## ローカルPCで遊ぶ
 
-## リポジトリ構成
-
-- [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md)：**設計判断の正本**（有効な決定・未決論点・判断履歴）。
-- [`docs/BATTLE_VISUAL_G01.md`](docs/BATTLE_VISUAL_G01.md)：旧G01初期計画の**履歴資料**。現在の仕様には優先しない。
-- [`battle-pc/`](battle-pc/)：現行PC戦闘実装。起動方法・操作説明は [battle-pc/README.md](battle-pc/README.md)。
-- [`battle-pc/VALIDATION.md`](battle-pc/VALIDATION.md)：テスト・画面・性能の**検証記録**。
-- [`battle-pc/assets/manifest.json`](battle-pc/assets/manifest.json)：アセット版・出自・採否の**台帳**。生成済みの新素材はユーザー承認済みとは限りません。
-- [`battle-pc/assets/PROMPTS.md`](battle-pc/assets/PROMPTS.md)：素材生成のプロンプト・来歴。
-- [`town/index.html`](town/index.html)：街探索の実行可能なHTML試作。
-- [`index.html`](index.html)：旧P05.4戦闘試作。
-
-## PC戦闘版の開発・公開
-
-PC版は `battle-pc/` ディレクトリで開発します。
+Git、Git LFS、Node.js 22.12以降の22系を用意してください。ゲームの音声・動画を含む素材の取得にGit LFSを使います。
 
 ```sh
+git lfs install
+git clone https://github.com/sugikazu777/ginka-senki_R18.git
+cd ginka-senki_R18
+git lfs pull
 cd battle-pc
 npm ci
 npm run dev
-# 別途: npm test / npm run build
 ```
 
-`main` 更新時は [GitHub Actions](.github/workflows/pages.yml) で戦術テストとViteビルドを実行し、既存の旧戦闘・街探索HTMLも維持した形でGitHub Pagesへ公開します。
+ターミナルに表示されたローカルURLの末尾に `/chapter01.html` を付けて開き、「第1話をはじめる」を選びます。標準ポートなら [第1話のタイトル](http://127.0.0.1:5173/chapter01.html) と [第2話のタイトル](http://127.0.0.1:5173/chapter02.html) を直接開けます。第2話は単独でも開始でき、「戦闘からはじめる」で防衛戦をすぐに試せます。
 
-**注意**：旧版の「スマホ9:16設計」は現在の新規画面の前提ではありません。また、PC版はCanvas/WebGLを使うため、単純なHTML取得では動作画面を評価できません。実ブラウザで確認してください。
+会話の進行はブラウザに自動保存されます。続きを遊ぶときは、同じブラウザで前回と同じURLを開いてください。
+
+## 基本操作
+
+- **会話** — クリックで読み進めます。画面下の操作欄で、オート送り、即時全文表示、バックログ、音声の切り替えができます。
+- **移動と待機** — 味方を選び、青いマスをクリックして仮移動します。自分の足元をクリックすると待機の確認が開きます。
+- **攻撃と回復** — 射程内の対象を1回クリックすると予測が開き、同じ対象をもう一度クリックすると確定します。移動前にも使えます。回復は対応する技を持つ味方で、傷ついた味方を選びます。
+- **一段戻る** — 右クリックで、予測を閉じる、仮移動を戻す、選択を解除する、の順に戻れます。確定した直前の味方行動を戻すときは「取消」を使います。
+- **戦場を見渡す** — ドラッグまたはカーソルキーでスクロール、ホイールまたは画面の＋／−で拡大・縮小できます。
+
+## 開発・検証
+
+本編は [battle-pc/](battle-pc/) にあります。TypeScript、PixiJS、Viteを使用しています。このディレクトリで `npm test` を実行すると戦闘ルールやシナリオの回帰テストが走り、`npm run build` で型検査と配布用ビルドが実行されます。
+
+| 調べたいこと | 資料 |
+| --- | --- |
+| 設計上の決定と未決事項 | [設計判断の正本](docs/DESIGN_DECISIONS.md) |
+| 第2話の脚本・戦闘条件・進行分岐 | [第2話実装記録](docs/EP02-IMPLEMENTATION.md)・[シナリオ資料](docs/ep02-draft02/) |
+| 六人の魔狼戦と宿のADV | [ステージ実装](battle-pc/S01-IMPLEMENTATION.md)・[銀の小鹿亭のADV](battle-pc/CH01-ADV.md) |
+| 画像・音声などの素材 | [ゲーム素材](battle-pc/assets/)・[素材台帳](battle-pc/assets/manifest.json) |
+| 初期プロトタイプ | [街探索](town/)・[旧戦闘の単体HTML](index.html) |
