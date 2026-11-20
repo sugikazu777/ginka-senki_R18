@@ -111,7 +111,8 @@ export class Battlefield {
   return occupant&&targets.includes(occupant)?occupant:undefined;
  }
 
- async init(host:HTMLElement){
+ /** `unitIds` limits the costly motion-atlas reconstruction to the units this battle can show. */
+ async init(host:HTMLElement,unitIds?:readonly string[]){
   await this.app.init({width:this.viewportWidth,height:941,background:0x607452,antialias:true,resolution:Math.min(2.5,Math.max(2,devicePixelRatio)),autoDensity:true});
   this.ready=true;this.panTo(this.pan.x,this.pan.y);
   host.append(this.app.canvas);this.app.stage.addChild(this.camera);this.camera.addChild(this.terrain,this.overlay,this.actors,this.front,this.effects);this.actors.sortableChildren=true;this.effects.eventMode='none';
@@ -173,11 +174,6 @@ export class Battlefield {
   canvas.addEventListener('lostpointercapture',release);
   canvas.addEventListener('pointerleave',()=>{if(this.canTarget()&&this.focusId){this.focusId=null;canvas.style.cursor='';this.draw(this.battle!)}});
   const entries=Object.entries({...unitImages,...propImages,...this.fieldArt?.creatures,...(this.fieldArt?{wolf:this.fieldArt.wolf}:{}),...Object.fromEntries(Object.entries(emblems).map(([id,url])=>['icon-'+id,url]))});
-  const loaded=await Promise.all(entries.map(async([id,url])=>[id,await Assets.load<Texture>(url)] as const));
-  this.textures=Object.fromEntries(loaded);this.field=await Assets.load(this.fieldArt?.background??fieldImage);
-  const atlasIcons=await Assets.load<Texture>(iconAtlas),iw=atlasIcons.width/4,ih=atlasIcons.height/4;
-  for(const [id,index] of Object.entries(roleIcons))this.textures['icon-'+id]=new Texture({source:atlasIcons.source,frame:new Rectangle(index%4*iw,Math.floor(index/4)*ih,iw,ih)});
-  for(const [id,url] of Object.entries(generatedTiles))this.textures['tile-'+id]=await Assets.load<Texture>(url);
   const atlases={
    'lilia.webp':new URL('../../assets/s01-motion-v15/lilia.webp',import.meta.url).href,
    'fiona.webp':new URL('../../assets/s01-motion-v15/fiona.webp',import.meta.url).href,
@@ -192,10 +188,23 @@ export class Battlefield {
    'elis-left.webp':new URL('../../assets/s01-motion-v15/elis-left.webp',import.meta.url).href,
    'celia-left.webp':new URL('../../assets/s01-motion-v15/celia-left.webp',import.meta.url).href,
   };
-  await Promise.all(Object.entries(atlases).map(async([path,url])=>{
-   const id=path.split('/').pop()!.replace('.webp',''),atlas=await detailedAtlas(id,url);
-   this.motionTextures[id]=Array.from({length:12},(_,i)=>new Texture({source:atlas.source,frame:new Rectangle(i%4*768,Math.floor(i/4)*512,768,512)}));
-  }));
+  const wanted=unitIds&&new Set(unitIds.flatMap(id=>[id,id+'-left']));
+  // Every image is requested at once; nothing is drawn until all of them are ready.
+  const [loaded,field,atlasIcons,tiles]=await Promise.all([
+   Promise.all(entries.map(async([id,url])=>[id,await Assets.load<Texture>(url)] as const)),
+   Assets.load(this.fieldArt?.background??fieldImage),
+   Assets.load<Texture>(iconAtlas),
+   Promise.all(Object.entries(generatedTiles).map(async([id,url])=>['tile-'+id,await Assets.load<Texture>(url)] as const)),
+   Promise.all(Object.entries(atlases).map(async([path,url])=>{
+    const id=path.split('/').pop()!.replace('.webp','');
+    if(wanted&&!wanted.has(id))return;
+    const atlas=await detailedAtlas(id,url);
+    this.motionTextures[id]=Array.from({length:12},(_,i)=>new Texture({source:atlas.source,frame:new Rectangle(i%4*768,Math.floor(i/4)*512,768,512)}));
+   })),
+  ]);
+  this.textures=Object.fromEntries([...loaded,...tiles]);this.field=field;
+  const iw=atlasIcons.width/4,ih=atlasIcons.height/4;
+  for(const [id,index] of Object.entries(roleIcons))this.textures['icon-'+id]=new Texture({source:atlasIcons.source,frame:new Rectangle(index%4*iw,Math.floor(index/4)*ih,iw,ih)});
  }
  diamond(g:Graphics,p:Pos,color:number,alpha=1,stroke?:number){
   const s=screen(p);g.poly([s.x,s.y-CELL_Y,s.x+CELL_X,s.y,s.x,s.y+CELL_Y,s.x-CELL_X,s.y]).fill({color,alpha});

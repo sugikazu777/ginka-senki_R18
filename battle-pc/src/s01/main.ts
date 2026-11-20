@@ -299,7 +299,18 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
  }
  document.querySelectorAll('nav button .art-icon').forEach((el,i)=>{el.outerHTML=iconMarkup(i)});
  document.querySelectorAll('.objectives .art-icon').forEach((el,i)=>{el.outerHTML=iconMarkup(i===0?13:10)});
-for(const [id,label,index] of [['move','移動',9],['attack','攻撃',10],['skill','技',11],['wait','待機',12],['end','フェーズ終了',0],['cancel','取消',9]] as const)$(id).innerHTML=`${id==='cancel'?'<i class="cancel-icon" aria-hidden="true">↶</i>':id==='end'?'<i class="cancel-icon" aria-hidden="true">⚑</i>':iconMarkup(index)}<span>${label}</span>`;await view.init($('map'));view.build(battle);render();notify(battle.log[0]);finishIfAllActed();
+for(const [id,label,index] of [['move','移動',9],['attack','攻撃',10],['skill','技',11],['wait','待機',12],['end','フェーズ終了',0],['cancel','取消',9]] as const)$(id).innerHTML=`${id==='cancel'?'<i class="cancel-icon" aria-hidden="true">↶</i>':id==='end'?'<i class="cancel-icon" aria-hidden="true">⚑</i>':iconMarkup(index)}<span>${label}</span>`;await revealBattlefield();notify(battle.log[0]);finishIfAllActed();
+/** Keep the HUD hidden until the map has drawn its first frame, then reveal both together. */
+async function revealBattlefield(){
+ const cover=$('boot');
+ try{await view.init($('map'),battle.units.filter(u=>u.team==='ally').map(u=>u.id))}
+ catch(e){console.error(e);cover.querySelector('p')!.textContent='戦場を読み込めませんでした。再読込してください。';throw e}
+ view.build(battle);render();view.app.render();
+ await new Promise<void>(r=>requestAnimationFrame(()=>r()));
+ $('stage').classList.remove('booting');$('stage').removeAttribute('aria-busy');
+ cover.classList.add('done');cover.addEventListener('transitionend',()=>cover.remove(),{once:true});
+ window.setTimeout(()=>cover.remove(),600);
+}
   if(new URLSearchParams(location.search).get('debug')==='1')Object.assign(window,{s01Debug:{finishForTest:(outcome:'victory'|'defeat')=>{if(busy||returnPlaying)return;for(const u of battle.units){if(outcome==='victory'&&u.team==='enemy')u.hp=0;if(outcome==='defeat'&&u.id==='lilia')u.hp=0;}battle.phase=outcome;render();},snapshot:()=>({attackVideo:view.attackVideo.snapshot(),walkVideo:view.walkVideo.snapshot(),focus:view.focusId,bgm:bgm.snapshot(),round:battle.round,phase:battle.phase,busy,returnPlaying,dinnerCompleted,pan:{...view.pan},attackPreview:view.attackPreview(battle),motion:view.motion,units:battle.units.map(u=>({...u,screen:view.viewportPoint(u)})),selected:battle.selectedUnitId,command:battle.activeCommand,preview:preview?.id,badges:[...view.handles].map(([id,h])=>({id,x:h.hp.x,y:h.hp.y,iconWidth:h.hp.children[2].getBounds().width})),pendingMove:battle.pendingMove,skillUses:battle.skillUses,reachable:battle.selected?[...battle.range(battle.selected).keys()]:[],map:battle.map.map(t=>({...t,screen:view.viewportPoint(t)}))})}});
  }
  void boot().catch(e=>{console.error(e);notify('戦場の読込に失敗しました。再読込してください。')});
