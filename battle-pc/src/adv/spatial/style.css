@@ -18,3 +18,9 @@
 .spatial-root[data-lighting=hearth] .spatial-actor{filter:sepia(.16) saturate(1.04) brightness(.94)}
 .spatial-root[data-lighting=hearth] .spatial-actor.is-focus{filter:sepia(.16) saturate(1.04) brightness(1)}
 .spatial-root[data-lighting=hearth] .spatial-prop{filter:sepia(.16) saturate(1.04) brightness(.96)}
+
+.episode-one .spatial-dialogue{width:min(72vw,780px);z-index:50}
+.episode-one .spatial-dialogue:not([data-face-placement]){top:auto!important;bottom:11%;left:50%!important;transform:translateX(-50%)}
+.episode-one .spatial-dialogue::after{display:none}
+
+:is(.episode-one,.episode-two) .spatial-dialogue{box-sizing:border-box;align-content:start}

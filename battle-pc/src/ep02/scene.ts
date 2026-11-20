@@ -12,6 +12,10 @@ import {
   prop,
   soundFiles,
 } from './art';
+import openingDurations from '../../assets/ep02/voice/duration.json';
+const openingAudio = import.meta.glob('../../assets/ep02/voice/*.wav', {
+  eager: true, query: '?url', import: 'default',
+}) as Record<string, string>;
 export const script = readThirdDraft(manuscript);
 export const titles = [
   '森の縁',
@@ -45,11 +49,13 @@ const show = (id: string, state = 'shown') =>
 const mood = (level: number) => cue({ type: 'bgm', level });
 const cues: Record<number, Cue[]> = {
   25: [sound('birds'), focus('elis', 'lulu'), show('basket')],
-  37: [sound('lulu')],
-  49: [show('basket')],
+  37: [sound('lulu'), move('lulu', 57, 90, 450)],
+  49: [show('basket'), cue({type: 'perform', id: 'elis', key: null}, 400)],
   55: [show('basket', 'gone'), mood(0.14)],
+  65: [sound('lulu')],
   71: [
     show('tracks'),
+    cue({type: 'perform', id: 'elis', key: 'gather'}),
     cue({ type: 'camera', x: 55, y: 73, zoom: 1.25, duration: 720 }),
   ],
   93: [enter('mina', 66, 85), sound('steps')],
@@ -122,6 +128,7 @@ export function makeScene(
   const actors: ActorSpec[] = ids.map((id) => ({
     id,
     name: names[id],
+    avoidDialogue: id === 'elder' || id === 'kit',
     atlas: figures[id] ?? prop('wolf'),
     standingImage: figures[id] ?? prop('wolf'),
     x: xs[id],
@@ -246,19 +253,26 @@ export function makeScene(
       for (const id of ['elder', 'kit'])
         actions.push(cue({ type: 'exit', id, x: 0, y: 78, duration: 350 }));
     const lead =
-      l.source === 503
+      l.source === 25 ? 1250 : l.source === 503
         ? 1750
         : l.source === 686
           ? 1450
           : [564, 586].includes(l.source)
             ? 780
             : 260;
+    const id = 'ep02-' + l.source;
+    const durationMs = openingDurations[id as keyof typeof openingDurations];
+    const voice = durationMs ? {src: openingAudio['../../assets/ep02/voice/' + id + '.wav'], durationMs} : undefined;
     return {
-      id: 'ep02-' + l.source,
+      id,
+      voice,
+      dialogue: i > 0 && other !== l.actor
+        ? {mode: 'duo', retain: 'ep02-' + rows[i - 1].source}
+        : undefined,
       speaker: l.actor,
       text: l.text,
       lead,
-      duration: lead + Math.max(1550, l.text.length * 90),
+      duration: lead + (voice ? voice.durationMs + 350 : Math.max(1550, l.text.length * 90)),
       actions,
     };
   });
