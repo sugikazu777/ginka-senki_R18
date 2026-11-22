@@ -1,7 +1,7 @@
 from pathlib import Path
 from PIL import Image
 import json,subprocess,imageio_ffmpeg
-root=Path('assets/s01-video-poc-v1')
+root=Path('assets/video/characters/lilia/battle/walk')
 directions={'up':('lilia',4,'back three-quarter view, facing diagonally upper right'),'down':('lilia-left',0,'front three-quarter view, facing diagonally lower left'),'left':('lilia-left',4,'back three-quarter view, facing diagonally upper left'),'right':('lilia',0,'front three-quarter view, facing diagonally lower right')}
 report={}
 for name,(atlas,first,description) in directions.items():

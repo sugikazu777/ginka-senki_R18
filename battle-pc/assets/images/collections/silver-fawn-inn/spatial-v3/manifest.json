@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-17",
+  "purpose": "ADV breakfast v3 prototype; no canonical replacement",
+  "assets": [
+    {
+      "id": "fiona",
+      "file": "fiona.png",
+      "reference": "assets/images/collections/silver-fawn-inn/spatial-v2/fiona-breakfast.png",
+      "prompt": "Create a 1536x1024 transparent 3-column by 2-row acting atlas of the SAME adult Fiona in the reference. Same face, braided rose-brown long hair, white lily and blue ribbon on anatomical left, cream blouse, plain single-layer blue-purple embroidered miniskirt (NO layered hem/lace underskirt), brown boots. ALL SIX frames SEATED on the SAME wooden dining chair facing SCREEN RIGHT, NOSE AND KNEES pointing toward right edge; do not mirror hair accessories. Same figure scale as reference bottom-left seated figure, same chair and feet baseline at 98% each 512x512 cell, fully contained. Each frame shows a small EMPTY SOUP PLATE/bowl with spoon held naturally at lap/waist, not a cup. Top row: 1 contented looking down at empty plate after eating, 2 raises gaze toward friend to RIGHT with slight surprise and small head tilt, 3 bashful warm smile toward RIGHT. Bottom row: 4 gentle small laugh eyes smiling looking RIGHT; 5 attentive looking farther RIGHT toward another speaker; 6 satisfied relaxed smile looking at plate. Keep bodies/chair positions virtually identical, only hands/head/expression change gently. True alpha background, no labels/grid/scene, no floor shadows, no extra people.",
+      "generatedSource": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-ae319cd1-0f8f-4738-9884-4c65c466bb1d.png",
+      "note": "Transparent source; preserve aspect ratio."
+    },
+    {
+      "id": "lilia",
+      "file": "lilia.png",
+      "reference": "assets/images/collections/silver-fawn-inn/spatial-v1/lilia-plain-v4.png",
+      "prompt": "Create a 1536x1024 transparent 3-column by 2-row full-body acting atlas of the SAME adult Lilia in the reference. Preserve exact face, silver long braided hair, blue eyes, white flower and blue ribbon, cream blouse, PLAIN SINGLE-LAYER blue embroidered MINI skirt current length, boots. ALL standing figures same size and fixed head/feet positions in 512x512 cells, boots baseline 98%, full bodies visible, elegant adult leader not childish. Top-left: facing SCREEN LEFT, reaching one hand forward and slightly DOWN toward off-frame breakfast bread basket, fingers about to take a small bread roll. Top-middle: SAME reaching hand position frozen, holds small roll, caught in act with startled dignified face. Top-right: facing SCREEN LEFT holding the bread roll at waist, slightly flustered defensive expression. Bottom-left: facing SCREEN RIGHT toward senior colleague, back straight, alert composed posture, bread roll held low in one hand, tiny bread crumb near corner of mouth. Bottom-middle: facing SCREEN RIGHT, fingers of free hand touching corner of mouth to brush crumb, embarrassed gentle expression, other hand holds bread. Bottom-right: facing SCREEN RIGHT, fond mildly exasperated smile, hand lowered, still holding bread. Faces/noses point in specified directions; draw genuine directions, do not mirror asymmetrical flower. SAME clothing/identity across all frames. Transparent alpha, no background/text/grid/props outside hands.",
+      "generatedSource": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-4397d4d2-ff38-480a-9619-cbaf8adcf2f4.png",
+      "note": "Background removal pass; same 3x2 layout."
+    },
+    {
+      "id": "table",
+      "file": "table.png",
+      "reference": "",
+      "prompt": "Single isolated breakfast dining table PROP for a warm painterly semi-real Japanese fantasy inn game, genuine transparent background. Wide horizontal wooden trestle dining table, viewed from slightly above at natural eye level, front and top visible, 16:9 composition, whole table and ALL legs contained with generous transparent margins. Honey warm wood, tasteful small cream linen runner with subtle blue trim. A small wicker basket of bread rolls on RIGHT half, two shallow cream soup bowls (one EMPTY with a spoon) on LEFT half, two small cups. No chairs, no people, no room, no shadows outside table. Elegant detailed game background style; props normal human scale. Upper edge around 15% image height, tabletop through45%, legs to95%. Plain continuous wooden table edge, table can occlude the legs of a character standing behind it. No labels.",
+      "generatedSource": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-e19034bf-90f8-4936-b938-6531b16a8a36.png",
+      "note": "Transparent source; preserve aspect ratio."
+    }
+  ],
+  "reused": [
+    "../ch01-spatial-v1/*-plain-v4.png",
+    "../ch01-spatial-v1/dining-stage.png",
+    "../ch01-spatial-v1/dining-door-open.png"
+  ]
+}

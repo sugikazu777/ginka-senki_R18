@@ -20,7 +20,7 @@
 
 ## 素材一覧
 
-`battle-pc/assets/inn-dining-common-v2/manifest.json` に生成プロンプト全文・参照画像・生成元を保存。組み込み画像生成ツールを使用。
+`battle-pc/assets/images/collections/inn-dining/dinner/manifest.json` に生成プロンプト全文・参照画像・生成元を保存。組み込み画像生成ツールを使用。
 
 |新規・派生素材|用途|
 |---|---|

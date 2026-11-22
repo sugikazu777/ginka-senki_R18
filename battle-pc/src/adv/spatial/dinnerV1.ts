@@ -1,8 +1,8 @@
 import type {SpatialScene,Performance,Cue,ActorSpec} from './types';
 import {breakfastV4} from './breakfastV4';
 import {cameraWide,cameraFocusTwo,characterPerform as act,characterEnter,characterExit,characterLookAt as look} from './presets';
-const files=import.meta.glob('../../../assets/inn-dining-common-v2/*.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const asset=(name:string)=>files[`../../../assets/inn-dining-common-v2/${name}.png`];
+const files=import.meta.glob('../../../assets/images/collections/inn-dining/dinner/*.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const asset=(name:string)=>files[`../../../assets/images/collections/inn-dining/dinner/${name}.png`];
 const cue=(action:Cue['action'],at=0):Cue=>({at,action});
 const sound=(value:string,at=0)=>cue({type:'sound',value},at);
 const seated=(id:string,keys:string[]):Record<string,Performance>=>Object.fromEntries(keys.map((key,frame)=>[key,{atlas:asset(id),frame,posture:'sit',facing:'left'}]));

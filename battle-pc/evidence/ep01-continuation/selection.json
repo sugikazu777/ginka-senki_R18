@@ -1,7 +1,7 @@
 {
  "scene": "E01-S05-13 through E01-S06 ending",
  "status": "review",
- "dialogueSource": "assets/ep01/voice",
+ "dialogueSource": "assets/audio/dialogue/ep01",
  "timingSource": "src/ep01/return-review.json",
  "shots": [
   {"name":"answer","seed":70542,"alternate":70541,"reason":"リリアの困惑が口元に出て、問いかけの後にミーナが目を伏せる。","treatment":"本編音声を基にした時間調整と、Highの顔寄りでの唇の開きの局所調整。"},

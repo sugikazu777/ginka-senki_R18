@@ -19,7 +19,7 @@
 
 ## 保存場所と再生成
 
-- `assets/s01-motion-left-v2`：透過WebP 7枚、採用した生成元PNG、manifest.json、全制作・修正プロンプト PROMPTS.md。
+- `assets/images/collections/tactical-battle/motion-left-v2`：透過WebP 7枚、採用した生成元PNG、manifest.json、全制作・修正プロンプト PROMPTS.md。
 - 各アトラス1536×768、384×256の12コマ。左向きは前歩行4／後歩行4／攻撃4。
 - `tools/build_s01_left_motion.py`：行列の切出し、低アルファ残留背景の除去、隣接コマの非連結片除去、共通倍率と接地位置の登録。画像の反転処理は使わない。
 - 生成は組み込みimage_gen。元画像・設定画のSHA256と切出し矩形を保存。

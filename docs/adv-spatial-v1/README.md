@@ -10,7 +10,7 @@
 
 ## 使用素材
 
-すべて `battle-pc/assets/ch01-spatial-v1/` に保存した新規素材。内蔵ImageGenを使用。人物の正本は `docs/s01-reference/characters/` の4人の設定画。
+すべて `battle-pc/assets/images/collections/silver-fawn-inn/spatial-v1/` に保存した新規素材。内蔵ImageGenを使用。人物の正本は `docs/s01-reference/characters/` の4人の設定画。
 
 | ファイル | 内容 |
 |---|---|

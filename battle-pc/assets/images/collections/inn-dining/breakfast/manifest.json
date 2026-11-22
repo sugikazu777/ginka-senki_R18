@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "date": "2026-11-17",
+  "generator": "Built-in image_gen",
+  "purpose": "Reusable inn dining: breakfast, supper, return-home conversations",
+  "assets": [
+    {
+      "file": "fiona-seated.png",
+      "reference": "assets/images/collections/silver-fawn-inn/spatial-v3/fiona.png",
+      "prompt": "Create a production transparent sprite atlas, 1536x1024, precisely 3 columns by 2 rows of 512x512 equal cells. SIX full-body drawings of SAME adult woman SEATED on same wooden dining chair, warm painterly Japanese fantasy illustration matching reference. Feet and chair legs baseline at 98% of each cell, head near 5%, identical body and chair scale/position in every cell. Preserve reference face, hairstyle, asymmetric hair ornament, blouse, simple single-layer mini skirt (NOT layered, same modest length as reference), boots and colors. Entire chair and boots visible; natural knees together. No table, no backdrop, no shadows, no labels, true transparent alpha. Each cell contains a single woman and her chair, no detached props. These are action differences not redesigns. Fiona, rose-brown long braided hair, blue skirt. ALL six sit facing three-quarter RIGHT, same chair. Top row left: actively eating soup, spoon AT lips in right hand, bowl partly full in left hand. Top middle: lowers spoon to bowl, satisfied soft smile looking down. Top right: spoon resting inside now EMPTY bowl, holds bowl low at waist, looks to right in mild surprise. Bottom left: same empty bowl with resting spoon, shy smile to right. Bottom middle: open warm small laugh to right, same empty bowl. Bottom right: listening right with wooden cup held at waist instead of bowl. Clear difference between eating spoon raised and finished spoon resting.",
+      "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-6ddb7875-bb4a-4195-82a8-13944a84f80e.png"
+    },
+    {
+      "file": "mina-seated.png",
+      "reference": "assets/images/collections/silver-fawn-inn/spatial-v1/mina-plain-v4.png",
+      "prompt": "Create a production transparent sprite atlas, 1536x1024, precisely 3 columns by 2 rows of 512x512 equal cells. SIX full-body drawings of SAME adult woman SEATED on same wooden dining chair, warm painterly Japanese fantasy illustration matching reference. Feet and chair legs baseline at 98% of each cell, head near 5%, identical body and chair scale/position in every cell. Preserve reference face, hairstyle, asymmetric hair ornament, blouse, simple single-layer mini skirt (NOT layered, same modest length as reference), boots and colors. Entire chair and boots visible; natural knees together. No table, no backdrop, no shadows, no labels, true transparent alpha. Each cell contains a single woman and her chair, no detached props. These are action differences not redesigns. Mina, short brown bob, green eyes, green bodice and skirt, white blouse. Top left: sits angled LEFT holding wooden cup near lips taking a sip. Top middle: same seated LEFT, lowers cup in left hand, leans slightly forward, looks DOWN LEFT at a friend's plate inquisitively. Top right: seated LEFT, cup near lap, surprised playful smile as she teases friend. Bottom left: seated body same but turns head RIGHT toward another friend, cup on lap, knowing playful smile. Bottom middle: seated looking RIGHT, hand politely covers mouth suppressing laughter, cup in other hand. Bottom right: seated looking LEFT smiling warmly, cup held near waist. Do not move chair or feet between frames, do not mirror her asymmetric floral accessory.",
+      "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-7c920853-8683-4bf3-a442-483a1e7c78ae.png"
+    },
+    {
+      "file": "lilia-seated.png",
+      "reference": "assets/images/collections/silver-fawn-inn/spatial-v3/lilia.png",
+      "prompt": "Create a production transparent sprite atlas, 1536x1024, precisely 3 columns by 2 rows of 512x512 equal cells. SIX full-body drawings of SAME adult woman SEATED on same wooden dining chair, warm painterly Japanese fantasy illustration matching reference. Feet and chair legs baseline at 98% of each cell, head near 5%, identical body and chair scale/position in every cell. Preserve reference face, hairstyle, asymmetric hair ornament, blouse, simple single-layer mini skirt (NOT layered, same modest length as reference), boots and colors. Entire chair and boots visible; natural knees together. No table, no backdrop, no shadows, no labels, true transparent alpha. Each cell contains a single woman and her chair, no detached props. These are action differences not redesigns. Lilia silver braided long hair, blue eyes, blue skirt, cream blouse. All seated on wooden chair. Top left: facing LEFT, eating a small bread roll held near mouth. Top middle: facing LEFT, leans slightly forward, leftward reaching hand at chest height to take bread from an OFF-IMAGE tabletop, right hand rests on lap. Top right: same reach frozen with small bread roll in extended hand, surprised but dignified face. Bottom left: sitting upright and alert, turns upper body and head RIGHT, bread held low at lap. Bottom middle: same right-facing seated pose, fingertips touch corner of mouth embarrassed, bread in other hand low. Bottom right: right-facing seated, soft bashful smile toward friend, bread held at waist. All identical chair/feet positions, no table.",
+      "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-41b51279-6093-44c7-ae3b-f057d018d390.png"
+    },
+    {
+      "file": "table-meal.png",
+      "reference": "assets/images/collections/silver-fawn-inn/spatial-v3/table.png",
+      "prompt": "Precise object edit for reusable fantasy inn dining furniture. Preserve this EXACT table, perspective, pixel composition, canvas size, wood, legs, cloth, bread basket and cups and true transparent background. Change ONLY contents of the two ceramic bowls: add warm golden vegetable soup, both bowls about half full; spoon stays in foreground bowl. Add a small partly eaten bread roll on cloth near the LEFT cup. No people, no new furniture, no floating steam baked in. Do not move bowls/table/bread basket or change framing. Full table including feet with true transparent alpha. This is the earlier-in-meal state of the same table.",
+      "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-8ef45a8f-df5e-4ec8-b9f6-fc3546694e5d.png"
+    }
+  ],
+  "reused": [
+    {
+      "file": "table-finished.png",
+      "source": "assets/images/collections/silver-fawn-inn/spatial-v3/table.png"
+    }
+  ],
+  "atlas": {
+    "columns": 3,
+    "rows": 2,
+    "posture": "sit",
+    "frames": "See src/adv/spatial/innDining.ts for named performances"
+  },
+  "notes": [
+    "No mirroring. Native directional drawings preserve hair ornaments.",
+    "Keep original RGBA; all characters include their chair.",
+    "Canonical scenario and V3 are unchanged."
+  ]
+}

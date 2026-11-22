@@ -16,7 +16,7 @@
 
 ## 2026-11-19 追記：Episode 1 ボイス付きシネマティクス実装（実装差分の記録）
 
-第1話の空間型ADV（`battle-pc/src/ep01/`）が実装され、mainへ統合された。脚本は `src/ep01/dialogue.json` の6場59行。全行にボイスがあり、声は2026-11-18決定のキャスト（`assets/adv-voices/muse-handoff/muse-cast.json`）を用い、`scripts/ep01-voices.py` から生成する。第4場終了で `stage01.html?story=ep01` の戦闘へ接続し、勝利後に第5場（昼の応答）・第6場（夕暮れの帰路）を経て完了する。S05応答と帰路のシネマティクスはレビュー済みクリップを本編採用済み。
+第1話の空間型ADV（`battle-pc/src/ep01/`）が実装され、mainへ統合された。脚本は `src/ep01/dialogue.json` の6場59行。全行にボイスがあり、声は2026-11-18決定のキャスト（`assets/audio/voices/muse-handoff/muse-cast.json`）を用い、`scripts/ep01-voices.py` から生成する。第4場終了で `stage01.html?story=ep01` の戦闘へ接続し、勝利後に第5場（昼の応答）・第6場（夕暮れの帰路）を経て完了する。S05応答と帰路のシネマティクスはレビュー済みクリップを本編採用済み。
 
 本追記は実装の記録であり、設計判断の変更ではない。実装との差のうち、次の2点は2026-11-19にユーザー判断で確定した。
 

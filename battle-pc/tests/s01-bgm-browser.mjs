@@ -30,9 +30,9 @@ try{
  assert.equal((await state()).starts,3,'ally source resumes after enemy phase');
  assert.equal((await state()).track,'ally');
  const seam=await page.evaluate(async()=>{
-  const meta=await (await fetch('/assets/s01-bgm/loop.json')).json();
+  const meta=await (await fetch('/assets/audio/music/battle/loop.json')).json();
   const c=new OfflineAudioContext(2,48000*.4,48000);
-  const buffer=await c.decodeAudioData(await (await fetch('/assets/s01-bgm/ginka-kaze-full.mp3')).arrayBuffer());
+  const buffer=await c.decodeAudioData(await (await fetch('/assets/audio/music/battle/ginka-kaze-full.mp3')).arrayBuffer());
   const source=c.createBufferSource();source.buffer=buffer;source.loop=true;
   source.loopStart=meta.selected.loopStartSeconds;source.loopEnd=meta.selected.loopEndSeconds;
   source.connect(c.destination);source.start(0,source.loopEnd-.12);

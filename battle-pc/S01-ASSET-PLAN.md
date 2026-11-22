@@ -29,5 +29,5 @@
 
 ## 出力と比較
 
-素材：`assets/s01-v2/`。来歴と生成プロンプト：同ディレクトリの `manifest.json` / `PROMPTS.md`。
+素材：`assets/images/collections/tactical-battle/v2/`。来歴と生成プロンプト：同ディレクトリの `manifest.json` / `PROMPTS.md`。
 比較・試験証跡：`evidence/s01-art-v2/`。前回のスクリーンショットとアセットは保持する。

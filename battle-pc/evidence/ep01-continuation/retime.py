@@ -18,7 +18,7 @@ def features(samples):
  return np.clip((features-lo)/np.maximum(hi-lo,.001),0,1)
 target=np.zeros(total*500,np.float32)
 for line in lines:
- samples=pcm(Path('assets/ep01/voice')/(line['id']+'.wav'))
+ samples=pcm(Path('assets/audio/dialogue/ep01')/(line['id']+'.wav'))
  at=line['start']*500+line['lead']*12
  target[at:at+len(samples)]=samples
 src=features(pcm(folder/'native.mp4'));dst=features(target)
@@ -72,7 +72,7 @@ def fix(frame,actor,k,amp):
  roi[:]=cv.remap(frame,(xx-s*shift).astype('f'),(yy+c*shift).astype('f'),cv.INTER_LINEAR)
 
 v.set(1,0);at=-1
-dest=Path('assets/ep01/cinematics')/f'return-{g}-{quality}.mp4'
+dest=Path('assets/video/events/ep01/cinematics')/f'return-{g}-{quality}.mp4'
 p=sp.Popen([ff,'-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','24','-i','-','-an','-c:v','libx264','-threads','6','-crf','17','-preset','veryfast','-pix_fmt','yuv420p','-movflags','+faststart',str(dest)],stdin=sp.PIPE)
 for i,k in enumerate(sequence):
  while at<k:

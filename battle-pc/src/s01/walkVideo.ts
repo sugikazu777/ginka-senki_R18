@@ -1,10 +1,10 @@
 import {walkStepMs} from './motion';
 import {Texture} from 'pixi.js';
 export type WalkDirection='up'|'down'|'left'|'right';
-const files=import.meta.glob('../../assets/s01-video-poc-v1/runtime/walk_*.webm',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const partyFiles=import.meta.glob('../../assets/s01-party-walk-v1/runtime/walk_*.webm',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const guardFiles=import.meta.glob('../../assets/s01-fiona-guard/runtime/*.webm',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const laceWalkFiles=import.meta.glob('../../assets/s01-fiona-lace-walk/runtime/*.webm',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const files=import.meta.glob('../../assets/video/characters/lilia/battle/walk/runtime/walk_*.webm',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const partyFiles=import.meta.glob('../../assets/video/characters/party/battle/walk/runtime/walk_*.webm',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const guardFiles=import.meta.glob('../../assets/video/characters/fiona/battle/walk/guard-study/runtime/*.webm',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const shieldWalkFiles=import.meta.glob('../../assets/video/characters/fiona/battle/walk/shield-forward/*.webm',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 /** Adopted R2V walking presentation. Never wait for a video in the movement timeline. */
 export class WalkVideo{
  enabled=new URLSearchParams(location.search).get('walk-video')!=='0';
@@ -16,12 +16,12 @@ export class WalkVideo{
   const params=new URLSearchParams(location.search);
   const fionaVariant=params.get('fiona-guard') ?? '2';
   const prefix=character+'/';if([...this.videos.keys()].some(k=>k.startsWith(prefix)))return;
-  const urls=(['up','down','left','right'] as WalkDirection[]).map(direction=>({direction,url:character==='lilia'?files[`../../assets/s01-video-poc-v1/runtime/walk_${direction}.webm`]:partyFiles[`../../assets/s01-party-walk-v1/runtime/walk_${character}_${direction}.webm`]}));
+  const urls=(['up','down','left','right'] as WalkDirection[]).map(direction=>({direction,url:character==='lilia'?files[`../../assets/video/characters/lilia/battle/walk/runtime/walk_${direction}.webm`]:partyFiles[`../../assets/video/characters/party/battle/walk/runtime/walk_${character}_${direction}.webm`]}));
   if(character==='fiona' && fionaVariant==='1'){
-   for(const entry of urls)entry.url=guardFiles[`../../assets/s01-fiona-guard/runtime/walk_fiona_${entry.direction}.webm`] ?? entry.url;
+   for(const entry of urls)entry.url=guardFiles[`../../assets/video/characters/fiona/battle/walk/guard-study/runtime/walk_fiona_${entry.direction}.webm`] ?? entry.url;
   }
   if(character==='fiona' && fionaVariant==='2'){
-   for(const entry of urls)entry.url=laceWalkFiles[`../../assets/s01-fiona-lace-walk/runtime/walk_fiona_${entry.direction}.webm`] ?? entry.url;
+   for(const entry of urls)entry.url=shieldWalkFiles[`../../assets/video/characters/fiona/battle/walk/shield-forward/walk_${entry.direction}.webm`] ?? entry.url;
   }
   if(!urls.some(x=>x.url))return;
   // Keep at most two actors' decoders resident; movement itself remains serial.

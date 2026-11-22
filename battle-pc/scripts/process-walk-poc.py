@@ -2,7 +2,7 @@ from pathlib import Path
 import json,subprocess
 import cv2,numpy as np,imageio_ffmpeg
 from PIL import Image
-root=Path('assets/s01-video-poc-v1');runtime=root/'runtime';runtime.mkdir(exist_ok=True)
+root=Path('assets/video/characters/lilia/battle/walk');runtime=root/'runtime';runtime.mkdir(exist_ok=True)
 reports=[]
 for direction in ['up','down','left','right']:
  d=root/direction;job=json.loads((d/'job.json').read_text(encoding='utf-8-sig'))

@@ -1,6 +1,6 @@
 from pathlib import Path
 import os,subprocess,time,sys,json
-root=Path('assets/s01-party-walk-v1');out=Path('evidence/s01-party-walk-v1')
+root=Path('assets/video/characters/party/battle/walk');out=Path('evidence/s01-party-walk-v1')
 while True:
  for actor in ['fiona','mina','serena','elis','celia']:
   if (out/actor/'browser-summary.json').exists():continue

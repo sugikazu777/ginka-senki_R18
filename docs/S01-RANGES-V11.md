@@ -10,7 +10,7 @@
 射程表示は既存の攻撃判定と同じマンハッタン距離1〜unit.range。赤枠は射程であり、実際の攻撃対象は生存・陣営等で既存ロジックが判定する。ホバーではゲーム状態を変更しない。
 
 ## 素材
-内蔵image_genで生成。battle-pc/assets/s01-generated-v11/ の move.png, selection.png, marker.png, attack.png。プロンプトは同ディレクトリ prompts.json と attack-prompt.txt。前版は保存。
+内蔵image_genで生成。battle-pc/assets/images/collections/tactical-battle/generated-v11/ の move.png, selection.png, marker.png, attack.png。プロンプトは同ディレクトリ prompts.json と attack-prompt.txt。前版は保存。
 
 ## 実装・確認
 src/s01/art.ts, renderer.ts, main.ts, stage01.html。

@@ -1,7 +1,7 @@
 """Editable SVG components reconstructed from the concept's navy/gold visual language."""
 from pathlib import Path
 import json
-OUT=Path(__file__).resolve().parents[1]/'assets/s01-v2'
+OUT=Path(__file__).resolve().parents[1]/'assets/images/collections/tactical-battle/v2'
 OUT.mkdir(parents=True,exist_ok=True)
 
 def svg(name,body,view='0 0 200 200'):

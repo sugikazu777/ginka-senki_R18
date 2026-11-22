@@ -1,6 +1,6 @@
 from pathlib import Path
 import json,subprocess,time,sys
-root=Path('assets/s01-party-walk-v1')
+root=Path('assets/video/characters/party/battle/walk')
 while True:
  ready=[p for p in root.glob('*/*/0.mp4') if not (p.parent/'processing.json').exists()]
  if ready:

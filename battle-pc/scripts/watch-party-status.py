@@ -1,6 +1,6 @@
 from pathlib import Path
 import json,time
-root=Path('assets/s01-party-walk-v1');out=Path('evidence/s01-party-walk-v1')
+root=Path('assets/video/characters/party/battle/walk');out=Path('evidence/s01-party-walk-v1')
 while True:
  result={}
  for actor in ['fiona','mina','serena','elis','celia']:

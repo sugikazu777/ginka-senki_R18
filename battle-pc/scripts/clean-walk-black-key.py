@@ -3,7 +3,7 @@ import json,subprocess
 import numpy as np
 from PIL import Image
 import imageio_ffmpeg
-root=Path('assets/s01-video-poc-v1')
+root=Path('assets/video/characters/lilia/battle/walk')
 reports=json.loads((root/'processing.json').read_text())
 for report in reports:
  d=root/report['direction']

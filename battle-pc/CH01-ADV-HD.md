@@ -13,7 +13,7 @@
 
 ## 出力一覧
 
-フォルダー：`assets/ch01-adv-hd-v2/`。旧版`assets/ch01-adv/`は比較・復帰用に残す。
+フォルダー：`assets/images/collections/chapter-finale/portraits-hd/`。旧版`assets/images/collections/chapter-finale/dialogue/`は比較・復帰用に残す。
 
 | 人物 | 出力 | 差分順 |
 | --- | --- | --- |

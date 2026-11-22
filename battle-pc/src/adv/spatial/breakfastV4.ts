@@ -1,5 +1,5 @@
-import breakfastMusic from '../../../assets/adv-bgm/breakfast-yue2-full/song.mp3?url';
-import spoonAtlas from '../../../assets/event-motion-v1/fiona/lower-rigid.webp?url';
+import breakfastMusic from '../../../assets/audio/music/inn/breakfast-yue2-full/song.mp3?url';
+import spoonAtlas from '../../../assets/video/events/silver-fawn-inn/motion-library/fiona/lower-rigid.webp?url';
 import {breakfastV3} from './breakfastV3';
 import {innDiningCast,diningFurniture,diningTableState} from './innDining';
 import {characterPerform as act,characterLookAt as look} from './presets';

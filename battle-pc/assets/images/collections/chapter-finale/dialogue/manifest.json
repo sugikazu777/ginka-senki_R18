@@ -1,0 +1,132 @@
+[
+  {
+    "id": "dining",
+    "source": "sources/dining.png",
+    "sourceSha256": "4534eb77018ffe75f383fc086c5d82093f222ed360e853646ed53634e5f4d184",
+    "canonical": "battle-pc/assets/images/collections/bridge-battle/s01-farm-v1.png",
+    "outputs": [
+      "bg-dining.webp"
+    ],
+    "method": "builtin imagegen; WebP quality93"
+  },
+  {
+    "id": "courtyard",
+    "source": "sources/courtyard.png",
+    "sourceSha256": "efe79cd74592032c2b877030400e3c7e22f9efa8754bfd590b28f29f418e6b8b",
+    "canonical": "battle-pc/assets/images/collections/bridge-battle/s01-farm-v1.png",
+    "outputs": [
+      "bg-courtyard.webp"
+    ],
+    "method": "builtin imagegen; WebP quality93"
+  },
+  {
+    "id": "street",
+    "source": "sources/street.png",
+    "sourceSha256": "fcec42ba87d346a0718db57ee6887cfd40e2ec0c7243d7eac41ca120809dc77f",
+    "canonical": "battle-pc/assets/images/collections/bridge-battle/s01-farm-v1.png",
+    "outputs": [
+      "bg-street.webp"
+    ],
+    "method": "builtin imagegen; WebP quality93"
+  },
+  {
+    "id": "field",
+    "source": "sources/field.png",
+    "sourceSha256": "42c9d42e64aeefcf541da0e4ca39e8930e898d15c4956f3a6a2c18f2eac5bd2d",
+    "canonical": "battle-pc/assets/images/collections/bridge-battle/s01-farm-v1.png",
+    "outputs": [
+      "bg-field.webp"
+    ],
+    "method": "builtin imagegen; WebP quality93"
+  },
+  {
+    "id": "lilia",
+    "source": "sources/lilia.png",
+    "sourceSha256": "d4d311254568a07b62dc6275576d30cea7c6885c00009192ed79e7b09d696733",
+    "canonical": "docs/s01-reference/characters/lilia.png",
+    "outputs": [
+      "lilia-0.png",
+      "lilia-1.png",
+      "lilia-2.png",
+      "lilia-3.png",
+      "lilia-4.png",
+      "lilia-5.png"
+    ],
+    "method": "builtin imagegen; alpha-only cleanup and 3x2 extraction"
+  },
+  {
+    "id": "fiona",
+    "source": "sources/fiona.png",
+    "sourceSha256": "8755a2bf7730e2ca23c231d94ecebf05a29be2a295d68989a1987d360ac4c940",
+    "canonical": "docs/s01-reference/characters/fiona.png",
+    "outputs": [
+      "fiona-0.png",
+      "fiona-1.png",
+      "fiona-2.png",
+      "fiona-3.png",
+      "fiona-4.png",
+      "fiona-5.png"
+    ],
+    "method": "builtin imagegen; alpha-only cleanup and 3x2 extraction"
+  },
+  {
+    "id": "mina",
+    "source": "sources/mina.png",
+    "sourceSha256": "8caf5e16841d808c4eca0c839975af001783e5dbf6f6991198e1a5e9dc1d4302",
+    "canonical": "docs/s01-reference/characters/mina.png",
+    "outputs": [
+      "mina-0.png",
+      "mina-1.png",
+      "mina-2.png",
+      "mina-3.png",
+      "mina-4.png",
+      "mina-5.png"
+    ],
+    "method": "builtin imagegen; alpha-only cleanup and 3x2 extraction"
+  },
+  {
+    "id": "serena",
+    "source": "sources/serena.png",
+    "sourceSha256": "f229b73e1aea1512a2bf4528f838deb93901564e16f6bb701543d7817171ba20",
+    "canonical": "docs/s01-reference/characters/serena.png",
+    "outputs": [
+      "serena-0.png",
+      "serena-1.png",
+      "serena-2.png",
+      "serena-3.png",
+      "serena-4.png",
+      "serena-5.png"
+    ],
+    "method": "builtin imagegen; alpha-only cleanup and 3x2 extraction"
+  },
+  {
+    "id": "elis",
+    "source": "sources/elis.png",
+    "sourceSha256": "2513210d31ecc57ade52e87120c1f2b9973548e1af5f54abe622467dbdd8004f",
+    "canonical": "docs/s01-reference/characters/elis.png",
+    "outputs": [
+      "elis-0.png",
+      "elis-1.png",
+      "elis-2.png",
+      "elis-3.png",
+      "elis-4.png",
+      "elis-5.png"
+    ],
+    "method": "builtin imagegen; alpha-only cleanup and 3x2 extraction"
+  },
+  {
+    "id": "celia",
+    "source": "sources/celia.png",
+    "sourceSha256": "22d7cfb674cde23e6e94fbb0ed4bdbf58171193f8f8deda8f1aabab8b54a73f2",
+    "canonical": "docs/s01-reference/characters/celia.png",
+    "outputs": [
+      "celia-0.png",
+      "celia-1.png",
+      "celia-2.png",
+      "celia-3.png",
+      "celia-4.png",
+      "celia-5.png"
+    ],
+    "method": "builtin imagegen; alpha-only cleanup and 3x2 extraction"
+  }
+]

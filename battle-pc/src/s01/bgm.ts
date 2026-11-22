@@ -1,5 +1,5 @@
 type Track='ally'|'enemy';
-const urls={ally:new URL('../../assets/s01-bgm/ginka-kaze-full.mp3',import.meta.url).href,enemy:new URL('../../assets/s01-bgm/kusakage-full.mp3',import.meta.url).href};
+const urls={ally:new URL('../../assets/audio/music/battle/ginka-kaze-full.mp3',import.meta.url).href,enemy:new URL('../../assets/audio/music/battle/kusakage-full.mp3',import.meta.url).href};
 const KEY='ginka.s01.bgmVolume';
 
 /** Play the unedited full recording, then repeat from zero without crossfading. */

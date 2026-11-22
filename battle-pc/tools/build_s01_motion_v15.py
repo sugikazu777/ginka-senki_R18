@@ -6,7 +6,7 @@ import cv2
 import json, hashlib, shutil
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'assets/s01-motion-v15'
+OUT=ROOT/'assets/images/collections/tactical-battle/motion-v15'
 QA=ROOT/'evidence/s01-motion-v15'
 SOURCE=Path(r'C:\Users\kazun\.codex\generated_images\01a1e404-8aad-77d1-add2-a2fbcc9f5a52')
 sources=json.loads((OUT/'generation.json').read_text())['sources']

@@ -1,7 +1,7 @@
 import type {SpatialScene,Cue,Performance} from './types';
 import {cameraWide,cameraFocusTwo,characterLookAt as look,characterLean as lean,characterEnter,characterPerform as act,ambientMotion} from './presets';
-const files=import.meta.glob(['../../../assets/ch01-spatial-v1/*-plain-v4.png','../../../assets/ch01-spatial-v1/dining-*.png','../../../assets/ch01-spatial-v3/*.png'],{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const asset=(name:string,v='v1')=>files[`../../../assets/ch01-spatial-${v}/${name}.png`];
+const files=import.meta.glob(['../../../assets/images/collections/silver-fawn-inn/spatial-v1/*-plain-v4.png','../../../assets/images/collections/silver-fawn-inn/spatial-v1/dining-*.png','../../../assets/images/collections/silver-fawn-inn/spatial-v3/*.png'],{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const asset=(name:string,v='v1')=>files[`../../../assets/images/collections/silver-fawn-inn/spatial-${v}/${name}.png`];
 const cue=(action:Cue['action'],at=0):Cue=>({at,action});
 const sound=(value:string,at=0)=>cue({type:'sound',value},at);
 const duo=(retain:string)=>({mode:'duo' as const,retain,retainMs:1200});

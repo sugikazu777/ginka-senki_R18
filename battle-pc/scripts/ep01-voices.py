@@ -1,7 +1,7 @@
 from pathlib import Path
 import json,urllib.request,time,wave,io
-root=Path("assets/ep01/voice")
-cast={e["id"]:e for e in json.loads(Path("assets/adv-voices/muse-handoff/muse-cast.json").read_text(encoding="utf-8-sig"))["characters"]}
+root=Path("assets/audio/dialogue/ep01")
+cast={e["id"]:e for e in json.loads(Path("assets/audio/voices/muse-handoff/muse-cast.json").read_text(encoding="utf-8-sig"))["characters"]}
 token=(Path.home()/".agent_job_api/codex_token.txt").read_text().strip()
 def call(path,data=None):
  req=urllib.request.Request("http://192.168.1.34:8700/v1/"+path,headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},data=json.dumps(data).encode() if data else None)

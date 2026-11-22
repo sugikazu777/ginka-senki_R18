@@ -1,7 +1,7 @@
 import type {SpatialScene,Action,Cue} from './types';
 import {cameraWide,cameraFocusOne,cameraFocusTwo,characterLookAt,characterLean,characterReact,characterEnter,dialogueBubble,dialogueDuo,ambientMotion} from './presets';
-const files=import.meta.glob(['../../../assets/ch01-spatial-v1/*-plain-v4.png','../../../assets/ch01-spatial-v1/dining-*.png','../../../assets/ch01-spatial-v2/*.png'],{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const asset=(name:string,version='v1')=>files[`../../../assets/ch01-spatial-${version}/${name}.png`];
+const files=import.meta.glob(['../../../assets/images/collections/silver-fawn-inn/spatial-v1/*-plain-v4.png','../../../assets/images/collections/silver-fawn-inn/spatial-v1/dining-*.png','../../../assets/images/collections/silver-fawn-inn/spatial-v2/*.png'],{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const asset=(name:string,version='v1')=>files[`../../../assets/images/collections/silver-fawn-inn/spatial-${version}/${name}.png`];
 const cue=(action:Action,at=0):Cue=>({at,action});
 const expr=(id:string,value:'smile'|'surprise'|'bashful'|'calm',at=0)=>cue({type:'expression',id,value},at);
 export const breakfastSpatial:SpatialScene={

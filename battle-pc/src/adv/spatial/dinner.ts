@@ -1,13 +1,13 @@
-import sixVoiceManifest from '../../../assets/adv-voices/dinner-six-v1/manifest.json';
-import dinnerMusic from '../../../assets/adv-bgm/dinner-yue2-full/song.mp3?url';
-import voiceManifest from '../../../assets/adv-voices/dinner-v1/manifest.json';
+import sixVoiceManifest from '../../../assets/audio/voices/dinner-six-v1/manifest.json';
+import dinnerMusic from '../../../assets/audio/music/inn/dinner-yue2-full/song.mp3?url';
+import voiceManifest from '../../../assets/audio/voices/dinner-v1/manifest.json';
 import type {SpatialScene,Beat,Cue} from './types';
 import {dinnerScene as v2} from './dinnerV2';
 import {cameraWide,cameraFocusTwo,characterPerform as act,characterLookAt as look} from './presets';
 const cue=(action:Cue['action'],at=0):Cue=>({at,action});
 const sound=(value:string,at=0)=>cue({type:'sound',value},at);
-const voiceFiles=import.meta.glob('../../../assets/adv-voices/dinner-v1/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const sixVoiceFiles=import.meta.glob('../../../assets/adv-voices/dinner-six-v1/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const voiceFiles=import.meta.glob('../../../assets/audio/voices/dinner-v1/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const sixVoiceFiles=import.meta.glob('../../../assets/audio/voices/dinner-six-v1/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const groups:Record<number,string[]>={1:['fiona','mina','serena','elis','lilia','celia','landlady'],2:['fiona','mina'],3:['elis','serena'],4:['lilia','celia'],5:['fiona','mina','serena','elis','lilia','celia']};
 /** V3 refines dining rhythms and the silent emotional arc; dialogue and V2 are preserved. */
 export const dinnerScene:SpatialScene={...v2,music:dinnerMusic,
@@ -45,8 +45,8 @@ export const dinnerScene:SpatialScene={...v2,music:dinnerMusic,
     act('lilia','watchCenter',3650),act('lilia','share',4450),act('fiona','cup',4650),
     cue({type:'fade',opacity:1,duration:2600},5700),cue({type:'bgm',level:.3},6000)];
   }
-  const clip=voiceManifest[b.id as keyof typeof voiceManifest];if(clip)beat.voice={src:voiceFiles[`../../../assets/adv-voices/dinner-v1/${clip.file}`],durationMs:clip.durationMs};
-  const sixClip=sixVoiceManifest[b.id as keyof typeof sixVoiceManifest];if(sixClip)beat.voice={src:sixVoiceFiles[`../../../assets/adv-voices/dinner-six-v1/${sixClip.file}`],durationMs:sixClip.durationMs};
+  const clip=voiceManifest[b.id as keyof typeof voiceManifest];if(clip)beat.voice={src:voiceFiles[`../../../assets/audio/voices/dinner-v1/${clip.file}`],durationMs:clip.durationMs};
+  const sixClip=sixVoiceManifest[b.id as keyof typeof sixVoiceManifest];if(sixClip)beat.voice={src:sixVoiceFiles[`../../../assets/audio/voices/dinner-six-v1/${sixClip.file}`],durationMs:sixClip.durationMs};
   return beat;
  })
 };

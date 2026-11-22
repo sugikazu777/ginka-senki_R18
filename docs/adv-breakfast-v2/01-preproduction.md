@@ -4,7 +4,7 @@
 
 対象は第二稿の第1場「朝の食卓」。ユーザー提示の9カット短縮案を検証台本として採用する。導入と結びは台詞なし。ハンス・足音による不穏な導入・時間経過字幕は朝食試作から除去。終了後は本編の出発準備の選択肢へ戻し、ハンスは第二稿の昼過ぎ・宿屋前でのみ登場する。
 
-正式キャラクター資料は `docs/s01-reference/characters/{lilia,fiona,mina,celia,serena,elis}.png`。既存HD表情差分の制作記録は `battle-pc/assets/ch01-adv-hd-v2/manifest.json`。今回は同一性・衣装の連続性を優先してこれらの素材を再利用する。日常服は今回必須ではなく、未生成の素材を生成済みとして扱わない。
+正式キャラクター資料は `docs/s01-reference/characters/{lilia,fiona,mina,celia,serena,elis}.png`。既存HD表情差分の制作記録は `battle-pc/assets/images/collections/chapter-finale/portraits-hd/manifest.json`。今回は同一性・衣装の連続性を優先してこれらの素材を再利用する。日常服は今回必須ではなく、未生成の素材を生成済みとして扱わない。
 
 ## カット設計（オートの時間は初期値。手動送りを初期設定にする）
 

@@ -26,6 +26,6 @@ try{
  await page.locator('[data-spatial=close]').click();
  assert.ok(await page.evaluate(()=>oldBgm.paused&&!oldBgm.isConnected&&!oldBgm.getAttribute('src')));
  assert.deepEqual(errors,[]);
- fs.writeFileSync(`assets/adv-bgm/${breakfast?'breakfast':'dinner'}-yue2-full/browser-check.json`,JSON.stringify({duration,actualPlayback:true,mute:true,visibility:true,wholeTrackLoop:true,replay:true,closeStops:true,errors},null,2));
+ fs.writeFileSync(`assets/audio/music/inn/${breakfast?'breakfast':'dinner'}-yue2-full/browser-check.json`,JSON.stringify({duration,actualPlayback:true,mute:true,visibility:true,wholeTrackLoop:true,replay:true,closeStops:true,errors},null,2));
  console.log('PASS '+(breakfast?'breakfast':'dinner')+' BGM playback, mute, visibility, full-track repeat, replay and cleanup');
 }finally{await browser.close()}

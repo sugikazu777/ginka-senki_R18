@@ -1,6 +1,6 @@
 import type {ActorSpec,Performance,SpatialScene,Cue} from './types';
-const files=import.meta.glob('../../../assets/inn-dining-common-v1/*.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-export const diningAsset=(name:string)=>files[`../../../assets/inn-dining-common-v1/${name}.png`];
+const files=import.meta.glob('../../../assets/images/collections/inn-dining/breakfast/*.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+export const diningAsset=(name:string)=>files[`../../../assets/images/collections/inn-dining/breakfast/${name}.png`];
 const seated=(name:string,keys:Record<string,number>):Record<string,Performance>=>Object.fromEntries(Object.entries(keys).map(([key,frame])=>[key,{atlas:diningAsset(`${name}-seated`),frame,posture:'sit',facing:name==='fiona'?'right':name==='mina'?(frame===3||frame===4?'right':'left'):frame>=3?'right':'left'}]));
 export const diningPerformances={
  fiona:seated('fiona',{eat:0,lower:1,surprise:2,finished:3,bashful:3,laugh:4,watch:3,cup:5,rest:3}),

@@ -1,5 +1,7 @@
 # 銀花戦記 — PC戦闘版「風紡ぐ橋」
 
+戦闘の歩行動画と第1話のイベント動画を修正する場合は、[人物・カット別の本編素材索引](assets/README.md)から参照先を確認できます。
+
 S01美術・操作v16と全曲BGMリピート：[変更内容](../docs/S01-ART-V16.md)／[参考画像・変更前後の比較](evidence/s01-art-v16/index.html)。
 
 S01の6人の駒原画・左右アニメーションv15：[変更内容](../docs/S01-MOTION-V15.md)／[変更前後と動く素材一覧](evidence/s01-motion-v15/index.html)。

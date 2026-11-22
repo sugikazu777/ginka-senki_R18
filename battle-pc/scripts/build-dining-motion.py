@@ -8,18 +8,18 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "assets/event-motion-v1"
+OUT = ROOT / "assets/video/events/silver-fawn-inn/motion-library"
 # Head and hand pivots measured in a 160 x 160 thumbnail of each source cell.
 SHEETS = [
- ("inn-dining-common-v1/fiona-seated","fiona","eat lower surprise bashful laugh cup",[(80,23,85,36),(80,23,79,60),(80,23,81,72),(80,23,81,72),(80,23,81,72),(80,23,84,67)]),
- ("inn-dining-common-v1/mina-seated","mina","sip inspect tease glance laugh rest",[(82,24,71,35),(69,27,61,76),(74,26,70,78),(83,24,72,79),(81,25,79,41),(78,24,80,73)]),
- ("inn-dining-common-v1/lilia-seated","lilia","eat reach freeze straighten crumb fluster",[(76,21,64,36),(73,21,24,45),(74,21,29,46),(85,20,83,79),(84,21,90,39),(87,20,89,68)]),
- ("inn-dining-common-v2/serena","serena","eat lower ponder speak cup smile",[(83,25,64,38),(82,25,57,56),(82,25,57,52),(82,25,70,68),(82,25,73,63),(82,25,57,52)]),
- ("inn-dining-common-v2/elis","elis","cup pet-reach lift-lulu soothe-lulu listen eat",[(83,24,79,49),(83,24,63,64),(84,24,77,57),(84,24,75,58),(84,24,74,60),(84,24,64,37)]),
- ("inn-dining-common-v2/celia","celia","eat smile listen tease laugh cup",[(74,22,56,36),(74,22,54,54),(74,22,70,72),(73,23,65,61),(73,23,68,73),(73,22,66,73)]),
- ("inn-dining-common-v3/lilia-relief","lilia","watch-left watch-center reflect share listen-evening relief",[(72,21,80,73),(73,21,80,73),(77,21,80,73),(82,21,82,73),(82,21,82,73),(82,24,82,73)]),
+ ("images/collections/inn-dining/breakfast/fiona-seated","fiona","eat lower surprise bashful laugh cup",[(80,23,85,36),(80,23,79,60),(80,23,81,72),(80,23,81,72),(80,23,81,72),(80,23,84,67)]),
+ ("images/collections/inn-dining/breakfast/mina-seated","mina","sip inspect tease glance laugh rest",[(82,24,71,35),(69,27,61,76),(74,26,70,78),(83,24,72,79),(81,25,79,41),(78,24,80,73)]),
+ ("images/collections/inn-dining/breakfast/lilia-seated","lilia","eat reach freeze straighten crumb fluster",[(76,21,64,36),(73,21,24,45),(74,21,29,46),(85,20,83,79),(84,21,90,39),(87,20,89,68)]),
+ ("images/collections/inn-dining/dinner/serena","serena","eat lower ponder speak cup smile",[(83,25,64,38),(82,25,57,56),(82,25,57,52),(82,25,70,68),(82,25,73,63),(82,25,57,52)]),
+ ("images/collections/inn-dining/dinner/elis","elis","cup pet-reach lift-lulu soothe-lulu listen eat",[(83,24,79,49),(83,24,63,64),(84,24,77,57),(84,24,75,58),(84,24,74,60),(84,24,64,37)]),
+ ("images/collections/inn-dining/dinner/celia","celia","eat smile listen tease laugh cup",[(74,22,56,36),(74,22,54,54),(74,22,70,72),(73,23,65,61),(73,23,68,73),(73,22,66,73)]),
+ ("images/collections/inn-dining/lilia-reaction/lilia-relief","lilia","watch-left watch-center reflect share listen-evening relief",[(72,21,80,73),(73,21,80,73),(77,21,80,73),(82,21,82,73),(82,21,82,73),(82,24,82,73)]),
  ("ch01-spatial-v1/celia-plain-v4","celia","stand-smile greet turn",[(75,16,75,62),(67,17,40,38),(79,16,90,51)]),
- ("inn-dining-common-v2/landlady","landlady","offer speak look-right",[(80,20,80,69),(72,20,63,68),(85,20,90,68)]),
+ ("images/collections/inn-dining/dinner/landlady","landlady","offer speak look-right",[(80,20,80,69),(72,20,63,68),(85,20,90,68)]),
 ]
 FPS, COUNT = 24, 72
 # Source-pixel eye centres, half widths and slope, traced on open-eye drawings.
@@ -98,7 +98,7 @@ def build(args):
 if __name__=="__main__":
     cv2.setNumThreads(1)
     tasks=[(s,a,k,i,p[i]) for s,a,keys,p in SHEETS for i,k in enumerate(keys.split())]
-    tasks.append(("inn-dining-common-v2/celia","celia","nod",2,(74,22,70,72)))
+    tasks.append(("images/collections/inn-dining/dinner/celia","celia","nod",2,(74,22,70,72)))
     if "--nod" in sys.argv: tasks=tasks[-1:]
     if "--eyes" in sys.argv:
         tasks=[t for t in tasks if (t[1],t[2]) in EYES]

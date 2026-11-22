@@ -2,14 +2,14 @@ import scenario from './scenario.json';
 export type StoryNode=typeof scenario.nodes[number];
 export const story=scenario;
 export const nodes=new Map(story.nodes.map(n=>[n.id,n]));
-const files=import.meta.glob('../../assets/ch01-adv/*.{png,webp}',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const portraitsHD=import.meta.glob('../../assets/ch01-adv-hd-v2/*.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-export const asset=(file:string)=>files[`../../assets/ch01-adv/${file}`];
+const files=import.meta.glob('../../assets/images/collections/chapter-finale/dialogue/*.{png,webp}',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const portraitsHD=import.meta.glob('../../assets/images/collections/chapter-finale/portraits-hd/*.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+export const asset=(file:string)=>files[`../../assets/images/collections/chapter-finale/dialogue/${file}`];
 export const names:Record<string,string>={lilia:'リリア',fiona:'フィオナ',mina:'ミーナ',serena:'セレナ',elis:'エリス',celia:'セリア',lulu:'ルル',hans:'ハンス',goblin:'ゴブリン',player:'従者'};
 export const portrait=(actor:string,expression:string|null,scene:string|null)=>{
  let i=['neutral','smile','blush','surprise','serious','worried'].indexOf(expression||'neutral');if(i<0)i=0;
  if(actor==='elis')i=(scene==='scene1'?0:3)+(expression==='smile'?1:['surprise','worried'].includes(expression||'')?2:0);
- return portraitsHD[`../../assets/ch01-adv-hd-v2/${actor}-${i}.png`];
+ return portraitsHD[`../../assets/images/collections/chapter-finale/portraits-hd/${actor}-${i}.png`];
 };
 export const titles:Record<string,string>={scene1:'第一場　朝の食卓',optional:'出発前のひととき',scene2:'第二場　出動の決断',scene3:'第三場　東の畑の異変',round2:'ROUND 2　セレナ・エリス合流',round3:'ROUND 3　セリア合流'};
 export const locations:Record<string,string>={dining:'銀の小鹿亭 — 朝',courtyard:'宿の裏庭 — 昼前',street:'宿場町ベルナ — 昼過ぎ',field:'東の畑 — 午後'};

@@ -1,6 +1,6 @@
 from pathlib import Path
 import imageio_ffmpeg as ff,subprocess as sp,json,tempfile
-base=Path('assets/ep01/cinematics')
+base=Path('assets/video/events/ep01/cinematics')
 cfg=json.loads(Path('src/ep01/return-review.json').read_text())
 shots=[];voices=[];clock=0
 for name in ['answer','road','look-back','banter','homeward']:
@@ -23,8 +23,8 @@ with tempfile.TemporaryDirectory() as d:
   ffmpeg(['-i',str(p),'-t',str(duration),'-vf',vf,'-an','-c:v','libx264','-threads','6','-crf','18','-preset','veryfast','-pix_fmt','yuv420p',str(dest)])
   parts.append("file '"+dest.as_posix()+"'")
  listing=d/'parts.txt';listing.write_text('\n'.join(parts),encoding='utf8')
- args=['-f','concat','-safe','0','-i',str(listing),'-stream_loop','-1','-i','assets/adv-bgm/dinner-yue2-full/song.mp3'];filters=[f'[1:a]volume=0.12,afade=t=out:st={clock-1.7}:d=1.7[bg]'];inputs=['[bg]']
+ args=['-f','concat','-safe','0','-i',str(listing),'-stream_loop','-1','-i','assets/audio/music/inn/dinner-yue2-full/song.mp3'];filters=[f'[1:a]volume=0.12,afade=t=out:st={clock-1.7}:d=1.7[bg]'];inputs=['[bg]']
  for i,(v,at) in enumerate(voices,2):
-  args+=['-i','assets/ep01/voice/'+v+'.wav'];filters.append(f'[{i}:a]adelay={round(at*1000)}:all=1[v{i}]');inputs.append(f'[v{i}]')
+  args+=['-i','assets/audio/dialogue/ep01/'+v+'.wav'];filters.append(f'[{i}:a]adelay={round(at*1000)}:all=1[v{i}]');inputs.append(f'[v{i}]')
  filters.append(''.join(inputs)+f'amix=inputs={len(inputs)}:normalize=0[a]')
  ffmpeg(args+['-filter_complex',';'.join(filters),'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-t',str(clock),'-movflags','+faststart','evidence/ep01-continuation/field-and-home-review.mp4'])
