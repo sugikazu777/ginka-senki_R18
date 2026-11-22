@@ -33,14 +33,14 @@
         864
       ],
       "alpha": false,
-      "file": "assets/bridge-garden.png",
+      "file": "assets/images/collections/bridge-battle/bridge-garden.png",
       "status": "candidate-unreviewed",
       "sha256": "f0e76ef11a17ea827ad9a45a47ebc0d7068207f35fb1421dc3f05470fc0c168a"
     },
     {
       "asset_id": "cast-v1",
       "purpose": "Independent character sprites, 4x2 atlas",
-      "reference_version": "assets/lilia.png extracted unchanged from P05.4",
+      "reference_version": "assets/images/collections/bridge-battle/lilia.png extracted unchanged from P05.4",
       "prompt": "Transparent PNG 4 columns x 2 rows. Preserve reference Lilia identity: silver-lavender hair, pale blue eyes, silver breastplate, navy-white skirt, blue cape, black thigh-high boots, sword. Other cells: blonde Celes with blue shield and silver armor; green-haired Fiona with longbow and sage tunic; purple-haired Mireille with navy witch hat and crystal staff; black/burgundy sword soldier; brown hooded archer; black/red heavy knight with lance; rose/ivory female emissary. Cohesive detailed Japanese fantasy tactical sprites, full body, no scenery, no text, transparent alpha.",
       "created_date": "2026-10-18",
       "generator": "built-in image_gen",
@@ -49,7 +49,7 @@
         1024
       ],
       "alpha": true,
-      "file": "assets/units-atlas.png",
+      "file": "assets/images/collections/bridge-battle/units-atlas.png",
       "status": "candidate-unreviewed",
       "sha256": "e93c9f33bc8cdb3876ba45b29dcb350402aac4e7653fed10d31ded66860a5234"
     },
@@ -65,7 +65,7 @@
         1024
       ],
       "alpha": true,
-      "file": "assets/ornaments-atlas.png",
+      "file": "assets/images/collections/bridge-battle/ornaments-atlas.png",
       "status": "candidate-unreviewed",
       "sha256": "daaa0a37029612891d14a1a581d9e88c10e3dd46337b3a5400a9ed550f2b3d1a"
     },
@@ -81,7 +81,7 @@
         320
       ],
       "alpha": false,
-      "file": "assets/grass.jpg",
+      "file": "assets/images/collections/bridge-battle/grass.jpg",
       "status": "existing-repository-baseline",
       "sha256": "8d2945e60d0c167d210fa98ca4cac3a4b095e75d384a1ced604d760c505edaa9"
     },
@@ -97,7 +97,7 @@
         320
       ],
       "alpha": false,
-      "file": "assets/water.jpg",
+      "file": "assets/images/collections/bridge-battle/water.jpg",
       "status": "existing-repository-baseline",
       "sha256": "26c4db51fbe983bd003615e5361060a0a7ae61442d6065d54611da466a8da252"
     },
@@ -113,7 +113,7 @@
         320
       ],
       "alpha": false,
-      "file": "assets/bridge.jpg",
+      "file": "assets/images/collections/bridge-battle/bridge.jpg",
       "status": "existing-repository-baseline",
       "sha256": "62cec7201e36c6f1b817ab06b936ee7255f11fb6ae29723b13392b12c97162ad"
     },
@@ -129,7 +129,7 @@
         320
       ],
       "alpha": false,
-      "file": "assets/wall.jpg",
+      "file": "assets/images/collections/bridge-battle/wall.jpg",
       "status": "existing-repository-baseline",
       "sha256": "bbed80248e0e5cf7e17e57ad5130eefbc21b72b6e5bdc08d0003b543b5481afb"
     },
@@ -145,13 +145,13 @@
         132
       ],
       "alpha": false,
-      "file": "assets/lilia.png",
+      "file": "assets/images/collections/bridge-battle/lilia.png",
       "status": "existing-repository-baseline",
       "sha256": "54437ebfd838f2ca3416bee884b5e00d65b581011960e3587c08711d68d0ade6"
     },
     {
       "asset_id": "unit-lilia",
-      "file": "assets/unit-lilia.png",
+      "file": "assets/images/collections/bridge-battle/unit-lilia.png",
       "parent": "cast-v1",
       "operation": "integrated user-approved high-resolution Lilia sprite candidate",
       "source_candidate": "evidence/quality-candidate/unit-lilia-candidate.png",
@@ -171,7 +171,7 @@
         ],
         "foot_offset_y": 4
       },
-      "portrait": "assets/portrait-lilia.png",
+      "portrait": "assets/images/collections/bridge-battle/portrait-lilia.png",
       "portrait_crop_within_cell": [
         70,
         0,
@@ -182,7 +182,7 @@
     },
     {
       "asset_id": "unit-celes",
-      "file": "assets/unit-celes.png",
+      "file": "assets/images/collections/bridge-battle/unit-celes.png",
       "parent": "cast-v1",
       "operation": "lossless atlas cell extraction",
       "crop": [
@@ -201,7 +201,7 @@
         ],
         "foot_offset_y": 4
       },
-      "portrait": "assets/portrait-celes.png",
+      "portrait": "assets/images/collections/bridge-battle/portrait-celes.png",
       "portrait_crop_within_cell": [
         70,
         0,
@@ -212,7 +212,7 @@
     },
     {
       "asset_id": "unit-fiona",
-      "file": "assets/unit-fiona.png",
+      "file": "assets/images/collections/bridge-battle/unit-fiona.png",
       "parent": "cast-v1",
       "operation": "lossless atlas cell extraction",
       "crop": [
@@ -231,7 +231,7 @@
         ],
         "foot_offset_y": 4
       },
-      "portrait": "assets/portrait-fiona.png",
+      "portrait": "assets/images/collections/bridge-battle/portrait-fiona.png",
       "portrait_crop_within_cell": [
         70,
         0,
@@ -242,7 +242,7 @@
     },
     {
       "asset_id": "unit-mireille",
-      "file": "assets/unit-mireille.png",
+      "file": "assets/images/collections/bridge-battle/unit-mireille.png",
       "parent": "cast-v1",
       "operation": "lossless atlas cell extraction",
       "crop": [
@@ -261,7 +261,7 @@
         ],
         "foot_offset_y": 4
       },
-      "portrait": "assets/portrait-mireille.png",
+      "portrait": "assets/images/collections/bridge-battle/portrait-mireille.png",
       "portrait_crop_within_cell": [
         70,
         0,
@@ -272,7 +272,7 @@
     },
     {
       "asset_id": "unit-soldier",
-      "file": "assets/unit-soldier.png",
+      "file": "assets/images/collections/bridge-battle/unit-soldier.png",
       "parent": "cast-v1",
       "operation": "lossless atlas cell extraction",
       "crop": [
@@ -291,7 +291,7 @@
         ],
         "foot_offset_y": 4
       },
-      "portrait": "assets/portrait-soldier.png",
+      "portrait": "assets/images/collections/bridge-battle/portrait-soldier.png",
       "portrait_crop_within_cell": [
         70,
         0,
@@ -302,7 +302,7 @@
     },
     {
       "asset_id": "unit-archer",
-      "file": "assets/unit-archer.png",
+      "file": "assets/images/collections/bridge-battle/unit-archer.png",
       "parent": "cast-v1",
       "operation": "lossless atlas cell extraction",
       "crop": [
@@ -321,7 +321,7 @@
         ],
         "foot_offset_y": 4
       },
-      "portrait": "assets/portrait-archer.png",
+      "portrait": "assets/images/collections/bridge-battle/portrait-archer.png",
       "portrait_crop_within_cell": [
         70,
         0,
@@ -332,7 +332,7 @@
     },
     {
       "asset_id": "unit-knight",
-      "file": "assets/unit-knight.png",
+      "file": "assets/images/collections/bridge-battle/unit-knight.png",
       "parent": "cast-v1",
       "operation": "lossless atlas cell extraction",
       "crop": [
@@ -351,7 +351,7 @@
         ],
         "foot_offset_y": 4
       },
-      "portrait": "assets/portrait-knight.png",
+      "portrait": "assets/images/collections/bridge-battle/portrait-knight.png",
       "portrait_crop_within_cell": [
         70,
         0,
@@ -362,7 +362,7 @@
     },
     {
       "asset_id": "unit-emissary",
-      "file": "assets/unit-emissary.png",
+      "file": "assets/images/collections/bridge-battle/unit-emissary.png",
       "parent": "cast-v1",
       "operation": "lossless atlas cell extraction",
       "crop": [
@@ -381,7 +381,7 @@
         ],
         "foot_offset_y": 4
       },
-      "portrait": "assets/portrait-emissary.png",
+      "portrait": "assets/images/collections/bridge-battle/portrait-emissary.png",
       "portrait_crop_within_cell": [
         70,
         0,
@@ -392,7 +392,7 @@
     },
     {
       "asset_id": "ui-frame",
-      "file": "assets/ui-frame.png",
+      "file": "assets/images/collections/bridge-battle/ui-frame.png",
       "parent": "ornaments-v1",
       "operation": "lossless atlas crop",
       "crop_xyxy": [
@@ -406,7 +406,7 @@
     },
     {
       "asset_id": "ui-crest",
-      "file": "assets/ui-crest.png",
+      "file": "assets/images/collections/bridge-battle/ui-crest.png",
       "parent": "ornaments-v1",
       "operation": "lossless atlas crop",
       "crop_xyxy": [
@@ -420,7 +420,7 @@
     },
     {
       "asset_id": "fx-slash",
-      "file": "assets/fx-slash.png",
+      "file": "assets/images/collections/bridge-battle/fx-slash.png",
       "parent": "ornaments-v1",
       "operation": "lossless atlas crop",
       "crop_xyxy": [
@@ -434,7 +434,7 @@
     },
     {
       "asset_id": "fx-impact",
-      "file": "assets/fx-impact.png",
+      "file": "assets/images/collections/bridge-battle/fx-impact.png",
       "parent": "ornaments-v1",
       "operation": "lossless atlas crop",
       "crop_xyxy": [
@@ -448,7 +448,7 @@
     },
     {
       "asset_id": "fx-lilia-slash",
-      "file": "assets/fx-lilia-slash.png",
+      "file": "assets/images/collections/bridge-battle/fx-lilia-slash.png",
       "purpose": "Lilia close-range sword slash VFX",
       "reference_version": "Original built-in image_gen output; does not alter or replace character identity assets",
       "prompt": "One elegant white-silver sword slash arc sprite for a refined fantasy tactics game. Transparent background with true alpha. Wide diagonal crescent sweep from lower-left to upper-right, luminous ivory core with restrained cool silver-blue edge, fine tapered tips and a few small glints. Painterly 2D game VFX, crisp readable silhouette, restrained and beautiful. No weapon, no characters, no text, no frame, no shadow. Centered on square canvas, generous transparent padding.",
@@ -464,7 +464,7 @@
     },
     {
       "asset_id": "fx-lilia-impact",
-      "file": "assets/fx-lilia-impact.png",
+      "file": "assets/images/collections/bridge-battle/fx-lilia-impact.png",
       "purpose": "Lilia close-range hit sparkle VFX",
       "reference_version": "Original built-in image_gen output; does not alter or replace character identity assets",
       "prompt": "One high-quality compact fantasy game hit-impact sprite, elegant white-silver hit sparks for a refined tactics RPG. Transparent background with true alpha. Tight compact radial burst, ivory-white central flash, thin sharp cool silver-blue rays and a handful of tiny diamond-shaped spark fragments bursting radially, painterly 2D effect with crisp silhouette, understated and luminous. No characters, no weapon, no text, no frame, no background, no ground shadow. Centered in square canvas with transparent padding.",
@@ -480,7 +480,7 @@
     },
     {
       "asset_id": "fx-lilia-defeat",
-      "file": "assets/fx-lilia-defeat.png",
+      "file": "assets/images/collections/bridge-battle/fx-lilia-defeat.png",
       "purpose": "Lilia close-range enemy defeat particle VFX",
       "reference_version": "Original built-in image_gen output; does not alter or replace character identity assets",
       "prompt": "A delicate cluster of defeat particles for a refined white-silver fantasy tactics game: luminous translucent ivory petals and tiny silver-blue crystal motes drifting outward and upward, elegant and quiet rather than violent, painterly 2D game VFX. Transparent background with true alpha. Designed as a standalone sprite that can be scaled and faded by animation. No character, no weapon, no text, no frame, no background, no shadow. Centered composition on a square canvas, clear silhouette and generous transparent padding.",
@@ -496,7 +496,7 @@
     },
     {
       "asset_id": "unit-lilia-map-20261026",
-      "file": "assets/unit-lilia-map-20261026.png",
+      "file": "assets/images/collections/bridge-battle/unit-lilia-map-20261026.png",
       "purpose": "Lilia map-only idle sprite based on the user-supplied 2.5D tactical map reference",
       "reference_version": "evidence/lilia-map-sprite-20261026-01/user-reference.png",
       "generator": "built-in image_gen",
@@ -520,19 +520,19 @@
         ],
         "foot_offset_y": 4
       },
-      "previous_asset": "assets/unit-lilia.png",
+      "previous_asset": "assets/images/collections/bridge-battle/unit-lilia.png",
       "comparison_query": "lilia-sprite=previous",
-      "portrait": "assets/portrait-lilia.png",
+      "portrait": "assets/images/collections/bridge-battle/portrait-lilia.png",
       "scope": "PC battle map sprite only; portrait and standalone terrace lab retain previous assets"
     },
     {
       "asset_id": "unit-lilia-map-chibi-20261026",
-      "file": "assets/unit-lilia-map-chibi-20261026.png",
+      "file": "assets/images/collections/bridge-battle/unit-lilia-map-chibi-20261026.png",
       "purpose": "Lilia map sprite with enlarged head and compact tactical miniature proportions",
       "generator": "built-in image_gen",
       "created_date": "2026-10-26",
       "reference_version": [
-        "assets/unit-lilia-map-20261026.png",
+        "assets/images/collections/bridge-battle/unit-lilia-map-20261026.png",
         "evidence/lilia-map-proportions-20261026-01/proportion-reference.png"
       ],
       "source_generation": "exec-f8677a1b-a363-4ee4-b7d7-4c507fe5f612.png",
@@ -553,16 +553,16 @@
         ],
         "foot_offset_y": 4
       },
-      "previous_asset": "assets/unit-lilia-map-20261026.png",
+      "previous_asset": "assets/images/collections/bridge-battle/unit-lilia-map-20261026.png",
       "comparison_query": "lilia-sprite=slender"
     },
     {
       "asset_id": "unit-lilia-map-chibi-anime-20261026",
-      "file": "assets/unit-lilia-map-chibi-anime-20261026.png",
+      "file": "assets/images/collections/bridge-battle/unit-lilia-map-chibi-anime-20261026.png",
       "purpose": "Enlarged-head Lilia tactical sprite with anime facial features",
       "generator": "built-in image_gen",
       "created_date": "2026-10-26",
-      "reference_version": "assets/unit-lilia-map-chibi-20261026.png",
+      "reference_version": "assets/images/collections/bridge-battle/unit-lilia-map-chibi-20261026.png",
       "source_generation": "exec-32f50d0c-4a81-427b-9d09-c6a23f035acb.png",
       "prompt": "Edit ONLY the face rendering of this transparent Lilia tactical miniature sprite to a beautiful Japanese anime game style suitable for this enlarged-head chibi proportion. Preserve exactly the full-body silhouette, head size, head tilt, body proportions, pose, camera, hair, flower ribbon, armor, clothing, skin exposed legs, sword, boot positions, canvas framing and transparency. Face: clearer slightly larger pale blue anime eyes with clean upper eyelash lines and softly simplified irises, tiny understated nose and mouth, gentle dignified expression. Smooth clean pale skin with simple soft cel shading; remove realistic facial anatomy, photorealistic skin shading, pronounced nose bridge and realistic lip detail. Elegant refined anime, not baby-like, no exaggerated smile or blush. Keep the existing silver hair and costume rendered in the same detailed soft fantasy game style so the face harmonizes. Do not change anything outside face features and face shading. One full-body idle sprite, portrait 3:4 same canvas, true transparent alpha, no ground shadow, no scenery, no UI, no text. Keep crown and boots at their current positions.",
       "resolution": [
@@ -581,16 +581,16 @@
         ],
         "foot_offset_y": 4
       },
-      "previous_asset": "assets/unit-lilia-map-chibi-20261026.png",
+      "previous_asset": "assets/images/collections/bridge-battle/unit-lilia-map-chibi-20261026.png",
       "comparison_query": "lilia-sprite=chibi-realistic"
     },
     {
       "asset_id": "unit-lilia-map-gentle-20261026",
-      "file": "assets/unit-lilia-map-gentle-20261026.png",
+      "file": "assets/images/collections/bridge-battle/unit-lilia-map-gentle-20261026.png",
       "purpose": "Lilia enlarged-head map sprite with kind rounded anime eyes and relaxed eyebrows",
       "generator": "built-in image_gen",
       "created_date": "2026-10-26",
-      "reference_version": "assets/unit-lilia-map-chibi-anime-20261026.png",
+      "reference_version": "assets/images/collections/bridge-battle/unit-lilia-map-chibi-anime-20261026.png",
       "source_generation": "exec-1b5d809e-2d8a-49bb-8add-78e65fa71609.png",
       "prompt": "Modify this Lilia sprite with a CLEAR visible expression change, ONLY in her face. Her current sharply slanted eyes look cold and stern. Give her a very kind gentle anime heroine gaze (Japanese tareme / soft downward-corner eyes): noticeably lower and round the outer corners of both eyes, smooth curved upper lids with much thinner soft brown lash lines instead of heavy pointed black lashes; rounder pale blue irises with larger softly shaded pupils and small sparkling highlights. Eyebrows relaxed, shallow softly curved arches, never angled down toward the nose. A faint friendly smile at mouth corners is permitted to support the warm gaze. Not sad, not sleepy, not angry, not seductive, not a blank expression. Keep the eyes open and make the kindness readable at miniature game size. Keep her recognizable same face, head outline and head size, skin tone and anime rendering. Preserve everything else: hair, hair accessories, entire outfit, sword, pose, boots, body proportions, top-down camera and framing. Full body portrait 3:4 true transparent alpha background, no background or cast shadow, no text or UI. This is an expression edit, not a redesign.",
       "resolution": [
@@ -609,12 +609,12 @@
         ],
         "foot_offset_y": 4
       },
-      "previous_asset": "assets/unit-lilia-map-chibi-anime-20261026.png",
+      "previous_asset": "assets/images/collections/bridge-battle/unit-lilia-map-chibi-anime-20261026.png",
       "comparison_query": "lilia-sprite=anime-sharp"
     },
     {
       "asset_id": "unit-lilia-map-sheet-selected-20261026",
-      "file": "assets/unit-lilia-map-sheet-selected-20261026.png",
+      "file": "assets/images/collections/bridge-battle/unit-lilia-map-sheet-selected-20261026.png",
       "purpose": "User-selected large upper-left full-body Lilia from supplied character sheet, isolated for PC map",
       "generator": "built-in image_gen",
       "created_date": "2026-10-26",
@@ -638,14 +638,14 @@
         ],
         "foot_offset_y": 4
       },
-      "previous_asset": "assets/unit-lilia-map-gentle-20261026.png",
+      "previous_asset": "assets/images/collections/bridge-battle/unit-lilia-map-gentle-20261026.png",
       "comparison_query": "lilia-sprite=gentle"
     },
     {
       "asset_id": "ch01-adv-v1",
       "status": "implemented-derived-art-awaiting-final-art-review",
-      "manifest": "assets/ch01-adv/manifest.json",
-      "prompts": "assets/ch01-adv/PROMPTS.md",
+      "manifest": "assets/images/collections/chapter-finale/dialogue/manifest.json",
+      "prompts": "assets/images/collections/chapter-finale/dialogue/PROMPTS.md",
       "reference": "docs/s01-reference/characters/",
       "runtime_images": 40,
       "character_expressions": 36,
@@ -656,8 +656,8 @@
     {
       "asset_id": "ch01-adv-hd-v2",
       "status": "integrated-per-user-refinement-request",
-      "manifest": "assets/ch01-adv-hd-v2/manifest.json",
-      "prompts": "assets/ch01-adv-hd-v2/PROMPTS.md",
+      "manifest": "assets/images/collections/chapter-finale/portraits-hd/manifest.json",
+      "prompts": "assets/images/collections/chapter-finale/portraits-hd/PROMPTS.md",
       "runtime_images": 36,
       "canonical": "docs/s01-reference/characters/",
       "replaces": "ch01-adv-v1 character portraits only; originals retained",
@@ -674,7 +674,7 @@
   ],
   "episode02": [
     {
-      "path": "assets/ep02/lulu.webp",
+      "path": "assets/images/creatures/lulu/lulu.webp",
       "source": "exec-7cd06cda-c885-427d-99ba-e8de88cfd628.png",
       "purpose": "独立した舞台の人物・小道具",
       "resolution": [
@@ -686,7 +686,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/elder.webp",
+      "path": "assets/images/creatures/forest-animals/forest-animal-parent.webp",
       "source": "exec-7cd06cda-c885-427d-99ba-e8de88cfd628.png",
       "purpose": "独立した舞台の人物・小道具",
       "resolution": [
@@ -698,7 +698,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/kit.webp",
+      "path": "assets/images/creatures/forest-animals/forest-animal-young.webp",
       "source": "exec-7cd06cda-c885-427d-99ba-e8de88cfd628.png",
       "purpose": "独立した舞台の人物・小道具",
       "resolution": [
@@ -710,7 +710,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/basket.webp",
+      "path": "assets/images/props/field/herb-basket.webp",
       "source": "exec-c68b4720-4aa5-4d48-b54f-4cd02769d3dc.png",
       "purpose": "独立した舞台の人物・小道具",
       "resolution": [
@@ -722,7 +722,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/tracks.webp",
+      "path": "assets/images/props/field/ep02-tracks.webp",
       "source": "exec-c68b4720-4aa5-4d48-b54f-4cd02769d3dc.png",
       "purpose": "独立した舞台の人物・小道具",
       "resolution": [
@@ -734,7 +734,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/branches.webp",
+      "path": "assets/images/props/field/branches.webp",
       "source": "exec-c68b4720-4aa5-4d48-b54f-4cd02769d3dc.png",
       "purpose": "独立した舞台の人物・小道具",
       "resolution": [
@@ -746,7 +746,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/sprout.webp",
+      "path": "assets/images/props/field/sprout.webp",
       "source": "exec-c68b4720-4aa5-4d48-b54f-4cd02769d3dc.png",
       "purpose": "独立した舞台の人物・小道具",
       "resolution": [
@@ -758,7 +758,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/porch.webp",
+      "path": "assets/images/backgrounds/silver-fawn-inn/porch.webp",
       "source": "ImageGen・夕暮れの宿裏の軒先、木製の椅子と茶器",
       "purpose": "Scene 06",
       "resolution": [
@@ -770,7 +770,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/hollow.webp",
+      "path": "assets/images/backgrounds/forest/hollow.webp",
       "source": "01_倒木の窪み_美術方向.png",
       "purpose": "倒木の窪み・独立背景",
       "resolution": [
@@ -782,7 +782,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/wolf.webp",
+      "path": "assets/images/creatures/wolves/forest-wolf.webp",
       "source": "exec-70cff9a4-af7d-4678-b6c5-bdb1f41c5578.png",
       "purpose": "野狼・防衛戦",
       "resolution": [
@@ -794,7 +794,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/elis-gather.webp",
+      "path": "assets/images/characters/elis/actions/elis-gather.webp",
       "source": "exec-ba641a5f-02dd-40d1-a274-2ae19e1f0e45.png",
       "purpose": "採集・手当て",
       "resolution": [
@@ -806,7 +806,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/forest-edge.webp",
+      "path": "assets/images/backgrounds/forest/forest-edge.webp",
       "source": "exec-7496a2a5-454f-4980-83fd-40bba17aa7cf.png",
       "purpose": "森の縁",
       "resolution": [
@@ -818,8 +818,8 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/elis-seated.webp",
-      "source": "assets/inn-dining-common-v2/elis.png",
+      "path": "assets/images/characters/elis/actions/elis-seated.webp",
+      "source": "assets/images/collections/inn-dining/dinner/elis.png",
       "purpose": "夕暮れの着座",
       "resolution": [
         512,
@@ -830,8 +830,8 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/lilia-seated.webp",
-      "source": "assets/inn-dining-common-v1/lilia-seated.png",
+      "path": "assets/images/characters/lilia/actions/lilia-seated.webp",
+      "source": "assets/images/collections/inn-dining/breakfast/lilia-seated.png",
       "purpose": "夕暮れの着座",
       "resolution": [
         512,
@@ -842,8 +842,8 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/mina-seated.webp",
-      "source": "assets/inn-dining-common-v1/mina-seated.png",
+      "path": "assets/images/characters/mina/actions/mina-seated.webp",
+      "source": "assets/images/collections/inn-dining/breakfast/mina-seated.png",
       "purpose": "夕暮れの着座",
       "resolution": [
         483,
@@ -854,7 +854,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/tea-table.webp",
+      "path": "assets/images/props/dining/tea-table.webp",
       "source": "exec-8af5f9de-fec2-4dd5-87e6-55f8b3b2e080.png",
       "purpose": "裏軒の茶席・分離レイヤー",
       "resolution": [
@@ -866,7 +866,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/chair.webp",
+      "path": "assets/images/props/dining/chair.webp",
       "source": "exec-8af5f9de-fec2-4dd5-87e6-55f8b3b2e080.png",
       "purpose": "裏軒の茶席・分離レイヤー",
       "resolution": [
@@ -878,7 +878,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/cup.webp",
+      "path": "assets/images/props/dining/cup.webp",
       "source": "exec-8af5f9de-fec2-4dd5-87e6-55f8b3b2e080.png",
       "purpose": "裏軒の茶席・分離レイヤー",
       "resolution": [
@@ -890,7 +890,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/biscuits.webp",
+      "path": "assets/images/props/dining/biscuits.webp",
       "source": "exec-8af5f9de-fec2-4dd5-87e6-55f8b3b2e080.png",
       "purpose": "裏軒の茶席・分離レイヤー",
       "resolution": [
@@ -902,7 +902,7 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/eaves.webp",
+      "path": "assets/images/backgrounds/silver-fawn-inn/eaves.webp",
       "source": "exec-7f97a649-c995-40d1-b17b-c1608b339ac3.png",
       "purpose": "裏軒の茶席・分離レイヤー",
       "resolution": [
@@ -914,8 +914,8 @@
       "status": "candidate-unreviewed"
     },
     {
-      "path": "assets/ep02/lilia-bandaged.webp",
-      "source": "assets/ep01/standing/lilia.png + exec-42f6f7de-f3bd-47dc-82b2-1fa00e15515e.png",
+      "path": "assets/images/characters/lilia/actions/lilia-bandaged.webp",
+      "source": "assets/images/characters/lilia/standing/lilia-full-body.png + exec-42f6f7de-f3bd-47dc-82b2-1fa00e15515e.png",
       "purpose": "リリアの左腕・手当て済み",
       "resolution": [
         1024,

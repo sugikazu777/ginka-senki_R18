@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-17",
+  "generator": "Built-in image_gen",
+  "purpose": "Six-person evening dining; reusable inn assets",
+  "assets": [
+    {
+      "file": "evening.png",
+      "reference": "assets/images/collections/silver-fawn-inn/spatial-v1/dining-stage.png",
+      "prompt": "Lighting-only edit: EXACT same inn dining hall and camera architecture furniture positions as reference. Change time to evening after sunset, dim cobalt-purple sky outside left windows, no daytime beams on floor. Emphasize warm welcoming firelight from central fireplace and amber lanterns, readable rich midtones, cozy homecoming atmosphere. Keep empty open floor for separate sprites, no people, do not add tables, keep original room. Landscape 1672x941 opaque background.",
+      "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-df195aea-0353-4697-b0e0-8472d7a5fd57.png"
+    },
+    {
+      "file": "elis.png",
+      "reference": "assets/images/collections/chapter-finale/portraits-hd/elis-0.png",
+      "prompt": "Production game sprite atlas,1536x1024,exactly 3x2 equal 512-square cells. Six full-body same adult woman SEATED on same wooden dining chair with cream cushion, full boots and chair legs baseline98%,head near5%,consistent chair and body size/position allcells,transparent alpha allbackground. Match supplied character identity, face,hair ornaments, colors. Gentle painterly fantasy art matching existing game. No labels,table,backdrop,armor,weapons. Keep asymmetrical ornaments not mirrored. Casual cream blouse and single-layer embroidered mini skirt at canonical length; no layered skirts. Evening warm light, no extreme color cast. Elis same long pale blonde hair,green eyes,white flower green ribbon,green/cream palette. Simple sage-green mini skirt and white apron, cream blouse with small green bow, brown ankleboots. FacingLEFT. Lulu is a tiny white fluffy magical creature with BLUE eyes, small GOLD horn, translucent fairy wings and white ears. Top0: Elis seated holding wooden cup, Lulu on lap. Top1: Lulu leans forward from her lap towards unseen soup, Elis notices gently. Top2: Elis LIFTS Lulu close to chest with both hands to protect from hot soup, tender admonishing look. Bottom3: cradles Lulu smiling. Bottom4: listening left calmly, Lulu nestled in arms. Bottom5: spoon near lips with bowl on lap, Lulu sitting safely on her shoulder. No food on floor.",
+      "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-149b2da4-6fb2-4b02-b723-f5438c29f85e.png"
+    },
+    {
+      "file": "serena.png",
+      "reference": "assets/images/collections/chapter-finale/portraits-hd/serena-0.png",
+      "prompt": "Production game sprite atlas,1536x1024,exactly 3x2 equal 512-square cells. Six full-body same adult woman SEATED on same wooden dining chair with cream cushion, full boots and chair legs baseline98%,head near5%,consistent chair and body size/position allcells,transparent alpha allbackground. Match supplied character identity, face,hair ornaments, colors. Gentle painterly fantasy art matching existing game. No labels,table,backdrop,armor,weapons. Keep asymmetrical ornaments not mirrored. Casual cream blouse and single-layer embroidered mini skirt at canonical length; no layered skirts. Evening warm light, no extreme color cast. Serena exact long dark violet hair,violet eyes,star ornament, navy/gold palette. Casual navy single-layer mini skirt with star embroidery, cream blouse with navy ribbon, brown ankleboots. FacingLEFT allsix. Top0 eating soup with spoon near lips and bowl in otherhand. Top1 lowers spoon, listening. Top2 serious thoughtful gaze left,spoon stopped above bowl. Bottom3 composed speaking left,bowl low. Bottom4 gentle small smile,left,wooden cup waist. Bottom5 quietly smiling with spoon and bowl. Restrained mature face, no exaggerated gestures.",
+      "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-c944190d-262c-47e6-a391-3a41dd966298.png"
+    },
+    {
+      "file": "celia.png",
+      "reference": "assets/images/collections/silver-fawn-inn/spatial-v1/celia-plain-v4.png",
+      "prompt": "Production game sprite atlas,1536x1024,exactly 3x2 equal 512-square cells. Six full-body same adult woman SEATED on same wooden dining chair with cream cushion, full boots and chair legs baseline98%,head near5%,consistent chair and body size/position allcells,transparent alpha allbackground. Match supplied character identity, face,hair ornaments, colors. Gentle painterly fantasy art matching existing game. No labels,table,backdrop,armor,weapons. Keep asymmetrical ornaments not mirrored. Casual cream blouse and single-layer embroidered mini skirt at canonical length; no layered skirts. Evening warm light, no extreme color cast. Celia exact reddish-brown braided long hair,white flower and red ribbon,burgundy skirt and cream blouse same as reference. FacingLEFT allsix. Top0 holding bowl and spoon quietly eating. Top1 lowers spoon, softly smiling at friend. Top2 composed listening serious,bowl low. Bottom3 gently teasing smile while glancing down-left toward friend's hands,holds own bowl. Bottom4 warmly laughing understated,bowl low. Bottom5 holding wooden cup at waist observing friends fondly.",
+      "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-37392e3b-a5e2-468a-b8f0-039670d47561.png"
+    },
+    {
+      "file": "landlady.png",
+      "prompt": "Transparent production fantasy game sprite atlas 1536x1024 exactly3columns2rows of512pxcells. Same kind middleaged inn landlady in all six cells, fullbody, headnear5% feetbaseline98%, consistent sizeposition. Warm welcoming woman about50, brown hair in practical bun, cream blouse,long earthbrown skirt, green apron,brown sensible shoes. Gentle painterly Japanese fantasy art. Carrying a brass cooking pot with BOTH hands using cloths, pot atwaist, absolutely no floating handles. Top0 facingfront smiling withpot. Top1 facingLEFT speaking welcoming withpot. Top2 facingRIGHT smiling withpot. Bottom3 and4 two subtle LEFT walking poses carryingpot. Bottom5 facingLEFT gently smiling withpot. No background, no shadow,no text,true transparentalpha.",
+      "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-933e7cc7-f36a-4f7b-835c-bec7350a357e.png"
+    },
+    {
+      "file": "turnips.png",
+      "prompt": "Single isolated wicker basket filled with three large freshly washed WHITE TURNIPS with pale purple shoulders and green leafy tops. Rustic medieval inn table prop, gentle painterly detailed fantasy game art,warm evening firelight. Three-quarter front slightly elevated view matching dining tabletop, wholebasket visible, no people, no hands, no floor, no backdrop,no text, transparent alpha. Wide landscape compact basket.",
+      "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-abbf928d-38e0-4a94-9bcb-89cd149d6305.png"
+    },
+    {
+      "file": "table.png",
+      "reference": "assets/images/collections/inn-dining/breakfast/table-meal.png",
+      "prompt": "Extend the referenced fantasy inn dining table horizontally into ONE LONG communal table for six friends. Preserve the same honey wood, rustic trestle legs, cream runner, painterly finish and camera angle. Width to total height ratio 3:1, landscape canvas 1536x512, true transparent alpha all background. Six modest place settings with wooden cups and white ceramic soup bowls, bread in center; leave right tabletop section clear for a separate turnip basket. Full legs and feet visible. No chairs or people. Warm amber evening light. Tabletop plane in top half, legs in bottom half. This is a wider variant of SAME furniture, no ornate redesign.",
+      "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-bde41ad2-a162-432e-a59f-00f33ed77501.png"
+    }
+  ],
+  "transparentCorrection": [
+    "elis.png",
+    "celia.png"
+  ],
+  "reusedDirectly": [
+    "inn-dining-common-v1/fiona-seated.png",
+    "inn-dining-common-v1/mina-seated.png",
+    "inn-dining-common-v1/lilia-seated.png"
+  ],
+  "luluDesign": "白い毛並み、金色の角、透明な羽、青い瞳。エリスのアトラスに統合。",
+  "notes": [
+    "No mirrored character art",
+    "Background is a lighting variation of the breakfast room",
+    "Wide table derived from the V4 table to fit six seats"
+  ]
+}

@@ -3,7 +3,7 @@
 背景を参考画像の暖かな木漏れ日、白い草花、青緑の陰影を持つジオラマ調へ再制作。文字・HP・数値は動的表示を維持し、美術部品を生成PNGで供給する。
 
 ## 生成素材
-`battle-pc/assets/s01-generated-v10/`
+`battle-pc/assets/images/collections/tactical-battle/generated-v10/`
 - field.png: 地面・麦畑・木柵・周辺の建物。1672×941。4Kではない。
 - icons.png: 4×4アイコンアトラス（メニュー、地図、本、設定、剣、盾、弓、杖、回復、移動、攻撃、技、待機、ユリ、薔薇、狼）。CSS/Pixiで独立利用。
 - phase.png: フェイズ／ステージの無文字の装飾帯。
@@ -14,7 +14,7 @@
 - move.png / selection.png: 発光する移動／選択セル。
 - prompts.json: 使用した生成指示。
 
-別素材 `assets/s01-banner-v8/lily-standard.png` を味方側の地面に配置。柱・旗・石が一体の独立透過素材。HUD固定ではなく、地形と共通のカメラ座標。通行判定を変えない。
+別素材 `assets/images/collections/tactical-battle/banner-v8/lily-standard.png` を味方側の地面に配置。柱・旗・石が一体の独立透過素材。HUD固定ではなく、地形と共通のカメラ座標。通行判定を変えない。
 
 ## 変更箇所
 src/s01/art.ts, art.css, renderer.ts, main.ts, stage01.html。

@@ -9,7 +9,7 @@ import json
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'assets/s01-v2'
+OUT = ROOT / 'assets/images/collections/tactical-battle/v2'
 SHEETS = ROOT.parent / 'docs/s01-reference/characters'
 OUT.mkdir(parents=True, exist_ok=True)
 manifest = {'version': 2, 'status': 'implemented-reference-derived', 'assets': []}

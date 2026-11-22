@@ -6,7 +6,7 @@ import path from 'node:path';
 const name=process.argv[2];
 if(!['breakfast','dinner'].includes(name))throw Error('Expected breakfast or dinner');
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ginka-'+name+'-'));
-const manifest=JSON.parse(fs.readFileSync('assets/event-motion-v1/manifest.json'));
+const manifest=JSON.parse(fs.readFileSync('assets/video/events/silver-fawn-inn/motion-library/manifest.json'));
 const out='evidence/event-motion-v1';
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling']});
@@ -47,7 +47,7 @@ await page.evaluate(entries=>{
    if(old){old.pause();old.removeAttribute('src');old.load();old.remove();}
    if(!clip)continue;
    const video=document.createElement('video');video.muted=true;video.loop=true;video.playsInline=true;
-   video.src='/assets/event-motion-v1/'+clip;sprite.append(video);
+   video.src='/assets/video/events/silver-fawn-inn/motion-library/'+clip;sprite.append(video);
    video.onplaying=()=>{if(video.parentNode===sprite){sprite.dataset.motionReady='1';used.add(clip)}};
    void video.play().catch(()=>{});
   }

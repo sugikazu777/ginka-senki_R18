@@ -11,7 +11,7 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({
-    viewport: { width: 1440, height: 810 },
+    viewport: { width: 1672, height: 941 },
   });
   page.setDefaultTimeout(45000);
   await page.addInitScript(()=>{if(location.pathname.endsWith('stage01.html')){const u=new URL(location.href);u.searchParams.set('debug','1');history.replaceState(null,'',u)}});
@@ -106,14 +106,32 @@ try {
     await page.reload();
     await click('#resume');
   }
-  async function cell(p) {
-    const frame=await ready();
-    const point=await frame.evaluate(k=>{
-      const s=s01Debug.snapshot(), t=s.map.find(t=>t.x+','+t.y===k);
-      const r=document.querySelector('#stage').getBoundingClientRect();
-      return {x:r.left+t.screen.x*r.height/941,y:r.top+t.screen.y*r.height/941};
-    },p);
-    await page.mouse.click(point.x,point.y);await ready();
+  async function cell(key) {
+    const frame = await ready();
+    const bounds = await page.locator('#defense iframe').boundingBox();
+    // Map coordinates already include zoom and pan. Move HUD-covered cells into view.
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const point = await frame.evaluate(key => {
+        const tile = s01Debug.snapshot().map.find(t => t.x + ',' + t.y === key);
+        const {x, y} = tile.screen;
+        return {x, y, visible: !!document.elementFromPoint(x, y)?.closest('#map')};
+      }, key);
+      if (point.visible) {
+        await page.mouse.click(bounds.x + point.x, bounds.y + point.y);
+        await ready();
+        return;
+      }
+      const centerX = bounds.width * .49, centerY = bounds.height * .45;
+      await page.mouse.move(bounds.x + centerX, bounds.y + centerY);
+      await page.mouse.down();
+      await page.mouse.move(
+        bounds.x + centerX + Math.max(-320, Math.min(320, centerX - point.x)),
+        bounds.y + centerY + Math.max(-200, Math.min(200, centerY - point.y)),
+        {steps: 12},
+      );
+      await page.mouse.up();
+    }
+    throw new Error('Cell remains under the HUD: ' + key);
   }
   async function replay(route) {
     await fast();

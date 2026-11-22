@@ -5,7 +5,7 @@ import numpy as np
 import cv2
 import json,hashlib,shutil
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'assets/ch01-adv';OUT.mkdir(exist_ok=True)
+OUT=ROOT/'assets/images/collections/chapter-finale/dialogue';OUT.mkdir(exist_ok=True)
 SRC=Path.home()/'.codex/generated_images/01a1e404-8aad-77d1-add2-a2fbcc9f5a52'
 images={
  'dining':'8af6bf8e-ffbb-4308-81ae-556a75b7822e',
@@ -47,6 +47,6 @@ for name,id in images.items():
    cell=cell.resize((round(cell.width*scale),round(cell.height*scale)),Image.Resampling.LANCZOS)
    canvas=Image.new('RGBA',(600,900));canvas.alpha_composite(cell,((600-cell.width)//2,10))
    dest=f'{name}-{i}.png';canvas.save(OUT/dest);outputs.append(dest)
- manifest.append({'id':name,'source':f'sources/{name}.png','sourceSha256':hashlib.sha256(source.read_bytes()).hexdigest(),'canonical':f'docs/s01-reference/characters/{name}.png' if len(outputs)==6 else 'battle-pc/assets/s01-farm-v1.png','outputs':outputs,'method':'builtin imagegen; alpha-only cleanup and 3x2 extraction' if len(outputs)==6 else 'builtin imagegen; WebP quality93'})
+ manifest.append({'id':name,'source':f'sources/{name}.png','sourceSha256':hashlib.sha256(source.read_bytes()).hexdigest(),'canonical':f'docs/s01-reference/characters/{name}.png' if len(outputs)==6 else 'battle-pc/assets/images/collections/bridge-battle/s01-farm-v1.png','outputs':outputs,'method':'builtin imagegen; alpha-only cleanup and 3x2 extraction' if len(outputs)==6 else 'builtin imagegen; WebP quality93'})
 (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print('Created',sum(len(m['outputs']) for m in manifest),'runtime images')

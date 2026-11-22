@@ -1,11 +1,11 @@
 import {Texture} from 'pixi.js';
-import motion from '../../assets/s01-motion-v15/manifest.json';
-const sources=import.meta.glob('../../assets/s01-motion-v15/*-source.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+import motion from '../../assets/images/collections/tactical-battle/motion-v15/manifest.json';
+const sources=import.meta.glob('../../assets/images/collections/tactical-battle/motion-v15/*-source.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const load=(url:string)=>new Promise<HTMLImageElement>((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=url});
 /** Reconstruct native-source detail at load time; retain the registered atlas silhouette. */
 export async function detailedAtlas(id:string,lowUrl:string):Promise<Texture>{
  const sourceId=id;
- const folder='s01-motion-v15';
+ const folder='images/collections/tactical-battle/motion-v15';
  const record=motion.assets.find(a=>a.id===sourceId);
  if(!record)throw new Error(`Missing motion atlas: ${id}`);
  const [source,mask]=await Promise.all([load(sources[`../../assets/${folder}/${sourceId}-source.png`]),load(lowUrl)]);

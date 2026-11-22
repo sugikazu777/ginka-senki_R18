@@ -9,7 +9,7 @@
 - エリス：首の傾きと優しい表情。
 - セリア：落ち着いた微笑みと顔の角度。
 
-制作は組み込み imagegen。プロンプト全文は `battle-pc/assets/s01-portraits-v4/PROMPTS.md`。透過PNG6枚・メタデータは同フォルダー。以前の画像は保持。
+制作は組み込み imagegen。プロンプト全文は `battle-pc/assets/images/collections/tactical-battle/portraits-v4/PROMPTS.md`。透過PNG6枚・メタデータは同フォルダー。以前の画像は保持。
 
 `battle-pc/src/s01/art.ts` の参照をv4へ変更。カード内の共通フレーミングと左下の透過バストに使用。
 

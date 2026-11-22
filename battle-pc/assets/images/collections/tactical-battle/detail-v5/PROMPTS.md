@@ -1,0 +1,5 @@
+# Field detail v5
+
+Built-in imagegen, input assets/images/collections/bridge-battle/s01-farm-v1.png. Requested high resolution; actual delivered image remains 1672x941, so this is regenerated texture detail, not a claimed 4K image. Characters, grid and UI are separate runtime layers.
+
+Precisely enhance this existing fantasy tactical RPG farmland background. Preserve its exact 16:9 composition, orthographic elevated camera angle, open flat walkable clearing across the center, barn at far left, crops and fences only at periphery, cart at far right and treeline at top. Increase genuine fine detail and clarity of earth grains, individual grass blades, wheat ears, stone mortar, roof shingles, wooden grain and tiny white flowers, with restrained beautiful light and rich forest greens. Crisp premium hand-crafted diorama JRPG art, no oversharpen halos or photographic blur. Requested output 3840x2160 or highest available landscape resolution. No characters, no wolves, no UI, no grid, no baked glowing tiles. Do not add any obstacle or large object anywhere in the open central clearing. Do not change the geometry or location of scenery.

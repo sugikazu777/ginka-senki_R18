@@ -12,8 +12,8 @@ import {
   prop,
   soundFiles,
 } from './art';
-import openingDurations from '../../assets/ep02/voice/duration.json';
-const openingAudio = import.meta.glob('../../assets/ep02/voice/*.wav', {
+import openingDurations from '../../assets/audio/dialogue/ep02/duration.json';
+const openingAudio = import.meta.glob('../../assets/audio/dialogue/ep02/*.wav', {
   eager: true, query: '?url', import: 'default',
 }) as Record<string, string>;
 export const script = readThirdDraft(manuscript);
@@ -262,7 +262,7 @@ export function makeScene(
             : 260;
     const id = 'ep02-' + l.source;
     const durationMs = openingDurations[id as keyof typeof openingDurations];
-    const voice = durationMs ? {src: openingAudio['../../assets/ep02/voice/' + id + '.wav'], durationMs} : undefined;
+    const voice = durationMs ? {src: openingAudio['../../assets/audio/dialogue/ep02/' + id + '.wav'], durationMs} : undefined;
     return {
       id,
       voice,

@@ -2,9 +2,9 @@ import './cinema.css';
 import {portrait,names} from './data';
 import {breakfastShots,breakfastDuration,type Shot} from './cinemaShots';
 import {CinemaAudio} from './cinemaAudio';
-const room=new URL('../../assets/ch01-cinema-v1/room.png',import.meta.url).href;
-const table=new URL('../../assets/ch01-cinema-v1/table.png',import.meta.url).href;
-const door=new URL('../../assets/ch01-cinema-v2/inn-morning-entrance.png',import.meta.url).href;
+const room=new URL('../../assets/images/backgrounds/silver-fawn-inn/cinema/room.png',import.meta.url).href;
+const table=new URL('../../assets/images/backgrounds/silver-fawn-inn/cinema/table.png',import.meta.url).href;
+const door=new URL('../../assets/images/backgrounds/silver-fawn-inn/entrance/inn-morning-entrance.png',import.meta.url).href;
 type Options={onClose:()=>void;onContinue:()=>void};
 export class BreakfastCinema{
  readonly root=document.createElement('section');private audio=new CinemaAudio();private index=0;private auto=false;private skip=false;private instant=false;private ended=false;private destroyed=false;private logOpen=false;private elapsed=0;private cameraElapsed=0;private textElapsed=0;private last=0;private raf=0;private world?:HTMLElement;private retired=new Set<HTMLElement>();private history:number[]=[];private loaded=false;private reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

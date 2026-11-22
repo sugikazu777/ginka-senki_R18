@@ -195,7 +195,7 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
   const treated=hollowGame.healed;const hpBefore=target.hp;preview=undefined;busy=true;view.focusId=target.id;render();
   await view.attack(actor,target,isSkill&&actor.skill==='heal',()=>{
    if(!battle.act(target,isSkill))return;
-   pendingPath=[];if(ep01){const effect=new Audio(actor.id==='mina'?new URL('../../assets/ep01/sfx/bow.wav',import.meta.url).href:new URL('../../assets/ep01/sfx/blade.wav',import.meta.url).href);effect.volume=volume;void effect.play().catch(()=>{})}else tone();view.impact={pos:{x:target.x,y:target.y},text:`${target.hp>hpBefore?'+':''}${target.hp-hpBefore}`};notify(battle.log.at(-1)!);render();
+   pendingPath=[];if(ep01){const effect=new Audio(actor.id==='mina'?new URL('../../assets/audio/sfx/ep01/bow.wav',import.meta.url).href:new URL('../../assets/audio/sfx/ep01/blade.wav',import.meta.url).href);effect.volume=volume;void effect.play().catch(()=>{})}else tone();view.impact={pos:{x:target.x,y:target.y},text:`${target.hp>hpBefore?'+':''}${target.hp-hpBefore}`};notify(battle.log.at(-1)!);render();
   });
   if(ep02&&target.team==='enemy'&&!target.hp)await view.retreatWolf(target);
   view.impact=null;view.focusId=null;busy=false;render();if(embedded&&!treated&&hollowGame.healed&&battle.available.length){battle.lastAction=undefined;storyEvent('treatment')}

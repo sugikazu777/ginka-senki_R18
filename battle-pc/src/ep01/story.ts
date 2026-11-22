@@ -3,18 +3,41 @@ import type {ActorSpec,Beat,Cue,Performance,SpatialScene} from '../adv/spatial/t
 import {asset} from '../adv/data';
 import dialogue from './dialogue.json';
 import returnReview from './return-review.json';
-import durations from '../../assets/ep01/voice/duration.json';
-import morning from '../../assets/adv-bgm/breakfast-yue2-full/song.mp3?url';
-import evening from '../../assets/adv-bgm/dinner-yue2-full/song.mp3?url';
-import resident from '../../assets/inn-dining-common-v2/landlady.png?url';
-import fence from '../../assets/s01-v2/prop-fence.webp?url';
-import basket from '../../assets/inn-dining-common-v2/turnips.png?url';
+import durations from '../../assets/audio/dialogue/ep01/duration.json';
+import morning from '../../assets/audio/music/inn/breakfast-yue2-full/song.mp3?url';
+import evening from '../../assets/audio/music/inn/dinner-yue2-full/song.mp3?url';
+import resident from '../../assets/images/collections/inn-dining/dinner/landlady.png?url';
+import fence from '../../assets/images/collections/tactical-battle/v2/prop-fence.webp?url';
+import basket from '../../assets/images/collections/inn-dining/dinner/turnips.png?url';
 import {initial,load,store,type Progress} from './progress';
+import tracksClip from '../../assets/video/events/ep01/s02/lilia-inspects-tracks.mp4?url';
+import landingClip from '../../assets/video/events/ep01/s03/mina-fence-landing.mp4?url';
+import blushReplyClip from '../../assets/video/events/ep01/s05/mina-blush-reply.mp4?url';
 import './style.css';
-const images=import.meta.glob('../../assets/ep01/*.{png,webp}',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const audio=import.meta.glob('../../assets/ep01/voice/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const image=(name:string)=>images['../../assets/ep01/'+name];
-const shot=(name:string)=>new URL(`../../assets/ep01/cinematics/${name}.mp4`,import.meta.url).href;
+const images:Record<string,string>={
+  'forest-acting.webp': new URL('../../assets/images/collections/forest/ep01-forest-acting.webp', import.meta.url).href,
+  'hanna.webp': new URL('../../assets/images/characters/hanna/standing/ep01-hanna.webp', import.meta.url).href,
+  'lilia-conversation.webp': new URL('../../assets/images/characters/lilia/standing/ep01-lilia-conversation.webp', import.meta.url).href,
+  'lilia-emotion.webp': new URL('../../assets/images/characters/lilia/actions/ep01-lilia-emotion.webp', import.meta.url).href,
+  'lilia-field.webp': new URL('../../assets/images/characters/lilia/actions/ep01-lilia-field.webp', import.meta.url).href,
+  'lilia-journey-hem.webp': new URL('../../assets/images/characters/lilia/actions/ep01-lilia-journey-hem.webp', import.meta.url).href,
+  'lilia-journey.webp': new URL('../../assets/images/characters/lilia/actions/ep01-lilia-journey.webp', import.meta.url).href,
+  'lilia-standing.webp': new URL('../../assets/images/characters/lilia/standing/ep01-lilia-standing.webp', import.meta.url).href,
+  'mina-conversation.webp': new URL('../../assets/images/characters/mina/standing/ep01-mina-conversation.webp', import.meta.url).href,
+  'mina-emotion.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-emotion.webp', import.meta.url).href,
+  'mina-fence.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-fence.webp', import.meta.url).href,
+  'mina-field.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-field.webp', import.meta.url).href,
+  'mina-journey-hem.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-journey-hem.webp', import.meta.url).href,
+  'mina-journey.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-journey.webp', import.meta.url).href,
+  'mina-road-right.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-road-right.webp', import.meta.url).href,
+  'mina-standing.webp': new URL('../../assets/images/characters/mina/standing/ep01-mina-standing.webp', import.meta.url).href,
+  'road-evening.webp': new URL('../../assets/images/backgrounds/berna/road-evening.webp', import.meta.url).href,
+  'sunlit-conversation.png': new URL('../../assets/images/event-cg/ep01/s05/lilia-mina-sunlit-conversation.png', import.meta.url).href,
+  'tracks.webp': new URL('../../assets/images/props/field/ep01-tracks.webp', import.meta.url).href,
+};
+const audio=import.meta.glob('../../assets/audio/dialogue/ep01/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const image=(name:string)=>images[name];
+const shot=(name:string)=>new URL(`../../assets/video/events/ep01/cinematics/${name}.mp4`,import.meta.url).href;
 const titles=['まだ一人の朝','農地の異変','緑の弓使い','初めての共闘','な、なに急に！','ベルナへの帰り道'];
 const names:Record<string,string>={lilia:'リリア',mina:'ミーナ',hanna:'ハンナ',resident:'街の住民'};
 const cue=(action:Cue['action'],at=0):Cue=>({at,action});
@@ -105,31 +128,31 @@ function scene(n:number, landingReview?:LandingReview, replyReview?:ReplyReview,
  const beats:Beat[]=lines.map(line=>{
   const durationMs=(durations as Record<string,number>)[line.id];
   const lead=line.id==='s01-01'?1550:line.id==='s02-01'?2100:line.id==='s04-01'?850:line.id==='s05-01'?980:line.id==='s05-11'?480:line.id==='s05-12'?470:300;
-  return {id:line.id,speaker:line.actor,text:line.text,lead,duration:lead+durationMs+750,voice:{src:audio['../../assets/ep01/voice/'+line.id+'.wav'],durationMs},actions:actions[line.id]??[]};
+  return {id:line.id,speaker:line.actor,text:line.text,lead,duration:lead+durationMs+750,voice:{src:audio['../../assets/audio/dialogue/ep01/'+line.id+'.wav'],durationMs},actions:actions[line.id]??[]};
  });
  // The approved continuous shot carries across the scene boundary at Mina's call.
  const callAt=4750;
  if(n===2){
   const tracks=beats.find(beat=>beat.id==='s02-08')!;
-  Object.assign(tracks,{clip:{src:shot('tracks-lipsync')},timedCut:true,duration:callAt});
+  Object.assign(tracks,{clip:{src:tracksClip},timedCut:true,duration:callAt});
  }
  if(n===3){
   const previous=landingReview==='previous';
-  const landing=previous?shot('mina-fence-to-landing'):shot('landing-'+(landingReview??'search-synced')+'-review');
+  const landing=previous?shot('mina-fence-to-landing'):landingReview && landingReview!=='search-synced'?shot('landing-'+landingReview+'-review'):landingClip;
   const start=previous?4.25:0;
-  Object.assign(beats[0],{clip:{src:shot('tracks-lipsync'),startAt:callAt/1000},lead:0,timedCut:true,duration:4250});
+  Object.assign(beats[0],{clip:{src:tracksClip,startAt:callAt/1000},lead:0,timedCut:true,duration:4250});
   Object.assign(beats[1],{clip:{src:landing,startAt:start},lead:1050,timedCut:true,duration:4850});
   beats[2].lead=0;beats[2].clip={src:landing,startAt:start+4.85};
  }
  if(n===5){
   // Boundaries fall in pauses in the approved mix, keeping one video across all three subtitles.
-  const reply=shot(replyReview && replyReview!=='original' ? 'reply-review-'+replyReview : 'mina-reply');
+  const reply=replyReview && replyReview!=='original' ? shot('reply-review-'+replyReview) : blushReplyClip;
   for(const [id,start,end,lead,voiceMs] of [
    ['10',0,3550,100,3450],['11',3550,6250,0,2700],['12',6250,11333,0,3050]
   ] as const){
    const beat=beats.find(b=>b.id==='s05-'+id)!;
    beat.clip={src:reply,startAt:start/1000};beat.lead=lead;beat.timedCut=true;beat.duration=end-start;
-   beat.voice={src:new URL(`../../assets/ep01/cinematics/reply-${id}.wav`,import.meta.url).href,durationMs:voiceMs};
+   beat.voice={src:new URL(`../../assets/audio/dialogue/ep01/s05/s05-${id}-voice.wav`,import.meta.url).href,durationMs:voiceMs};
   }
  }
  const conversationShots:Record<string,[string,number]>={'s05-13':['conversation',1350],'s06-05':['look-back',950]};
@@ -163,7 +186,7 @@ function scene(n:number, landingReview?:LandingReview, replyReview?:ReplyReview,
   const duration=newEnding?13500:15000-startAt*1000;
   beats.push({id:'walk-home',text:'',clip:{src,startAt},timedCut:true,duration,actions:[camera(57,48,1,1900),step('lilia',67,59,2900),step('mina',73,57,2900),sound('steps'),cue({type:'fade',opacity:1,duration:930},duration-930)]});
  }
- return {soundFiles:import.meta.glob('../../assets/ep01/sfx/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>,title:'第'+['一','二','三','四','五','六'][n-1]+'場　'+titles[n-1],background:n===1?asset('bg-street.webp'):n===6?image('road-evening.webp'):asset('bg-field.webp'),music:n>=5?evening:n<=2?morning:undefined,musicMood:n===4?'tense':'warm',actors,beats,uiSound:true,
+ return {soundFiles:import.meta.glob('../../assets/audio/sfx/ep01/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>,title:'第'+['一','二','三','四','五','六'][n-1]+'場　'+titles[n-1],background:n===1?asset('bg-street.webp'):n===6?image('road-evening.webp'):asset('bg-field.webp'),music:n>=5?evening:n<=2?morning:undefined,musicMood:n===4?'tense':'warm',actors,beats,uiSound:true,
  props:n===2||n===3?[{id:'tracks',src:image('tracks.webp'),x:48,y:78,height:10,depth:40},{id:'fence',src:fence,x:69,y:83,height:29,depth:57}]:undefined,
  layers:n===5?[{id:'sunlit',src:image('sunlit-conversation.png')}]:undefined};
 }

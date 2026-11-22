@@ -1,6 +1,6 @@
 from pathlib import Path
 import json,shutil,sys
-actor,direction=sys.argv[1:3];root=Path('assets/s01-party-walk-v1');d=root/actor/direction
+actor,direction=sys.argv[1:3];root=Path('assets/video/characters/party/battle/walk');d=root/actor/direction
 attempt=1
 while (d/f'attempt-{attempt}').exists():attempt+=1
 if attempt>=3:raise SystemExit('Three-candidate cap reached; manual review required')

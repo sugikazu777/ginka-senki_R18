@@ -2,7 +2,7 @@ from pathlib import Path
 import json,sys,subprocess
 import cv2,numpy as np,imageio_ffmpeg
 from PIL import Image
-root=Path('assets/s01-attack-video-v1');runtime=root/'runtime';runtime.mkdir(exist_ok=True)
+root=Path('assets/production/battle/attack-atlas');runtime=root/'runtime';runtime.mkdir(exist_ok=True)
 config=json.loads((root/'segments.json').read_text())
 for direction in sys.argv[1:] or config.keys():
  cfg=config[direction];d=root/direction;cap=cv2.VideoCapture(str(root/cfg['file']));frames=[];boxes=[];feet=[]

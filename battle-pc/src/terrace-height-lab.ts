@@ -1,7 +1,7 @@
-const backgroundUrl='/assets/bridge-garden.png';
-const liliaUrl='/assets/unit-lilia.png';
-const grassUrl='/assets/grass.jpg';
-const wallUrl='/assets/wall.jpg';
+const backgroundUrl='/assets/images/collections/bridge-battle/bridge-garden.png';
+const liliaUrl='/assets/images/collections/bridge-battle/unit-lilia.png';
+const grassUrl='/assets/images/collections/bridge-battle/grass.jpg';
+const wallUrl='/assets/images/collections/bridge-battle/wall.jpg';
 
 const heights=[40,48,56] as const;
 const root=document.querySelector<HTMLElement>('#candidates')!;

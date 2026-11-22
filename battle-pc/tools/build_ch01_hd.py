@@ -4,7 +4,7 @@ No enlargement or sharpening. Generated expression faces are registered to their
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
 import numpy as np,cv2,json,hashlib
-ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'assets/ch01-adv-hd-v2'
+ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'assets/images/collections/chapter-finale/portraits-hd'
 RECORDS=json.loads((OUT/'generation.json').read_text(encoding='utf-8'))
 EYES={'lilia':(388,185),'fiona':(345,180),'mina':(360,175),'serena':(383,197),'elis':(356,175),'celia':(357,171)}
 FACE={'lilia':(390,210,105,93),'fiona':(345,209,112,98),'mina':(367,208,107,96),'serena':(383,220,110,100),'elis':(358,205,108,98),'celia':(358,202,108,102)}

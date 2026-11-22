@@ -1,10 +1,10 @@
 import json,wave
 from pathlib import Path
 import numpy as np
-root=Path('assets/adv-sfx/inn-foley-v1');out=root/'runtime';out.mkdir(exist_ok=True)
+root=Path('assets/audio/sfx/inn/inn-foley-v1');out=root/'runtime';out.mkdir(exist_ok=True)
 manifest=[]
 for name,seconds in [('spoon',1.1),('cup',1.2),('steps',.95),('door',2.1),('cloth',.7),('lulu',.9),('hearth',None),('room',None)]:
- source=Path('assets/adv-sfx/spoon-foley-v1/sound.wav') if name=='spoon' else root/name/'sound.wav'
+ source=Path('assets/audio/sfx/inn/spoon-foley-v1/sound.wav') if name=='spoon' else root/name/'sound.wav'
  with wave.open(str(source),'rb') as w:
   rate=w.getframerate();assert w.getsampwidth()==2 and w.getnchannels()==1
   x=np.frombuffer(w.readframes(w.getnframes()),dtype='<i2').astype(float)/32768

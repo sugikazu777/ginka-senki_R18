@@ -11,7 +11,7 @@
 |battle-pc/src/ep02/main.ts、progress.ts、style.css|ADVと戦闘の接続、イベント、分岐と再開、章固有の画面|
 |battle-pc/src/ep02/battle.ts と src/s01/main.ts、renderer.ts|防衛戦。10×12セル、窪み（4,10）、森奥・右手からの二頭の侵入、非致死退却|
 |battle-pc/src/s01/projection.ts、renderer.ts|第1話と第2話が同じ144×64の菱形投影を使用|
-|battle-pc/assets/ep02/、assets/manifest.json|個別画像と出自・解像度・透過・ハッシュ・採否記録|
+|battle-pc/assets/README.md、battle-pc/assets/manifest.json|個別画像と出自・解像度・透過・ハッシュ・採否記録|
 |docs/ep02-draft02/、docs/DESIGN_DECISIONS.md|受領パッケージとユーザー採用済み戦闘条件|
 |battle-pc/tests/ep02*、package.json|通常の操作で到達できる戦闘ルート、台本・状態・ブラウザ回帰テスト|
 

@@ -6,8 +6,8 @@
 - Foot-cell HP badges and the target-selection improvements from the preceding change remain.
 
 ## Implementation
-- `battle-pc/assets/s01-ui-v3/portrait-*.png`: six new transparent portraits, built-in imagegen, one canonical character sheet per image. Shared prompt in `PROMPTS.md`; dimensions and alpha metadata in `manifest.json`. Existing images retained.
-- `battle-pc/assets/s01-ui-v3/banner.svg`: reusable gold ornamental banner; text remains HTML.
+- `battle-pc/assets/images/collections/tactical-battle/ui-v3/portrait-*.png`: six new transparent portraits, built-in imagegen, one canonical character sheet per image. Shared prompt in `PROMPTS.md`; dimensions and alpha metadata in `manifest.json`. Existing images retained.
+- `battle-pc/assets/images/collections/tactical-battle/ui-v3/banner.svg`: reusable gold ornamental banner; text remains HTML.
 - `battle-pc/src/s01/art.ts`: bind new portraits.
 - `battle-pc/src/s01/art.css`: shared roster framing, overflowing detail bust, circular navigation, decorative compact header, selected-command treatment, fitted footer controls.
 - `battle-pc/src/s01/renderer.ts`: cells 96×44 → 120×54 (width +25%, height +22.7%), repositioned entire projection to fit the stage. Terrain hit diamonds share projection constants. Mesh presentation slightly enlarges the head region and shortens lower regions continuously; all original right/left animation textures and frame selection retained. No sprite mirroring or weapon hand changes. Four-corner movement ornaments and golden overhead selection marker follow the moving actor.

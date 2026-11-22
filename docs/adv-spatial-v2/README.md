@@ -22,12 +22,12 @@
 
 | 区分 | 素材 | 用途 |
 |---|---|---|
-| 新規1点 | `battle-pc/assets/ch01-spatial-v2/fiona-breakfast.png` | カップを持つ右向き3表情、左向き立ち、左右の着席。3×2アトラス |
-| 継続 | `battle-pc/assets/ch01-spatial-v1/*-plain-v4.png` | 4人の日常服。一枚仕立ての通常のミニスカート |
+| 新規1点 | `battle-pc/assets/images/collections/silver-fawn-inn/spatial-v2/fiona-breakfast.png` | カップを持つ右向き3表情、左向き立ち、左右の着席。3×2アトラス |
+| 継続 | `battle-pc/assets/images/collections/silver-fawn-inn/spatial-v1/*-plain-v4.png` | 4人の日常服。一枚仕立ての通常のミニスカート |
 | 継続 | 同フォルダの `dining-stage.png`, `dining-door-open.png` | 食堂全景と扉開き差分 |
 | 継続 | `src/adv/cinemaAudio.ts` | 穏やかな合成BGM、足音・扉・食器・衣擦れSE |
 
-追加画像は内蔵ImageGenを使用。設定画に基づく既存フィオナ素材を参照し、右向きの誤りを一度修正してから採用。プロンプトと経緯は `assets/ch01-spatial-v2/production.json`。新旧とも画像を左右反転する描画を廃止し、朝食で使う向きは実際の方向差分を選ぶ。
+追加画像は内蔵ImageGenを使用。設定画に基づく既存フィオナ素材を参照し、右向きの誤りを一度修正してから採用。プロンプトと経緯は `assets/images/collections/silver-fawn-inn/spatial-v2/production.json`。新旧とも画像を左右反転する描画を廃止し、朝食で使う向きは実際の方向差分を選ぶ。
 
 ## 再利用プリセット
 

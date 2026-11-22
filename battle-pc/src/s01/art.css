@@ -1,7 +1,7 @@
 /* Reusable component skin. Rules, text, HP and input stay in HTML/Pixi. */
 .glass{
  border:22px solid transparent;
- border-image:url('../../assets/s01-v2/panel-frame.svg') 32 / 22px / 0 stretch;
+ border-image:url('../../assets/images/collections/tactical-battle/v2/panel-frame.svg') 32 / 22px / 0 stretch;
  border-radius:0;
  background:linear-gradient(115deg,#26364aee,#17273eea);
  background-clip:border-box;
@@ -24,7 +24,7 @@ footer{height:260px;grid-template-columns:500px minmax(0,1fr) 236px;gap:12px;bot
 #details .detail-portrait{width:205px;height:234px;float:left;margin:0 15px 0 -3px;object-fit:cover;object-position:50% 22%;border-radius:0;opacity:1;mask-image:linear-gradient(to right,#000 85%,transparent)}
 #details .detail-copy{padding:5px 7px 0 0;overflow:hidden}
 #details h2{font-size:29px;line-height:1.15;letter-spacing:4px;margin:7px 0 5px}
-#details h2::before{content:'';display:inline-block;width:25px;height:28px;background:url('../../assets/s01-v2/crest.svg') center/contain no-repeat;vertical-align:middle;margin-right:7px}
+#details h2::before{content:'';display:inline-block;width:25px;height:28px;background:url('../../assets/images/collections/tactical-battle/v2/crest.svg') center/contain no-repeat;vertical-align:middle;margin-right:7px}
 #details p{font-size:13px;margin:6px 0}
 #details small{font-size:11px;letter-spacing:.3px}
 #details .health{font-size:16px}
@@ -37,33 +37,33 @@ footer{height:260px;grid-template-columns:500px minmax(0,1fr) 236px;gap:12px;bot
 .party-heading{height:25px;font-family:'Yu Mincho',serif;letter-spacing:1px;padding:0 4px}
 .party-heading small{font-family:'Yu Gothic UI',sans-serif;letter-spacing:0}
 #cards{gap:5px;height:211px}
-.card{border:10px solid transparent;border-image:url('../../assets/s01-v2/card-frame.svg') 32 / 12px / 0 stretch;border-radius:0;background:linear-gradient(#2c415c,#182a41);padding:0 0 3px;overflow:visible;box-shadow:0 3px 8px #0006}
+.card{border:10px solid transparent;border-image:url('../../assets/images/collections/tactical-battle/v2/card-frame.svg') 32 / 12px / 0 stretch;border-radius:0;background:linear-gradient(#2c415c,#182a41);padding:0 0 3px;overflow:visible;box-shadow:0 3px 8px #0006}
 .card img.portrait{top:0;left:0;width:100%;height:135px;object-fit:cover;object-position:50% 20%;opacity:1}
 .card img.role-emblem{position:absolute;top:117px;left:-6px;width:28px;height:28px;object-fit:contain;background:#233450;border:1px solid #d4bd87;transform:rotate(-8deg);border-radius:5px;opacity:1;z-index:2}
 .card b{font:17px 'Yu Mincho',serif;letter-spacing:1px;margin:108px -1px 0;padding:2px 0 2px 16px;background:linear-gradient(90deg,#243450e6,#17293fe6)}
 .card .health{font:13px Georgia,'Yu Mincho',serif;margin:4px 0 2px}
 .card .status{font-size:11px;margin-top:4px;line-height:1.2;color:#e5eaf0}
-.card.selected{border:10px solid transparent;border-image:url('../../assets/s01-v2/selected-frame.svg') 32 / 12px / 0 stretch;box-shadow:0 0 10px #73bbff,0 0 25px #58aaff66}
+.card.selected{border:10px solid transparent;border-image:url('../../assets/images/collections/tactical-battle/v2/selected-frame.svg') 32 / 12px / 0 stretch;box-shadow:0 0 10px #73bbff,0 0 25px #58aaff66}
 .card.unjoined{opacity:.63;filter:saturate(.5)}
 .card.acted{filter:saturate(.35)}
-.card.targeted{border:10px solid transparent;border-image:url('../../assets/s01-v2/card-frame.svg') 32 / 12px / 0 stretch;box-shadow:0 0 20px #ffe3a0}
-meter{height:10px;background:url('../../assets/s01-v2/hp-frame.svg') center/100% 100% no-repeat}
+.card.targeted{border:10px solid transparent;border-image:url('../../assets/images/collections/tactical-battle/v2/card-frame.svg') 32 / 12px / 0 stretch;box-shadow:0 0 20px #ffe3a0}
+meter{height:10px;background:url('../../assets/images/collections/tactical-battle/v2/hp-frame.svg') center/100% 100% no-repeat}
 meter::-webkit-meter-bar{background:#162a3a;border:1px solid #cab88a;border-radius:6px}
 meter::-webkit-meter-optimum-value{background:linear-gradient(#b6ee95,#71b778);border-radius:4px}
 #commands{border-width:10px;padding:0 2px;gap:5px;grid-template-rows:repeat(4,1fr) 24px 23px;background:linear-gradient(#243a57e8,#17283ae8)}
-#commands button{border:0;border-radius:0;background:url('../../assets/s01-v2/command-frame.svg') center/100% 100% no-repeat;color:#26344c;text-shadow:0 1px #fff8;font:23px 'Yu Mincho',serif;letter-spacing:4px;display:flex;align-items:center;justify-content:center;gap:15px;padding:1px 12px}
+#commands button{border:0;border-radius:0;background:url('../../assets/images/collections/tactical-battle/v2/command-frame.svg') center/100% 100% no-repeat;color:#26344c;text-shadow:0 1px #fff8;font:23px 'Yu Mincho',serif;letter-spacing:4px;display:flex;align-items:center;justify-content:center;gap:15px;padding:1px 12px}
 #commands button img{height:29px;width:29px;filter:brightness(.25) sepia(.15)}
 #commands button.active{filter:drop-shadow(0 0 5px #75c9ff);box-shadow:inset 0 0 20px #62a9ee88;color:#14416d}
 #commands button:hover:not(:disabled){filter:brightness(1.15) drop-shadow(0 0 4px #b5ddff)}
 #commands button:disabled{opacity:.42;filter:saturate(.25)}
 #commands #end,#commands #cancel{background:#14283ee6;border:1px solid #ad9569;color:#e4e9ed;font:13px 'Yu Gothic UI',sans-serif;text-shadow:none;letter-spacing:1px;border-radius:4px}
 #notice{bottom:280px;right:18px;border-width:12px;padding:2px 10px;font-size:15px;max-width:510px}
-#notice::before{content:'';width:24px;height:24px;float:left;margin-right:8px;background:url('../../assets/s01-v2/rose.svg') center/contain no-repeat}
+#notice::before{content:'';width:24px;height:24px;float:left;margin-right:8px;background:url('../../assets/images/collections/tactical-battle/v2/rose.svg') center/contain no-repeat}
 #legend{bottom:285px;background:#162e40b8;font-size:13px;left:110px;padding:8px 13px}
 #legend small{display:none}
 #forecast{bottom:286px;border-width:16px;padding:8px 12px}
 #drawer{border-width:16px;padding:8px 14px}
-dialog{border:20px solid transparent;border-image:url('../../assets/s01-v2/panel-frame.svg') 32 / 22px / 0 stretch;border-radius:0;background:linear-gradient(120deg,#26364a,#17273e);padding:20px}
+dialog{border:20px solid transparent;border-image:url('../../assets/images/collections/tactical-battle/v2/panel-frame.svg') 32 / 22px / 0 stretch;border-radius:0;background:linear-gradient(120deg,#26364a,#17273e);padding:20px}
 
 
 
@@ -114,7 +114,7 @@ footer{height:250px;grid-template-columns:540px minmax(0,1fr) 236px;bottom:8px;g
 #commands{min-height:0;grid-template-rows:repeat(4,minmax(0,1fr)) 21px 21px}
 #commands button{min-height:0;line-height:1;padding:0 10px;font-size:24px}
 #commands button img{height:25px;width:25px}
-header .title,header .phase{border:0;background:url('../../assets/s01-ui-v3/banner.svg') center/100% 100% no-repeat;min-height:64px;padding:6px 25px;box-shadow:none}
+header .title,header .phase{border:0;background:url('../../assets/images/collections/tactical-battle/ui-v3/banner.svg') center/100% 100% no-repeat;min-height:64px;padding:6px 25px;box-shadow:none}
 header .phase{padding:5px 20px}
 .phase h2{font-size:27px}
 
@@ -122,21 +122,21 @@ header .phase{padding:5px 20px}
 nav span{font-weight:600;text-shadow:0 1px 3px #08101f,1px 0 2px #08101f,-1px 0 2px #08101f}
 
 /* Generated raster ornaments v10; text and game values remain live. */
-.art-icon{display:inline-block;width:30px;height:30px;flex:none;background:url('../../assets/s01-generated-v10/icons.png') var(--ix,0%) var(--iy,0%)/400% 400% no-repeat;vertical-align:middle}
-.glass,dialog,.card,.card.selected,.card.targeted{border-image-source:url('../../assets/s01-generated-v10/panel.png');border-image-slice:180;border-image-width:22px}
-header .title,header .phase{background-image:url('../../assets/s01-generated-v10/phase.png')}
-nav button{background:url('../../assets/s01-generated-v10/nav.png') center/100% 100% no-repeat;border:0;box-shadow:none}
+.art-icon{display:inline-block;width:30px;height:30px;flex:none;background:url('../../assets/images/collections/tactical-battle/generated-v10/icons.png') var(--ix,0%) var(--iy,0%)/400% 400% no-repeat;vertical-align:middle}
+.glass,dialog,.card,.card.selected,.card.targeted{border-image-source:url('../../assets/images/collections/tactical-battle/generated-v10/panel.png');border-image-slice:180;border-image-width:22px}
+header .title,header .phase{background-image:url('../../assets/images/collections/tactical-battle/generated-v10/phase.png')}
+nav button{background:url('../../assets/images/collections/tactical-battle/generated-v10/nav.png') center/100% 100% no-repeat;border:0;box-shadow:none}
 nav .art-icon{width:40px;height:40px}
 .objectives .art-icon{width:25px;height:25px}
 .card .role-emblem{position:absolute;top:140px;left:0;width:27px;height:27px;z-index:2;background-color:#233450;border:1px solid #d4bd87;border-radius:5px}
-#commands button{background-image:url('../../assets/s01-generated-v10/command.png')}
+#commands button{background-image:url('../../assets/images/collections/tactical-battle/generated-v10/command.png')}
 #commands button .art-icon{width:31px;height:31px;filter:brightness(.35)}
-#commands button.active{background:url('../../assets/s01-generated-v10/active.png') center/100% 100% no-repeat;border:0;clip-path:none;box-shadow:none;color:white}
+#commands button.active{background:url('../../assets/images/collections/tactical-battle/generated-v10/active.png') center/100% 100% no-repeat;border:0;clip-path:none;box-shadow:none;color:white}
 #commands button.active .art-icon{filter:brightness(1.4)}
-#details h2::before,#notice::before{background-image:url('../../assets/s01-generated-v10/icons.png');background-size:400% 400%;background-position:33.333% 100%}
+#details h2::before,#notice::before{background-image:url('../../assets/images/collections/tactical-battle/generated-v10/icons.png');background-size:400% 400%;background-position:33.333% 100%}
 #notice::before{background-position:66.667% 100%}
-#details .detail-copy>p{padding-bottom:9px;background:url('../../assets/s01-generated-v10/divider.png') bottom/100% 7px no-repeat}
-#details .stats span{border:7px solid transparent;border-image:url('../../assets/s01-generated-v10/panel.png') 180 / 9px stretch;padding:0 3px}
+#details .detail-copy>p{padding-bottom:9px;background:url('../../assets/images/collections/tactical-battle/generated-v10/divider.png') bottom/100% 7px no-repeat}
+#details .stats span{border:7px solid transparent;border-image:url('../../assets/images/collections/tactical-battle/generated-v10/panel.png') 180 / 9px stretch;padding:0 3px}
 
 /* Account for transparent padding in generated canvases without baking text. */
 header .title,header .phase{background-size:103% 245%}
@@ -144,7 +144,7 @@ header .title,header .phase{background-size:103% 245%}
 #commands button.active{background-size:103% 202%}
 #details .detail-copy>p{background-size:100% 220px;background-position:center bottom}
 #details .detail-copy>p{position:relative;background:none}
-#details .detail-copy>p::after{content:'';position:absolute;bottom:0;left:0;right:0;height:7px;background:url('../../assets/s01-generated-v10/divider.png') center/100% 220px no-repeat;pointer-events:none}
+#details .detail-copy>p::after{content:'';position:absolute;bottom:0;left:0;right:0;height:7px;background:url('../../assets/images/collections/tactical-battle/generated-v10/divider.png') center/100% 220px no-repeat;pointer-events:none}
 
 /* v12: optical centering, consistent columns and the reference lily crest. */
 .art-icon{background-size:var(--is,400%) var(--is,400%);background-position:var(--ix,0%) var(--iy,0%)}
@@ -160,21 +160,21 @@ nav button>span{top:auto;bottom:-19px;left:50%;transform:translateX(-50%);width:
 .card b{padding-left:27px;padding-right:2px;text-align:center;line-height:25px;padding-top:0;padding-bottom:0}
 #details .unit-name{display:flex;align-items:center;justify-content:flex-start;gap:10px;line-height:40px;letter-spacing:4px;white-space:nowrap;margin:3px 0 5px}
 #details .unit-name::before{flex:none;margin:0;width:30px;height:36px;background-position:center;background-size:contain}
-#details .unit-name::before{background-image:url('../../assets/s01-generated-v12/lily-crest.png');background-size:44px 44px}
+#details .unit-name::before{background-image:url('../../assets/images/collections/tactical-battle/generated-v12/lily-crest.png');background-size:44px 44px}
 #details .lilia-name::before{width:34px;height:40px;background-size:46px 46px}
 header .phase{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 20px}
 header .phase h2{line-height:32px;margin:0}
 header .phase #remaining{line-height:14px;margin:0;text-align:center}
 .objectives .art-icon{width:23px;height:23px;vertical-align:-5px;margin-right:5px}
 
-:root{--lily-emblem:url('../../assets/s01-generated-v12/lily-crest.png')}
+:root{--lily-emblem:url('../../assets/images/collections/tactical-battle/generated-v12/lily-crest.png')}
 .art-icon.lily-emblem{background-image:var(--lily-emblem);background-position:center;background-size:125% 125%}
 #details h2::before{background-image:var(--lily-emblem);background-position:center;background-size:125% 125%}
 #details .unit-name::before{background-image:var(--lily-emblem)}
 nav button>span{width:90px}
 
 /* v16: keep all header text within the frame and give each command equal space. */
-header .title,header .phase{background:url('../../assets/s01-ui-v3/banner.svg') center/100% 100% no-repeat;border:0;box-shadow:none;height:78px;min-height:78px;padding:12px 34px}
+header .title,header .phase{background:url('../../assets/images/collections/tactical-battle/ui-v3/banner.svg') center/100% 100% no-repeat;border:0;box-shadow:none;height:78px;min-height:78px;padding:12px 34px}
 header .title{width:500px;gap:14px}
 header .title small{font-size:20px;flex:none}
 header .title h1{font-size:22px;letter-spacing:.5px;min-width:0}
@@ -182,12 +182,12 @@ header .phase{width:340px;gap:3px}
 header .phase h2{font-size:26px;line-height:30px;letter-spacing:2px}
 header .phase #remaining{font-size:12px;line-height:16px}
 #commands{position:absolute;right:0;bottom:0;width:236px;height:370px;padding:5px 2px;grid-template-rows:repeat(6,minmax(0,1fr));gap:6px}
-#commands button,#commands #end,#commands #cancel{display:grid;grid-template-columns:32px 1fr;gap:8px;align-items:center;justify-content:center;min-height:0;padding:0 12px;border:0;border-radius:0;background:url('../../assets/s01-generated-v10/command.png') center/101% 165% no-repeat;color:#26344c;font:24px 'Yu Mincho',serif;letter-spacing:1px;text-shadow:0 1px #fff8}
+#commands button,#commands #end,#commands #cancel{display:grid;grid-template-columns:32px 1fr;gap:8px;align-items:center;justify-content:center;min-height:0;padding:0 12px;border:0;border-radius:0;background:url('../../assets/images/collections/tactical-battle/generated-v10/command.png') center/101% 165% no-repeat;color:#26344c;font:24px 'Yu Mincho',serif;letter-spacing:1px;text-shadow:0 1px #fff8}
 #commands button>span{font-size:24px;letter-spacing:2px}
 #commands #end>span{font-size:20px;letter-spacing:0}
 #commands button .art-icon{width:32px;height:32px}
 #commands .cancel-icon{font:32px Georgia,serif;text-align:center;font-style:normal}
-#commands button.active{background-image:url('../../assets/s01-generated-v10/active.png');background-size:103% 202%;color:white}
+#commands button.active{background-image:url('../../assets/images/collections/tactical-battle/generated-v10/active.png');background-size:103% 202%;color:white}
 #notice{right:260px;max-width:450px;bottom:280px}
 #targets{max-height:310px}
 
@@ -220,7 +220,7 @@ header .objectives{margin-left:auto}
 /* Full-size portrait stays inside the left screen edge; generated selection glow. */
 #details .detail-portrait{left:-13px;mask-image:linear-gradient(to right,#000 0%,#000 80%,transparent 100%)}
 #details .detail-copy{z-index:1;text-shadow:0 1px 3px #101b2e,0 0 5px #101b2e}
-.card.selected{border-image:url('../../assets/s01-selection-v21/selected-frame.png') 180 / 22px / 9px stretch;box-shadow:0 0 9px #8bd8ff,0 0 19px #287bff88;background:radial-gradient(ellipse at 45% 20%,#586274,#1b2c42 75%)}
+.card.selected{border-image:url('../../assets/images/collections/tactical-battle/selection-v21/selected-frame.png') 180 / 22px / 9px stretch;box-shadow:0 0 9px #8bd8ff,0 0 19px #287bff88;background:radial-gradient(ellipse at 45% 20%,#586274,#1b2c42 75%)}
 .card.selected::after{content:none}
 
 #phase-transition{position:fixed;inset:0;margin:auto;height:fit-content;width:min(360px,92vw);text-align:center;z-index:20}

@@ -20,7 +20,7 @@
 
 ## 追加素材・再利用
 
-`battle-pc/assets/inn-dining-common-v1/` に集約。組み込みの画像生成ツールを使用。プロンプト全文・参照・生成元は同フォルダーの `manifest.json`。
+`battle-pc/assets/images/collections/inn-dining/breakfast/` に集約。組み込みの画像生成ツールを使用。プロンプト全文・参照・生成元は同フォルダーの `manifest.json`。
 
 |素材|内容|流用用途|
 |---|---|---|

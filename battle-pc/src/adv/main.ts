@@ -7,6 +7,7 @@ const saved=savedProgress();const name=document.querySelector<HTMLInputElement>(
 try{name.value=localStorage.getItem('ginka.playerName')||''}catch{}
 function start(resume=false){const playerName=(resume?saved?.name:name.value)?.trim().slice(0,20)||'従者';try{localStorage.setItem('ginka.playerName',playerName)}catch{}root.hidden=true;new AdvPlayer({entry:resume&&saved?saved.id:story.entries.scene1,name:playerName,onComplete:()=>{location.href=`./stage01.html?story=ch01${new URLSearchParams(location.search).has('debug')?'&debug=1':''}`}})}
 document.querySelector<HTMLButtonElement>('#begin')!.onclick=()=>start();const cont=document.querySelector<HTMLButtonElement>('#continue')!;cont.disabled=!saved;cont.onclick=()=>start(true);
+if(new URLSearchParams(location.search).get('entry')==='inn')start();
 
 const cinemaButton=document.querySelector<HTMLButtonElement>('#cinema-begin')!;
 cinemaButton.onclick=async()=>{cinemaButton.disabled=true;try{const {BreakfastCinema}=await import('./cinema');root.hidden=true;new BreakfastCinema({onClose:()=>{root.hidden=false},onContinue:()=>{new AdvPlayer({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{cinemaButton.disabled=false}};

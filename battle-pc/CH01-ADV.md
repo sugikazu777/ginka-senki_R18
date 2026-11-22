@@ -36,10 +36,10 @@
 
 | 素材 | 出力 | 差分・用途 |
 | --- | --- | --- |
-| 食堂・朝 | `assets/ch01-adv/bg-dining.webp` | 第一場、タイトル |
-| 裏庭・軒先 | `assets/ch01-adv/bg-courtyard.webp` | 任意会話 |
-| ベルナの宿前 | `assets/ch01-adv/bg-street.webp` | 第二場 |
-| 東の畑と森 | `assets/ch01-adv/bg-field.webp` | 第三場、合流 |
+| 食堂・朝 | `assets/images/collections/chapter-finale/dialogue/bg-dining.webp` | 第一場、タイトル |
+| 裏庭・軒先 | `assets/images/collections/chapter-finale/dialogue/bg-courtyard.webp` | 任意会話 |
+| ベルナの宿前 | `assets/images/collections/chapter-finale/dialogue/bg-street.webp` | 第二場 |
+| 東の畑と森 | `assets/images/collections/chapter-finale/dialogue/bg-field.webp` | 第三場、合流 |
 | リリア | `lilia-0.png`〜`lilia-5.png` | 通常・笑顔・照れ・驚き・決意・困り |
 | フィオナ | `fiona-0.png`〜`fiona-5.png` | 通常・笑顔・照れ・驚き・決意・困り |
 | ミーナ | `mina-0.png`〜`mina-5.png` | 通常・笑顔・照れ・驚き・決意・困り |
@@ -47,7 +47,7 @@
 | エリス | `elis-0.png`〜`elis-5.png` | エプロン＋ポットの通常・笑顔・驚き、通常衣装＋杖の通常・笑顔・心配 |
 | セリア | `celia-0.png`〜`celia-5.png` | 通常・微笑・照れ・驚き・決意・困り |
 
-人物画像はすべて `assets/ch01-adv/` 配下。原本は `sources/`、元画像ハッシュ・制作方法・出力一覧は `manifest.json`、全生成プロンプトは `PROMPTS.md`。生成アルファの低濃度背景残りを除去し、3×2から切り出して共通600×900キャンバスに配置。画面用の拡大は情報量を増やすものではない。
+人物画像はすべて `assets/images/collections/chapter-finale/dialogue/` 配下。原本は `sources/`、元画像ハッシュ・制作方法・出力一覧は `manifest.json`、全生成プロンプトは `PROMPTS.md`。生成アルファの低濃度背景残りを除去し、3×2から切り出して共通600×900キャンバスに配置。画面用の拡大は情報量を増やすものではない。
 
 ## 検証証跡
 

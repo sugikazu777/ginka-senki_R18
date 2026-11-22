@@ -2,7 +2,7 @@
 
 ユーザー指定: 今回生成した百合を共通意匠とし、必要なサイズに拡大縮小して再利用する。
 
-正本: battle-pc/assets/s01-generated-v12/lily-crest.png
+正本: battle-pc/assets/images/collections/tactical-battle/generated-v12/lily-crest.png
 内蔵 image_gen による透過PNG。生成指示: 同ディレクトリ prompt.txt。
 参照元: codex-clipboard-d2e6b3d8-f7d2-4f54-bb1b-8571a4c36b16.png の名前横の金色の紋章。
 

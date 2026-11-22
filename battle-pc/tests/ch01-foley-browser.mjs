@@ -17,5 +17,5 @@ try{
   return {liveLoops,effects,canceled,mutedGain,gainValues,clock,paused,closed};
  });
  console.log(result);assert.equal(result.liveLoops.length,2);assert.ok(result.liveLoops.every(d=>d>4&&d<7));assert.ok(result.effects.every(e=>e.created===1&&e.duration>0&&e.duration<=2.6));assert.ok(result.canceled&&result.mutedGain&&result.paused&&result.closed);
- fs.writeFileSync('assets/adv-sfx/inn-foley-v1/browser-check.json',JSON.stringify(result,null,2));console.log('PASS generated foley buffers, loop replacement, cancel, mute, visibility, disposal');
+ fs.writeFileSync('assets/audio/sfx/inn/inn-foley-v1/browser-check.json',JSON.stringify(result,null,2));console.log('PASS generated foley buffers, loop replacement, cancel, mute, visibility, disposal');
 }finally{await b.close()}

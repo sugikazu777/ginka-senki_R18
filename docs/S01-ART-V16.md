@@ -13,7 +13,7 @@
 
 ## 素材と確認
 
-- 新背景：`battle-pc/assets/s01-art-v16/field.png`。組込imagegenを使用。プロンプトは同フォルダーの `PROMPTS.md`、添付参考は `reference.png`。
+- 新背景：`battle-pc/assets/images/collections/tactical-battle/art-v16/field.png`。組込imagegenを使用。プロンプトは同フォルダーの `PROMPTS.md`、添付参考は `reference.png`。
 - [比較ページ](../battle-pc/evidence/s01-art-v16/index.html)。同じROUND 3の変更前後と参考画像を切替可能。
 - `s01-art-v16-browser.mjs`：1672×941、1280×720、1920×1080で見出しの領域、全ボタンの等高・アイコン・実表示44px以上、通知とコマンドの非重複を確認。例外0。
 - `s01-bgm-browser.mjs`：全曲のデコード・折り返し・音量・中断・合流会話後の復帰成功。例外0。

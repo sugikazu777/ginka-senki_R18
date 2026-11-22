@@ -1,7 +1,7 @@
 import json,subprocess,urllib.request,time
 from pathlib import Path
 import imageio_ffmpeg
-root=Path('assets/adv-sfx/inn-foley-v1');base='http://192.168.1.34:8700'
+root=Path('assets/audio/sfx/inn/inn-foley-v1');base='http://192.168.1.34:8700'
 token=Path(r'C:\Users\kazun\.agent_job_api\codex_token.txt').read_text().strip()
 def call(path,data=None,kind='application/json'):
  req=urllib.request.Request(base+path,data=data,headers={'Authorization':'Bearer '+token,'Content-Type':kind})

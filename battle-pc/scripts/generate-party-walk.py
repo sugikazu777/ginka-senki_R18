@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 import json,urllib.request,urllib.error,time
-root=Path(os.environ.get('PARTY_WALK_ROOT','assets/s01-party-walk-v1'));tasks=json.loads((root/'tasks.json').read_text());token=Path(r'C:\Users\kazun\.agent_job_api\codex_token.txt').read_text().strip();base='http://192.168.1.34:8700';last={};defer=0
+root=Path(os.environ.get('PARTY_WALK_ROOT','assets/video/characters/party/battle/walk'));tasks=json.loads((root/'tasks.json').read_text());token=Path(r'C:\Users\kazun\.agent_job_api\codex_token.txt').read_text().strip();base='http://192.168.1.34:8700';last={};defer=0
 
 def api(path,data=None,content='application/json'):
  req=urllib.request.Request(base+path,data=data,headers={'Authorization':'Bearer '+token,'Content-Type':content})

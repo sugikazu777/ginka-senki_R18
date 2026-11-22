@@ -2,7 +2,7 @@ import {Application,Assets,Container,Graphics,Sprite,Text,Texture} from 'pixi.js
 import {Battle,key,type Unit,type Pos,type Mission} from './core';
 import './style.css';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
-const asset=(name:string)=>new URL(`../assets/${name}`,import.meta.url).href;
+const asset=(name:string)=>new URL(`../assets/images/collections/bridge-battle/${name}`,import.meta.url).href;
 const names=['lilia','celes','fiona','mireille','soldier','archer','knight','emissary'];
 // Keep the previous approved sprite available for local visual comparison.
 const liliaSpriteVariant=new URLSearchParams(location.search).get('lilia-sprite');

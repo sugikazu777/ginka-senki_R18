@@ -8,15 +8,15 @@
 
 | 素材 | 区分・用途 |
 |---|---|
-| `battle-pc/assets/ch01-cinema-v2/inn-morning-entrance.png` | 新規生成。v1の扉背景を参照し、朝の暖かな光と閉じた扉へ変更。shot06/08で使用 |
-| `battle-pc/assets/ch01-cinema-v1/room.png` | 再利用。朝の食堂の後景 |
-| `battle-pc/assets/ch01-cinema-v1/table.png` | 再利用。透過したパン・スープ・食卓の前景 |
-| `battle-pc/assets/ch01-adv-hd-v2/fiona-1.png`, `fiona-2.png` | 再利用。笑顔／照れ |
-| `battle-pc/assets/ch01-adv-hd-v2/mina-1.png` | 再利用。笑顔 |
-| `battle-pc/assets/ch01-adv-hd-v2/lilia-1.png`, `lilia-3.png` | 再利用。笑顔／驚き |
-| `battle-pc/assets/ch01-adv-hd-v2/celia-4.png`, `celia-1.png` | 再利用。真剣／笑顔 |
+| `battle-pc/assets/images/backgrounds/silver-fawn-inn/entrance/inn-morning-entrance.png` | 新規生成。v1の扉背景を参照し、朝の暖かな光と閉じた扉へ変更。shot06/08で使用 |
+| `battle-pc/assets/images/backgrounds/silver-fawn-inn/cinema/room.png` | 再利用。朝の食堂の後景 |
+| `battle-pc/assets/images/backgrounds/silver-fawn-inn/cinema/table.png` | 再利用。透過したパン・スープ・食卓の前景 |
+| `battle-pc/assets/images/collections/chapter-finale/portraits-hd/fiona-1.png`, `fiona-2.png` | 再利用。笑顔／照れ |
+| `battle-pc/assets/images/collections/chapter-finale/portraits-hd/mina-1.png` | 再利用。笑顔 |
+| `battle-pc/assets/images/collections/chapter-finale/portraits-hd/lilia-1.png`, `lilia-3.png` | 再利用。笑顔／驚き |
+| `battle-pc/assets/images/collections/chapter-finale/portraits-hd/celia-4.png`, `celia-1.png` | 再利用。真剣／笑顔 |
 
-寸法比を保った表示・拡大・移動は実行時処理。人物画像の描き換えや新しい日常服の生成は行っていない。光・塵・湯気はCSSレイヤー、音楽・SEはWeb Audioによる合成。声・笑い声の録音は未追加。SHA-256とサイズの機械可読一覧は `battle-pc/assets/ch01-cinema-v2/manifest.json`。
+寸法比を保った表示・拡大・移動は実行時処理。人物画像の描き換えや新しい日常服の生成は行っていない。光・塵・湯気はCSSレイヤー、音楽・SEはWeb Audioによる合成。声・笑い声の録音は未追加。SHA-256とサイズの機械可読一覧は `battle-pc/assets/images/backgrounds/silver-fawn-inn/entrance/manifest.json`。
 
 ## 検証
 

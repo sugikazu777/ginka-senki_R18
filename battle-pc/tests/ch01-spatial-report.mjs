@@ -1,5 +1,5 @@
 import fs from 'node:fs';import crypto from 'node:crypto';
-const dir='assets/ch01-spatial-v1',out='evidence/ch01-spatial-v1';
+const dir='assets/images/collections/silver-fawn-inn/spatial-v1',out='evidence/ch01-spatial-v1';
 const names=['lilia','fiona','mina','celia'];
 const active=['dining-stage.png','dining-door-open.png',...names.map(n=>`${n}-plain-v4.png`)];
 const edit=JSON.parse(fs.readFileSync(`${dir}/skirt-final-edit.json`,'utf8'));

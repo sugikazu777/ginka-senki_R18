@@ -23,7 +23,7 @@ ActorSpecの`initialPerformance`で初期姿勢を指定。`layerDepth`は足元
 
 ## 素材
 
-追加は3ファイル。生成元・参照・プロンプトは `battle-pc/assets/ch01-spatial-v3/manifest.json`。
+追加は3ファイル。生成元・参照・プロンプトは `battle-pc/assets/images/collections/silver-fawn-inn/spatial-v3/manifest.json`。
 
 |ファイル|用途|
 |---|---|

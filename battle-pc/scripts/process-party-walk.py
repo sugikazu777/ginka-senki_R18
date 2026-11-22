@@ -3,7 +3,7 @@ from pathlib import Path
 import json,subprocess
 import cv2,numpy as np,imageio_ffmpeg
 from PIL import Image
-root=Path(os.environ.get('PARTY_WALK_ROOT','assets/s01-party-walk-v1'));runtime=root/'runtime';runtime.mkdir(exist_ok=True)
+root=Path(os.environ.get('PARTY_WALK_ROOT','assets/video/characters/party/battle/walk'));runtime=root/'runtime';runtime.mkdir(exist_ok=True)
 tasks=json.loads((root/'tasks.json').read_text())
 reports=[]
 for task in tasks:

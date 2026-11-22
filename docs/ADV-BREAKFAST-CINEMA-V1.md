@@ -17,7 +17,7 @@
 
 ## Assets / provenance
 
-`battle-pc/assets/ch01-cinema-v1/` contains three newly generated assets, created with built-in image generation from the existing `assets/ch01-adv/bg-dining.webp` as visual reference:
+`battle-pc/assets/images/backgrounds/silver-fawn-inn/cinema/` contains three newly generated assets, created with built-in image generation from the existing `assets/images/collections/chapter-finale/dialogue/bg-dining.webp` as visual reference:
 
 - `room.png`: room plate, foreground table removed and floor extended.
 - `table.png`: transparent close foreground breakfast table, bread and soup.

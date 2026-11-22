@@ -1,4 +1,4 @@
-const files=import.meta.glob('../../assets/adv-sfx/inn-foley-v1/runtime/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const files=import.meta.glob('../../assets/audio/sfx/inn/inn-foley-v1/runtime/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 /** Reusable dining foley. Failed assets retain the existing synthesized fallback. */
 export class InnFoley{
  private buffers=new Map<string,AudioBuffer>();private disposed=false;
