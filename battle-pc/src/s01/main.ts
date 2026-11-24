@@ -7,7 +7,7 @@ import {StageOne} from './battle';
 import {planEnemy} from './ai';
 import {Battlefield,portraits} from './renderer';
 import {key,type Pos,type Unit} from './data';
-import {emblems,commandIcons,characterRoles,iconMarkup,roleIcons} from './art';
+import {cardPortraits,emblems,commandIcons,characterRoles,iconMarkup,roleIcons} from './art';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 import {episodeBattle,saveCombat,leaveCombat} from '../ep01/combat';
 import {HollowBattle,hollow,protectedUnits} from '../ep02/battle';
@@ -50,7 +50,7 @@ function render(){
  $('phase').textContent={ally:'味方フェーズ',enemy:'敵フェーズ',victory:'勝利',defeat:'敗北'}[battle.phase]+` ${battle.round}`;
  $('remaining').textContent=battle.phase==='enemy'?'敵が順次行動しています':`行動可能 ${battle.available.length}/${battle.living('ally').length}`;
  $('enemy-count').textContent=`戦場 ${battle.living('enemy').length}体 / 未出現 ${battle.units.filter(u=>u.team==='enemy'&&!u.joined).length}体`;
- $('cards').innerHTML=battle.units.filter(u=>u.team==='ally').map(u=>`<button class="card ${u.joined?'':'unjoined'} ${u.acted?'acted':''} ${u.hp<=0?'down':''} ${battle.selectedUnitId===u.id?'selected':''}" data-unit="${u.id}" aria-label="${u.name}を選択：${status(u)}" aria-pressed="${battle.selectedUnitId===u.id}"><img class="portrait" src="${portraits[u.id]}" alt="${u.name}の設定画ポートレート">${iconMarkup(roleIcons[u.id],"role-emblem")}<b>${u.name}</b>${hp(u)}<span class="status">${status(u)}</span></button>`).join('');
+ $('cards').innerHTML=battle.units.filter(u=>u.team==='ally').map(u=>`<button class="card ${u.joined?'':'unjoined'} ${u.acted?'acted':''} ${u.hp<=0?'down':''} ${battle.selectedUnitId===u.id?'selected':''}" data-unit="${u.id}" aria-label="${u.name}を選択：${status(u)}" aria-pressed="${battle.selectedUnitId===u.id}"><img class="portrait" src="${cardPortraits[u.id]}" alt="${u.name}の設定画ポートレート">${iconMarkup(roleIcons[u.id],"role-emblem")}<b>${u.name}</b>${hp(u)}<span class="status">${status(u)}</span></button>`).join('');
  for(const el of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-unit]'))){el.onclick=()=>unit(battle.units.find(u=>u.id===el.dataset.unit)!);el.classList.toggle('targeted',view.focusId===el.dataset.unit)}
  const u=battle.selected;
  const targeting=!!u&&['attack','skill'].includes(battle.activeCommand||'')&&!busy&&!paused&&battle.phase==='ally';

@@ -7,6 +7,11 @@ export const portraits:Record<string,string>={
  elis:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-elis.png',import.meta.url).href,
  celia:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-celia-reference-v6.png',import.meta.url).href,
 };
+export const cardPortraits:Record<string,string>={
+ ...portraits,
+ fiona:new URL('../../assets/images/collections/tactical-battle/portraits-v4/card-fiona-turnaround.png',import.meta.url).href,
+ celia:new URL('../../assets/images/collections/tactical-battle/portraits-v4/card-celia-turnaround.png',import.meta.url).href,
+};
 export const unitImages:Record<string,string>={
  lilia:new URL('../../assets/images/collections/tactical-battle/v2/unit-lilia.webp',import.meta.url).href,
  fiona:new URL('../../assets/images/collections/tactical-battle/v2/unit-fiona.webp',import.meta.url).href,
