@@ -1,3 +1,4 @@
+import {standingHeightRatio} from '../characterHeight';
 import {AttackVideo} from './attackVideo';
 import {WalkVideo,type WalkDirection} from './walkVideo';
 import {Application,Container,Graphics,Sprite,Assets,Text,Polygon,Texture,Rectangle,MeshPlane} from 'pixi.js';
@@ -349,9 +350,9 @@ export class Battlefield {
    if(animated){
     // Preserve the source drawing's slender anatomy; no head inflation or leg compression.
     const image=new Sprite(animated[8]);image.anchor.set(.5,230/256);
-    image.scale.set(208/512);sprite=image;
+    image.scale.set(208/512 * standingHeightRatio(id));sprite=image;
    }else{
-    const image=new Sprite(this.textures[id]);image.anchor.set(meta.x,meta.y);image.height=meta.height*(u.id==='w6'?1.15:1);image.scale.x=image.scale.y;sprite=image;
+    const image=new Sprite(this.textures[id]);image.anchor.set(meta.x,meta.y);image.height=u.team==='ally'?120*standingHeightRatio(id):meta.height*(u.id==='w6'?1.15:1);image.scale.x=image.scale.y;sprite=image;
    }
    if(u.acted){sprite.tint=0x99a6ac;sprite.alpha=.75}
    // A selected figure remains visible when another unit stands in front of it.

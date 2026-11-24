@@ -1,4 +1,5 @@
 import type { ActorSpec, Beat, Cue, SpatialScene } from '../adv/spatial/types';
+import { standingHeightRatio } from '../characterHeight';
 import manuscript from '../../../docs/ep02-draft02/02_正式台本_第三稿.md?raw';
 import { readThirdDraft, type Segment } from './script';
 import {
@@ -141,7 +142,7 @@ export function makeScene(
           ? 12
           : id === 'elder'
             ? 18
-            : 67,
+            : 67 * standingHeightRatio(id),
     facing: 'front',
     visible: !(
       (id.startsWith('w') && segment === 'story') ||
