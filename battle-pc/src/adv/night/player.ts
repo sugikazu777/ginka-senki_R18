@@ -1,5 +1,6 @@
 import '../style.css';
 import './dialogue.css';
+import musicUrl from '../../../assets/audio/music/inn/lilia-night-02/lamp-after-rain-hushed.mp3?url';
 import previewUrl from './spatial-preview.html?url';
 import liliaStanding from '../../../assets/images/characters/lilia/standing/lilia-private-room-standing.webp?url';
 import {displayText} from '../data';
@@ -17,6 +18,7 @@ export function playNightScene():Promise<boolean>{
    frame.allow='autoplay';
    const url=new URL(previewUrl,location.href);
    url.searchParams.set('movie',new URL(urls.get('lilia-night-movie01.mp4')!,location.href).href);
+   url.searchParams.set('music',new URL(musicUrl,location.href).href);
    frame.src=url.href;
    frame.onload=()=>{
     frame.contentWindow?.addEventListener('night-preview-end',event=>{
@@ -41,6 +43,13 @@ export function playNightScene():Promise<boolean>{
   let name='従者';try{name=localStorage.getItem('ginka.playerName')?.trim()||name}catch{}
   let index=0,elapsed=0,last=performance.now(),raf=0,auto=false,muted=false,spoken=false,playingMovie=false,closed=false,finishing=false;
   let dialogueVisible=true;
+  const music=new Audio(musicUrl);
+  music.loop=true;
+  music.volume=0.16;
+  const resumeMusic=()=>{
+   if(!closed&&!paused()&&music.paused)void music.play().catch(()=>{});
+  };
+  root.addEventListener('click',resumeMusic);
   const history:string[]=[];
   const trail:{index:number;beforeLine:number}[]=[];
   const previous=document.createElement('button');
@@ -67,7 +76,7 @@ export function playNightScene():Promise<boolean>{
   };
   const paused=()=>!log.hidden||document.hidden;
   function close(done:boolean){
-   if(closed)return;closed=true;cancelAnimationFrame(raf);voice.pause();movie.pause();
+   if(closed)return;closed=true;cancelAnimationFrame(raf);voice.pause();movie.pause();music.pause();music.removeAttribute('src');music.load();
    document.removeEventListener('visibilitychange',syncPause);root.remove();resolve(done);
   }
   function show(){
@@ -112,7 +121,8 @@ export function playNightScene():Promise<boolean>{
    }last=now;raf=requestAnimationFrame(tick);
   }
   function syncPause(){
-   last=performance.now();if(paused()){voice.pause();movie.pause()}else if(!finishing){
+   last=performance.now();if(paused()){voice.pause();movie.pause();music.pause()}else if(!finishing){
+    resumeMusic();
     if(playingMovie)void movie.play().catch(()=>{movie.controls=true});
     else if(spoken&&cuts[index].voice&&!voice.ended)void voice.play().catch(()=>{});
    }
@@ -126,11 +136,11 @@ export function playNightScene():Promise<boolean>{
    dialogueButton.setAttribute('aria-pressed',String(dialogueVisible));
   };
   get('[data-auto]').onclick=()=>{auto=!auto;get('[data-auto]').textContent=auto?'オート：入':'オート：切'};
-  get('[data-sound]').onclick=()=>{muted=!muted;voice.muted=movie.muted=muted;get('[data-sound]').textContent=muted?'音：切':'音：入'};
+  get('[data-sound]').onclick=()=>{muted=!muted;music.muted=voice.muted=movie.muted=muted;get('[data-sound]').textContent=muted?'音：切':'音：入'};
   get('[data-return]').onclick=()=>close(false);
   get('[data-log]').onclick=()=>{log.hidden=false;const entries=get('.adv-log-entries');entries.replaceChildren(...history.map(line=>{const p=document.createElement('p');p.textContent=line;return p}));syncPause();get('.adv-log button').focus()};
   get('.adv-log button').onclick=()=>{log.hidden=true;syncPause();root.focus()};
   root.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();next()}};
-  document.addEventListener('visibilitychange',syncPause);show();raf=requestAnimationFrame(tick);
+  document.addEventListener('visibilitychange',syncPause);show();resumeMusic();raf=requestAnimationFrame(tick);
  });
 }
