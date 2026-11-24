@@ -1,0 +1,41 @@
+.night-scene .adv-dialogue {
+  left: 5%;
+  right: auto;
+  bottom: 16%;
+  width: fit-content;
+  max-width: 41%;
+  min-height: 0;
+}
+.night-scene .adv-dialogue[data-long="true"] { max-width: 55%; }
+.night-scene .adv-dialogue[data-side="right"] { left: auto; right: 5%; }
+.night-scene .adv-dialogue[data-side="center"] {
+  left: 50%;
+  translate: -50% 0;
+  bottom: 9%;
+  width: max-content;
+  max-width: 85%;
+}
+.night-scene .adv-next {
+  min-height: 0;
+  padding: 2.6cqh 2.6cqw 2.1cqh;
+  font-size: clamp(14px, min(1.55cqw, 2.8cqh), 24px);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.night-scene .adv-speaker:empty { display: none; }
+.night-scene .adv-speaker {
+  min-width: 0;
+  max-width: 90%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  top: 0;
+  transform: translateY(-75%);
+}
+.night-scene .adv-chevron { right: .7cqw; bottom: .6cqh; }
+@media (max-aspect-ratio: 1/1) {
+  .night-scene .adv-dialogue { max-width: 76%; }
+  .night-scene .adv-dialogue[data-long="true"] { max-width: 88%; }
+  .night-scene .adv-next { padding: 16px 20px; }
+  .night-scene .adv-speaker { font-size: 12px; }
+}
