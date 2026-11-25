@@ -1,7 +1,7 @@
 {
   "character": "celia",
   "status": "audition",
-  "source": "assets\\adv-voices\\celia-casting-v1\\01.wav",
+  "source": "../celia-casting-v1/01.wav",
   "method": "Rubber Band pitch shift with formant preservation; no TTS regeneration",
   "semitones": 0.75,
   "pitchRatio": 1.0442737824274138,
