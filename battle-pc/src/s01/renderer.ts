@@ -10,7 +10,7 @@ import {fieldImage,unitImages,propImages,feet,emblems,iconAtlas,roleIcons,badgeI
 export {portraits} from './art';
 
 // Presentation projection only. Rules and occupancy still use integer map cells.
-import {CELL_X,CELL_Y,screen} from './projection';
+import {CELL_X,CELL_Y,screen,groundPoint} from './projection';
 export {CELL_X,CELL_Y,screen} from './projection';
 export type FieldArt = {background:string; wolf:string; creatures:Record<string,string>; den:Pos; protectedUnits:readonly (Pos & {id:string;name:string;width:number})[]};
 export class Battlefield {
@@ -38,7 +38,7 @@ export class Battlefield {
  setViewport(width:number){this.viewportWidth=width;if(this.ready){this.app.renderer.resize(width,941);this.panTo(this.pan.x,this.pan.y);if(this.battle)this.build(this.battle)}}
  onPan=()=>{};onRightClick=()=>{};
  panTo(x:number,y:number){
-  const extra=Math.abs(this.zoom-1),limitX=180*this.zoom+extra*this.viewportWidth/2,limitY=120*this.zoom+extra*470.5;
+  const extra=Math.abs(this.zoom-1),limitX=(180+12*(CELL_X-72))*this.zoom+extra*this.viewportWidth/2,limitY=(120+14*(CELL_Y-32))*this.zoom+extra*470.5;
   this.pan={x:Math.max(-limitX,Math.min(limitX,x)),y:Math.max(-limitY,Math.min(limitY,y))};
   this.camera.scale.set(this.zoom);
   this.camera.position.set(this.viewportWidth/2-836*this.zoom+this.pan.x,470.5*(1-this.zoom)+this.pan.y);
@@ -269,6 +269,8 @@ export class Battlefield {
    // Keep the terrain tied to map coordinates even on an ultrawide display.
    backdrop.position.set(0,0);backdrop.width=1800;backdrop.height=850;
   }
+  const origin=groundPoint(backdrop.x,backdrop.y);
+  backdrop.position.set(origin.x,origin.y);backdrop.width*=CELL_X/72;backdrop.height*=CELL_Y/32;
   for(const dx of [-1,0,1])for(const dy of [-1,0,1]){
    if(!dx&&!dy)continue;
    const edge=new Sprite(this.field);edge.width=backdrop.width;edge.height=backdrop.height;
@@ -282,7 +284,7 @@ export class Battlefield {
    const den=screen(this.fieldArt.den);
    this.prop('lulu',den.x+52,den.y,36);
   }else{
-  this.prop('barn',882,191,155);
+  const barn=groundPoint(882,191);this.prop('barn',barn.x,barn.y,155);
   for(const t of b.map.filter(t=>t.kind==='forest'&&t.y%2===0)){const s=screen(t);this.prop('tree',s.x,s.y,87);}
   // Allied standard: world-space footing outside the southern playable row (y=12).
 

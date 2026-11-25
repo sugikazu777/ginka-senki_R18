@@ -1,6 +1,7 @@
 import './style.css';
+import {standingHeightRatio} from '../characterHeight';
 import {AdvAudio} from './audio';
-import {story,nodes,asset,portrait,names,titles,locations,displayText,SAVE_KEY,type StoryNode} from './data';
+import {story,nodes,asset,portrait,fieldPortrait,names,titles,locations,displayText,SAVE_KEY,type StoryNode} from './data';
 type Log={id:string;name:string;text:string;direction:string};
 type Options={entry:string;name:string;arrival?:boolean;onComplete:()=>void};
 export class AdvPlayer {
@@ -54,7 +55,9 @@ export class AdvPlayer {
  private save(n:StoryNode){if(!this.options.arrival)try{localStorage.setItem(SAVE_KEY,JSON.stringify({hash:story.sha256,id:n.id,name:this.options.name}))}catch{/* Private browsing can disable persistence. */}}
  private drawCast(active='',effect=''){
   const container=this.el('.adv-cast');container.dataset.count=String(this.shown.size);for(const image of Array.from(container.querySelectorAll<HTMLImageElement>('img')))if(!this.shown.has(image.dataset.character!))image.remove();
-  for(const [id,state] of this.shown){let image=container.querySelector<HTMLImageElement>(`[data-character="${id}"]`);if(!image){image=document.createElement('img');image.alt='';image.dataset.character=id;image.className='adv-actor';container.append(image)}const url=portrait(id,state.expression,state.scene);if(image.getAttribute('src')!==url)image.src=url;image.dataset.expression=state.expression||'neutral';image.classList.toggle('adv-dim',!!active&&active!==id);if(active===id&&['shake','nod'].includes(effect)){image.classList.remove('adv-shake','adv-nod');void image.offsetWidth;image.classList.add(`adv-${effect}`)}}
+  for(const [id,state] of this.shown){let image=container.querySelector<HTMLImageElement>(`[data-character="${id}"]`);if(!image){image=document.createElement('img');image.alt='';image.dataset.character=id;image.className='adv-actor';container.append(image)}
+   if(fieldPortrait(id,state.scene)) image.style.setProperty('--standing-height', String(standingHeightRatio(id)));
+   const url=portrait(id,state.expression,state.scene);if(image.getAttribute('src')!==url)image.src=url;image.dataset.expression=state.expression||'neutral';image.classList.toggle('adv-dim',!!active&&active!==id);if(active===id&&['shake','nod'].includes(effect)){image.classList.remove('adv-shake','adv-nod');void image.offsetWidth;image.classList.add(`adv-${effect}`)}}
  }
  private animate(selector:string,name:string){const el=this.el(selector);el.classList.remove(name);void el.offsetWidth;el.classList.add(name)}
  private showLog(){this.stopSkip();const entries=this.el('.adv-log-entries');entries.replaceChildren();for(const h of this.history){const item=document.createElement('article'),title=document.createElement('b'),p=document.createElement('p');title.textContent=h.name||'物語';p.textContent=h.text;item.append(title,p);if(h.direction){const details=document.createElement('details'),summary=document.createElement('summary'),d=document.createElement('p');summary.textContent='演出・表情';d.textContent=h.direction;details.append(summary,d);item.append(details)}entries.append(item)}this.el('.adv-log').hidden=false;entries.scrollTop=entries.scrollHeight;this.el('[data-action="close-log"]').focus()}

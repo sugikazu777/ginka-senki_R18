@@ -1,16 +1,11 @@
 /** Presentation metadata only. No artwork dimensions participate in tactical rules. */
 export const portraits:Record<string,string>={
  lilia:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-lilia.png',import.meta.url).href,
- fiona:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-fiona-angle-v5.png',import.meta.url).href,
+ fiona:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-fiona-gentle-a.png',import.meta.url).href,
  mina:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-mina.png',import.meta.url).href,
  serena:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-serena.png',import.meta.url).href,
  elis:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-elis.png',import.meta.url).href,
- celia:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-celia-reference-v6.png',import.meta.url).href,
-};
-export const cardPortraits:Record<string,string>={
- ...portraits,
- fiona:new URL('../../assets/images/collections/tactical-battle/portraits-v4/card-fiona-turnaround.png',import.meta.url).href,
- celia:new URL('../../assets/images/collections/tactical-battle/portraits-v4/card-celia-turnaround.png',import.meta.url).href,
+ celia:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-celia-e.png',import.meta.url).href,
 };
 export const unitImages:Record<string,string>={
  lilia:new URL('../../assets/images/collections/tactical-battle/v2/unit-lilia.webp',import.meta.url).href,
