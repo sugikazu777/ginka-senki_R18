@@ -216,7 +216,6 @@ footer{grid-template-columns:550px minmax(0,1fr) 236px}
 header .phase{position:absolute;left:50%;transform:translateX(-50%)}
 header .objectives{margin-left:auto}
 .card img.portrait{width:220px;left:calc(50% - 110px)}
-.card:is([data-unit="fiona"],[data-unit="celia"]) img.portrait{top:0;left:0;width:100%;height:142px;aspect-ratio:auto;object-fit:cover;object-position:center}
 
 /* Full-size portrait stays inside the left screen edge; generated selection glow. */
 #details .detail-portrait{left:-13px;mask-image:linear-gradient(to right,#000 0%,#000 80%,transparent 100%)}
@@ -232,3 +231,5 @@ header .objectives{margin-left:auto}
 .map-zoom #zoom-reset{width:60px;font-size:15px;font-variant-numeric:tabular-nums}
 .map-zoom button:hover,.map-zoom button:focus-visible{background:#405773}
 .map-zoom button:disabled{opacity:.35;cursor:default}
+
+.map-zoom select{height:36px;background:#19273b;color:#fff1d3;border:1px solid #82775f;border-radius:5px;font-size:15px;cursor:pointer}

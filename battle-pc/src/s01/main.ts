@@ -1,5 +1,6 @@
 import './style.css';
 import './art.css';
+import {setBoardView,screen,type BoardView} from './projection';
 import {StageBgm} from './bgm';
 import {playArrival} from '../adv/player';
 import {playReturnEvent} from '../adv/postBattle';
@@ -7,7 +8,7 @@ import {StageOne} from './battle';
 import {planEnemy} from './ai';
 import {Battlefield,portraits} from './renderer';
 import {key,type Pos,type Unit} from './data';
-import {cardPortraits,emblems,commandIcons,characterRoles,iconMarkup,roleIcons} from './art';
+import {emblems,commandIcons,characterRoles,iconMarkup,roleIcons} from './art';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 import {episodeBattle,saveCombat,leaveCombat} from '../ep01/combat';
 import {HollowBattle,hollow,protectedUnits} from '../ep02/battle';
@@ -43,6 +44,7 @@ addEventListener('resize',resize);resize();
 function notify(text:string){$('notice').textContent=text;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>{$('notice').textContent=battle.phase==='ally'?(battle.available.length?'好きな順で味方を選択。右クリックで一段戻る。':'全員行動済みです。敵フェーズに移ります。'):battle.log.at(-1)!},6500)}
 function tone(){if(!volume)return;try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=620;g.gain.setValueAtTime(volume*.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.15);o.start();o.stop(c.currentTime+.16);o.onended=()=>void c.close()}catch{/* Sound is optional. */}}
 function render(){
+ $<HTMLSelectElement>('board-view').disabled=busy;
  if(ep02&&!busy&&battle.phase!=='enemy')persistTwo();
  if(ep01&&!busy&&battle.phase!=='enemy')saveCombat(battle);
  syncBgm();
@@ -50,7 +52,7 @@ function render(){
  $('phase').textContent={ally:'味方フェーズ',enemy:'敵フェーズ',victory:'勝利',defeat:'敗北'}[battle.phase]+` ${battle.round}`;
  $('remaining').textContent=battle.phase==='enemy'?'敵が順次行動しています':`行動可能 ${battle.available.length}/${battle.living('ally').length}`;
  $('enemy-count').textContent=`戦場 ${battle.living('enemy').length}体 / 未出現 ${battle.units.filter(u=>u.team==='enemy'&&!u.joined).length}体`;
- $('cards').innerHTML=battle.units.filter(u=>u.team==='ally').map(u=>`<button class="card ${u.joined?'':'unjoined'} ${u.acted?'acted':''} ${u.hp<=0?'down':''} ${battle.selectedUnitId===u.id?'selected':''}" data-unit="${u.id}" aria-label="${u.name}を選択：${status(u)}" aria-pressed="${battle.selectedUnitId===u.id}"><img class="portrait" src="${cardPortraits[u.id]}" alt="${u.name}の設定画ポートレート">${iconMarkup(roleIcons[u.id],"role-emblem")}<b>${u.name}</b>${hp(u)}<span class="status">${status(u)}</span></button>`).join('');
+ $('cards').innerHTML=battle.units.filter(u=>u.team==='ally').map(u=>`<button class="card ${u.joined?'':'unjoined'} ${u.acted?'acted':''} ${u.hp<=0?'down':''} ${battle.selectedUnitId===u.id?'selected':''}" data-unit="${u.id}" aria-label="${u.name}を選択：${status(u)}" aria-pressed="${battle.selectedUnitId===u.id}"><img class="portrait" src="${portraits[u.id]}" alt="${u.name}の設定画ポートレート">${iconMarkup(roleIcons[u.id],"role-emblem")}<b>${u.name}</b>${hp(u)}<span class="status">${status(u)}</span></button>`).join('');
  for(const el of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-unit]'))){el.onclick=()=>unit(battle.units.find(u=>u.id===el.dataset.unit)!);el.classList.toggle('targeted',view.focusId===el.dataset.unit)}
  const u=battle.selected;
  const targeting=!!u&&['attack','skill'].includes(battle.activeCommand||'')&&!busy&&!paused&&battle.phase==='ally';
@@ -108,6 +110,22 @@ view.onPan=()=>{
  $('zoom-reset').textContent=Math.round(view.zoom*100)+'%';
  $<HTMLButtonElement>('zoom-out').disabled=view.zoom<=view.minZoom;
  $<HTMLButtonElement>('zoom-in').disabled=view.zoom>=view.maxZoom;
+};
+const boardView=$<HTMLSelectElement>('board-view');
+const requestedView=new URLSearchParams(location.search).get('view');
+if(Array.from(boardView.options).some(option=>option.value===requestedView))boardView.value=requestedView!;
+setBoardView(boardView.value as BoardView);
+function homePanY(){
+ return ep02 ? -Math.max(0,screen({x:7,y:9}).y-580)*view.zoom : 0;
+}
+boardView.onchange=()=>{
+ const anchor=battle.selected;
+ const before=anchor?view.viewportPoint(anchor):null;
+ setBoardView(boardView.value as BoardView);
+ view.build(battle);
+ const after=anchor?view.viewportPoint(anchor):null;
+ view.panTo(view.pan.x+(before&&after?before.x-after.x:0),before&&after?view.pan.y+before.y-after.y:homePanY());
+ render();
 };
 $('zoom-in').onclick=()=>view.zoomAt((Math.floor(view.zoom*10+.00001)+1)/10);
 $('zoom-out').onclick=()=>view.zoomAt((Math.ceil(view.zoom*10-.00001)-1)/10);
@@ -275,7 +293,7 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
  $('wait').onclick=waitAction;
  $('end').onclick=()=>{if(battle.available.length)confirm('味方フェーズを終了','未行動の味方が残っています。仮移動は取り消し、敵フェーズへ進みます。',()=>void endPhase());else void endPhase()};
  for(const button of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-panel]')))button.onclick=()=>{drawer=drawer===button.dataset.panel?'':button.dataset.panel!;renderDrawer()};
- $('retry').onclick=()=>{if(returnPlaying)return;if(embedded){storyEvent('retry');return}if(ep02){location.reload();return}dinnerCompleted=false;epoch++;view.clearMotion();view.panTo(0,0);pendingPath=[];battle=ep01?episodeBattle(false):new StageOne();busy=false;paused=false;bgm.restart();preview=undefined;selectedTile=undefined;$<HTMLDialogElement>('result').close();view.build(battle);render();notify(battle.log[0])};
+ $('retry').onclick=()=>{if(returnPlaying)return;if(embedded){storyEvent('retry');return}if(ep02){location.reload();return}dinnerCompleted=false;epoch++;view.clearMotion();view.panTo(0,homePanY());pendingPath=[];battle=ep01?episodeBattle(false):new StageOne();busy=false;paused=false;bgm.restart();preview=undefined;selectedTile=undefined;$<HTMLDialogElement>('result').close();view.build(battle);render();notify(battle.log[0])};
  $('return').onclick=async()=>{if(battle.phase!=='victory'||busy||returnPlaying)return;if(ep02){storyEvent('withdrawal');return}if(ep01){leaveCombat(battle);return}returnPlaying=true;busy=true;$<HTMLDialogElement>('result').close();syncBgm();try{const completed=await playReturnEvent('stage1-dinner',battle.phase);dinnerCompleted ||= completed;}catch(e){console.error(e);notify('夕食を読み込めませんでした。帰還ボタンから再度お試しください。')}finally{returnPlaying=false;busy=false;render();}};
 
  const scrollKeys:Record<string,Pos>={ArrowLeft:{x:32,y:0},ArrowRight:{x:-32,y:0},ArrowUp:{x:0,y:32},ArrowDown:{x:0,y:-32}};
@@ -285,7 +303,7 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
      ||document.querySelector('dialog[open],.adv-root')||(e.target instanceof Element&&e.target.closest('input,select,textarea,[contenteditable=true]')))return;
   e.preventDefault();view.panTo(view.pan.x+delta.x,view.pan.y+delta.y);
  });
- addEventListener('keydown',e=>{if(e.key==='Home'&&!document.querySelector('dialog[open],.adv-root')){e.preventDefault();view.panTo(0,0)}if(e.key==='Escape'&&!document.querySelector('dialog[open]'))cancel()});
+ addEventListener('keydown',e=>{if(e.key==='Home'&&!document.querySelector('dialog[open],.adv-root')){e.preventDefault();view.panTo(0,homePanY())}if(e.key==='Escape'&&!document.querySelector('dialog[open]'))cancel()});
  view.onCell=cell;view.canTarget=()=>!busy&&!paused&&battle.phase==='ally';
  async function boot(){
  if(ep02){document.title='銀花戦記 — 倒木の窪み・防衛戦';document.querySelector('header h1')!.textContent='倒木の窪み・防衛戦';for(const el of Array.from(document.querySelectorAll('.title small,#result small')))el.textContent='STAGE 2';const icons=document.querySelectorAll('.objectives i');icons[0].nextSibling!.textContent=' 勝利：4ターン防衛／野狼2頭の退却';icons[1].nextSibling!.textContent=' 敗北：窪みへの侵入／味方の戦闘不能';$('map').setAttribute('aria-label','倒木の窪み・戦術マップ')}
@@ -305,7 +323,7 @@ async function revealBattlefield(){
  const cover=$('boot');
  try{await view.init($('map'),battle.units.filter(u=>u.team==='ally').map(u=>u.id))}
  catch(e){console.error(e);cover.querySelector('p')!.textContent='戦場を読み込めませんでした。再読込してください。';throw e}
- view.build(battle);render();view.app.render();
+ view.panTo(0,homePanY());view.build(battle);render();view.app.render();
  await new Promise<void>(r=>requestAnimationFrame(()=>r()));
  $('stage').classList.remove('booting');$('stage').removeAttribute('aria-busy');
  cover.classList.add('done');cover.addEventListener('transitionend',()=>cover.remove(),{once:true});
