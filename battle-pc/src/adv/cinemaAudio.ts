@@ -15,6 +15,14 @@ export class CinemaAudio{
  private mix(){if(!this.c)return;if(this.track)this.track.muted=this.muted;this.trackGain?.gain.setTargetAtTime(this.muted?0:.16*this.level,this.c.currentTime,.35);this.musicGain?.gain.setTargetAtTime(this.muted?0:.12*this.level,this.c.currentTime,.35);this.fxGain?.gain.setTargetAtTime(this.muted?0:.22,this.c.currentTime,.04);this.roomGain?.gain.setTargetAtTime(this.muted?0:.05,this.c.currentTime,.2);this.hearthGain?.gain.setTargetAtTime(this.muted?0:.04,this.c.currentTime,.2)}
  fireplace(enabled:boolean){const c=this.c;if(!c)return;if(!enabled){this.hearth?.stop();this.hearth=undefined;return}if(this.hearth)return;const recorded=this.foley?.source('hearth',true);if(recorded){this.hearthGain??=c.createGain();this.hearthGain.gain.value=this.muted?0:.04;recorded.connect(this.hearthGain);this.hearthGain.connect(c.destination);recorded.start();this.hearth=recorded;return;}const buffer=c.createBuffer(1,c.sampleRate*4,c.sampleRate),data=buffer.getChannelData(0);let low=0;for(let i=0;i<data.length;i++){low=.96*low+.04*(Math.random()*2-1);data[i]=low*.8+(Math.random()<.00006?.35:0)}const source=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();source.buffer=buffer;source.loop=true;filter.type='lowpass';filter.frequency.value=1700;gain.gain.value=this.muted?0:.04;source.connect(filter);filter.connect(gain);gain.connect(c.destination);source.start();this.hearth=source;this.hearthGain=gain;}
  duck(level:number){this.level=Math.max(0,Math.min(1,level));this.mix()}
+ silenceMusicNow(){
+  this.duck(0);
+  if(!this.c)return;
+  for(const bus of [this.trackGain,this.musicGain]){
+   bus?.gain.cancelScheduledValues(this.c.currentTime);
+   bus?.gain.setValueAtTime(0,this.c.currentTime);
+  }
+ }
  cancelEffects(){for(const source of this.effects){try{source.stop()}catch{}}this.effects.clear()}
  toggle(){this.muted=!this.muted;this.mix();return this.muted}
  private noise(duration:number,frequency:number,level:number,delay=0){const c=this.c;if(!c||!this.fxGain)return;const data=c.createBuffer(1,Math.ceil(c.sampleRate*duration),c.sampleRate),a=data.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/a.length);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.value=frequency;f.Q.value=.6;g.gain.value=level;s.buffer=data;s.connect(f);f.connect(g);g.connect(this.fxGain);this.effects.add(s);s.start(c.currentTime+delay);s.onended=()=>{this.effects.delete(s);s.disconnect();f.disconnect();g.disconnect()}}
