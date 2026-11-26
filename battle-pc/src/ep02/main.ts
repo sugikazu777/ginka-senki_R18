@@ -13,8 +13,7 @@ let state: Progress = load() ?? initial(),
   game = new HollowBattle();
 
 let muted = false,
-  automatic = false,
-  instant = false;
+  automatic = false;
 function save() {
   if (state.battle || state.mode === 'battle' || state.mode === 'event')
     state.battle = game.snapshot();
@@ -104,6 +103,13 @@ function showStory() {
     showStory();
   };
   const p = new SpatialPlayer(scene, {
+    previousScene:state.mode==='adv' && state.scene>1 && state.scene!==5 ? ()=>{
+      automatic=false;
+      state.scene--;
+      const previous=makeScene(state.scene,state.ch2_battle_healed,'story');
+      state.line=Math.max(0,previous.beats.map(beat=>!!beat.text).lastIndexOf(true));
+      showStory();
+    }:undefined,
     autoStart: automatic,
     startBeat: state.line,
     onBeat: (i) => {
@@ -122,20 +128,7 @@ function showStory() {
     automatic =
       control('auto').getAttribute('aria-pressed') === 'true' &&
       control('skip').getAttribute('aria-pressed') !== 'true';
-    instant = control('instant').getAttribute('aria-pressed') === 'true';
   });
-  if (instant) {
-    const observer = new MutationObserver(() => {
-      if (p.root.dataset.beat) {
-        observer.disconnect();
-        control('instant').click();
-      }
-    });
-    observer.observe(p.root, {
-      attributes: true,
-      attributeFilter: ['data-beat'],
-    });
-  }
   p.root.classList.add('episode-two', 'scene-' + state.scene);
   p.root.querySelector('.spatial-background')!.setAttribute('alt', scene.title);
   p.root.querySelector('.spatial-loading')!.textContent =
