@@ -1,8 +1,7 @@
 import type {SpatialScene,Performance,Cue} from './types';
 import {dinnerScene as original} from './dinnerV1';
 import {cameraWide,cameraFocusTwo,characterPerform as act,characterLookAt as look} from './presets';
-const files=import.meta.glob('../../../assets/images/collections/inn-dining/lilia-reaction/*.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const atlas=files['../../../assets/images/collections/inn-dining/lilia-reaction/lilia-relief.png'];
+import atlas from '../../../assets/images/collections/inn-dining/lilia-reaction/lilia-relief-revised.webp?url';
 const cue=(action:Cue['action'],at=0):Cue=>({at,action});
 const sound=(value:string,at=0)=>cue({type:'sound',value},at);
 const lilia:Record<string,Performance>=Object.fromEntries(Object.entries({watchLeft:0,watchCenter:1,relief:5,share:3,straight:4,crumb:4,exasperated:5,eat:5}).map(([key,frame])=>[key,{atlas,frame,posture:'sit',facing:frame<3?'left':'right'}]));

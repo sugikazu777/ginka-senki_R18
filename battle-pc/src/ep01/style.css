@@ -21,3 +21,51 @@
 .episode-one .spatial-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;visibility:hidden}
 .episode-one .spatial-shot.playing{visibility:visible}
 .episode-one .spatial-header,.episode-one .spatial-toolbar,.episode-one .spatial-next{z-index:2}
+.ep-scene-9[data-beat=inn-a07] .spatial-actor,
+.ep-scene-9:has(:is([data-layer=before-cloth],[data-layer=cloth-reaction]):not([hidden])) .spatial-actor,
+.ep-scene-12:has([data-layer=dessert]:not([hidden])) :is(.spatial-actor,.spatial-prop),
+.ep-scene-12:has([data-layer=outside]:not([hidden])) .spatial-prop,
+.ep-scene-12[data-beat=inn-goodnight] .spatial-actor{visibility:hidden}
+.ep-scene-9[data-beat=inn-02-19] .spatial-world::after,.ep-scene-9[data-beat=inn-02-20] .spatial-world::after,.ep-scene-10[data-beat=inn-03-01] .spatial-world::after{
+ content:'✥';display:grid;place-items:center;position:absolute;z-index:950;left:45%;top:65%;width:10%;aspect-ratio:1.6;color:#ffdc97;font-size:clamp(12px,2vw,32px);transform:rotate(-7deg);
+ background:radial-gradient(circle at center,#983b32 0 12%,transparent 13%),linear-gradient(32deg,transparent 49%,#ae9266 50%,transparent 51%),linear-gradient(-32deg,#e8d8b5 49%,#b39970 50%,#efe1c5 51%);box-shadow:0 3px 12px #30261c77}
+
+.inn-return .spatial-dialogue,.inn-return .spatial-previous{backdrop-filter:none;text-shadow:0 1px 3px #131820}
+.inn-return .spatial-dialogue{background-color:rgb(27 43 54 / 50%)!important}
+.inn-return .spatial-previous{background-color:rgb(27 43 54 / 22%);border-color:#cbb28270;box-shadow:none}
+.inn-return :is(.spatial-dialogue,.spatial-previous)::after{
+ content:'';position:absolute;left:var(--tail-x);translate:-50% 0;rotate:0deg;width:16px;height:8px;
+ top:auto;bottom:-8px;border:0;background:#cbb282;clip-path:polygon(0 0,100% 0,50% 100%);pointer-events:none
+}
+.inn-return [data-tail=up]:is(.spatial-dialogue,.spatial-previous)::after{
+ top:-8px;bottom:auto;clip-path:polygon(50% 0,100% 100%,0 100%)
+}
+.inn-return .spatial-previous::after{background:#cbb28280}
+
+.ep-scene-10 :is(.spatial-dialogue,.spatial-previous)[data-speaker=celia]{
+ background:#f8edd7!important;color:#352a23;border:1px solid #b59a69;
+ text-shadow:none;box-shadow:0 5px 18px #21170838;line-height:1.8
+}
+.ep-scene-10 [data-speaker=celia] span{
+ font-family:'HGP教科書体','HGPKyokashotai','HG教科書体','YuKyokasho','Hiragino Mincho ProN',serif
+}
+.ep-scene-10 [data-speaker=celia] b{color:#784433}
+
+/* Keep both wagon close-ups on one eyeline, independent of the sprite camera. */
+.ep-scene-9 .spatial-world:has(:is([data-layer=before-cloth],[data-layer=cloth-reaction]):not([hidden])){
+ transform:none!important
+}
+.ep-scene-9 :is([data-layer=before-cloth],[data-layer=cloth-reaction]){
+ object-view-box:inset(0 0 0 27%);object-position:center 23%
+}
+
+.ep-scene-9:is([data-beat=inn-02-02],[data-beat=inn-02-03]) .spatial-dialogue{width:min(290px,45vw)}
+.ep-scene-9:is([data-beat=inn-02-02],[data-beat=inn-02-03]) .spatial-previous{width:min(270px,42vw)}
+
+/* The dinner and dessert share the same table lighting until the exterior appears. */
+.inn-return:is(.ep-scene-11,.ep-scene-12):not(:has([data-layer=outside]:not([hidden]))) .spatial-actor[data-actor=lilia]{
+ filter:brightness(1.1) saturate(.9) sepia(.08)
+}
+.inn-return:is(.ep-scene-11,.ep-scene-12):not(:has([data-layer=outside]:not([hidden]))) .spatial-actor[data-actor=lilia].is-focus{
+ filter:brightness(1.1) saturate(.96) sepia(.06)
+}
