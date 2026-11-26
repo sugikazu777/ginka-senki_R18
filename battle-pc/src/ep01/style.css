@@ -46,7 +46,10 @@
  background:#f8edd7!important;color:#352a23;border:1px solid #b59a69;
  text-shadow:none;box-shadow:0 5px 18px #21170838;line-height:1.8
 }
+.ep-scene-10 .spatial-dialogue[data-speaker=celia]{width:min(440px,84%);max-width:84%}
+.ep-scene-10 .spatial-previous[data-speaker=celia]{width:min(350px,76%);max-width:76%}
 .ep-scene-10 [data-speaker=celia] span{
+ font-size:calc(1em + 2px);
  font-family:'HGP教科書体','HGPKyokashotai','HG教科書体','YuKyokasho','Hiragino Mincho ProN',serif
 }
 .ep-scene-10 [data-speaker=celia] b{color:#784433}
