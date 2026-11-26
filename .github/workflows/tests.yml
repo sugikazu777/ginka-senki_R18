@@ -1,0 +1,41 @@
+name: battle-pc-tests
+
+# Light PR check: unit tests, type check and build only.
+# Media lives in Git LFS (~1.4 GB) and is deliberately NOT downloaded, so each
+# run stays a couple of minutes and costs no LFS bandwidth. Browser tests
+# (Playwright) stay local.
+on:
+  pull_request:
+    paths:
+      - 'battle-pc/**'
+      - '.github/workflows/tests.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: battle-pc-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: battle-pc/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: battle-pc
+      - name: Unit tests
+        run: npm test
+        working-directory: battle-pc
+      - name: Type check and build
+        run: npm run build
+        working-directory: battle-pc
