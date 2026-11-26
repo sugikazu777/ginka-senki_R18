@@ -44,10 +44,6 @@ export function playNightScene():Promise<boolean>{
    frame.src=url.href;
    frame.onload=()=>{
     installToolbarToggle(frame.contentDocument?.querySelector<HTMLButtonElement>('.spatial-toolbar [data-spatial="dialogue"]') ?? null);
-    if(frame.contentDocument){
-     const doc=frame.contentDocument;
-     void import('./overlapTrial').then(({installOverlapTrial})=>{if(frame.isConnected)installOverlapTrial(doc)});
-    }
     frame.contentWindow?.addEventListener('night-preview-end',event=>{
      frame.remove();
      resolve((event as CustomEvent<boolean>).detail);
