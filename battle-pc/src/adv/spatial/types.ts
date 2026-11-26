@@ -6,6 +6,7 @@ export type ActorSpec={avoidDialogue?:boolean;id:string;name:string;atlas:string
 export type Action=
  | {type:'fade';opacity:number;duration:number}
  | {type:'bgm';level:number}
+ | {type:'silenceMusicNow'}
  | {type:'propState';id:string;state:string}
  | {type:'move'|'enter'|'exit';id:string;x:number;y:number;duration:number;from?:{x:number;y:number}}
  | {type:'facing';id:string;value:Facing}

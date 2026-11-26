@@ -89,7 +89,7 @@ export function innScene(index:number,actor:(id:string,x:number,y:number,close:b
  if(index===2)beats.unshift({
   id:'inn-a07',text:'',duration:550,clickReveal:{layer:'a07',readyAt:550},
   // The snap lasts 190 ms and the clasp 320 ms. Let the metal die away before the reveal.
-  actions:[duck(0),sound('leather-snap'),sound('clasp',200)]
+  actions:[action({type:'silenceMusicNow'}),sound('leather-snap'),sound('clasp',200)]
  });
  if(index===2)beats[1].actions=[layer('a07',false),...beats[1].actions];
  if(index===5)beats.push({id:'inn-goodnight',text:'',duration:2300,timedCut:true,actions:[duck(.12),action({type:'fade',opacity:1,duration:1150},1050)]});
