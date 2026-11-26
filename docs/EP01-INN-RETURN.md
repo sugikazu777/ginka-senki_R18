@@ -26,7 +26,7 @@ Scene 2 の布を受け取る反応CGは、武装三面図と荷馬車背景を�
 
 ## A07の差し替え
 
-`assets/images/event-cg/ep01/inn/a07-wagon-still.webp` を同名の16:9 WebPで置換し、通常の `npm run build` を実行する。登録IDは `a07`、表示ビートは `inn-a07`。仮画像は人物を含まない荷台背景。本番専用スチルは制作者支給。
+`assets/images/event-cg/ep01/inn/a07-wagon-still.webp` を同名の16:9 WebPで置換し、通常の `npm run build` を実行する。登録IDは `a07`、表示ビートは `inn-a07`。制作者支給の本番スチルを使用。BGMを止め、革紐（0 ms）、留め具（200 ms）、留め具の余韻が消えてからクリック待ち。最初のクリックでスチルを表示し、次のクリックで会話に戻る。
 
 ## 台詞・音声
 

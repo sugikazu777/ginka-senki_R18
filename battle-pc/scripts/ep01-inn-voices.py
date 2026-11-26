@@ -20,7 +20,7 @@ def write(path, data):
  tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
  tmp.replace(path)
 def call(path, data=None):
- req=urllib.request.Request(os.getenv('GINKA_JOB_API','http://192.168.1.34:8700')+'/v1/'+path,
+ req=urllib.request.Request(os.getenv('GINKA_JOB_API','http://192.168.1.14:8700')+'/v1/'+path,
    headers={'Authorization':'Bearer '+(Path.home()/'.agent_job_api/codex_token.txt').read_text().strip(),'Content-Type':'application/json'},
    data=json.dumps(data).encode() if data is not None else None)
  with urllib.request.urlopen(req,timeout=60) as r:return r.read()

@@ -86,7 +86,11 @@ export function innScene(index:number,actor:(id:string,x:number,y:number,close:b
    dialogue:prior?{mode:'duo',retain:prior.id}:undefined,
    focusIds:r.actor==='attendant'||r.actor==='celia'?['mina','lilia']:[r.actor],actions:cues[r.id]??[]};
  });
- if(index===2)beats.unshift({id:'inn-a07',text:'',duration:1350,timedCut:true,actions:[layer('a07',true),sound('leather-snap'),sound('clasp',140),duck(.14)]});
+ if(index===2)beats.unshift({
+  id:'inn-a07',text:'',duration:550,clickReveal:{layer:'a07',readyAt:550},
+  // The snap lasts 190 ms and the clasp 320 ms. Let the metal die away before the reveal.
+  actions:[duck(0),sound('leather-snap'),sound('clasp',200)]
+ });
  if(index===2)beats[1].actions=[layer('a07',false),...beats[1].actions];
  if(index===5)beats.push({id:'inn-goodnight',text:'',duration:2300,timedCut:true,actions:[duck(.12),action({type:'fade',opacity:1,duration:1150},1050)]});
  return {title:titles[index-1],background:[road,wagon,dusk,dining,dining][index-1],
