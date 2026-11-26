@@ -1,4 +1,5 @@
 import type { ActorSpec, Beat, Cue, SpatialScene } from '../adv/spatial/types';
+import { innArmoredStanding } from '../adv/data';
 import { standingHeightRatio } from '../characterHeight';
 import manuscript from '../../../docs/ep02-draft02/02_正式台本_第三稿.md?raw';
 import { readThirdDraft, type Segment } from './script';
@@ -162,6 +163,12 @@ export function makeScene(
         },
       };
     }
+  if (n === 3) {
+    for (const a of actors) {
+      const standing = innArmoredStanding[a.id];
+      if (standing) a.atlas = a.standingImage = standing;
+    }
+  }
   const captain = actors.find((a) => a.id === 'lilia');
   if (healed && captain) captain.standingImage = prop('lilia-bandaged');
   const healer = actors.find((a) => a.id === 'elis')!;

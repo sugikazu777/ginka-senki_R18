@@ -39,3 +39,13 @@
   .night-scene .adv-next { padding: 16px 20px; }
   .night-scene .adv-speaker { font-size: 12px; }
 }
+
+.night-scene .adv-toolbar button,
+.night-scene .adv-toolbar button:disabled:hover { background:rgba(24,43,54,.52); text-shadow:0 1px 3px #101720; }
+.night-scene .adv-toolbar button:hover { background:rgba(64,83,101,.62); }
+.night-scene .adv-toolbar button[aria-pressed="true"] { background:rgba(103,83,51,.58); border-color:#fff0b0; }
+.night-scene .adv-toolbar > span { text-shadow:0 1px 3px #101720; }
+
+.night-scene .adv-toolbar[data-buttons-hidden]{pointer-events:none}
+.night-scene .adv-toolbar[data-buttons-hidden] > :not([data-toolbar-toggle]){visibility:hidden;pointer-events:none}
+.night-scene .adv-toolbar[data-buttons-hidden] > [data-toolbar-toggle]{pointer-events:auto}

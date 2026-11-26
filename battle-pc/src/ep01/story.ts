@@ -1,6 +1,6 @@
 import {SpatialPlayer} from '../adv/spatial/player';
 import type {ActorSpec,Beat,Cue,Performance,SpatialScene} from '../adv/spatial/types';
-import {asset} from '../adv/data';
+import {asset,liliaArmoredStanding,minaArmoredStanding} from '../adv/data';
 import dialogue from './dialogue.json';
 import returnReview from './return-review.json';
 import durations from '../../assets/audio/dialogue/ep01/duration.json';
@@ -23,7 +23,7 @@ const images:Record<string,string>={
   'lilia-field.webp': new URL('../../assets/images/characters/lilia/actions/ep01-lilia-field.webp', import.meta.url).href,
   'lilia-journey-hem.webp': new URL('../../assets/images/characters/lilia/actions/ep01-lilia-journey-hem.webp', import.meta.url).href,
   'lilia-journey.webp': new URL('../../assets/images/characters/lilia/actions/ep01-lilia-journey.webp', import.meta.url).href,
-  'lilia-standing.webp': new URL('../../assets/images/characters/lilia/standing/ep01-lilia-standing.webp', import.meta.url).href,
+  'lilia-standing.webp': liliaArmoredStanding,
   'mina-conversation.webp': new URL('../../assets/images/characters/mina/standing/ep01-mina-conversation-revised.webp', import.meta.url).href,
   'mina-emotion.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-emotion.webp', import.meta.url).href,
   'mina-fence.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-fence.webp', import.meta.url).href,
@@ -31,7 +31,7 @@ const images:Record<string,string>={
   'mina-journey-hem.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-journey-hem.webp', import.meta.url).href,
   'mina-journey.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-journey.webp', import.meta.url).href,
   'mina-road-right.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-road-right.webp', import.meta.url).href,
-  'mina-standing.webp': new URL('../../assets/images/characters/mina/standing/ep01-mina-standing.webp', import.meta.url).href,
+  'mina-standing.webp': minaArmoredStanding,
   'road-evening.webp': new URL('../../assets/images/backgrounds/berna/road-evening.webp', import.meta.url).href,
   'sunlit-conversation.png': new URL('../../assets/images/event-cg/ep01/s05/lilia-mina-sunlit-conversation.png', import.meta.url).href,
   'tracks.webp': new URL('../../assets/images/props/field/ep01-tracks.webp', import.meta.url).href,

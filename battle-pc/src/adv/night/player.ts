@@ -10,8 +10,28 @@ import cuts from './lilia-night-02.json';
 const files = import.meta.glob('../../../assets/{audio/dialogue,images/events,video/events}/lilia-night-02/*', {eager:true, query:'?url', import:'default'}) as Record<string,string>;
 const urls = new Map(Object.entries(files).map(([path,url])=>[path.split('/').pop()!,url]));
 
+function installToolbarToggle(dialogue: HTMLButtonElement | null) {
+ if (!dialogue) return;
+ const toolbar = dialogue.parentElement!;
+ const button = dialogue.ownerDocument.createElement('button');
+ button.type = 'button';
+ button.dataset.toolbarToggle = '';
+ button.textContent = 'ボタン：入';
+ button.setAttribute('aria-pressed','true');
+ dialogue.after(button);
+ button.onclick = event => {
+  event.stopPropagation();
+  const hidden = toolbar.toggleAttribute('data-buttons-hidden');
+  button.textContent = hidden ? 'ボタン：切' : 'ボタン：入';
+  button.setAttribute('aria-pressed',String(!hidden));
+ };
+ button.onkeydown = event => {
+  if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+ };
+}
+
 export function playNightScene():Promise<boolean>{
- if(document.body.hasAttribute('data-night-test') && !new URLSearchParams(location.search).has('textOnly')){
+ if(!new URLSearchParams(location.search).has('textOnly')){
   return new Promise(resolve=>{
    const frame=document.createElement('iframe');
    frame.title='銀の肩書きを脱ぐ夜';
@@ -23,6 +43,11 @@ export function playNightScene():Promise<boolean>{
    url.searchParams.set('cup',new URL(cupUrl,location.href).href);
    frame.src=url.href;
    frame.onload=()=>{
+    installToolbarToggle(frame.contentDocument?.querySelector<HTMLButtonElement>('.spatial-toolbar [data-spatial="dialogue"]') ?? null);
+    if(frame.contentDocument){
+     const doc=frame.contentDocument;
+     void import('./overlapTrial').then(({installOverlapTrial})=>{if(frame.isConnected)installOverlapTrial(doc)});
+    }
     frame.contentWindow?.addEventListener('night-preview-end',event=>{
      frame.remove();
      resolve((event as CustomEvent<boolean>).detail);
@@ -37,6 +62,7 @@ export function playNightScene():Promise<boolean>{
   root.className='adv-root night-scene'; root.tabIndex=-1;
   root.setAttribute('aria-label','銀の肩書きを脱ぐ夜');
   root.innerHTML=`<div class="adv-frame"><img class="adv-background" alt=""><img class="night-portrait" alt="私服姿のリリアのポートレート" hidden style="position:absolute;left:55%;top:4%;height:285%;width:auto;max-width:none;object-fit:contain;transform:translateX(-50%);pointer-events:none;z-index:-2"><video playsinline hidden style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:black"></video><section id="night-dialogue" class="adv-dialogue"><div class="adv-speaker"></div><button class="adv-next"><span class="adv-text"></span><span class="adv-chevron">◆</span></button></section><nav class="adv-toolbar"><button data-dialogue aria-controls="night-dialogue" aria-pressed="true">セリフ表示：入</button><button data-auto>オート：切</button><button data-log>履歴</button><button data-sound>音：入</button><button data-return>選択へ戻る</button></nav><section class="adv-log" role="dialog" aria-label="バックログ" hidden><header><h2>旅の記録</h2><button>閉じる</button></header><div class="adv-log-entries"></div></section></div>`;
+  installToolbarToggle(root.querySelector<HTMLButtonElement>('.adv-toolbar [data-dialogue]'));
   document.body.append(root); root.focus();
   const get=<T extends HTMLElement>(s:string)=>root.querySelector<T>(s)!;
   const picture=get<HTMLImageElement>('img'), movie=get<HTMLVideoElement>('video'), voice=new Audio(), box=get('.adv-dialogue'), log=get('.adv-log'), text=get('.adv-text');
