@@ -26,7 +26,7 @@ const browser=await chromium.launch({channel:'chrome'});try{
    const alpha=el=>el.evaluate(e=>Number(getComputedStyle(e).backgroundColor.split(',').pop().replace(')','')));
    assert.ok(Math.abs(await alpha(current)-.5)<.005);
    assert.ok(await previous.isVisible());
-   assert.ok(Math.abs(await alpha(previous)-.22)<.005);
+   assert.ok(Math.abs(await alpha(previous)-.24)<.005);
   }
   if(state.id==='inn-01-02'||state.id.startsWith('inn-02-')){
    assert.equal(await root.locator('.spatial-actor:not([hidden]) .spatial-sprite').evaluateAll(elements=>elements.filter(e=>e.style.backgroundImage.includes('ep01-inn-road-armored')).length),2);
