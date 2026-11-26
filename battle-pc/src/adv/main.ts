@@ -97,3 +97,5 @@ if(preview && Object.prototype.hasOwnProperty.call(previewEntries,preview)){
   }
  }
 }
+
+if(preview==='standing-review') void import('./standingReview').then(m=>m.openStandingReview());

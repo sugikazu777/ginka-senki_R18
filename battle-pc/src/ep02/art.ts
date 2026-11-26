@@ -1,3 +1,4 @@
+import {liliaArmoredStanding,minaArmoredStanding} from '../adv/data';
 import forest from '../../assets/images/backgrounds/forest/hollow.webp?url';
 import porch from '../../assets/images/backgrounds/silver-fawn-inn/porch.webp?url';
 import morning from '../../assets/audio/music/inn/breakfast-yue2-full/song.mp3?url';
@@ -31,8 +32,8 @@ const images: Record<string,string> = {
 };
 export const prop = (id: string) => images[id];
 export const figures: Record<string, string> = {
-  lilia: new URL('../../assets/images/characters/lilia/standing/lilia-full-body.png', import.meta.url).href,
-  mina: new URL('../../assets/images/characters/mina/standing/mina-full-body.png', import.meta.url).href,
+  lilia: liliaArmoredStanding,
+  mina: minaArmoredStanding,
   elis: new URL('../../assets/images/collections/tactical-battle/v2/unit-elis.png', import.meta.url).href,
   lulu: prop('lulu'),
   elder: prop('elder'),

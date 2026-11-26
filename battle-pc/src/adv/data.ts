@@ -7,15 +7,24 @@ const portraitsHD=import.meta.glob('../../assets/images/collections/chapter-fina
 export const asset=(file:string)=>files[`../../assets/images/collections/chapter-finale/dialogue/${file}`];
 export const names:Record<string,string>={lilia:'リリア',fiona:'フィオナ',mina:'ミーナ',serena:'セレナ',elis:'エリス',celia:'セリア',lulu:'ルル',hans:'ハンス',goblin:'ゴブリン',player:'従者'};
 const fieldScenes = new Set(['scene2', 'scene3', 'round2', 'round3']);
+export const liliaArmoredStanding = new URL('../../assets/images/characters/lilia/standing/lilia-armored-front-sword.webp',import.meta.url).href;
+export const minaArmoredStanding = new URL('../../assets/images/characters/mina/standing/mina-armored-front-bow.webp',import.meta.url).href;
 const fieldStanding: Record<string, string> = {
- lilia:new URL('../../assets/images/characters/lilia/standing/lilia-full-body.png',import.meta.url).href,
- mina:new URL('../../assets/images/characters/mina/standing/mina-full-body.png',import.meta.url).href,
+ lilia:liliaArmoredStanding,
+ mina:minaArmoredStanding,
  fiona:new URL('../../assets/images/collections/tactical-battle/v2/unit-fiona.webp',import.meta.url).href,
  serena:new URL('../../assets/images/collections/tactical-battle/v2/unit-serena.webp',import.meta.url).href,
  elis:new URL('../../assets/images/collections/tactical-battle/v2/unit-elis.webp',import.meta.url).href,
  celia:new URL('../../assets/images/collections/tactical-battle/v2/unit-celia.webp',import.meta.url).href,
 };
+export const innArmoredStanding: Record<string,string> = {
+ lilia:liliaArmoredStanding,
+ mina:minaArmoredStanding,
+};
+export const liliaCommand = new URL('../../assets/images/characters/lilia/standing/lilia-armored-command.webp',import.meta.url).href;
 export function fieldPortrait(actor: string, scene: string | null) {
+ if(scene==='scene2' && actor==='lilia') return liliaCommand;
+ if(scene==='round3' && innArmoredStanding[actor]) return innArmoredStanding[actor];
  return scene && fieldScenes.has(scene) ? fieldStanding[actor] : undefined;
 }
 export const portrait=(actor:string,expression:string|null,scene:string|null)=>{
