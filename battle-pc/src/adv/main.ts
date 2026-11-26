@@ -24,7 +24,11 @@ const dinnerButton=document.querySelector<HTMLButtonElement>('#dinner-begin')!;
 dinnerButton.onclick=async()=>{dinnerButton.disabled=true;try{const [{SpatialPlayer},{dinnerScene}]=await Promise.all([import('./spatial/player'),new URLSearchParams(location.search).get('dinner')==='v1'?import('./spatial/dinnerV1'):new URLSearchParams(location.search).get('dinner')==='v2'?import('./spatial/dinnerV2'):import('./spatial/dinner')]);root.hidden=true;const done=()=>{root.hidden=false;dinnerButton.focus()};new SpatialPlayer({...dinnerScene,ending:{...dinnerScene.ending!,continueLabel:'夕食を終える',closeLabel:'タイトルへ'}},{onClose:done,onContinue:done})}finally{dinnerButton.disabled=false}};
 
 import {load as episodeProgress} from '../ep01/progress';
+const letterVoice=document.querySelector<HTMLInputElement>('#inn-letter-voice')!;
+letterVoice.checked=localStorage.getItem('ginka.ep01.letterVoice')!=='off';
+letterVoice.onchange=()=>localStorage.setItem('ginka.ep01.letterVoice',letterVoice.checked?'on':'off');
 async function openEpisode(resume:boolean){
+ localStorage.setItem('ginka.playerName',name.value.trim().slice(0,20)||'従者');
  const {startEpisode}=await import('../ep01/story');startEpisode(resume);
 }
 document.querySelector<HTMLButtonElement>('#episode-begin')!.onclick=()=>void openEpisode(false);
@@ -35,6 +39,15 @@ if(episodeProgress()?.episode01Completed)document.querySelector('#episode-clear'
 if(new URLSearchParams(location.search).get('resume')==='ep01'&&episodeProgress())void openEpisode(true);
 
 const preview=new URLSearchParams(location.search).get('preview');
+if(preview==='inn-return'){
+ const launch=document.querySelector<HTMLButtonElement>('#episode-begin')!;
+ launch.textContent='戦闘後の帰宿から試す　→';
+ launch.onclick=async()=>{
+  const {startEpisode}=await import('../ep01/story');
+  localStorage.setItem('ginka.playerName',name.value.trim().slice(0,20)||'従者');
+  startEpisode(false,8);
+ };
+}
 const previewEntries={
  return:[5,12,'第五場から帰り道へ','リリアの「えっ？」から、二人が夕暮れの街道を歩き去るまで。','High・音声調整版で再生'],
  'reply-quality':[5,9,'第五場　な、なに急に！','リリアの感謝を聞いたミーナの反応を見比べます。','High・口元調整版で再生'],

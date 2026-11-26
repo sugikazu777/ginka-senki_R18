@@ -19,6 +19,7 @@ export class DialogueBubbles{
  show(text:string,speaker:string|undefined,prior?:{speaker:string;name:string;text:string}){
   this.fullText=text;this.stable=this.root.matches('.episode-one,.episode-two');
   this.speaker=speaker;this.previousSpeaker=prior?.speaker;this.previous.replaceChildren();this.previous.hidden=!prior;
+  this.current.dataset.speaker=speaker??'';this.previous.dataset.speaker=prior?.speaker??'';
   if(prior){const name=document.createElement('b'),body=document.createElement('span');name.textContent=`${prior.name} · ひとつ前`;body.textContent=prior.text;this.previous.append(name,body)}
   this.animation?.cancel();
   if(this.stable)this.placeForLine();else this.layout();
@@ -72,9 +73,57 @@ export class DialogueBubbles{
  get animating(){return this.animation?.playState==='running'}
  pause(paused:boolean){if(paused&&this.animation?.playState==='running')this.animation.pause();else if(!paused&&this.animation?.playState==='paused')this.animation.play()}
  expirePrevious(){this.previous.hidden=true;this.previousSpeaker=undefined}
+ private layoutInn(bodies:{id:string;r:Rect}[]){
+  const width=this.root.clientWidth,height=this.root.clientHeight;
+  const header=this.root.querySelector('.spatial-header')!.getBoundingClientRect();
+  const toolbar=this.root.querySelector('.spatial-toolbar')!.getBoundingClientRect();
+  const top=Math.ceil(header.bottom)+8,bottom=Math.floor(toolbar.top)-8;
+  // Art-directed space beside Lilia in the two wagon reaction shots.
+  if(this.root.dataset.beat==='inn-02-02'||this.root.dataset.beat==='inn-02-03'){
+   const lowerY=Math.max(top,bottom-this.current.offsetHeight);
+   for(const el of [this.current,this.previous]){
+    if(el.hidden)continue;
+    const current=el===this.current;
+    const x=Math.max(8,Math.min(width*.095,width-el.offsetWidth-8));
+    el.style.left=x+'px';el.style.top=(current?lowerY:top)+'px';
+    el.dataset.tail=current?'up':'down';el.style.setProperty('--tail-x','50%');
+    if(!current&&top+el.offsetHeight+16>lowerY)el.hidden=true;
+   }
+   return;
+  }
+  const occupied:Rect[]=[];
+  // A full-frame illustration has different subject positions from its underlying sprites.
+  const portrait=(id:string,x:number,w:number):{id:string;r:Rect}=>({id,r:{x:x*width,y:0,width:w*width,height}});
+  if(this.root.querySelector(':is([data-layer=before-cloth],[data-layer=cloth-reaction]):not([hidden])'))bodies=[portrait('lilia',.13,.74)];
+  if(this.root.querySelector('[data-layer=dessert]:not([hidden])'))bodies=[portrait('lilia',0,.4),portrait('mina',.6,.4)];
+  for(const [el,id] of [[this.current,this.speaker],[this.previous,this.previousSpeaker]] as const){
+   if(el.hidden||!id)continue;
+   const subject=bodies.find(body=>body.id===id)?.r;
+   const cx=subject?subject.x+subject.width/2:width*(id==='celia'?.5:.28);
+   const w=el.offsetWidth,h=el.offsetHeight,x=Math.max(8,Math.min(width-w-8,cx-w/2));
+   const above=(subject?.y??top)-h-10,below=subject?subject.y+subject.height+10:bottom-h;
+   const candidates=[{ideal:above,tail:'down'},{ideal:below,tail:'up'}].map(({ideal,tail})=>{
+    const rect={x,y:Math.max(top,Math.min(bottom-h,ideal)),width:w,height:h};
+    let faces=0,bodyArea=0;
+    for(const {r} of bodies){
+     // Sprite cells are square with transparent margins on either side of the figure.
+     const body={x:r.x+r.width*.24,y:r.y,width:r.width*.52,height:r.height};
+     faces+=overlap(rect,{...body,height:r.height*.26});bodyArea+=overlap(rect,body);
+    }
+    return {rect,tail,faces,bodyArea,collision:occupied.some(box=>overlap(rect,box)>0),shift:Math.abs(rect.y-ideal)};
+   });
+   candidates.sort((a,b)=>Number(a.collision)-Number(b.collision)||a.faces-b.faces||a.bodyArea-b.bodyArea||a.shift-b.shift);
+   const best=candidates[0];
+   if(el===this.previous&&best.collision){el.hidden=true;continue}
+   el.style.left=x+'px';el.style.top=best.rect.y+'px';el.dataset.tail=best.tail;
+   el.style.setProperty('--tail-x',Math.max(14,Math.min(w-14,cx-x))+'px');
+   occupied.push(best.rect);
+  }
+ }
  private layout(){
   const width=this.root.clientWidth,height=this.root.clientHeight,pad=16,top=Math.max(76,height*.105),bottom=height-70;
   const bodies=[...this.stage.actors.values()].filter(a=>!a.el.hidden).map(a=>{const r=a.el.getBoundingClientRect();return {id:a.id,r,face:{x:r.x+r.width*.36,y:r.y+r.height*.025,width:r.width*.28,height:r.height*.25}}});
+  if(this.root.classList.contains('inn-return')){this.layoutInn(bodies);return}
   const speakerFace=bodies.find(a=>a.id===this.speaker)?.face;
   const protectedActors:Rect[]=[];
   for(const a of this.stage.actors.values()){
@@ -89,7 +138,9 @@ export class DialogueBubbles{
   this.current.removeAttribute('data-face-placement');
   const centered=this.root.classList.contains('episode-one');
   const occupied:Rect[]=[];
-  for(const [el,id] of [[this.current,this.speaker],[this.previous,this.previousSpeaker]] as const){if(!id||el.hidden)continue;const actor=bodies.find(a=>a.id===id);if(!actor)continue;const r=actor.r,w=el.offsetWidth,h=el.offsetHeight,cx=r.x+r.width*.5,fy=r.y+r.height*.17;
+  for(const [el,id] of [[this.current,this.speaker],[this.previous,this.previousSpeaker]] as const){if(!id||el.hidden)continue;const actor=bodies.find(a=>a.id===id);if(!actor)continue;
+   const r=actor.r;
+   const w=el.offsetWidth,h=el.offsetHeight,cx=r.x+r.width*.5,fy=r.y+r.height*.17;
    if(centered&&el===this.current&&speakerFace){
     const bounds=el.getBoundingClientRect();
     if(!overlap(bounds,speakerFace)){occupied.push(bounds);continue}

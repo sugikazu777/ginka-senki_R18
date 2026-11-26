@@ -14,16 +14,17 @@ import tracksClip from '../../assets/video/events/ep01/s02/lilia-inspects-tracks
 import landingClip from '../../assets/video/events/ep01/s03/mina-fence-landing.mp4?url';
 import blushReplyClip from '../../assets/video/events/ep01/s05/mina-blush-reply.mp4?url';
 import './style.css';
+import {innScene} from './inn';
 const images:Record<string,string>={
   'forest-acting.webp': new URL('../../assets/images/collections/forest/ep01-forest-acting.webp', import.meta.url).href,
   'hanna.webp': new URL('../../assets/images/characters/hanna/standing/ep01-hanna.webp', import.meta.url).href,
-  'lilia-conversation.webp': new URL('../../assets/images/characters/lilia/standing/ep01-lilia-conversation.webp', import.meta.url).href,
+  'lilia-conversation.webp': new URL('../../assets/images/characters/lilia/standing/ep01-lilia-conversation-revised.webp', import.meta.url).href,
   'lilia-emotion.webp': new URL('../../assets/images/characters/lilia/actions/ep01-lilia-emotion.webp', import.meta.url).href,
   'lilia-field.webp': new URL('../../assets/images/characters/lilia/actions/ep01-lilia-field.webp', import.meta.url).href,
   'lilia-journey-hem.webp': new URL('../../assets/images/characters/lilia/actions/ep01-lilia-journey-hem.webp', import.meta.url).href,
   'lilia-journey.webp': new URL('../../assets/images/characters/lilia/actions/ep01-lilia-journey.webp', import.meta.url).href,
   'lilia-standing.webp': new URL('../../assets/images/characters/lilia/standing/ep01-lilia-standing.webp', import.meta.url).href,
-  'mina-conversation.webp': new URL('../../assets/images/characters/mina/standing/ep01-mina-conversation.webp', import.meta.url).href,
+  'mina-conversation.webp': new URL('../../assets/images/characters/mina/standing/ep01-mina-conversation-revised.webp', import.meta.url).href,
   'mina-emotion.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-emotion.webp', import.meta.url).href,
   'mina-fence.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-fence.webp', import.meta.url).href,
   'mina-field.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-field.webp', import.meta.url).href,
@@ -51,7 +52,7 @@ const camera=(x:number,y:number,zoom:number,duration:number)=>cue({type:'camera'
 const arrive=(id:string,x:number,y:number,at:number)=>cue({type:'enter',id,from:{x,y},x,y,duration:0},at);
 const focusAt=(ids:string[],zoom:number,at:number)=>cue({type:'cameraFocus',ids,zoom,duration:720},at);
 const poses=['neutral','smile','blush','surprise','serious','worried'];
-function actor(id:string,x:number,y:number,close=false):ActorSpec{
+export function actor(id:string,x:number,y:number,close=false):ActorSpec{
  const npc=id==='hanna'||id==='resident';
  const atlas=id==='hanna'?image('hanna.webp'):npc?resident:image(id+(close?'-emotion.webp':'-journey-hem.webp'));
  const performances:Record<string,Performance>={};
@@ -108,7 +109,7 @@ const actions:Record<string,Cue[]>={
 export type LandingReview='latent'|'vsr'|'wide'|'clearing'|'high-4k'|'high-native'|'previous'|'search-standard-native'|'search-high-native'|'search-high-4k'|'search-synced';
 export type ReplyReview='synced'|'standard'|'original';
 export type ReturnReview='standard'|'high'|'original'|'previous';
-function scene(n:number, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion:ReturnReview='high'):SpatialScene{
+export function episodeOneScene(n:number, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion:ReturnReview='high'):SpatialScene{
  const actors=n===1?[actor('lilia',23,84),actor('resident',81,78)]:n===2?[actor('lilia',38,82),actor('hanna',83,78)]:[actor('lilia',n===5?27:40,n===5?98:83,n===5),actor('mina',n===5?74:68,n===5?98:81,n===5)];
  const forest=image('forest-acting.webp');
  if(n===2||n===3)actors[0].performances!.inspect={atlas:forest,frame:0};
@@ -190,7 +191,7 @@ function scene(n:number, landingReview?:LandingReview, replyReview?:ReplyReview,
  props:n===2||n===3?[{id:'tracks',src:image('tracks.webp'),x:48,y:78,height:10,depth:40},{id:'fence',src:fence,x:69,y:83,height:29,depth:57}]:undefined,
  layers:n===5?[{id:'sunlit',src:image('sunlit-conversation.png')}]:undefined};
 }
-export function startEpisode(resume:boolean, previewStart?:2|3|5, previewLine=0, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion?:ReturnReview){
+export function startEpisode(resume:boolean, previewStart?:2|3|5|8, previewLine=0, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion?:ReturnReview){
  const s:Progress=previewStart?{...initial(),scene:previewStart,line:previewLine}:resume?(load()??initial()):initial();
  if(!previewStart)store(s);
  const title=document.querySelector<HTMLElement>('#chapter-title')!;title.hidden=true;
@@ -198,21 +199,24 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5, previewLine=0,
   if(s.episode01Completed){title.hidden=false;document.querySelector('#episode-clear')!.removeAttribute('hidden');return}
   if(s.scene===7){location.href='./stage01.html?story=ep01';return}
   const n=s.scene;
-  const staged=scene(n,landingReview,replyReview,returnVersion);
+  const staged=n>=8?innScene(n-7,actor):episodeOneScene(n,landingReview,replyReview,returnVersion);
   // Stored lines refer to the original script even when its opening is condensed into two shots.
   const originalIndex=(i:number)=>n===3?dialogue[2].findIndex(line=>line.id===staged.beats[i].id):i;
   const startBeat=n===3?staged.beats.findIndex((_,i)=>originalIndex(i)>=s.line):s.line;
-  const player=new SpatialPlayer(staged,{autoStart:previewStart===5,startBeat:Math.max(0,startBeat),onBeat:i=>{s.line=originalIndex(i);if(n===3&&s.line>=9)s.minaMet=true;if(n===5&&i>=9)s.minaTrustEstablished=true;if(!previewStart)store(s)},onClose:()=>location.assign(returnVersion?'./chapter01.html?preview=return':replyReview?'./chapter01.html?preview=reply-quality':landingReview?'./chapter01.html?preview='+(landingReview.startsWith('search-')?'seeds':(landingReview.startsWith('high-')||landingReview==='previous')?'high':'landing'):'./chapter01.html'),onContinue:next,onEnd:next});
+  const player=new SpatialPlayer(staged,{allowBack:n>=8,previousScene:n>8?()=>{
+   const previous=innScene(n-8,actor);
+   s.scene=n-1;s.line=previous.beats.map(beat=>!!beat.text).lastIndexOf(true);run();
+  }:undefined,autoStart:previewStart===5,startBeat:Math.max(0,startBeat),onBeat:i=>{s.line=originalIndex(i);if(n===3&&s.line>=9)s.minaMet=true;if(n===5&&i>=9)s.minaTrustEstablished=true;if(!previewStart)store(s)},onClose:()=>location.assign(returnVersion?'./chapter01.html?preview=return':replyReview?'./chapter01.html?preview=reply-quality':landingReview?'./chapter01.html?preview='+(landingReview.startsWith('search-')?'seeds':(landingReview.startsWith('high-')||landingReview==='previous')?'high':'landing'):'./chapter01.html'),onContinue:next,onEnd:next});
   if(n===5){
    const cg=player.root.querySelector<HTMLElement>('[data-layer=sunlit]')!;
    player.root.querySelector('.spatial-world')!.after(cg);
   }
-  player.root.classList.add('episode-one','ep-scene-'+n);player.root.style.setProperty('--basket','url("'+basket+'")');
-  player.root.querySelector('.spatial-log h2')!.textContent=titles[n-1];player.root.querySelector('.spatial-loading')!.textContent='場面を読み込み中…';
+  player.root.classList.add('episode-one','ep-scene-'+n);player.root.classList.toggle('inn-return',n>=8);player.root.style.setProperty('--basket','url("'+basket+'")');
+  player.root.querySelector('.spatial-log h2')!.textContent=staged.title;player.root.querySelector('.spatial-loading')!.textContent='場面を読み込み中…';
  }
  function next(){
-  const previewEnd=returnVersion?6:previewStart===5?5:3;
+  const previewEnd=previewStart===8?12:returnVersion?6:previewStart===5?5:3;
   if(previewStart && s.scene===previewEnd){title.hidden=false;return}
-  s.line=0;if(s.scene===6){document.querySelector('#episode-resume')!.setAttribute('hidden','');s.episode01Completed=true;s.minaTemporaryAlly=false;s.collaborators=['mina']}else if(s.scene===4){s.minaTemporaryAlly=true;s.scene=7}else s.scene++;if(!previewStart)store(s);run()}
+  s.line=0;if(s.scene===6){s.scene=8}else if(s.scene===12){document.querySelector('#episode-resume')!.setAttribute('hidden','');s.episode01Completed=true;s.minaTemporaryAlly=false;s.collaborators=['mina']}else if(s.scene===4){s.minaTemporaryAlly=true;s.scene=7}else s.scene++;if(!previewStart)store(s);run()}
  run();
 }
