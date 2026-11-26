@@ -130,7 +130,7 @@ export function openStandingReview() {
   if(scene==='healed'||scene==='tea'||scene==='relief'){
     const spec=scene==='relief'?dinnerScene:makeScene(scene==='tea'?6:5,true);
     const first=scene==='tea'?'ep02-730':scene==='relief'?'lilia-relief':'ep02-503';
-    const player=new SpatialPlayer(spec,{startBeat:spec.beats.findIndex(b=>b.id===first),allowBack:true,onClose:close,onContinue:close});
+    const player=new SpatialPlayer(spec,{startBeat:spec.beats.findIndex(b=>b.id===first),onClose:close,onContinue:close});
     if(scene!=='relief')player.root.classList.add('episode-two',scene==='tea'?'scene-6':'scene-5');
     return;
   }
@@ -139,14 +139,14 @@ export function openStandingReview() {
     const n=scene==='meeting'?3:scene==='thanks'?5:2;
     const spec=chapterTwo?makeScene(2,false):episodeOneScene(n);
     const first=scene==='meeting'?'s03-10':scene==='morning'?'ep02-97':acting[scene][0][0];
-    const player=new SpatialPlayer(spec,{startBeat:spec.beats.findIndex(b=>b.id===first),allowBack:true,onClose:close,onContinue:close});
+    const player=new SpatialPlayer(spec,{startBeat:spec.beats.findIndex(b=>b.id===first),onClose:close,onContinue:close});
     player.root.classList.add(...(chapterTwo?['episode-two','scene-2']:['episode-one','ep-scene-'+n]));
     if(scene==='thanks')player.root.querySelector('.spatial-world')!.after(player.root.querySelector('[data-layer=sunlit]')!);
     return;
   }
   const letter=scene==='letter';
   const spec=letter?innScene(3,actor):makeScene(3,false);
-  const player=new SpatialPlayer(spec,{allowBack:true,onClose:close,onContinue:close});
+  const player=new SpatialPlayer(spec,{onClose:close,onContinue:close});
   player.root.classList.add(...(letter?['episode-one','ep-scene-10','inn-return']:['episode-two','scene-3']));
 }
 

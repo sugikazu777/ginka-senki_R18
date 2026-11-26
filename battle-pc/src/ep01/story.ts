@@ -203,9 +203,13 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8, previewLine=
   // Stored lines refer to the original script even when its opening is condensed into two shots.
   const originalIndex=(i:number)=>n===3?dialogue[2].findIndex(line=>line.id===staged.beats[i].id):i;
   const startBeat=n===3?staged.beats.findIndex((_,i)=>originalIndex(i)>=s.line):s.line;
-  const player=new SpatialPlayer(staged,{allowBack:n>=8,previousScene:n>8?()=>{
-   const previous=innScene(n-8,actor);
-   s.scene=n-1;s.line=previous.beats.map(beat=>!!beat.text).lastIndexOf(true);run();
+  const previousNumber=n===8?6:n-1;
+  const hasPrevious=n!==1&&n!==5&&n!==previewStart;
+  const player=new SpatialPlayer(staged,{previousScene:hasPrevious?()=>{
+   const previous=previousNumber>=8?innScene(previousNumber-7,actor):episodeOneScene(previousNumber,landingReview,replyReview,returnVersion);
+   const last=previous.beats.map(beat=>!!beat.text).lastIndexOf(true);
+   s.scene=previousNumber;s.line=previousNumber===3?dialogue[2].findIndex(line=>line.id===previous.beats[last].id):Math.max(0,last);
+   run();
   }:undefined,autoStart:previewStart===5,startBeat:Math.max(0,startBeat),onBeat:i=>{s.line=originalIndex(i);if(n===3&&s.line>=9)s.minaMet=true;if(n===5&&i>=9)s.minaTrustEstablished=true;if(!previewStart)store(s)},onClose:()=>location.assign(returnVersion?'./chapter01.html?preview=return':replyReview?'./chapter01.html?preview=reply-quality':landingReview?'./chapter01.html?preview='+(landingReview.startsWith('search-')?'seeds':(landingReview.startsWith('high-')||landingReview==='previous')?'high':'landing'):'./chapter01.html'),onContinue:next,onEnd:next});
   if(n===5){
    const cg=player.root.querySelector<HTMLElement>('[data-layer=sunlit]')!;

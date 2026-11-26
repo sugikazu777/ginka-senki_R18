@@ -46,3 +46,6 @@
 .story-bubbles .adv-dialogue,.story-bubbles .story-prior{box-shadow:0 4px 16px #17120c40}
 .adv-clean .story-prior{visibility:hidden}
 .story-bubbles.ep-scene-10 [data-speaker=celia]{--bubble-fill:#f8edd7;color:#352a23}
+
+.story-bubbles[data-art-view] :is(header,.spatial-toolbar,.adv-toolbar,.story-current,.story-prior,.spatial-next,.adv-scene-title,.adv-choices){visibility:hidden}
+.story-bubbles[data-art-view] :is([data-action=view],[data-spatial=view]){visibility:visible}

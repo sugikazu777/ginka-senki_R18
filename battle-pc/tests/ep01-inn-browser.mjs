@@ -11,13 +11,13 @@ const browser=await chromium.launch({channel:'chrome'});try{
  await p.reload();await p.locator('#episode-resume').click();
  await p.locator('[data-beat=walk-home]').waitFor();await p.locator('[data-spatial=skip]').click();
  const root=p.locator('.spatial-root');await p.locator('[data-beat=inn-01-01]').waitFor();
- const seen=new Set();let prevScene='';let captured=new Set();
+ const seen=new Set();let captured=new Set();
  for(let i=0;i<1500;i++){
   if(await p.locator('#episode-clear').isVisible())break;
   if(!await root.count()){await p.waitForTimeout(70);continue}
   const state=await root.evaluate(e=>({id:e.dataset.beat,stage:e.className,text:e.querySelector('.spatial-dialogue span').textContent,src:e.querySelector('.spatial-voice')?.src}));
   if(!state.id){await p.waitForTimeout(80);continue}
-  if(prevScene!==state.stage){prevScene=state.stage;await root.locator('[data-spatial=instant]').click()}
+
   seen.add(state.id);
   const line=scene.flat().find(line=>line.id===state.id);
   if(line?.actor==='attendant')assert.ok(!state.src,'Unexpected voice on '+state.id);
@@ -33,7 +33,7 @@ const browser=await chromium.launch({channel:'chrome'});try{
   }
   if(['inn-02-03','inn-02-04','inn-02-05','inn-02-06'].includes(state.id))assert.equal(await root.locator('[data-layer=cloth-reaction]').isVisible(),state.id!=='inn-02-06');
   if(['inn-02-08','inn-02-03','inn-01-04','inn-a07','inn-03-03','inn-04-15','inn-05-09','inn-05-17'].includes(state.id)&&!captured.has(state.id)){
-   if(state.id==='inn-03-03'){assert.ok(state.src?.includes('inn-03-03'));assert.match(state.text,/アル/)}
+   if(state.id==='inn-03-03'){assert.ok(state.src?.includes('inn-03-03'));await p.waitForFunction(()=>document.querySelector('.spatial-dialogue span')?.textContent.includes('アル'))}
    await p.screenshot({path:out+'/'+state.id+'.jpg',type:'jpeg',quality:75});captured.add(state.id);
   }
   await root.locator('.spatial-dialogue').evaluate(e=>e.click());await p.waitForTimeout(180);

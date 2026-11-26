@@ -43,7 +43,6 @@ export function playNightScene():Promise<boolean>{
    url.searchParams.set('cup',new URL(cupUrl,location.href).href);
    frame.src=url.href;
    frame.onload=()=>{
-    installToolbarToggle(frame.contentDocument?.querySelector<HTMLButtonElement>('.spatial-toolbar [data-spatial="dialogue"]') ?? null);
     frame.contentWindow?.addEventListener('night-preview-end',event=>{
      frame.remove();
      resolve((event as CustomEvent<boolean>).detail);
