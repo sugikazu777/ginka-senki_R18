@@ -1,0 +1,465 @@
+/**
+ * 戦闘ロジック(描画に依存しない純粋な処理)。
+ * SLG LAB v0.2.0 の js/core.js の移植。計算式・評価順・乱数の消費順は原本と同じにしてある。
+ * 原本との違いは、グローバルな S.CFG ではなく createCore(data) に渡した実行時データを参照する点だけ。
+ */
+import type {
+  ActionKind, BattleState, CharDef, CombatResult, EnemyAi, EnemyPlan, EnemySpec, ExpResult, Forecast, GameData, HealEvent, LevelUp,
+  Mover, Passive, PassiveId, ReachMap, ReachNode, ReachOptions, Rng, RosterEntry, StrikeEvent, StrikeForecast, StrikeRole, Team, Terrain, Unit, Weapon, WeaponType,
+} from './types';
+
+export const key = (x: number, y: number): string => x + ',' + y;
+export const dist = (ax: number, ay: number, bx: number, by: number): number => Math.abs(ax - bx) + Math.abs(ay - by);
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+/** シード付き乱数(mulberry32)。同じシードなら同じ列を返す */
+export function makeRng(seed: number): Rng {
+  let a = (seed >>> 0) || 1;
+  return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+const TRI: Partial<Record<WeaponType, WeaponType>> = { sword: 'axe', axe: 'lance', lance: 'sword' };
+export function triangle(a: WeaponType, b: WeaponType): number { if (TRI[a] === b) return 1; if (TRI[b] === a) return -1; return 0; }
+
+export type Core = ReturnType<typeof createCore>;
+
+export function createCore(S: GameData) {
+  const R = () => S.CFG.rules, X = () => S.CFG.exp;
+
+  const tierFor = (stageIdx: number): number => (R().autoWeapon ? Math.min(2, Math.floor(stageIdx / 2)) : 0);
+
+  // 固定成長: base は baseLv 時点の値。Lv L での累積上昇量 = floor(成長率% × (L − baseLv) / 100)
+  const fixedBonus = (c: Pick<CharDef, 'grow' | 'baseLv'>, i: number, lv: number): number => Math.floor((c.grow[i] * Math.max(0, lv - c.baseLv)) / 100);
+  const statsAt = (id: string, lv: number): number[] => { const c = S.CHARS[id]; return c.base.map((b, i) => b + fixedBonus(c, i, lv)); };
+  // 加入時(または任意レベル)のロスター項目。加入時レベルが基準レベルより高い分は固定成長式で一度だけ加算する
+  function newRosterEntry(id: string, lv?: number, exp?: number): RosterEntry {
+    const c = S.CHARS[id];
+    if (lv === undefined) { lv = c.joinLv; exp = c.joinExp; }
+    const s = statsAt(id, lv);
+    return { id, lv, exp: exp || 0, maxhp: s[0], pow: s[1], skl: s[2], spd: s[3], def: s[4], res: s[5] };
+  }
+  // その章までに加入しているはずのキャラをロスターへ追加する(通しプレイ用)。追加したIDを返す
+  function joinRoster(roster: RosterEntry[], stageIdx: number): string[] {
+    const added: string[] = [];
+    for (const id of S.CHAR_ORDER) if (S.CHARS[id].joinStage <= stageIdx + 1 && !roster.find((r) => r.id === id)) { roster.push(newRosterEntry(id)); added.push(id); }
+    return added;
+  }
+  // 章別テスト用の標準ロスター。既存メンバーは stages[i].stdLv、その章の加入者は加入時レベル。stages[i].testRoster で上書き可
+  function standardRoster(stageIdx: number): RosterEntry[] {
+    const stage = S.STAGES[stageIdx], n = stageIdx + 1, out: RosterEntry[] = [];
+    for (const id of S.CHAR_ORDER) {
+      const c = S.CHARS[id]; if (c.joinStage > n) continue;
+      const o = (stage.testRoster || []).find((t) => t.id === id) || ({} as Partial<RosterEntry>);
+      const lv = o.lv !== undefined ? o.lv : c.joinStage === n ? c.joinLv : Math.max(c.joinLv, stage.stdLv);
+      const r = newRosterEntry(id, lv, o.exp !== undefined ? o.exp : c.joinStage === n ? c.joinExp : 0);
+      S.STAT_KEYS.forEach((k) => { const v = o[k]; if (v !== undefined) r[k] = v; });
+      out.push(r);
+    }
+    return out;
+  }
+
+  function playerUnit(r: RosterEntry, tier: number, pos: [number, number] | number[], stageIdx: number): Unit {
+    const c = S.CHARS[r.id];
+    return {
+      uid: r.id, id: r.id, team: 'player', name: c.name, cls: c.cls, sprite: c.asset, portrait: c.asset,
+      lv: r.lv, exp: r.exp, maxhp: r.maxhp, hp: r.maxhp, pow: r.pow, skl: r.skl, spd: r.spd, def: r.def, res: r.res,
+      mov: c.mov, weapon: c.weapons[tier], skill: c.skill, passive: c.passive || null, armor: !!c.armor, lord: !!c.lord, zoc: !!c.zoc,
+      potions: R().potionCount[stageIdx], x: pos[0], y: pos[1], acted: false, alive: true,
+    };
+  }
+
+  // 敵の武器は WEAPONS をそのまま使う(味方の武器設定とは独立)。反撃射程=攻撃射程
+  const enemyWeapon = (k: string): Weapon => { const w = S.WEAPONS[k]; return Object.assign({}, w, { crmin: w.rmin, crmax: w.rmax }); };
+  function enemyUnit(st: BattleState, e: EnemySpec, stageIdx: number): Unit {
+    const [cid, lv, x, y, ai] = e;
+    const aiName = ({ c: 'charge', g: 'guard', b: 'boss' } as Record<string, EnemyAi>)[ai];
+    const b = S.BOSSES[cid];
+    const uid = cid + '#' + ++st.eseq;
+    if (b) {
+      const s = b.stats;
+      return {
+        uid, id: cid, team: 'enemy', name: b.name, cls: b.cls, sprite: cid, portrait: cid, boss: true,
+        lv: b.lv, exp: 0, maxhp: s[0], hp: s[0], pow: s[1], skl: s[2], spd: s[3], def: s[4], res: s[5],
+        mov: b.mov, weapon: enemyWeapon(b.weapon), armor: !!b.armor, ai: aiName, x, y, acted: false, alive: true,
+      };
+    }
+    const c = S.ENEMY_CLASSES[cid];
+    const st6 = c.base.map((v, i) => Math.round(v + c.grow[i] * (lv - 1)));
+    return {
+      uid, id: cid, team: 'enemy', name: c.name, cls: c.name, sprite: c.sprite, portrait: null,
+      lv, exp: 0, maxhp: st6[0], hp: st6[0], pow: st6[1], skl: st6[2], spd: st6[3], def: st6[4], res: st6[5],
+      mov: c.mov, weapon: enemyWeapon(c.weapons[stageIdx >= 2 ? 1 : 0]), armor: !!c.armor, ai: aiName, x, y, acted: false, alive: true,
+    };
+  }
+
+  const terrain = (st: BattleState, x: number, y: number): Terrain => (x < 0 || y < 0 || x >= st.w || y >= st.h ? S.TERRAIN['#'] : S.TERRAIN[st.stage.map[y][x]]);
+  const unitAt = (st: BattleState, x: number, y: number): Unit | null => st.units.find((u) => u.alive && u.x === x && u.y === y) || null;
+  const alive = (st: BattleState, team: Team): Unit[] => st.units.filter((u) => u.alive && u.team === team);
+  const lord = (st: BattleState): Unit => st.units.find((u) => u.lord) as Unit;
+
+  function freeTileNear(st: BattleState, x: number, y: number): [number, number] | null {
+    for (let r = 0; r < 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.abs(dx) + Math.abs(dy) !== r) continue;
+      const tx = x + dx, ty = y + dy;
+      if (terrain(st, tx, ty).cost < 99 && !unitAt(st, tx, ty)) return [tx, ty];
+    }
+    return null;
+  }
+
+  // seed を指定すると戦闘中の乱数(命中・必殺・成長・盾)がすべて再現可能になる
+  function createBattle(stageIdx: number, roster: RosterEntry[], seed?: number): BattleState {
+    const stage = S.STAGES[stageIdx];
+    const tier = tierFor(stageIdx);
+    if (seed === undefined) seed = Math.floor(Math.random() * 2147483647);
+    const st: BattleState = { stageIdx, stage, turn: 1, phase: 'player', units: [], bossDefeated: false, w: S.MAP_W, h: S.MAP_H, seed, rng: makeRng(seed), log: [], eseq: 0 };
+    const lordId = S.CHAR_ORDER.find((id) => S.CHARS[id].lord) as string;
+    // 未加入キャラは出撃させない。並びは設定の order に揃える
+    const deploy = roster.filter((r) => S.CHARS[r.id] && S.CHARS[r.id].joinStage <= stageIdx + 1).sort((a, b) => S.CHAR_ORDER.indexOf(a.id) - S.CHAR_ORDER.indexOf(b.id));
+    for (const r of deploy) {
+      let pos: [number, number] | null = stage.players[r.id];
+      if (!pos || unitAt(st, pos[0], pos[1])) { const base = stage.players[lordId] || [0, 0]; pos = freeTileNear(st, base[0], base[1]); }
+      if (pos) st.units.push(playerUnit(r, tier, pos, stageIdx));
+    }
+    stage.enemies.forEach((e) => st.units.push(enemyUnit(st, e, stageIdx)));
+    if (stageIdx > 0 && tier !== tierFor(stageIdx - 1)) for (const u of alive(st, 'player')) st.log.push({ type: 'weapon', t: 1, unit: u.uid, weapon: u.weapon.name });
+    st.log.push({ type: 'turn', t: 1, alive: alive(st, 'player').map((u) => u.uid) });
+    return st;
+  }
+
+  function moveCost(st: BattleState, u: Mover, x: number, y: number): number {
+    const t = terrain(st, x, y);
+    if (t.cost >= 99 || (t.noArmor && u.armor)) return Infinity;
+    return t.cost;
+  }
+
+  // ZOC(rules.fionaZoc): zoc 持ちユニットの上下左右4マス。team(移動する側)から見た相手のZOCマスを返す。
+  // 戦闘不能になった持ち主のZOCは含まれない
+  function zocTiles(st: BattleState, team: Team): Set<string> {
+    const set = new Set<string>();
+    if (!R().fionaZoc) return set;
+    for (const h of st.units) {
+      if (!h.alive || !h.zoc || h.team === team) continue;
+      for (const [dx, dy] of DIRS) { const x = h.x + dx, y = h.y + dy; if (terrain(st, x, y).cost < 99) set.add(key(x, y)); }
+    }
+    return set;
+  }
+
+  // 移動可能範囲: Map(key -> {x,y,cost,prev}) ※味方はすり抜け可・停止不可
+  // 相手のZOCマスには進入できるが、そこで移動終了(その先へは進めない)。ZOC内から移動を始める場合は離脱できる。
+  // 手動操作・危険範囲・敵AI・自動シミュレーションはすべてこの関数を通る
+  function reachable(st: BattleState, u: Mover, opts?: ReachOptions): ReachMap {
+    opts = opts || {};
+    const maxMove = opts.unlimited ? 999 : u.mov;
+    const zoc = opts.ignoreUnits ? null : zocTiles(st, u.team);
+    const res: ReachMap = new Map();
+    res.set(key(u.x, u.y), { x: u.x, y: u.y, cost: 0, prev: null });
+    const open = [{ x: u.x, y: u.y, cost: 0 }];
+    while (open.length) {
+      open.sort((a, b) => a.cost - b.cost);
+      const cur = open.shift()!;
+      if (cur.cost > res.get(key(cur.x, cur.y))!.cost) continue;
+      if (zoc && zoc.size && (cur.x !== u.x || cur.y !== u.y) && zoc.has(key(cur.x, cur.y))) continue;
+      for (const [dx, dy] of DIRS) {
+        const nx = cur.x + dx, ny = cur.y + dy;
+        const c = moveCost(st, u, nx, ny);
+        if (c === Infinity) continue;
+        if (!opts.ignoreUnits) { const o = unitAt(st, nx, ny); if (o && o.team !== u.team) continue; }
+        const nc = cur.cost + c;
+        if (nc > maxMove) continue;
+        const k = key(nx, ny);
+        if (!res.has(k) || res.get(k)!.cost > nc) { res.set(k, { x: nx, y: ny, cost: nc, prev: key(cur.x, cur.y) }); open.push({ x: nx, y: ny, cost: nc }); }
+      }
+    }
+    return res;
+  }
+  const canStop = (st: BattleState, u: unknown, x: number, y: number): boolean => { const o = unitAt(st, x, y); return !o || o === u; };
+  function pathTo(reach: ReachMap, x: number, y: number): { x: number; y: number }[] {
+    const path: { x: number; y: number }[] = []; let k: string | null = key(x, y);
+    while (k) { const n: ReachNode | undefined = reach.get(k); if (!n) break; path.unshift({ x: n.x, y: n.y }); k = n.prev; }
+    return path;
+  }
+
+  // 能動攻撃(と杖)の射程。反撃は weapon.crmin〜crmax で別に判定する
+  const inRange = (w: Pick<Weapon, 'rmin' | 'rmax'>, d: number): boolean => d >= w.rmin && d <= w.rmax;
+  // (x,y)から武器が届くマス一覧
+  function rangeTiles(st: BattleState, x: number, y: number, w: Pick<Weapon, 'rmin' | 'rmax'>): { x: number; y: number }[] {
+    const out: { x: number; y: number }[] = [];
+    for (let dy = -w.rmax; dy <= w.rmax; dy++) for (let dx = -w.rmax; dx <= w.rmax; dx++) {
+      const d = Math.abs(dx) + Math.abs(dy), tx = x + dx, ty = y + dy;
+      if (d >= w.rmin && d <= w.rmax && tx >= 0 && ty >= 0 && tx < st.w && ty < st.h) out.push({ x: tx, y: ty });
+    }
+    return out;
+  }
+
+  const passive = (u: Unit, id: PassiveId): Passive | null => (u.passive && u.passive.id === id ? u.passive : null);
+  function aura(st: BattleState, u: Unit, x: number, y: number): number {
+    if (u.team !== 'player' || u.lord) return 0;
+    const l = lord(st), p = l && passive(l, 'banner');
+    return p && l.alive && dist(x, y, l.x, l.y) <= p.range! ? p.value! : 0;
+  }
+
+  // 片側の攻撃性能。initiating=自分から仕掛けた側か
+  function strike(st: BattleState, a: Unit, d: Unit, ax: number, ay: number, initiating: boolean): StrikeForecast {
+    const r = R(), w = a.weapon, aP = a.team === 'player';
+    const tri = r.triangle ? triangle(w.type, d.weapon.type) : 0;
+    const tt = terrain(st, d.x, d.y);
+    const focus = passive(a, 'focus'), snipe = passive(a, 'snipe'), keen = passive(a, 'crit');
+    const atk = a.pow + w.mt + tri + (focus && initiating ? focus.value! : 0);
+    const mit = (w.magic ? d.res : d.def) + tt.def;
+    const dmg = Math.max(0, atk - mit);
+    let hit = w.hit + a.skl * 2 + tri * 15 + aura(st, a, ax, ay) + (snipe && initiating ? snipe.value! : 0);
+    hit -= d.spd * 2 + tt.avo + aura(st, d, d.x, d.y);
+    hit = clamp(Math.round(hit), 0, 100);
+    if (aP && r.playerSureHit) hit = 100;                        // 味方必中
+    if (!aP && d.team === 'player' && !r.playerEvade) hit = 100; // 味方回避なし
+    // 必殺ダメージ: after=(攻撃−防御)×倍率 / before=攻撃×倍率−防御
+    const critDmg = r.critOrder === 'before' ? Math.max(0, Math.round(atk * r.critMult) - mit) : Math.round(dmg * r.critMult);
+    let crit = w.crit + Math.floor(a.skl / 2) + (keen ? keen.value! : 0) - Math.floor(d.skl / 2);
+    crit = critDmg > 0 && (aP ? r.playerCrit : r.enemyCrit) ? clamp(crit, 0, 100) : 0;
+    const mayDouble = r.doubleMode !== 'none' && (r.doubleMode === 'both' || initiating) && (aP ? r.playerDouble : r.enemyDouble);
+    return { dmg, critDmg, hit, crit, double: mayDouble && a.spd - d.spd >= r.doubleSpd, tri };
+  }
+
+  // 戦闘予測。aが(ax,ay)からdを攻撃する
+  function forecast(st: BattleState, a: Unit, d: Unit, ax?: number, ay?: number): Forecast {
+    if (ax === undefined || ay === undefined) { ax = a.x; ay = a.y; }
+    const ox = a.x, oy = a.y; a.x = ax; a.y = ay; // 地形補正を攻撃位置で計算するため一時移動
+    const dd = dist(ax, ay, d.x, d.y);
+    const A = strike(st, a, d, ax, ay, true);
+    const canCounter = d.weapon.type !== 'staff' && dd >= d.weapon.crmin && dd <= d.weapon.crmax; // 反撃は反撃射程で判定
+    const D = canCounter ? strike(st, d, a, d.x, d.y, false) : null;
+    a.x = ox; a.y = oy;
+    return { a: A, d: D };
+  }
+
+  // 経験値。active=味方が自分から攻撃した戦闘か(false なら反撃での獲得)
+  function expFor(p: { lv: number }, e: { lv: number; boss?: boolean }, dealt: boolean | undefined, killed: boolean, active?: boolean): number {
+    const x = X(); let v: number;
+    if (killed) v = clamp(x.killBase + (e.lv - p.lv) * x.killLvCoef, x.killMin, x.killMax) + (e.boss ? x.bossBonus : 0);
+    else if (dealt) v = clamp(x.hitBase + (e.lv - p.lv) * x.hitLvCoef, x.hitMin, x.hitMax);
+    else v = x.miss;
+    return Math.max(0, Math.round((v * (active === false ? x.counterRate : x.activeRate)) / 100));
+  }
+
+  // st を渡すとログに記録する。src は 'combat' | 'heal'
+  function addExp(u: Unit, amt: number, rng: Rng, st?: BattleState | null, src?: 'combat' | 'heal'): LevelUp[] {
+    const ups: LevelUp[] = [], maxLv = X().maxLv, c = S.CHARS[u.id];
+    if (u.lv >= maxLv) return ups;
+    u.exp += amt;
+    while (u.exp >= 100 && u.lv < maxLv) {
+      u.exp -= 100; u.lv++;
+      const gains = [0, 0, 0, 0, 0, 0];
+      if (R().growth === 'fixed') c.grow.forEach((_p, i) => { gains[i] = fixedBonus(c, i, u.lv) - fixedBonus(c, i, u.lv - 1); });
+      else {
+        c.grow.forEach((p, i) => { if (rng() * 100 < p) gains[i] = 1; });
+        if (!gains.some(Boolean)) gains[0] = 1;
+      }
+      S.STAT_KEYS.forEach((k, i) => { u[k] += gains[i]; });
+      u.hp += gains[0];
+      ups.push({ lv: u.lv, gains });
+    }
+    if (u.lv >= maxLv) u.exp = 0;
+    if (st) {
+      st.log.push({ type: 'exp', t: st.turn, unit: u.uid, amt, src: src || 'combat', lv: u.lv, exp: u.exp });
+      for (const up of ups) st.log.push({ type: 'levelup', t: st.turn, unit: u.uid, lv: up.lv, gains: up.gains });
+    }
+    return ups;
+  }
+
+  function resolveCombat(st: BattleState, a: Unit, d: Unit, rng?: Rng): CombatResult {
+    const roll: Rng = rng || st.rng;
+    const f = forecast(st, a, d);
+    const events: StrikeEvent[] = [];
+    const dealt = new Map<Unit, boolean>([[a, false], [d, false]]);
+    // role: active=能動攻撃 / counter=反撃 / follow=能動側の追撃 / counterFollow=反撃側の追撃
+    const doStrike = (att: Unit, tgt: Unit, s: StrikeForecast, role: StrikeRole) => {
+      if (!att.alive || !tgt.alive) return;
+      const r = ((roll() + roll()) / 2) * 100;
+      const ev: StrikeEvent = { att, tgt, role, hit: r < s.hit, crit: false, dmg: 0, shield: false };
+      if (ev.hit) {
+        ev.crit = roll() * 100 < s.crit;
+        ev.dmg = ev.crit ? s.critDmg : s.dmg;
+        const sh = R().shieldPassive && passive(tgt, 'shield');
+        if (sh && ev.dmg > 0 && roll() * 100 < sh.chance!) { ev.shield = true; ev.dmg = Math.floor((ev.dmg * (100 - sh.reduce!)) / 100); }
+        ev.dmg = Math.min(ev.dmg, tgt.hp);
+        tgt.hp -= ev.dmg;
+        if (ev.dmg > 0) dealt.set(att, true);
+        if (tgt.hp <= 0) { tgt.alive = false; ev.kill = true; if (tgt.boss) st.bossDefeated = true; }
+      }
+      ev.tgtHp = tgt.hp;
+      events.push(ev);
+      st.log.push({ type: 'strike', t: st.turn, ph: st.phase, att: att.uid, tgt: tgt.uid, role, hit: ev.hit, crit: ev.crit, shield: ev.shield, dmg: ev.dmg, hp: tgt.hp, kill: !!ev.kill });
+      if (ev.kill && tgt.team === 'player') st.log.push({ type: 'retreat', t: st.turn, unit: tgt.uid, by: att.uid });
+    };
+    doStrike(a, d, f.a, 'active');
+    if (f.d) doStrike(d, a, f.d, 'counter');
+    if (f.a.double) doStrike(a, d, f.a, 'follow');
+    else if (f.d && f.d.double) doStrike(d, a, f.d, 'counterFollow');
+    if (d.ai === 'guard') d.ai = 'charge';
+    let exp: ExpResult | null = null;
+    const p = a.team === 'player' ? a : d.team === 'player' ? d : null;
+    const e = p === a ? d : a;
+    if (p && p.alive) {
+      const amt = expFor(p, e, dealt.get(p), !e.alive, p === a);
+      const before = { lv: p.lv, exp: p.exp };
+      exp = { unit: p, amt, before, ups: addExp(p, amt, roll, st, 'combat') };
+    }
+    return { forecast: f, events, exp };
+  }
+
+  const healAmount = (h: Unit): number => h.pow + 10 + h.weapon.mt;
+  // (x,y) に立った杖持ち h が回復できる相手。rules.selfHeal が ON なら HP が減っている自分自身も含む。
+  // 手動操作と自動シミュレーションで共通
+  function healTargets(st: BattleState, h: Unit, x?: number, y?: number): Unit[] {
+    if (h.weapon.type !== 'staff') return [];
+    if (x === undefined || y === undefined) { x = h.x; y = h.y; }
+    const hx = x, hy = y;
+    return alive(st, h.team).filter((a) => a.hp < a.maxhp && (a === h ? !!R().selfHeal : inRange(h.weapon, dist(hx, hy, a.x, a.y))));
+  }
+  function doHeal(st: BattleState, h: Unit, t: Unit, rng?: Rng): { amt: number; exp: ExpResult } {
+    const amt = Math.min(healAmount(h), t.maxhp - t.hp);
+    t.hp += amt;
+    st.log.push({ type: 'heal', t: st.turn, unit: h.uid, tgt: t.uid, amt, src: 'staff' });
+    const before = { lv: h.lv, exp: h.exp }, e = X().heal;
+    return { amt, exp: { unit: h, amt: e, before, ups: addExp(h, e, rng || st.rng, st, 'heal') } };
+  }
+  function usePotion(st: BattleState, u: Unit): number {
+    const amt = Math.min(R().potionHeal, u.maxhp - u.hp); u.hp += amt; u.potions!--;
+    st.log.push({ type: 'potion', t: st.turn, unit: u.uid, amt });
+    return amt;
+  }
+  // 1ユニットの行動終了を記録する。kind: attack | heal | potion | wait | seize、moved: 移動したか
+  function endAction(st: BattleState, u: Unit, kind: ActionKind, moved?: boolean): void { st.log.push({ type: 'action', t: st.turn, unit: u.uid, kind, moved: !!moved }); }
+  // 戦闘終了を記録する(1回だけ)
+  function finish(st: BattleState, result: string): void { if (!st.result) { st.result = result; st.log.push({ type: 'end', t: st.turn, result }); } }
+
+  // フェイズ開始処理。回復イベントを返す
+  function startPhase(st: BattleState, team: Team): HealEvent[] {
+    st.phase = team;
+    const heals: HealEvent[] = [];
+    st.log.push(team === 'player' ? { type: 'turn', t: st.turn, alive: alive(st, 'player').map((u) => u.uid) } : { type: 'enemyPhase', t: st.turn });
+    for (const u of alive(st, team)) {
+      u.acted = false;
+      const t = terrain(st, u.x, u.y);
+      if (t.heal && u.hp < u.maxhp) { const amt = Math.min(Math.ceil(u.maxhp * t.heal), u.maxhp - u.hp); u.hp += amt; heals.push({ unit: u, amt }); st.log.push({ type: 'heal', t: st.turn, unit: u.uid, tgt: u.uid, amt, src: 'terrain' }); }
+    }
+    if (team === 'player' && R().healPassive) {
+      const f = st.units.find((u) => u.alive && passive(u, 'prayer'));
+      if (f) for (const u of alive(st, 'player')) {
+        if (u !== f && dist(u.x, u.y, f.x, f.y) === 1 && u.hp < u.maxhp) { const amt = Math.min(f.passive!.heal!, u.maxhp - u.hp); u.hp += amt; heals.push({ unit: u, amt }); st.log.push({ type: 'heal', t: st.turn, unit: f.uid, tgt: u.uid, amt, src: 'passive' }); }
+      }
+    }
+    return heals;
+  }
+
+  function spawnReinforcements(st: BattleState): Unit[] {
+    const out: Unit[] = [];
+    for (const r of st.stage.reinforce || []) {
+      if (r.turn !== st.turn) continue;
+      for (const e of r.units) {
+        const pos = freeTileNear(st, e[2], e[3]); if (!pos) continue;
+        const u = enemyUnit(st, [e[0], e[1], pos[0], pos[1], e[4]], st.stageIdx);
+        u.acted = true; st.units.push(u); out.push(u);
+      }
+    }
+    if (out.length) st.log.push({ type: 'reinforce', t: st.turn, units: out.map((u) => u.uid) });
+    return out;
+  }
+  const pendingReinforce = (st: BattleState): boolean => (st.stage.reinforce || []).some((r) => r.turn > st.turn);
+
+  // 勝敗判定: 'win' | 'lose' | null
+  function outcome(st: BattleState): 'win' | 'lose' | null {
+    const l = lord(st);
+    if (R().lose === 'all' ? !alive(st, 'player').length : !l || !l.alive) return 'lose';
+    const o = st.stage.objective;
+    if (st.seized) return 'win';
+    if (o === 'rout' && !alive(st, 'enemy').length && !pendingReinforce(st)) return 'win';
+    if (o === 'boss' && st.bossDefeated) return 'win';
+    if (o === 'survive' && (st.bossDefeated || st.turn > st.stage.turns!)) return 'win';
+    return null;
+  }
+  // 制圧は主人公が行う。敗北条件が「全員戦闘不能」で主人公が離脱済みなら誰でも可
+  const canSeize = (st: BattleState, u: Unit): boolean => st.stage.objective === 'seize' && u.team === 'player' && (!!u.lord || !lord(st).alive) && terrain(st, u.x, u.y).id === 'throne';
+  const lordName = (): string => S.CHARS[S.CHAR_ORDER.find((id) => S.CHARS[id].lord) as string].name;
+  const loseText = (): string => (R().lose === 'all' ? '味方が全員戦闘不能' : `${lordName()}が戦闘不能`);
+  function objectiveText(st: BattleState): string {
+    const o = st.stage.objective;
+    if (o === 'rout') return '敵の全滅';
+    if (o === 'boss') return '敵将の撃破';
+    if (o === 'survive') return `${st.stage.turns}ターン防衛(残り${Math.max(0, st.stage.turns! - st.turn + 1)})`;
+    return `${lordName()}で玉座を制圧`;
+  }
+
+  // 敵の全攻撃範囲(危険範囲)
+  function threatTiles(st: BattleState, u: Unit): Set<string> {
+    const set = new Set<string>();
+    const reach: Map<string, { x: number; y: number }> = u.ai === 'boss' ? new Map([[key(u.x, u.y), { x: u.x, y: u.y }]]) : reachable(st, u);
+    for (const n of reach.values()) {
+      if (!canStop(st, u, n.x, n.y)) continue;
+      for (const t of rangeTiles(st, n.x, n.y, u.weapon)) set.add(key(t.x, t.y));
+    }
+    return set;
+  }
+  function dangerZone(st: BattleState): Set<string> {
+    const set = new Set<string>();
+    for (const e of alive(st, 'enemy')) for (const k of threatTiles(st, e)) set.add(k);
+    return set;
+  }
+
+  // 敵AI: {x, y, target, path}
+  function planEnemy(st: BattleState, u: Unit): EnemyPlan {
+    const foes = alive(st, u.team === 'enemy' ? 'player' : 'enemy');
+    const reach: ReachMap = u.ai === 'boss' ? new Map([[key(u.x, u.y), { x: u.x, y: u.y, cost: 0, prev: null }]]) : reachable(st, u);
+    let best: { score: number; x: number; y: number; target: Unit } | null = null;
+    for (const n of reach.values()) {
+      if (!canStop(st, u, n.x, n.y)) continue;
+      const tt = terrain(st, n.x, n.y);
+      for (const f of foes) {
+        if (!inRange(u.weapon, dist(n.x, n.y, f.x, f.y))) continue;
+        const fc = forecast(st, u, f, n.x, n.y);
+        const hits = fc.a.double ? 2 : 1;
+        const expd = (fc.a.dmg * hits * fc.a.hit) / 100;
+        if (expd <= 0) continue;
+        let score = expd + (fc.a.dmg * hits >= f.hp ? (40 * fc.a.hit) / 100 : 0);
+        if (fc.d) score -= ((fc.d.dmg * fc.d.hit) / 100) * 0.4; else score += 3;
+        score += tt.def + tt.avo / 10 + (f.lord ? 2 : 0) - n.cost * 0.01;
+        if (!best || score > best.score) best = { score, x: n.x, y: n.y, target: f };
+      }
+    }
+    if (best) return { x: best.x, y: best.y, target: best.target, path: pathTo(reach, best.x, best.y) };
+    if (u.ai !== 'charge' || !foes.length) return { x: u.x, y: u.y, target: null, path: [] };
+    // 最も近い相手へ向かう(ユニットを無視した距離場を使う)
+    const field = reachable(st, u, { unlimited: true, ignoreUnits: true });
+    let tgt: Unit | null = null, td = Infinity;
+    for (const f of foes) { const n = field.get(key(f.x, f.y)); if (n && n.cost < td) { td = n.cost; tgt = f; } }
+    if (!tgt) return { x: u.x, y: u.y, target: null, path: [] };
+    const proxy: Mover = { x: tgt.x, y: tgt.y, mov: 999, team: u.team, armor: u.armor };
+    const fromT = reachable(st, proxy, { unlimited: true, ignoreUnits: true });
+    let bt: ReachNode | null = null, bd = Infinity;
+    for (const n of reach.values()) {
+      if (!canStop(st, u, n.x, n.y)) continue;
+      const f = fromT.get(key(n.x, n.y)); if (!f) continue;
+      const v = f.cost + n.cost * 0.001;
+      if (v < bd) { bd = v; bt = n; }
+    }
+    if (!bt) return { x: u.x, y: u.y, target: null, path: [] };
+    return { x: bt.x, y: bt.y, target: null, path: pathTo(reach, bt.x, bt.y) };
+  }
+
+  // 戦闘中の成長をロスターに書き戻す
+  function syncRoster(st: BattleState, roster: RosterEntry[]): void {
+    for (const r of roster) {
+      const u = st.units.find((x) => x.uid === r.id); if (!u) continue;
+      r.lv = u.lv; r.exp = u.exp; S.STAT_KEYS.forEach((k) => { r[k] = u[k]; });
+    }
+  }
+
+  return {
+    key, dist, makeRng, tierFor, fixedBonus, statsAt, newRosterEntry, joinRoster, standardRoster,
+    terrain, unitAt, alive, lord, createBattle, zocTiles, reachable, canStop, pathTo, inRange, rangeTiles, triangle,
+    forecast, expFor, addExp, resolveCombat, healAmount, healTargets, doHeal, usePotion, endAction, finish,
+    startPhase, spawnReinforcements, pendingReinforce, outcome, canSeize, loseText, objectiveText,
+    threatTiles, dangerZone, planEnemy, syncRoster,
+  };
+}

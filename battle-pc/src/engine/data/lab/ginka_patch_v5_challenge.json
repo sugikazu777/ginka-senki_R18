@@ -1,0 +1,1406 @@
+{
+  "schema": 1,
+  "preset": "custom",
+  "label": "銀花戦記 v5-B｜第三話・やや難しい防衛（増援なし）",
+  "title": "銀花戦記 第一部",
+  "order": [
+    "lilia",
+    "mina",
+    "eris",
+    "fiona",
+    "serena",
+    "celia"
+  ],
+  "chars": {
+    "lilia": {
+      "name": "リリア",
+      "cls": "剣士",
+      "asset": "liese",
+      "origId": "liese",
+      "lord": true,
+      "armor": false,
+      "joinStage": 1,
+      "joinLv": 1,
+      "joinExp": 0,
+      "baseLv": 1,
+      "base": [
+        24,
+        6,
+        7,
+        8,
+        8,
+        3
+      ],
+      "grow": [
+        80,
+        50,
+        50,
+        55,
+        40,
+        30
+      ],
+      "mov": 5,
+      "range": [
+        1,
+        1
+      ],
+      "counter": [
+        1,
+        1
+      ],
+      "weapons": [
+        {
+          "name": "鉄の剣",
+          "type": "sword",
+          "mt": 5,
+          "hit": 90,
+          "crit": 0,
+          "magic": false
+        },
+        {
+          "name": "鋼の剣",
+          "type": "sword",
+          "mt": 8,
+          "hit": 85,
+          "crit": 0,
+          "magic": false
+        },
+        {
+          "name": "聖剣リリウム",
+          "type": "sword",
+          "mt": 12,
+          "hit": 95,
+          "crit": 10,
+          "magic": false
+        }
+      ],
+      "passive": {
+        "id": "banner",
+        "name": "指揮",
+        "range": 2,
+        "value": 10
+      },
+      "zoc": false
+    },
+    "mina": {
+      "name": "ミーナ",
+      "cls": "弓使い",
+      "asset": "sylvie",
+      "origId": "sylvie",
+      "lord": false,
+      "armor": false,
+      "joinStage": 1,
+      "joinLv": 1,
+      "joinExp": 0,
+      "baseLv": 1,
+      "base": [
+        19,
+        6,
+        8,
+        7,
+        4,
+        2
+      ],
+      "grow": [
+        65,
+        50,
+        60,
+        50,
+        25,
+        25
+      ],
+      "mov": 5,
+      "range": [
+        1,
+        2
+      ],
+      "counter": [
+        2,
+        2
+      ],
+      "weapons": [
+        {
+          "name": "鉄の弓",
+          "type": "bow",
+          "mt": 5,
+          "hit": 85,
+          "crit": 0,
+          "magic": false
+        },
+        {
+          "name": "鋼の弓",
+          "type": "bow",
+          "mt": 8,
+          "hit": 85,
+          "crit": 0,
+          "magic": false
+        },
+        {
+          "name": "銀の弓",
+          "type": "bow",
+          "mt": 11,
+          "hit": 90,
+          "crit": 5,
+          "magic": false
+        }
+      ],
+      "passive": {
+        "id": "snipe",
+        "name": "狙撃",
+        "value": 15
+      },
+      "zoc": false
+    },
+    "eris": {
+      "name": "エリス",
+      "cls": "癒し手",
+      "asset": "fiona",
+      "origId": "fiona",
+      "lord": false,
+      "armor": false,
+      "joinStage": 2,
+      "joinLv": 2,
+      "joinExp": 50,
+      "baseLv": 1,
+      "base": [
+        17,
+        5,
+        4,
+        6,
+        1,
+        7
+      ],
+      "grow": [
+        50,
+        55,
+        40,
+        45,
+        15,
+        55
+      ],
+      "mov": 5,
+      "range": [
+        1,
+        2
+      ],
+      "counter": [
+        1,
+        1
+      ],
+      "weapons": [
+        {
+          "name": "癒しの杖",
+          "type": "staff",
+          "mt": 0,
+          "hit": 100,
+          "crit": 0,
+          "magic": true
+        },
+        {
+          "name": "祝福の杖",
+          "type": "staff",
+          "mt": 5,
+          "hit": 100,
+          "crit": 0,
+          "magic": true
+        },
+        {
+          "name": "聖女の杖",
+          "type": "staff",
+          "mt": 10,
+          "hit": 100,
+          "crit": 0,
+          "magic": true,
+          "range": [
+            1,
+            2
+          ],
+          "counter": [
+            1,
+            2
+          ]
+        }
+      ],
+      "passive": {
+        "id": "prayer",
+        "name": "祈り",
+        "heal": 3
+      },
+      "zoc": false
+    },
+    "fiona": {
+      "name": "フィオナ",
+      "cls": "盾騎士",
+      "asset": "brigitte",
+      "origId": "brigitte",
+      "lord": false,
+      "armor": true,
+      "joinStage": 3,
+      "joinLv": 4,
+      "joinExp": 0,
+      "baseLv": 1,
+      "base": [
+        24,
+        8,
+        4,
+        2,
+        11,
+        1
+      ],
+      "grow": [
+        90,
+        55,
+        35,
+        20,
+        60,
+        20
+      ],
+      "mov": 4,
+      "range": [
+        1,
+        1
+      ],
+      "counter": [
+        1,
+        1
+      ],
+      "weapons": [
+        {
+          "name": "鉄の槍",
+          "type": "lance",
+          "mt": 6,
+          "hit": 85,
+          "crit": 0,
+          "magic": false
+        },
+        {
+          "name": "鋼の槍",
+          "type": "lance",
+          "mt": 9,
+          "hit": 80,
+          "crit": 0,
+          "magic": false
+        },
+        {
+          "name": "銀の槍",
+          "type": "lance",
+          "mt": 12,
+          "hit": 85,
+          "crit": 0,
+          "magic": false
+        }
+      ],
+      "passive": {
+        "id": "shield",
+        "name": "大盾",
+        "chance": 30,
+        "reduce": 50
+      },
+      "zoc": true
+    },
+    "serena": {
+      "name": "セレナ",
+      "cls": "魔道士",
+      "asset": "noelle",
+      "origId": "noelle",
+      "lord": false,
+      "armor": false,
+      "joinStage": 4,
+      "joinLv": 6,
+      "joinExp": 0,
+      "baseLv": 5,
+      "base": [
+        21,
+        11,
+        8,
+        9,
+        3,
+        9
+      ],
+      "grow": [
+        55,
+        65,
+        45,
+        45,
+        15,
+        50
+      ],
+      "mov": 5,
+      "range": [
+        1,
+        2
+      ],
+      "counter": [
+        1,
+        2
+      ],
+      "weapons": [
+        {
+          "name": "フレア",
+          "type": "magic",
+          "mt": 5,
+          "hit": 90,
+          "crit": 0,
+          "magic": true
+        },
+        {
+          "name": "ブレイズ",
+          "type": "magic",
+          "mt": 8,
+          "hit": 90,
+          "crit": 0,
+          "magic": true
+        },
+        {
+          "name": "プロミネンス",
+          "type": "magic",
+          "mt": 11,
+          "hit": 90,
+          "crit": 5,
+          "magic": true
+        }
+      ],
+      "passive": {
+        "id": "focus",
+        "name": "魔力集中",
+        "value": 3
+      },
+      "zoc": false
+    },
+    "celia": {
+      "name": "セリア",
+      "cls": "技巧剣士",
+      "asset": "tsubaki",
+      "origId": "tsubaki",
+      "lord": false,
+      "armor": false,
+      "joinStage": 5,
+      "joinLv": 8,
+      "joinExp": 50,
+      "baseLv": 3,
+      "base": [
+        24,
+        7,
+        13,
+        13,
+        5,
+        2
+      ],
+      "grow": [
+        65,
+        40,
+        70,
+        65,
+        25,
+        25
+      ],
+      "mov": 6,
+      "range": [
+        1,
+        1
+      ],
+      "counter": [
+        1,
+        1
+      ],
+      "weapons": [
+        {
+          "name": "細身の刀",
+          "type": "sword",
+          "mt": 4,
+          "hit": 95,
+          "crit": 15,
+          "magic": false
+        },
+        {
+          "name": "業物の刀",
+          "type": "sword",
+          "mt": 7,
+          "hit": 95,
+          "crit": 20,
+          "magic": false
+        },
+        {
+          "name": "名刀・紅椿",
+          "type": "sword",
+          "mt": 10,
+          "hit": 100,
+          "crit": 25,
+          "magic": false
+        }
+      ],
+      "passive": {
+        "id": "crit",
+        "name": "見切り",
+        "value": 15
+      },
+      "zoc": false
+    }
+  },
+  "rules": {
+    "doubleMode": "active",
+    "doubleSpd": 4,
+    "playerDouble": true,
+    "enemyDouble": true,
+    "playerSureHit": true,
+    "playerEvade": true,
+    "playerCrit": true,
+    "enemyCrit": false,
+    "critMult": 1.5,
+    "critOrder": "before",
+    "triangle": false,
+    "growth": "fixed",
+    "autoWeapon": true,
+    "healPassive": true,
+    "shieldPassive": true,
+    "lose": "all",
+    "potionCount": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "potionHeal": 12,
+    "story": "none",
+    "fionaZoc": true,
+    "selfHeal": true
+  },
+  "exp": {
+    "killBase": 34,
+    "killLvCoef": 5,
+    "killMin": 4,
+    "killMax": 80,
+    "bossBonus": 25,
+    "hitBase": 18,
+    "hitLvCoef": 2,
+    "hitMin": 2,
+    "hitMax": 30,
+    "miss": 1,
+    "heal": 26,
+    "activeRate": 100,
+    "counterRate": 65,
+    "maxLv": 20
+  },
+  "stages": [
+    {
+      "objective": "rout",
+      "players": {
+        "lilia": [
+          2,
+          5
+        ],
+        "mina": [
+          1,
+          5
+        ]
+      },
+      "enemies": [
+        [
+          "bandit",
+          1,
+          7,
+          3,
+          "c"
+        ],
+        [
+          "bandit",
+          1,
+          10,
+          8,
+          "g"
+        ],
+        [
+          "archer",
+          1,
+          12,
+          6,
+          "g"
+        ],
+        [
+          "bandit",
+          1,
+          12,
+          2,
+          "g"
+        ],
+        [
+          "garda",
+          0,
+          14,
+          2,
+          "b"
+        ]
+      ],
+      "reinforce": [],
+      "stdLv": 1
+    },
+    {
+      "objective": "boss",
+      "players": {
+        "lilia": [
+          1,
+          5
+        ],
+        "mina": [
+          0,
+          4
+        ],
+        "eris": [
+          0,
+          5
+        ]
+      },
+      "enemies": [
+        [
+          "merc",
+          2,
+          6,
+          3,
+          "c"
+        ],
+        [
+          "bandit",
+          2,
+          8,
+          5,
+          "g"
+        ],
+        [
+          "archer",
+          2,
+          9,
+          2,
+          "g"
+        ],
+        [
+          "merc",
+          3,
+          11,
+          6,
+          "g"
+        ],
+        [
+          "bandit",
+          3,
+          12,
+          3,
+          "g"
+        ],
+        [
+          "archer",
+          3,
+          13,
+          5,
+          "g"
+        ],
+        [
+          "vera",
+          0,
+          14,
+          1,
+          "b"
+        ]
+      ],
+      "reinforce": [
+        {
+          "turn": 5,
+          "units": [
+            [
+              "bandit",
+              2,
+              4,
+              10,
+              "c"
+            ]
+          ]
+        }
+      ],
+      "stdLv": 3
+    },
+    {
+      "objective": "survive",
+      "players": {
+        "lilia": [
+          5,
+          4
+        ],
+        "fiona": [
+          6,
+          4
+        ],
+        "mina": [
+          5,
+          3
+        ],
+        "eris": [
+          4,
+          4
+        ]
+      },
+      "enemies": [
+        [
+          "soldier",
+          4,
+          11,
+          4,
+          "c"
+        ],
+        [
+          "soldier",
+          4,
+          12,
+          3,
+          "c"
+        ],
+        [
+          "archer",
+          4,
+          13,
+          4,
+          "c"
+        ],
+        [
+          "merc",
+          4,
+          10,
+          9,
+          "c"
+        ],
+        [
+          "soldier",
+          4,
+          15,
+          4,
+          "g"
+        ],
+        [
+          "mage",
+          3,
+          15,
+          3,
+          "c"
+        ],
+        [
+          "armor",
+          4,
+          15,
+          5,
+          "g"
+        ]
+      ],
+      "reinforce": [],
+      "stdLv": 5,
+      "turns": 8
+    },
+    {
+      "objective": "seize",
+      "players": {
+        "lilia": [
+          1,
+          4
+        ],
+        "fiona": [
+          2,
+          4
+        ],
+        "mina": [
+          1,
+          5
+        ],
+        "eris": [
+          0,
+          4
+        ],
+        "serena": [
+          1,
+          3
+        ]
+      },
+      "enemies": [
+        [
+          "armor",
+          5,
+          8,
+          2,
+          "g"
+        ],
+        [
+          "armor",
+          5,
+          9,
+          7,
+          "g"
+        ],
+        [
+          "archer",
+          5,
+          9,
+          3,
+          "g"
+        ],
+        [
+          "soldier",
+          5,
+          9,
+          4,
+          "c"
+        ],
+        [
+          "mage",
+          5,
+          10,
+          5,
+          "g"
+        ],
+        [
+          "soldier",
+          6,
+          11,
+          4,
+          "g"
+        ],
+        [
+          "merc",
+          5,
+          12,
+          7,
+          "c"
+        ],
+        [
+          "merc",
+          6,
+          13,
+          5,
+          "g"
+        ],
+        [
+          "mage",
+          6,
+          11,
+          1,
+          "g"
+        ],
+        [
+          "armor",
+          6,
+          14,
+          4,
+          "g"
+        ],
+        [
+          "morgana",
+          0,
+          14,
+          1,
+          "b"
+        ]
+      ],
+      "reinforce": [
+        {
+          "turn": 5,
+          "units": [
+            [
+              "merc",
+              6,
+              0,
+              0,
+              "c"
+            ],
+            [
+              "soldier",
+              6,
+              1,
+              0,
+              "c"
+            ]
+          ]
+        }
+      ],
+      "stdLv": 7
+    },
+    {
+      "objective": "boss",
+      "players": {
+        "lilia": [
+          1,
+          4
+        ],
+        "fiona": [
+          2,
+          4
+        ],
+        "eris": [
+          0,
+          4
+        ],
+        "mina": [
+          1,
+          5
+        ],
+        "serena": [
+          1,
+          3
+        ],
+        "celia": [
+          0,
+          3
+        ]
+      },
+      "enemies": [
+        [
+          "soldier",
+          7,
+          5,
+          3,
+          "c"
+        ],
+        [
+          "soldier",
+          7,
+          6,
+          5,
+          "c"
+        ],
+        [
+          "archer",
+          7,
+          7,
+          2,
+          "g"
+        ],
+        [
+          "merc",
+          8,
+          8,
+          7,
+          "c"
+        ],
+        [
+          "merc",
+          7,
+          5,
+          8,
+          "g"
+        ],
+        [
+          "mage",
+          8,
+          9,
+          7,
+          "g"
+        ],
+        [
+          "armor",
+          8,
+          12,
+          7,
+          "g"
+        ],
+        [
+          "armor",
+          8,
+          12,
+          6,
+          "g"
+        ],
+        [
+          "archer",
+          8,
+          13,
+          8,
+          "g"
+        ],
+        [
+          "archer",
+          8,
+          6,
+          9,
+          "g"
+        ],
+        [
+          "mage",
+          9,
+          11,
+          2,
+          "g"
+        ],
+        [
+          "mage",
+          9,
+          14,
+          2,
+          "g"
+        ],
+        [
+          "armor",
+          9,
+          12,
+          4,
+          "g"
+        ],
+        [
+          "merc",
+          9,
+          13,
+          4,
+          "g"
+        ],
+        [
+          "ingrid",
+          0,
+          12,
+          3,
+          "b"
+        ]
+      ],
+      "reinforce": [
+        {
+          "turn": 4,
+          "units": [
+            [
+              "merc",
+              8,
+              0,
+              4,
+              "c"
+            ],
+            [
+              "merc",
+              8,
+              0,
+              3,
+              "c"
+            ]
+          ]
+        },
+        {
+          "turn": 7,
+          "units": [
+            [
+              "soldier",
+              9,
+              4,
+              0,
+              "c"
+            ],
+            [
+              "soldier",
+              9,
+              5,
+              0,
+              "c"
+            ]
+          ]
+        }
+      ],
+      "stdLv": 9
+    },
+    {
+      "objective": "seize",
+      "players": {
+        "lilia": [
+          7,
+          8
+        ],
+        "fiona": [
+          8,
+          8
+        ],
+        "eris": [
+          7,
+          9
+        ],
+        "mina": [
+          6,
+          9
+        ],
+        "celia": [
+          6,
+          8
+        ],
+        "serena": [
+          8,
+          9
+        ]
+      },
+      "enemies": [
+        [
+          "armor",
+          9,
+          8,
+          6,
+          "g"
+        ],
+        [
+          "armor",
+          10,
+          8,
+          4,
+          "g"
+        ],
+        [
+          "merc",
+          9,
+          3,
+          6,
+          "c"
+        ],
+        [
+          "mage",
+          9,
+          2,
+          5,
+          "g"
+        ],
+        [
+          "soldier",
+          9,
+          5,
+          5,
+          "g"
+        ],
+        [
+          "archer",
+          9,
+          4,
+          4,
+          "g"
+        ],
+        [
+          "merc",
+          9,
+          13,
+          6,
+          "c"
+        ],
+        [
+          "mage",
+          9,
+          11,
+          5,
+          "g"
+        ],
+        [
+          "soldier",
+          9,
+          12,
+          5,
+          "g"
+        ],
+        [
+          "archer",
+          9,
+          12,
+          4,
+          "g"
+        ],
+        [
+          "soldier",
+          10,
+          6,
+          4,
+          "g"
+        ],
+        [
+          "soldier",
+          10,
+          10,
+          4,
+          "g"
+        ],
+        [
+          "mage",
+          10,
+          3,
+          1,
+          "g"
+        ],
+        [
+          "archer",
+          10,
+          12,
+          1,
+          "g"
+        ],
+        [
+          "merc",
+          11,
+          7,
+          2,
+          "g"
+        ],
+        [
+          "merc",
+          11,
+          9,
+          2,
+          "g"
+        ],
+        [
+          "helga",
+          0,
+          8,
+          1,
+          "b"
+        ]
+      ],
+      "reinforce": [
+        {
+          "turn": 4,
+          "units": [
+            [
+              "merc",
+              10,
+              7,
+              10,
+              "c"
+            ],
+            [
+              "soldier",
+              10,
+              7,
+              9,
+              "c"
+            ]
+          ]
+        },
+        {
+          "turn": 7,
+          "units": [
+            [
+              "merc",
+              10,
+              7,
+              10,
+              "c"
+            ]
+          ]
+        }
+      ],
+      "stdLv": 11
+    }
+  ],
+  "bosses": {
+    "garda": {
+      "lv": 3,
+      "stats": [
+        25,
+        7,
+        4,
+        5,
+        3,
+        1
+      ],
+      "mov": 5,
+      "weapon": "axe0"
+    },
+    "vera": {
+      "lv": 5,
+      "stats": [
+        30,
+        8,
+        9,
+        9,
+        5,
+        3
+      ],
+      "mov": 5,
+      "weapon": "sword1"
+    },
+    "ceres": {
+      "lv": 9,
+      "stats": [
+        30,
+        8,
+        10,
+        8,
+        5,
+        4
+      ],
+      "mov": 5,
+      "weapon": "bow1"
+    },
+    "morgana": {
+      "lv": 9,
+      "stats": [
+        34,
+        10,
+        11,
+        9,
+        5,
+        10
+      ],
+      "mov": 5,
+      "weapon": "hex"
+    },
+    "ingrid": {
+      "lv": 12,
+      "stats": [
+        42,
+        13,
+        11,
+        6,
+        15,
+        5
+      ],
+      "mov": 4,
+      "weapon": "blacklance"
+    },
+    "helga": {
+      "lv": 15,
+      "stats": [
+        48,
+        14,
+        14,
+        11,
+        11,
+        10
+      ],
+      "mov": 5,
+      "weapon": "ruin"
+    }
+  },
+  "enemyClasses": {
+    "bandit": {
+      "base": [
+        20,
+        4,
+        2,
+        4,
+        2,
+        0
+      ],
+      "grow": [
+        0.8,
+        0.5,
+        0.3,
+        0.35,
+        0.25,
+        0.1
+      ],
+      "mov": 5,
+      "weapons": [
+        "axe0",
+        "axe1"
+      ]
+    },
+    "soldier": {
+      "base": [
+        19,
+        4,
+        4,
+        4,
+        4,
+        1
+      ],
+      "grow": [
+        0.75,
+        0.45,
+        0.4,
+        0.35,
+        0.35,
+        0.15
+      ],
+      "mov": 5,
+      "weapons": [
+        "lance0",
+        "lance1"
+      ]
+    },
+    "merc": {
+      "base": [
+        19,
+        5,
+        7,
+        7,
+        3,
+        1
+      ],
+      "grow": [
+        0.75,
+        0.45,
+        0.5,
+        0.5,
+        0.3,
+        0.15
+      ],
+      "mov": 5,
+      "weapons": [
+        "sword0",
+        "sword1"
+      ]
+    },
+    "archer": {
+      "base": [
+        17,
+        4,
+        6,
+        5,
+        2,
+        1
+      ],
+      "grow": [
+        0.65,
+        0.45,
+        0.5,
+        0.4,
+        0.25,
+        0.2
+      ],
+      "mov": 5,
+      "weapons": [
+        "bow0",
+        "bow1"
+      ]
+    },
+    "mage": {
+      "base": [
+        16,
+        5,
+        5,
+        5,
+        1,
+        5
+      ],
+      "grow": [
+        0.6,
+        0.5,
+        0.4,
+        0.4,
+        0.15,
+        0.4
+      ],
+      "mov": 5,
+      "weapons": [
+        "dark0",
+        "dark1"
+      ]
+    },
+    "armor": {
+      "base": [
+        23,
+        6,
+        3,
+        1,
+        9,
+        1
+      ],
+      "grow": [
+        0.9,
+        0.5,
+        0.3,
+        0.2,
+        0.5,
+        0.15
+      ],
+      "mov": 4,
+      "weapons": [
+        "lance0",
+        "lance1"
+      ]
+    }
+  },
+  "basedOn": "ginka_patch_v3"
+}
