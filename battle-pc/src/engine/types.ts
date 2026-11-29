@@ -1,0 +1,176 @@
+/**
+ * 共通戦闘エンジンの型定義。
+ * Phase 1: SLG LAB v0.2.0 の js/data.js・config.js・core.js・lab.js のデータ形をそのまま型にしたもの。
+ * DOM・PixiJS・localStorage には依存しない。
+ */
+
+/** [HP, 力/魔力, 技, 速さ, 守備, 魔防] */
+export type Stat6 = number[];
+export type Team = 'player' | 'enemy';
+export type WeaponType = 'sword' | 'lance' | 'axe' | 'bow' | 'magic' | 'staff';
+export type Objective = 'rout' | 'boss' | 'survive' | 'seize';
+export type EnemyAiCode = 'c' | 'g' | 'b';
+export type EnemyAi = 'charge' | 'guard' | 'boss';
+export type PassiveId = 'banner' | 'shield' | 'prayer' | 'snipe' | 'crit' | 'focus';
+export type StatKey = 'maxhp' | 'pow' | 'skl' | 'spd' | 'def' | 'res';
+
+export interface Terrain { id: string; name: string; cost: number; def: number; avo: number; heal?: number; noArmor?: boolean }
+
+/** data.js の武器(敵と原版プリセットが使う) */
+export interface BaseWeapon { name: string; type: WeaponType; mt: number; hit: number; crit: number; rmin: number; rmax: number; magic: boolean }
+/** 戦闘中のユニットが持つ武器。反撃射程 crmin〜crmax は能動射程と別に持つ */
+export interface Weapon extends BaseWeapon { crmin: number; crmax: number }
+
+export interface Passive { id: PassiveId; name?: string; range?: number; value?: number; chance?: number; reduce?: number; heal?: number }
+
+// ---------- 設定(JSON) ----------
+export interface Rules {
+  doubleMode: 'both' | 'active' | 'none';
+  doubleSpd: number;
+  playerDouble: boolean;
+  enemyDouble: boolean;
+  playerSureHit: boolean;
+  playerEvade: boolean;
+  playerCrit: boolean;
+  enemyCrit: boolean;
+  critMult: number;
+  critOrder: 'after' | 'before';
+  triangle: boolean;
+  growth: 'random' | 'fixed';
+  autoWeapon: boolean;
+  healPassive: boolean;
+  shieldPassive: boolean;
+  lose: 'lord' | 'all';
+  potionCount: number[];
+  potionHeal: number;
+  story: 'orig' | 'none';
+  fionaZoc: boolean;
+  selfHeal: boolean;
+}
+export interface ExpRules {
+  killBase: number; killLvCoef: number; killMin: number; killMax: number; bossBonus: number;
+  hitBase: number; hitLvCoef: number; hitMin: number; hitMax: number;
+  miss: number; heal: number; activeRate: number; counterRate: number; maxLv: number;
+}
+export interface ConfigWeapon { name: string; type: WeaponType; mt: number; hit: number; crit: number; magic: boolean; range?: [number, number]; counter?: [number, number] }
+export interface ConfigChar {
+  name: string; cls: string; asset: string; origId?: string; lord: boolean; armor: boolean; zoc: boolean;
+  joinStage: number; joinLv: number; joinExp: number; baseLv: number;
+  base: Stat6; grow: Stat6; mov: number;
+  range: [number, number]; counter: [number, number];
+  weapons: ConfigWeapon[];
+  passive?: Passive | null;
+}
+/** [兵種 or ボスID, Lv, x, y, AI] */
+export type EnemySpec = [string, number, number, number, EnemyAiCode];
+export interface ReinforceSpec { turn: number; units: EnemySpec[] }
+export interface TestRosterEntry extends Partial<Record<StatKey, number>> { id: string; lv?: number; exp?: number }
+export interface ConfigStage {
+  objective: Objective; turns?: number; stdLv: number;
+  players: Record<string, [number, number]>;
+  enemies: EnemySpec[]; reinforce: ReinforceSpec[];
+  testRoster?: TestRosterEntry[];
+}
+export interface ConfigBoss { lv: number; stats: Stat6; mov: number; weapon: string }
+export interface ConfigEnemyClass { base: Stat6; grow: Stat6; mov: number; weapons: string[] }
+export interface Config {
+  schema: number; preset: string; label?: string; title?: string; basedOn?: string;
+  order: string[];
+  chars: Record<string, ConfigChar>;
+  rules: Rules; exp: ExpRules;
+  stages: ConfigStage[];
+  bosses: Record<string, ConfigBoss>;
+  enemyClasses: Record<string, ConfigEnemyClass>;
+}
+
+// ---------- 基礎データ(data.js) ----------
+export interface BaseChar { name: string; cls: string; lv: number; base: Stat6; grow: Stat6; mov: number; weapons: string[]; skill: PassiveId; skillName: string; skillDesc: string; lord?: boolean; armor?: boolean }
+export interface BaseEnemyClass { name: string; sprite: string; base: Stat6; grow: Stat6; mov: number; weapons: string[]; armor?: boolean }
+export interface BaseBoss { name: string; cls: string; lv: number; stats: Stat6; mov: number; weapon: string; armor?: boolean }
+export interface BaseStage {
+  title: string; objective: Objective; turns?: number; bg: string; map: string[];
+  /** 原版の初期位置(加入順の配列) */
+  players: [number, number][];
+  join: string[];
+  enemies: EnemySpec[]; reinforce: ReinforceSpec[];
+}
+
+// ---------- 実行時データ(config.js の K.apply が組み立てるもの) ----------
+export interface CharDef extends Omit<ConfigChar, 'weapons'> { lv: number; skill: PassiveId | null; skillName: string; skillDesc: string; weapons: Weapon[] }
+export interface BossDef extends BaseBoss { }
+export interface EnemyClassDef extends BaseEnemyClass { }
+export interface StageDef extends Omit<BaseStage, 'players' | 'objective' | 'turns' | 'enemies' | 'reinforce'>, ConfigStage { join: string[] }
+
+export interface GameData {
+  CFG: Config;
+  MAP_W: number; MAP_H: number;
+  TERRAIN: Record<string, Terrain>;
+  WEAPONS: Record<string, BaseWeapon>;
+  STAT_NAMES: string[];
+  STAT_KEYS: StatKey[];
+  CHAR_ORDER: string[];
+  CHARS: Record<string, CharDef>;
+  BOSSES: Record<string, BossDef>;
+  ENEMY_CLASSES: Record<string, EnemyClassDef>;
+  STAGES: StageDef[];
+}
+
+// ---------- 戦闘 ----------
+export interface RosterEntry extends Record<StatKey, number> { id: string; lv: number; exp: number }
+
+export interface Unit extends Record<StatKey, number> {
+  uid: string; id: string; team: Team; name: string; cls: string; sprite: string; portrait: string | null;
+  lv: number; exp: number; hp: number;
+  mov: number; weapon: Weapon; armor: boolean;
+  x: number; y: number; acted: boolean; alive: boolean;
+  // 味方だけ
+  skill?: PassiveId | null; passive?: Passive | null; lord?: boolean; zoc?: boolean; potions?: number;
+  // 敵だけ
+  boss?: boolean; ai?: EnemyAi;
+}
+
+export type Rng = () => number;
+
+export type LogEntry =
+  | { type: 'weapon'; t: number; unit: string; weapon: string }
+  | { type: 'turn'; t: number; alive: string[] }
+  | { type: 'enemyPhase'; t: number }
+  | { type: 'strike'; t: number; ph: Team; att: string; tgt: string; role: StrikeRole; hit: boolean; crit: boolean; shield: boolean; dmg: number; hp: number; kill: boolean }
+  | { type: 'retreat'; t: number; unit: string; by: string }
+  | { type: 'exp'; t: number; unit: string; amt: number; src: 'combat' | 'heal'; lv: number; exp: number }
+  | { type: 'levelup'; t: number; unit: string; lv: number; gains: number[] }
+  | { type: 'heal'; t: number; unit: string; tgt: string; amt: number; src: 'staff' | 'terrain' | 'passive' }
+  | { type: 'potion'; t: number; unit: string; amt: number }
+  | { type: 'action'; t: number; unit: string; kind: ActionKind; moved: boolean }
+  | { type: 'reinforce'; t: number; units: string[] }
+  | { type: 'end'; t: number; result: string };
+
+export type StrikeRole = 'active' | 'counter' | 'follow' | 'counterFollow';
+export type ActionKind = 'attack' | 'heal' | 'potion' | 'wait' | 'seize';
+
+export interface BattleMeta { mode: string; startedAt: string; startRoster: RosterEntry[]; enemies: unknown[] }
+
+export interface BattleState {
+  stageIdx: number; stage: StageDef; turn: number; phase: Team;
+  units: Unit[]; bossDefeated: boolean; w: number; h: number;
+  seed: number; rng: Rng; log: LogEntry[]; eseq: number;
+  /** 制圧した(操作側が立てる) */
+  seized?: boolean;
+  result?: string;
+  meta?: BattleMeta;
+}
+
+export interface ReachNode { x: number; y: number; cost: number; prev: string | null }
+export type ReachMap = Map<string, ReachNode>;
+export interface ReachOptions { unlimited?: boolean; ignoreUnits?: boolean }
+/** 移動範囲の計算に必要な項目だけ(距離場の計算では仮のユニットを渡す) */
+export type Mover = Pick<Unit, 'x' | 'y' | 'mov' | 'team'> & { armor?: boolean };
+
+export interface StrikeForecast { dmg: number; critDmg: number; hit: number; crit: number; double: boolean; tri: number }
+export interface Forecast { a: StrikeForecast; d: StrikeForecast | null }
+export interface LevelUp { lv: number; gains: number[] }
+export interface StrikeEvent { att: Unit; tgt: Unit; role: StrikeRole; hit: boolean; crit: boolean; dmg: number; shield: boolean; kill?: boolean; tgtHp?: number }
+export interface ExpResult { unit: Unit; amt: number; before: { lv: number; exp: number }; ups: LevelUp[] }
+export interface CombatResult { forecast: Forecast; events: StrikeEvent[]; exp: ExpResult | null }
+export interface HealEvent { unit: Unit; amt: number }
+export interface EnemyPlan { x: number; y: number; target: Unit | null; path: { x: number; y: number }[]; score?: number }

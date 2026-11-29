@@ -4,3 +4,6 @@
 /battle-pc/assets/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
 /battle-pc/evidence/ep01-continuation/*.mp4 filter=lfs diff=lfs merge=lfs -text
 /docs/ch01-source/ginka_ch01_adv_scenario_draft2.md text eol=lf
+# SLG LAB v0.2.0 の原本と評価用 JSON はハッシュで照合するので、改行コードを変換しない
+/battle-pc/tools/lab/reference/** -text
+/battle-pc/src/engine/data/lab/*.json -text

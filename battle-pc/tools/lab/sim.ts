@@ -1,0 +1,160 @@
+/**
+ * 自動対戦シミュレーション(検証専用)。共通エンジン(src/engine)を Node.js から直接動かす。
+ *
+ * 使い方(battle-pc/ で):
+ *   node --import tsx tools/lab/sim.ts --config src/engine/data/lab/ginka_patch_v3_fable_020.json --n 25 --seed 307 --out out/v3
+ *   node --import tsx tools/lab/sim.ts --preset ginka_base --stage 3 --n 100 --seed 4
+ *
+ *   --config FILE | --preset NAME   設定(JSON)またはプリセット(既定: ginka_base)
+ *   --stage N                       第N話だけを標準ロスターで試行(章別)。省略すると第1話から通し
+ *   --n N --seed N --from K         試行数・シード・開始試行番号(シードの式は LAB と同じ)
+ *   --ai simple | claude | FILE     味方の自動プレイAI。simple=Fable 版の簡易AI(既定)、claude=AI-Claude(LAB の原本を互換層で実行)、
+ *                                   FILE=LAB 形式のAI(module.exports = (S, opts) => ({ playerTurn }))
+ *   --out DIR                       summary.json / trials.csv / chars.csv / rosters.csv / config.json を書き出す
+ *   --json                          集計を JSON で標準出力へ
+ *
+ * trials.csv と chars.csv の先頭の列は LAB の tools/sim.js と同じ。その後ろに、行動回数・レベルアップ回数・役割などの列を足している。
+ */
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PRESETS, preset, runStage, seedFor, validate, type BattleState, type BattleSummary, type CharStats, type Engine, type PlayerTurn, type RosterEntry } from '../../src/engine/index.ts';
+import { createLegacyGlobal } from './compat/legacy-global.ts';
+import { createSimpleAi } from './ai/simple.ts';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const opt: { preset: string; config?: string; stage?: number; n: number; seed: number; from: number; ai: string; out?: string; json?: boolean } = { preset: 'ginka_base', n: 100, seed: 1, from: 0, ai: 'simple' };
+const fail = (m: string): never => { console.error(m); process.exit(1); };
+for (let i = 0; i < args.length; i++) {
+  const a = args[i], next = () => (i + 1 < args.length ? args[++i] : fail(`${a} に値がありません`));
+  if (a === '--preset') opt.preset = next(); else if (a === '--config') opt.config = next(); else if (a === '--stage') opt.stage = Number(next());
+  else if (a === '--n') opt.n = Number(next()); else if (a === '--seed') opt.seed = Number(next()); else if (a === '--from') opt.from = Number(next());
+  else if (a === '--ai') opt.ai = next(); else if (a === '--out') opt.out = next(); else if (a === '--json') opt.json = true;
+  else fail(`不明な引数: ${a}`);
+}
+if (!Number.isInteger(opt.n) || opt.n < 1) fail('--n は1以上の整数');
+if (!Number.isInteger(opt.seed)) fail('--seed は整数');
+if (!Number.isInteger(opt.from) || opt.from < 0) fail('--from は0以上の整数');
+
+let raw: unknown;
+if (opt.config) { const j = JSON.parse(fs.readFileSync(opt.config, 'utf8').replace(/^﻿/, '')); raw = j.config && j.kind ? j.config : j; }
+else { if (!PRESETS[opt.preset]) fail(`不明なプリセット: ${opt.preset}(${Object.keys(PRESETS).join(' / ')})`); raw = preset(opt.preset); }
+const chk = validate(raw);
+if (!chk.ok) fail('設定に問題があります:\n  ' + chk.errors.join('\n  '));
+
+// エンジンと味方AI。LAB 形式のAIは互換層の S を通して同じエンジンを操作する
+const S = createLegacyGlobal();
+S.Config.apply(chk.cfg);
+const engine: Engine = S.engine();
+let ai: { id?: string; name?: string; playerTurn: PlayerTurn };
+if (opt.ai === 'simple') ai = createSimpleAi(engine);
+else {
+  const file = opt.ai === 'claude' ? path.join(here, 'reference/lab-v0.2.0/tools/ai/ai_claude.js') : path.resolve(opt.ai);
+  ai = createRequire(import.meta.url)(file)(S, {});
+}
+const NS = engine.data.STAGES.length;
+if (opt.stage !== undefined && !(Number.isInteger(opt.stage) && opt.stage >= 1 && opt.stage <= NS)) fail(`--stage は 1〜${NS}`);
+
+// ---------- 試行 ----------
+interface Row { trial: number; stage: number; seed: number; result: string; turns: number; summary: BattleSummary; actions: Record<string, Record<string, number>>; start: RosterEntry[]; st: BattleState }
+const battles: Row[] = [], campaigns: { trial: number; cleared: boolean; failStage: number; perfect: boolean }[] = [];
+const KINDS = ['attack', 'heal', 'potion', 'seize', 'wait'] as const;
+function record(trial: number, idx: number, seed: number, st: BattleState, start: RosterEntry[]): Row {
+  const actions: Row['actions'] = {};
+  for (const e of st.log) if (e.type === 'action') { const a = (actions[e.unit] = actions[e.unit] || Object.fromEntries(KINDS.map((k) => [k, 0]))); a[e.kind]++; }
+  const row = { trial, stage: idx + 1, seed, result: st.result as string, turns: st.turn, summary: engine.lab.aggregate(st), actions, start, st };
+  battles.push(row); return row;
+}
+const t0 = Date.now();
+for (let t = opt.from; t < opt.from + opt.n; t++) {
+  if (opt.stage !== undefined) {
+    const idx = opt.stage - 1, seed = seedFor(opt.seed, t, idx), roster = engine.core.standardRoster(idx);
+    record(t, idx, seed, runStage(engine, idx, roster, seed, 'sim-chapter', ai.playerTurn), JSON.parse(JSON.stringify(roster)));
+  } else {
+    const roster: RosterEntry[] = []; let failStage = 0, perfect = true;
+    for (let idx = 0; idx < NS; idx++) {
+      engine.core.joinRoster(roster, idx);
+      const seed = seedFor(opt.seed, t, idx), start = JSON.parse(JSON.stringify(roster));
+      const st = runStage(engine, idx, roster, seed, 'sim-campaign', ai.playerTurn);
+      const row = record(t, idx, seed, st, start);
+      if (Object.values(row.summary.perChar).some((p) => !p.aliveEnd)) perfect = false;
+      if (st.result !== 'win') { failStage = idx + 1; break; }
+      engine.core.syncRoster(st, roster);
+    }
+    campaigns.push({ trial: t, cleared: !failStage, failStage, perfect: !failStage && perfect });
+  }
+}
+const wallMs = Date.now() - t0;
+
+// ---------- 集計 ----------
+const avg = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const METRICS: (keyof CharStats)[] = ['opportunities', 'activeAttacks', 'counterAttacks', 'followUps', 'attackRate', 'dmgDealt', 'dmgTaken', 'kills', 'killShare', 'exp', 'expShare', 'heals', 'healAmount', 'potions', 'moveOnly', 'fullWait', 'defeated'];
+const EXTRA: (keyof CharStats)[] = ['levelUps', 'hits', 'misses', 'crits', 'evaded', 'passiveHealAmount'];
+const downed = (b: Row) => Object.values(b.summary.perChar).filter((p) => !p.aliveEnd).length;
+const role = (id: string) => engine.data.CHARS[id].cls;
+const stages = [];
+for (let n = 1; n <= NS; n++) {
+  const bs = battles.filter((b) => b.stage === n); if (!bs.length) continue;
+  const wins = bs.filter((b) => b.result === 'win');
+  const chars: Record<string, Record<string, number | string | null>> = {};
+  for (const id of engine.data.CHAR_ORDER) {
+    const rows = bs.filter((b) => b.summary.perChar[id]); if (!rows.length) continue;
+    const c: Record<string, number | string | null> = { role: role(id) };
+    [...METRICS, ...EXTRA].forEach((m) => { c[m] = r2(avg(rows.map((b) => b.summary.perChar[id][m] as number))); });
+    KINDS.forEach((k) => { c['act_' + k] = r2(avg(rows.map((b) => (b.actions[id] ? b.actions[id][k] : 0)))); });
+    c.lvStart = r2(avg(rows.map((b) => b.summary.perChar[id].lvStart as number)));
+    c.lvEndOnWin = wins.length ? r2(avg(wins.map((b) => b.summary.perChar[id].lvEnd as number))) : null;
+    c.defeatRate = r2((rows.filter((b) => !b.summary.perChar[id].aliveEnd).length / rows.length) * 100);
+    chars[id] = c;
+  }
+  const perfect = wins.filter((b) => downed(b) === 0).length;
+  stages.push({
+    stage: n, title: engine.data.STAGES[n - 1].title, played: bs.length, wins: wins.length, perfectWins: perfect,
+    losses: bs.filter((b) => b.result === 'lose').length, timeouts: bs.filter((b) => b.result === 'timeout').length,
+    winRate: r2((wins.length / bs.length) * 100), perfectWinRate: r2((perfect / bs.length) * 100),
+    avgTurnsOnWin: r2(avg(wins.map((b) => b.turns))), avgDefeatedOnWin: r2(avg(wins.map(downed))), chars,
+  });
+}
+const summary = {
+  kind: 'ginka-engine-sim', engine: 'battle-pc/src/engine (Phase 1: LAB v0.2.0 互換)', preset: engine.cfg.preset, basedOn: engine.cfg.basedOn || null,
+  configFile: opt.config ? path.basename(opt.config) : null, ai: ai.id || opt.ai, aiName: ai.name || opt.ai,
+  mode: opt.stage !== undefined ? 'chapter' : 'campaign', stage: opt.stage || null, trials: opt.n, fromTrial: opt.from, seed: opt.seed,
+  campaign: opt.stage === undefined ? {
+    cleared: campaigns.filter((c) => c.cleared).length, clearRate: r2((campaigns.filter((c) => c.cleared).length / opt.n) * 100),
+    perfectClear: campaigns.filter((c) => c.perfect).length, perfectClearRate: r2((campaigns.filter((c) => c.perfect).length / opt.n) * 100),
+    failedAt: Array.from({ length: NS }, (_, i) => campaigns.filter((c) => c.failStage === i + 1).length),
+  } : null,
+  stages, wallMs, node: process.version,
+};
+
+// ---------- 出力 ----------
+if (opt.out) {
+  fs.mkdirSync(opt.out, { recursive: true });
+  fs.writeFileSync(path.join(opt.out, 'summary.json'), JSON.stringify(summary, null, 2));
+  fs.writeFileSync(path.join(opt.out, 'config.json'), JSON.stringify(engine.cfg, null, 2));
+  const tl = ['trial,stage,seed,result,turns,enemies_defeated,enemies_total,players,players_defeated'];
+  for (const b of battles) tl.push([b.trial, b.stage, b.seed, b.result, b.turns, b.summary.enemiesDefeated, b.summary.enemiesTotal, b.summary.playerUnits, downed(b)].join(','));
+  fs.writeFileSync(path.join(opt.out, 'trials.csv'), tl.join('\n') + '\n');
+  const cl = ['trial,stage,result,char,lv_start,lv_end,' + METRICS.join(',') + ',role,' + EXTRA.join(',') + ',' + KINDS.map((k) => 'act_' + k).join(',') + ',exp_start,exp_end,hp_end,alive_end'];
+  const rl = ['trial,stage,when,char,lv,exp,' + engine.data.STAT_KEYS.join(',') + ',hp,alive'];
+  for (const b of battles) for (const [id, p] of Object.entries(b.summary.perChar)) {
+    const u = b.st.units.find((x) => x.uid === id)!, s0 = b.start.find((r) => r.id === id)!;
+    cl.push([b.trial, b.stage, b.result, id, p.lvStart, p.lvEnd, ...METRICS.map((m) => p[m]), role(id), ...EXTRA.map((m) => p[m]), ...KINDS.map((k) => (b.actions[id] ? b.actions[id][k] : 0)), s0.exp, u.exp, u.hp, u.alive ? 1 : 0].join(','));
+    rl.push([b.trial, b.stage, 'start', id, s0.lv, s0.exp, ...engine.data.STAT_KEYS.map((k) => s0[k]), s0.maxhp, 1].join(','));
+    rl.push([b.trial, b.stage, 'end', id, u.lv, u.exp, ...engine.data.STAT_KEYS.map((k) => u[k]), u.hp, u.alive ? 1 : 0].join(','));
+  }
+  fs.writeFileSync(path.join(opt.out, 'chars.csv'), cl.join('\n') + '\n');
+  fs.writeFileSync(path.join(opt.out, 'rosters.csv'), rl.join('\n') + '\n');
+}
+if (opt.json) { console.log(JSON.stringify(summary, null, 2)); process.exit(0); }
+console.log(`AI: ${summary.aiName}  設定: ${summary.configFile || summary.preset}  モード: ${summary.mode === 'chapter' ? `章別(第${opt.stage}話)` : '通し'}  試行: ${opt.n}  シード: ${opt.seed}  実行 ${(wallMs / 1000).toFixed(1)}s`);
+if (summary.campaign) console.log(`通し攻略率: ${summary.campaign.clearRate}%(${summary.campaign.cleared}/${opt.n})  全章無撤退: ${summary.campaign.perfectClearRate}%  敗退した話: ${summary.campaign.failedAt.map((v, i) => `第${i + 1}話 ${v}`).join(' / ')}`);
+for (const s of stages) {
+  console.log(`\n第${s.stage}話「${s.title}」 到達 ${s.played}  勝率 ${s.winRate}%  全員生存 ${s.perfectWinRate}%  勝利時 平均${s.avgTurnsOnWin}T`);
+  console.log('  ' + ['キャラ', '役割', 'Lv開始', 'Lv終了', '行動機会', '攻撃', '回復', '傷薬', '待機', '撃破', 'EXP', 'LvUP', '不能率%'].join('\t'));
+  for (const [id, c] of Object.entries(s.chars)) console.log('  ' + [engine.data.CHARS[id].name, c.role, c.lvStart, c.lvEndOnWin ?? '-', c.opportunities, c.act_attack, c.act_heal, c.act_potion, c.act_wait, c.kills, c.exp, c.levelUps, c.defeatRate].join('\t'));
+}
+if (opt.out) console.log(`\n書き出し先: ${opt.out}`);
