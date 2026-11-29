@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "main",
+  "title": "銀花戦記 本編",
+  "chapters": [
+    {"id": "ep01", "title": "第1話", "battles": ["ep01-east-farm"]},
+    {"id": "ep02", "title": "第2話", "battles": ["ep02-hollow"]}
+  ]
+}

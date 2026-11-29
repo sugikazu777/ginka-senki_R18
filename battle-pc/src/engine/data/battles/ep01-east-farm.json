@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "ep01-east-farm",
+  "chapter": "ep01",
+  "ruleset": "legacy-s01",
+  "title": "第1話 東の畑の狼",
+  "note": "旧 src/ep01/combat.ts の戦闘。リリアとミーナの2人、狼3体。攻撃で経験値+10、撃破で+30。",
+  "map": {
+    "rows": ["BBB.==FFFF", "BBB.==...F", "....==...F", "....==...F", "www.==...F", "www.==...F", "=========F", "www.==....", "www.==.www", "www.==.www", "www.==.www", "www.==.www"],
+    "legend": {"B": {"kind": "barn", "walk": false, "h": 0}, ".": {"kind": "grass", "walk": true, "h": 0}, "=": {"kind": "road", "walk": true, "h": 0}, "F": {"kind": "forest", "walk": false, "h": 2}, "w": {"kind": "wheat", "walk": true, "h": 1}}
+  },
+  "units": [
+    {"id": "lilia", "name": "リリア", "role": "騎士（仮）", "team": "ally", "x": 4, "y": 8, "hp": 32, "maxHp": 32, "atk": 12, "def": 4, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null, "growth": {"level": 1, "exp": 0, "speed": 0}},
+    {"id": "mina", "name": "ミーナ", "role": "弓使い（仮）", "team": "ally", "x": 3, "y": 9, "hp": 26, "maxHp": 26, "atk": 11, "def": 3, "res": 2, "move": 3, "range": 3, "joinRound": 1, "skill": null, "growth": {"level": 1, "exp": 0, "speed": 0}},
+    {"id": "w1", "name": "狼 W1", "role": "魔狼", "team": "enemy", "x": 4, "y": 5, "hp": 18, "maxHp": 18, "atk": 7, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null},
+    {"id": "w2", "name": "狼 W2", "role": "魔狼", "team": "enemy", "x": 7, "y": 4, "hp": 18, "maxHp": 18, "atk": 7, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null},
+    {"id": "w3", "name": "狼 W3", "role": "魔狼", "team": "enemy", "x": 6, "y": 2, "hp": 18, "maxHp": 18, "atk": 7, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null}
+  ],
+  "skills": {},
+  "rules": {
+    "minDamage": 1,
+    "exposedBonus": 4,
+    "arrivalRest": true,
+    "maxEnemiesOnField": null,
+    "exp": {"hit": 10, "kill": 30, "perLevel": 100, "tables": {"lilia": {"hp": 2, "atk": 1, "def": [0, 1], "speed": [0, 0, 1]}, "default": {"hp": 2, "atk": 1, "def": 0, "speed": 0}}}
+  },
+  "checks": [
+    {"type": "unitDown", "unit": "lilia", "result": "defeat", "outcome": "leaderDown"},
+    {"type": "rout", "result": "victory", "outcome": "rout"}
+  ],
+  "enemyAi": {"type": "hunt", "focus": {"unit": "lilia", "bonus": 2}},
+  "flags": [
+    {"flag": "eastFarmWolvesRepelled", "when": {"type": "battleEnded", "result": "victory"}}
+  ]
+}

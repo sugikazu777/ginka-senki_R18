@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "test": "tsx --test tests/core.test.ts tests/s01.test.ts tests/s01-motion.test.ts tests/ch01.test.ts tests/ep02.test.ts tests/engine-lab-parity.test.ts tests/engine-sim.test.ts",
+    "test": "tsx --test tests/core.test.ts tests/s01.test.ts tests/s01-motion.test.ts tests/ch01.test.ts tests/ep02.test.ts tests/engine-lab-parity.test.ts tests/engine-sim.test.ts tests/engine-battle-legacy.test.ts tests/engine-battle-api.test.ts",
     "lab:parity": "node --import tsx tools/lab/parity/full-check.ts",
     "lab:sim": "node --import tsx tools/lab/sim.ts",
+    "battle:sim": "node --import tsx tools/battle/sim.ts",
+    "battle:mutation": "node --import tsx tools/battle/mutation-check.ts",
     "test:ch01:browser": "node tests/ch01-browser.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:ep02:browser": "node tests/ep02-browser.mjs && node tests/ep02-display.mjs",

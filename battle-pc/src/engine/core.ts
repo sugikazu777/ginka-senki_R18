@@ -16,7 +16,11 @@ const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 /** シード付き乱数(mulberry32)。同じシードなら同じ列を返す */
 export function makeRng(seed: number): Rng {
   let a = (seed >>> 0) || 1;
-  return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const f = function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; } as Rng;
+  // 途中状態の保存・復元用(Phase 2)。乱数列そのものは変えない
+  f.getState = () => a;
+  f.setState = (s: number) => { a = s | 0; };
+  return f;
 }
 
 const TRI: Partial<Record<WeaponType, WeaponType>> = { sword: 'axe', axe: 'lance', lance: 'sword' };
@@ -112,7 +116,7 @@ export function createCore(S: GameData) {
     const stage = S.STAGES[stageIdx];
     const tier = tierFor(stageIdx);
     if (seed === undefined) seed = Math.floor(Math.random() * 2147483647);
-    const st: BattleState = { stageIdx, stage, turn: 1, phase: 'player', units: [], bossDefeated: false, w: S.MAP_W, h: S.MAP_H, seed, rng: makeRng(seed), log: [], eseq: 0 };
+    const st: BattleState = { stageIdx, stage, turn: 1, phase: 'player', units: [], bossDefeated: false, w: stage.map[0].length, h: stage.map.length, seed, rng: makeRng(seed), log: [], eseq: 0 };
     const lordId = S.CHAR_ORDER.find((id) => S.CHARS[id].lord) as string;
     // 未加入キャラは出撃させない。並びは設定の order に揃える
     const deploy = roster.filter((r) => S.CHARS[r.id] && S.CHARS[r.id].joinStage <= stageIdx + 1).sort((a, b) => S.CHAR_ORDER.indexOf(a.id) - S.CHAR_ORDER.indexOf(b.id));

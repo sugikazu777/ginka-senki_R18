@@ -129,7 +129,8 @@ export interface Unit extends Record<StatKey, number> {
   boss?: boolean; ai?: EnemyAi;
 }
 
-export type Rng = () => number;
+/** 0以上1未満の乱数を返す。getState / setState で途中状態を保存・復元できる */
+export interface Rng { (): number; getState(): number; setState(state: number): void }
 
 export type LogEntry =
   | { type: 'weapon'; t: number; unit: string; weapon: string }

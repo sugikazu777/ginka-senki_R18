@@ -1,0 +1,235 @@
+/**
+ * lab ルールセット: Phase 1 で移植した SLG LAB v0.2.0 の戦闘(src/engine/core.ts)を、戦闘APIの形で動かす。
+ *
+ * 戦闘計算・敵AI・乱数の消費順は core.ts のまま(ここでは判定と進行の順番だけを扱う)。
+ * 進行の順番は src/engine/campaign.ts の runStage と同じで、同じ操作をすれば同じログになる
+ * (tests/engine-battle-api.test.ts で突き合わせている)。
+ *
+ * 仮移動(move / cancelMove)と取り消し(undo)は、このルールセットにはない。
+ * 乱数を使うので、取り消しを作る場合は snapshot() / restoreLabBattle() で「同じ結果のやり直し」にする。
+ */
+import {
+  deepFreeze, stableHash,
+  type ActionCommand, type Battle, type BattleEvent, type BattleResult, type BattleView, type Command, type CommandResult,
+  type Pos, type Prediction, type ReachCell, type Snapshot, type ViewTile,
+} from './api';
+import type { Engine } from '../index';
+import { TURN_GUARD } from '../campaign';
+import { makeRng } from '../core';
+import type { BattleState, LogEntry, RosterEntry, Unit } from '../types';
+
+export interface LabBattleOptions {
+  /** 戦闘の番号(0始まり。engine.data.STAGES の添字) */
+  stage: number;
+  roster: RosterEntry[];
+  seed: number;
+  /** 記録用の種別(LAB の meta.mode) */
+  mode?: string;
+  /** 味方フェイズ+敵フェイズの往復の上限。超えると timeout。既定は LAB と同じ 60 */
+  turnLimit?: number;
+  /** 章ID・戦闘ID。省略時は lab-ch<N> / lab-st<N> */
+  chapterId?: string;
+  battleId?: string;
+}
+export interface LabBattle extends Battle {
+  /** LAB の集計(engine.lab.aggregate など)に渡すための生の盤面。書き換えないこと */
+  raw(): BattleState;
+}
+interface LabSaved {
+  stageIdx: number; turn: number; phase: BattleState['phase']; units: Unit[]; bossDefeated: boolean;
+  log: LogEntry[]; eseq: number; seized?: boolean; result?: string; meta?: BattleState['meta'];
+  guard: number; turnLimit: number; chapterId: string; battleId: string;
+}
+
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+const RESULT: Record<string, BattleResult> = { win: 'victory', lose: 'defeat', timeout: 'timeout' };
+
+/** LAB のログ1件 → 出来事 */
+export function labEvent(e: LogEntry): BattleEvent | null {
+  switch (e.type) {
+    case 'strike': return { type: 'strike', attacker: e.att, target: e.tgt, role: e.role, skill: null, hit: e.hit, crit: e.crit, shield: e.shield, damage: e.dmg, targetHp: e.hp, defeated: e.kill };
+    case 'retreat': return { type: 'unitDefeated', unit: e.unit, by: e.by, side: 'ally' };
+    case 'exp': return { type: 'expGained', unit: e.unit, amount: e.amt, source: e.src, level: e.lv, exp: e.exp };
+    case 'levelup': return { type: 'levelUp', unit: e.unit, level: e.lv, gains: Object.fromEntries(e.gains.map((g, i) => [String(i), g])) };
+    case 'heal': return { type: 'healed', unit: e.unit, target: e.tgt, amount: e.amt, targetHp: -1, source: e.src };
+    case 'potion': return { type: 'itemUsed', unit: e.unit, item: 'potion', amount: e.amt };
+    case 'action': return { type: 'actionEnded', unit: e.unit, action: e.kind, moved: e.moved };
+    case 'turn': return { type: 'phaseStarted', side: 'ally', round: e.t };
+    case 'enemyPhase': return { type: 'phaseStarted', side: 'enemy', round: e.t };
+    case 'end': return { type: 'battleEnded', result: RESULT[e.result] ?? 'timeout', outcome: e.result };
+    default: return null; // weapon(武器の切替の記録)、reinforce(下で unitArrived にする)
+  }
+}
+
+function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimit: number; chapterId: string; battleId: string }): LabBattle {
+  const C = engine.core, S = engine.data;
+  const defHash = stableHash({ cfg: engine.cfg, map: st.stage.map });
+  let guard = extra.guard;
+  const tiles: ViewTile[] = [];
+  for (let y = 0; y < st.h; y++) for (let x = 0; x < st.w; x++) { const t = C.terrain(st, x, y); tiles.push({ x, y, kind: t.id, walk: t.cost < 99, h: 0 }); }
+  deepFreeze(tiles);
+
+  const unit = (id: string): Unit | undefined => st.units.find((u) => u.uid === id);
+  const canAct = (u: Unit | undefined): u is Unit => !!u && !st.result && st.phase === 'player' && u.team === 'player' && u.alive && !u.acted;
+  const at = <T>(u: Unit, p: Pos, f: () => T): T => { const ox = u.x, oy = u.y; u.x = p.x; u.y = p.y; try { return f(); } finally { u.x = ox; u.y = oy; } };
+
+  /** 合法でなければ理由を返す。合法なら null */
+  function why(cmd: Command): string | null {
+    if (st.result) return '戦闘は終了している';
+    if (st.phase !== 'player') return '味方フェイズではない';
+    if (cmd.type === 'endPhase') return null;
+    if (cmd.type === 'move' || cmd.type === 'cancelMove' || cmd.type === 'undo' || cmd.type === 'clearUndo' || cmd.type === 'respond') return `このルールセットに ${cmd.type} はない`;
+    const u = unit(cmd.unit);
+    if (!canAct(u)) return `${cmd.unit} は行動できない`;
+    const to = cmd.to ?? { x: u.x, y: u.y };
+    if (to.x !== u.x || to.y !== u.y) { if (!C.reachable(st, u).has(C.key(to.x, to.y)) || !C.canStop(st, u, to.x, to.y)) return `${u.uid} は (${to.x},${to.y}) へ移動できない`; }
+    const t = cmd.target ? unit(cmd.target) : undefined;
+    switch (cmd.type) {
+      case 'wait': return null;
+      case 'attack': return u.weapon.type === 'staff' ? `${u.uid} は攻撃できない` : !t || !t.alive || t.team !== 'enemy' || !C.inRange(u.weapon, C.dist(to.x, to.y, t.x, t.y)) ? `${u.uid} は ${cmd.target} を攻撃できない` : null;
+      case 'skill': return t && C.healTargets(st, u, to.x, to.y).includes(t) ? null : `${u.uid} は ${cmd.target} を回復できない`;
+      case 'item': return u.potions! > 0 && u.hp < u.maxhp ? null : `${u.uid} は傷薬を使えない`;
+      case 'seize': return at(u, to, () => C.canSeize(st, u)) ? null : `${u.uid} は制圧できない`;
+    }
+  }
+
+  const since = (from: number): BattleEvent[] => {
+    const out: BattleEvent[] = [];
+    for (const e of st.log.slice(from)) {
+      if (e.type === 'reinforce') { for (const id of e.units) { const u = unit(id)!; out.push({ type: 'unitArrived', unit: id, side: 'enemy', at: { x: u.x, y: u.y }, restsThisRound: false }); } continue; }
+      const ev = labEvent(e); if (ev) out.push(ev);
+    }
+    return out;
+  };
+
+  function apply(cmd: Command): CommandResult {
+    const reason = why(cmd);
+    if (reason) return { ok: false, reason };
+    const events: BattleEvent[] = [];
+    let mark = st.log.length;
+    const flush = () => { events.push(...since(mark)); mark = st.log.length; };
+    const settle = () => { const o = C.outcome(st); if (o) C.finish(st, o); return !!o; };
+
+    if (cmd.type === 'endPhase') {
+      // 敵フェイズ(campaign.ts の enemyPhase と同じ順番。移動の出来事を出すためにここで回す)
+      C.startPhase(st, 'enemy'); flush();
+      let done = false;
+      for (const e of C.alive(st, 'enemy')) {
+        if (!e.alive) continue;
+        const p = C.planEnemy(st, e), from = { x: e.x, y: e.y };
+        e.x = p.x; e.y = p.y;
+        if (from.x !== e.x || from.y !== e.y) events.push({ type: 'moved', unit: e.uid, from, to: { x: e.x, y: e.y }, path: p.path, provisional: false });
+        if (p.target) C.resolveCombat(st, e, p.target);
+        flush();
+        if (settle()) { done = true; break; }
+      }
+      if (!done) {
+        st.turn++;
+        C.spawnReinforcements(st);
+        C.startPhase(st, 'player');
+        if (!settle() && ++guard >= extra.turnLimit) C.finish(st, 'timeout');
+      }
+      flush();
+      return { ok: true, events };
+    }
+
+    const a = cmd as ActionCommand, u = unit(a.unit)!, x0 = u.x, y0 = u.y;
+    if (a.to && (a.to.x !== x0 || a.to.y !== y0)) {
+      const path = C.pathTo(C.reachable(st, u), a.to.x, a.to.y);
+      u.x = a.to.x; u.y = a.to.y;
+      events.push({ type: 'moved', unit: u.uid, from: { x: x0, y: y0 }, to: { x: u.x, y: u.y }, path, provisional: false });
+    }
+    const moved = u.x !== x0 || u.y !== y0;
+    if (a.type === 'attack') C.resolveCombat(st, u, unit(a.target!)!);
+    else if (a.type === 'skill') C.doHeal(st, u, unit(a.target!)!);
+    else if (a.type === 'item') C.usePotion(st, u);
+    else if (a.type === 'seize') st.seized = true;
+    C.endAction(st, u, a.type === 'skill' ? 'heal' : a.type === 'item' ? 'potion' : a.type, moved);
+    u.acted = true;
+    settle();
+    flush();
+    return { ok: true, events };
+  }
+
+  function legalActions(): Command[] {
+    if (st.result || st.phase !== 'player') return [];
+    const out: Command[] = [];
+    for (const u of C.alive(st, 'player')) {
+      if (u.acted) continue;
+      const foes = C.alive(st, 'enemy');
+      for (const n of C.reachable(st, u).values()) {
+        if (!C.canStop(st, u, n.x, n.y)) continue;
+        const to = { x: n.x, y: n.y };
+        if (u.weapon.type === 'staff') for (const t of C.healTargets(st, u, n.x, n.y)) out.push({ type: 'skill', unit: u.uid, to, target: t.uid });
+        else for (const e of foes) if (C.inRange(u.weapon, C.dist(n.x, n.y, e.x, e.y))) out.push({ type: 'attack', unit: u.uid, to, target: e.uid });
+        if (u.potions! > 0 && u.hp < u.maxhp) out.push({ type: 'item', unit: u.uid, to });
+        if (at(u, to, () => C.canSeize(st, u))) out.push({ type: 'seize', unit: u.uid, to });
+        out.push({ type: 'wait', unit: u.uid, to });
+      }
+    }
+    out.push({ type: 'endPhase' });
+    return out;
+  }
+
+  function view(): BattleView {
+    return deepFreeze({
+      battleId: extra.battleId, chapterId: extra.chapterId, ruleset: 'lab',
+      round: st.turn, phase: st.phase === 'player' ? 'ally' : 'enemy',
+      result: st.result ? RESULT[st.result] ?? 'timeout' : null, outcome: st.result ? `${st.stage.objective}:${st.result}` : null,
+      width: st.w, height: st.h, tiles,
+      units: st.units.map((u) => ({ id: u.uid, side: u.team === 'player' ? 'ally' as const : 'enemy' as const, name: u.name, x: u.x, y: u.y, hp: u.hp, maxHp: u.maxhp, onField: u.alive, acted: u.acted, detail: clone(u) as unknown as Record<string, unknown> })),
+      pendingMove: null, prompt: null,
+      flags: { bossDefeated: st.bossDefeated, seized: !!st.seized }, counters: {},
+      canUndo: false,
+    });
+  }
+
+  return {
+    battleId: extra.battleId, chapterId: extra.chapterId, ruleset: 'lab',
+    view, legalActions, apply,
+    check(cmd) { const reason = why(cmd); return reason ? { ok: false, reason } : { ok: true }; },
+    reachable(id): ReachCell[] {
+      const u = unit(id); if (!u || !u.alive) return [];
+      const reach = C.reachable(st, u);
+      return [...reach.values()].filter((n) => C.canStop(st, u, n.x, n.y)).map((n) => ({ x: n.x, y: n.y, path: C.pathTo(reach, n.x, n.y) }));
+    },
+    predict(cmd): Prediction | null {
+      const u = unit(cmd.unit), t = cmd.target ? unit(cmd.target) : undefined;
+      if (!u || !t) return null;
+      const to = cmd.to ?? { x: u.x, y: u.y };
+      if (cmd.type === 'skill') { const amount = Math.min(C.healAmount(u), t.maxhp - t.hp); return { heal: true, amount, remaining: t.hp + amount, bonus: null }; }
+      if (cmd.type !== 'attack') return null;
+      const f = C.forecast(st, u, t, to.x, to.y);
+      return { heal: false, amount: f.a.dmg, remaining: Math.max(0, t.hp - f.a.dmg), bonus: null, detail: f };
+    },
+    threatCells() { return [...C.dangerZone(st)]; },
+    snapshot(): Snapshot {
+      const state: LabSaved = { stageIdx: st.stageIdx, turn: st.turn, phase: st.phase, units: st.units, bossDefeated: st.bossDefeated, log: st.log, eseq: st.eseq, seized: st.seized, result: st.result, meta: st.meta, guard, ...{ turnLimit: extra.turnLimit, chapterId: extra.chapterId, battleId: extra.battleId } };
+      return { schema: 1, battleId: extra.battleId, ruleset: 'lab', defHash, rng: { seed: st.seed, state: st.rng.getState() }, state: clone(state) };
+    },
+    raw: () => st,
+  };
+  void S;
+}
+
+export function createLabBattle(engine: Engine, opts: LabBattleOptions): LabBattle {
+  if (!engine.data.STAGES[opts.stage]) throw new Error(`戦闘番号 ${opts.stage} がない`);
+  const st = engine.core.createBattle(opts.stage, opts.roster, opts.seed);
+  engine.lab.begin(st, opts.roster, opts.mode ?? 'api');
+  return build(engine, st, { guard: 0, turnLimit: opts.turnLimit ?? TURN_GUARD, chapterId: opts.chapterId ?? `lab-ch${opts.stage + 1}`, battleId: opts.battleId ?? `lab-st${opts.stage + 1}` });
+}
+
+/** 保存した途中状態から再開する。乱数も保存時の続きから出る */
+export function restoreLabBattle(engine: Engine, snapshot: Snapshot): LabBattle {
+  if (snapshot.schema !== 1 || snapshot.ruleset !== 'lab') throw new Error('lab ルールセットのスナップショットではありません');
+  const s = clone(snapshot.state as LabSaved), stage = engine.data.STAGES[s.stageIdx];
+  if (!stage) throw new Error(`戦闘番号 ${s.stageIdx} がない`);
+  const rng = makeRng(snapshot.rng.seed); rng.setState(snapshot.rng.state);
+  const st: BattleState = { stageIdx: s.stageIdx, stage, turn: s.turn, phase: s.phase, units: s.units, bossDefeated: s.bossDefeated, w: stage.map[0].length, h: stage.map.length, seed: snapshot.rng.seed, rng, log: s.log, eseq: s.eseq };
+  if (s.seized !== undefined) st.seized = s.seized;
+  if (s.result !== undefined) st.result = s.result;
+  if (s.meta !== undefined) st.meta = s.meta;
+  const b = build(engine, st, { guard: s.guard, turnLimit: s.turnLimit, chapterId: s.chapterId, battleId: s.battleId });
+  if (b.snapshot().defHash !== snapshot.defHash) throw new Error('スナップショットの設定が現在の設定と違います');
+  return b;
+}

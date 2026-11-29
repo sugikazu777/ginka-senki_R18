@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "s01-six",
+  "chapter": "playtest-s01",
+  "ruleset": "legacy-s01",
+  "title": "S01 6人戦(GUI v0.1 プレイテスト)",
+  "note": "旧 src/s01 の既定の戦闘。3人で開戦し、R2・R3 に味方と敵が加わる。数値は仮のもの(旧コードのコメントのとおり)。",
+  "map": {
+    "rows": ["BBB.==FFFF", "BBB.==...F", "....==...F", "....==...F", "www.==...F", "www.==...F", "=========F", "www.==....", "www.==.www", "www.==.www", "www.==.www", "www.==.www"],
+    "legend": {"B": {"kind": "barn", "walk": false, "h": 0}, ".": {"kind": "grass", "walk": true, "h": 0}, "=": {"kind": "road", "walk": true, "h": 0}, "F": {"kind": "forest", "walk": false, "h": 2}, "w": {"kind": "wheat", "walk": true, "h": 1}}
+  },
+  "units": [
+    {"id": "lilia", "name": "リリア", "role": "騎士（仮）", "team": "ally", "x": 4, "y": 8, "hp": 32, "maxHp": 32, "atk": 12, "def": 4, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null},
+    {"id": "fiona", "name": "フィオナ", "role": "守護騎士（仮）", "team": "ally", "x": 6, "y": 8, "hp": 36, "maxHp": 36, "atk": 10, "def": 6, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null},
+    {"id": "mina", "name": "ミーナ", "role": "弓使い（仮）", "team": "ally", "x": 3, "y": 9, "hp": 26, "maxHp": 26, "atk": 11, "def": 3, "res": 2, "move": 3, "range": 3, "joinRound": 1, "skill": null},
+    {"id": "serena", "name": "セレナ", "role": "魔導士（仮）", "team": "ally", "x": 2, "y": 10, "hp": 24, "maxHp": 24, "atk": 13, "def": 2, "res": 2, "move": 3, "range": 3, "joinRound": 2, "skill": "magic"},
+    {"id": "elis", "name": "エリス", "role": "癒し手（仮）", "team": "ally", "x": 5, "y": 11, "hp": 26, "maxHp": 26, "atk": 7, "def": 3, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": "heal"},
+    {"id": "celia", "name": "セリア", "role": "剣士（仮）", "team": "ally", "x": 4, "y": 10, "hp": 30, "maxHp": 30, "atk": 12, "def": 4, "res": 2, "move": 4, "range": 1, "joinRound": 3, "skill": "rose"},
+    {"id": "w1", "name": "魔狼 W1", "role": "魔狼", "team": "enemy", "x": 4, "y": 5, "hp": 20, "maxHp": 20, "atk": 8, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null},
+    {"id": "w2", "name": "魔狼 W2", "role": "魔狼", "team": "enemy", "x": 7, "y": 4, "hp": 20, "maxHp": 20, "atk": 8, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null},
+    {"id": "w3", "name": "魔狼 W3", "role": "魔狼", "team": "enemy", "x": 6, "y": 2, "hp": 22, "maxHp": 22, "atk": 8, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null},
+    {"id": "w4", "name": "魔狼 W4", "role": "増援", "team": "enemy", "x": 8, "y": 2, "hp": 22, "maxHp": 22, "atk": 8, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+    {"id": "w5", "name": "魔狼 W5", "role": "増援", "team": "enemy", "x": 7, "y": 1, "hp": 22, "maxHp": 22, "atk": 8, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+    {"id": "w6", "name": "魔狼 W6", "role": "強敵（仮）", "team": "enemy", "x": 5, "y": 0, "hp": 32, "maxHp": 32, "atk": 10, "def": 3, "res": 2, "move": 3, "range": 1, "joinRound": 3, "skill": null}
+  ],
+  "skills": {
+    "magic": {"kind": "attack", "defense": "res"},
+    "heal": {"kind": "heal", "amount": 12, "range": [1, 3], "uses": null},
+    "rose": {"kind": "intercept", "uses": 1, "expose": true}
+  },
+  "rules": {"minDamage": 1, "exposedBonus": 4, "arrivalRest": true, "maxEnemiesOnField": null, "exp": null},
+  "checks": [
+    {"type": "unitDown", "unit": "lilia", "result": "defeat", "outcome": "leaderDown"},
+    {"type": "rout", "result": "victory", "outcome": "rout"}
+  ],
+  "enemyAi": {"type": "hunt", "focus": {"unit": "lilia", "bonus": 2}}
+}
