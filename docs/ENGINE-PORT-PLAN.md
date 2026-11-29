@@ -282,8 +282,8 @@ GPT 版AIは現物を見ていないので、同じ形かどうかは未確認�
   "minDamage": 0,
   "passThroughSameSide": { "ally": true, "enemy": true },
   "growth": "fixed",
-  "exp": { "kill": {"base":40,"lvCoef":5,"min":12,"max":80}, "hit": {"base":12,"lvCoef":2,"min":4,"max":30},
-           "miss": 1, "heal": 22, "bossBonus": 30, "counterRate": 100, "maxLv": 20 },
+  "exp": { "kill": {"base":34,"lvCoef":5,"min":4,"max":80}, "hit": {"base":18,"lvCoef":2,"min":2,"max":30},
+           "miss": 1, "heal": 26, "bossBonus": 25, "activeRate": 100, "counterRate": 65, "maxLv": 20 },
   "defeatedAlliesReturn": "nextBattle",
   "undo": "replaySameResult"
 }
