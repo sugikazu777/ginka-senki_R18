@@ -76,7 +76,7 @@ try {
     savedFirst,
   );
   await page.reload();
-  await click('#episode-clear a');
+  await page.locator('#episode-clear').getByRole('link', {name: /^第2話へ/}).click();
   await page.waitForURL('**/chapter02.html');
   await click('#begin');
   await check('[data-beat="ep02-25"]');
