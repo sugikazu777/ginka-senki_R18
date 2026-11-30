@@ -80,6 +80,21 @@ node --import tsx tools/balance/rerun-verify.ts --runs <run_id>,<run_id> [--repo
 4. イベントログに `run_id` と `trial` を付け、行のつじつま、`chars.csv` との一致、EXP の理由と量(設定の規則での計算と同じか)を確かめる。
 5. すべて成功した時だけ、`derived/regenerated/<再生成ID>/` へ保存し、台帳 `regenerated.json` に足す。既存の保存先は上書きしない。`originals/` と `derived/imported/` には書き込まない。
 
+同時に複数動かしてもよい。台帳への登録は、ロック(`regenerated.json.lock`)を取ってから行う。
+
+```sh
+node --import tsx tools/balance/rerun-verify.ts --runs <run_id> --gzip    # イベントログを events.jsonl.gz(可逆圧縮)で保存する。Phase 3 以降はこちらを使う
+node --import tsx tools/balance/rerun-verify.ts --check-ledger           # 台帳 regenerated.json と、保存してあるデータのつじつまを調べる(書き込まない)
+```
+
+集計の CSV(`unit_growth.csv` など)と台帳は、圧縮しない。
+
+`tests/balance-rerun.test.ts` が、小さな見本のデータフォルダでツールを実際に動かして、次を確かめる: 原本と一致しない実行は保存も登録もされない / 既存の再生成データを上書きしない / 同時に動かしても台帳の登録が漏れない / 台帳と保存データのつじつまが合う。
+
+### 別エンジンによる実験
+
+「SLG LAB v3 のソース」(`lab-v3src__…`)は、戦闘コードが Fable 正式版 v0.2.0 と違う。共通エンジンでは再現しない。台帳では `comparable: false`、`role: different-engine-experiment` として、ほかの実験と区別する。
+
 ## 方針
 
 - **推測で埋めない。** エンジン・設定・AI・シードは、記録と同梱の文書に書かれていることだけを書く。分からない項目は `null` か「不明」にして、理由を書く。

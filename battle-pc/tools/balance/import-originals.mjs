@@ -308,6 +308,11 @@ function importAll(originals) {
         ai: { author: 'GPT', author_note: '制作者の説明による(2026-11-30)。zip の中に作成者の記録は無い', implementation_sha256: hashes(base, ['tools/sim.js']), implementation_from: `${pkg.id}(同梱)`, external_files: {},
           mapping: 'tools/sim.js に組み込みの自動操作(summary.json に ai の項目は無い)' },
       });
+      if (run) {
+        // 戦闘コードが Fable 正式版と違う「別エンジンによる実験」。正式版・共通エンジンでの実験とは区別し、同じ表で比べない
+        run.comparable = false; run.role = 'different-engine-experiment';
+        run.comparable_note = '戦闘コードが Fable 正式版 v0.2.0 と違う別エンジンでの実験(engine.differs_from_official_v020)。正式版や共通エンジンでの実測値と同じ表で比べない。この実験の中の条件どうしは比べられる';
+      }
       if (run) { run.engine.version_in_summary = run.summary_stated.appVersion; runs.push(run); }
     }
   }
@@ -493,7 +498,7 @@ try {
   
   - 行数は、原本の \`trials.csv\` / \`chars.csv\` / \`rosters.csv\` の行数と同じです(変換で行を足したり減らしたりしていない)。
   - 勝利・敗北・時間切れのすべての戦闘を取り込んでいます。
-  - **比べてよい実行(\`comparable: true\`)は ${runs.filter((r) => r.comparable).length}、比べない実行(\`comparable: false\`)は ${runs.filter((r) => !r.comparable).length}** です。比べないのは、AI-Claude の修正後の参考結果(\`claude__results_postfix__…\`)です。正式な評価結果と同じ表に入れません。
+  - **比べてよい実行(\`comparable: true\`)は ${runs.filter((r) => r.comparable).length}、比べない実行(\`comparable: false\`)は ${runs.filter((r) => !r.comparable).length}** です。比べないのは、AI-Claude の修正後の参考結果(\`claude__results_postfix__…\`、${runs.filter((r) => r.role === 'post-evaluation-reference').length} 実行)と、別エンジンによる実験(\`lab-v3src__…\`、${runs.filter((r) => r.role === 'different-engine-experiment').length} 実行)です。正式な評価結果と同じ表に入れません。
   - 足した列: \`run_id\`、\`level_ups\`(\`lv_end − lv_start\`)。\`first_levelup_turn\` と \`levelup_turns\` は、イベントログが無いので空(不明)です。
   - 各実行の \`run.json\` に、原本の zip とそのハッシュ値、zip の中の場所、元の4ファイルのハッシュ値、AI の実装ファイルのハッシュ値、設定の中身のハッシュ値、シード、試行数を記録しています。
   
