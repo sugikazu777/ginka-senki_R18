@@ -13,7 +13,7 @@ import {
   CHARACTERS, advanceAdv, battleInfo, chapterAdv, chapterFlags, endReplay, getFlag, newCampaign, validateCampaignState, type CampaignState,
 } from '../src/engine/campaign-state/index.ts';
 import { EP01_LEGACY, EP02_LEGACY, applyLegacy, exportLegacy, legacyConflict, legacyHash, type LegacySave } from '../src/campaign/legacy.ts';
-import { CAMPAIGN_BACKUP_KEY, CAMPAIGN_KEY, CampaignStore, PLAYER_NAME_KEY, loadCampaign, saveCampaign, type CampaignSave, type KeyValueStore } from '../src/campaign/store.ts';
+import { CAMPAIGN_BACKUP_KEY, CAMPAIGN_KEY, CampaignStore, LEGACY_HASH_FORMAT, PLAYER_NAME_KEY, loadCampaign, saveCampaign, type CampaignSave, type KeyValueStore } from '../src/campaign/store.ts';
 import { oldEpisodeBattle } from '../src/ep01/combat.ts';
 import { initial as ep01Initial } from '../src/ep01/progress.ts';
 import { HollowBattle } from '../src/ep02/battle.ts';
@@ -518,6 +518,12 @@ test('識別値の検証: 保存データの legacySync が欠けている・形
     ['第1話の識別値が欠けている', (sync) => { const { [K1]: _x, ...rest } = sync; return rest; }, [K1]],
     ['数値になっている', (sync) => ({ ...sync, [K2]: 12345 }), [K2]],
     ['空文字', (sync) => ({ ...sync, [K1]: '' }), [K1]],
+    ['16進数でない文字列 corrupt', (sync) => ({ ...sync, [K1]: 'corrupt' }), [K1]],
+    ['桁が足りない 1234', (sync) => ({ ...sync, [K2]: '1234' }), [K2]],
+    ['16進数でない8文字 ABCDEFGH', (sync) => ({ ...sync, [K1]: 'ABCDEFGH', [K2]: 'ABCDEFGH' }), [K1, K2]],
+    ['大文字の16進数 DEADBEEF', (sync) => ({ ...sync, [K1]: 'DEADBEEF' }), [K1]],
+    ['桁が多い deadbeef0', (sync) => ({ ...sync, [K2]: 'deadbeef0' }), [K2]],
+    ['前後に空白', (sync) => ({ ...sync, [K1]: ' deadbeef' }), [K1]],
     ['オブジェクトになっている', (sync) => ({ ...sync, [K1]: { hash: 'x' }, [K2]: ['x'] }), [K1, K2]],
     ['legacySync が無い', () => undefined, [K1, K2]],
     ['legacySync が配列', () => ['a', 'b'], [K1, K2]],
@@ -548,4 +554,45 @@ test('識別値の検証: 保存データの legacySync が欠けている・形
   const r = new CampaignStore(m).load();
   assert.deepEqual(r.imported, [K2], '識別値の分かっている旧キーの更新は取り込む');
   assert.equal(r.state.chapters.ep01.status, 'cleared', '識別値の分からない旧キー(第1話)は取り込まない');
+});
+
+test('識別値の検証: 形は8文字の小文字16進数。deadbeef は形として有効なので、いまの旧キーと違えば「旧実装が更新した」と判定する', () => {
+  for (const bad of ['corrupt', '1234', 'ABCDEFGH', 'DEADBEEF', 'deadbee', 'deadbeef0', '', ' deadbeef', 'deadbeeg']) assert.equal(LEGACY_HASH_FORMAT.test(bad), false, bad);
+  for (const good of ['deadbeef', '00000000', '0123abcd', legacyHash(E1.completed()), legacyHash({})]) assert.equal(LEGACY_HASH_FORMAT.test(good), true, good);
+
+  const setup = (sync1: string) => {
+    const m = new Memory().put(K1, E1.afterBattle()).put(K2, E2.battleStart()), store = new CampaignStore(m);
+    const s0 = store.load().state; store.save(s0);
+    const ahead = apply1(s0, E1.completed()); // キャンペーン状態だけが先へ進み、第1話はクリア済み。旧キーは古い内容のまま
+    const save = m.get(CAMPAIGN_KEY) as CampaignSave;
+    m.put(CAMPAIGN_KEY, { ...save, state: ahead, legacySync: { ...save.legacySync, [K1]: sync1 } });
+    return { m, ahead };
+  };
+
+  // 不正な識別値: 古い旧セーブを取り込まず、キャンペーン状態を保持する
+  for (const bad of ['corrupt', '1234', 'ABCDEFGH']) {
+    const { m, ahead } = setup(bad), store = new CampaignStore(m), r = store.load();
+    assert.deepEqual([r.source, r.imported, r.deferred], ['campaign', [], []], bad);
+    assert.deepEqual(r.state, ahead, bad + ': キャンペーン状態を保持');
+    assert.deepEqual([r.state.chapters.ep01.status, r.state.replay], ['cleared', null], bad);
+    assert.match(r.notes.join(), /ginka\.ep01\.v1 の識別値が保存データに無い・形が正しくない/, bad);
+    // 保存で、識別値が正常な形式に再同期される
+    assert.deepEqual(store.save(r.state).legacySkipped, [], bad);
+    const sync = (m.get(CAMPAIGN_KEY) as CampaignSave).legacySync;
+    assert.deepEqual(sync, { [K1]: legacyHash(E1.completed()), [K2]: legacyHash(E2.battleStart()) }, bad);
+    assert.ok(Object.values(sync).every((h) => LEGACY_HASH_FORMAT.test(h!)), bad);
+    assert.deepEqual(new CampaignStore(m).load().imported, [], bad + ': 再同期の直後は取り込まない');
+    // 再同期の後は、旧実装による次の更新を正しく取り込める(クリア済みの第1話なので再プレイとして)
+    m.put(K1, E1.scene4());
+    const next = new CampaignStore(m).load();
+    assert.deepEqual([next.imported, next.state.replay?.chapter, next.state.replay?.adv.scene], [[K1], 'ep01', 4], bad);
+    assert.deepEqual(regular(next.state), regular(ahead), bad + ': 正規の状態は変わらない');
+  }
+
+  // 形として有効な識別値: いまの旧キーの識別値と違うので、旧実装による更新として取り込む(クリア済みなので再プレイになり、正規の記録は変わらない)
+  const { m, ahead } = setup('deadbeef'), r = new CampaignStore(m).load();
+  assert.notEqual(legacyHash(E1.afterBattle()), 'deadbeef');
+  assert.deepEqual([r.imported, r.notes], [[K1], []]);
+  assert.equal(r.state.replay?.chapter, 'ep01');
+  assert.deepEqual(regular(r.state), regular(ahead));
 });

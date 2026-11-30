@@ -71,6 +71,9 @@ function legacyNow(store: KeyValueStore, L: LegacyChapter): { value: Record<stri
   return L.valid(v) ? { value: v, hash: legacyHash(v) } : 'invalid';
 }
 
+/** 識別値の形。stableHash(FNV-1a 32bit)は、必ず8文字の小文字16進数を返す */
+export const LEGACY_HASH_FORMAT = /^[0-9a-f]{8}$/;
+
 interface FoundSave {
   save: CampaignSave | null; raw: string | null; newer: boolean; broken: boolean;
   /** 形の正しい識別値だけ(旧キー → 文字列 または null) */
@@ -80,7 +83,7 @@ interface FoundSave {
 }
 /**
  * 保存されているキャンペーンの保存データを読む(state の中身の検査はしない)。
- * legacySync は、形と各値の型を調べる。既知の旧キーの識別値は、文字列か null でなければ「不明」として扱う。
+ * legacySync は、形と各値の型を調べる。既知の旧キーの識別値は、8文字の小文字16進数(stableHash の形)か null でなければ「不明」として扱う。
  */
 function readSave(store: KeyValueStore, chapters: readonly LegacyChapter[]): FoundSave {
   const none = { save: null, sync: {}, unknownSync: [] };
@@ -94,7 +97,7 @@ function readSave(store: KeyValueStore, chapters: readonly LegacyChapter[]): Fou
   const sync: Record<string, string | null> = {}, unknownSync: string[] = [], given = isObj(v.legacySync) ? v.legacySync : {};
   for (const L of chapters) {
     const h = given[L.key];
-    if (Object.prototype.hasOwnProperty.call(given, L.key) && (h === null || (typeof h === 'string' && h.length > 0))) sync[L.key] = h;
+    if (Object.prototype.hasOwnProperty.call(given, L.key) && (h === null || (typeof h === 'string' && LEGACY_HASH_FORMAT.test(h)))) sync[L.key] = h;
     else unknownSync.push(L.key);
   }
   return { save: v as unknown as CampaignSave, raw, newer: false, broken: false, sync, unknownSync };
