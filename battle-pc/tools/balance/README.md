@@ -95,6 +95,28 @@ node --import tsx tools/balance/rerun-verify.ts --check-ledger           # 台�
 
 「SLG LAB v3 のソース」(`lab-v3src__…`)は、戦闘コードが Fable 正式版 v0.2.0 と違う。共通エンジンでは再現しない。台帳では `comparable: false`、`role: different-engine-experiment` として、ほかの実験と区別する。
 
+### 元の試行データが無い実験の再生成(B-2 Phase 3)
+
+AI-A・AI-B の16条件(LAB v0.2.0-aiB の `docs/AI_COMPARISON.md`。各 1,000 試行、シード 1)は、元の `trials.csv` / `chars.csv` が見つかっていない。文書に書かれた条件と実行コマンドで動かし直す。定義は `documented-runs.ts`。
+
+```
+node --import tsx tools/balance/rerun-verify.ts --documented lab-aiAB__campaign__v3__aiB__zoc1__heal1__seed1 --gzip
+```
+
+原本の出力が無いので、確かめることが変わる。
+
+- LAB のエンジンと共通エンジンの出力(4ファイル)が、1バイトずつ同じ
+- 文書を作ったのと同じ集計ツール(その zip の `tools/compare.js`)で作った表が、文書の表と全部のセルで同じ(文書に印字された桁での文字列の一致。丸めの差を別に許さない)
+- イベントログのつじつま、EXP の理由と量、`chars.csv` との一致(Phase 2 と同じ)
+- gzip で保存した時は、伸長し直した内容が圧縮前と同じ
+
+**検証の種類を、記録の `verification_kind` で区別する。**
+
+| 値 | 意味 |
+| --- | --- |
+| `original-bytes` | 原本の記録(元の試行データ)と、バイト単位で一致(Phase 2) |
+| `document-aggregates` | 元の試行データは無い。既存の文書の集計値と一致(Phase 3)。`reproduces` は `null`、`regenerates` に条件の ID |
+
 ## 方針
 
 - **推測で埋めない。** エンジン・設定・AI・シードは、記録と同梱の文書に書かれていることだけを書く。分からない項目は `null` か「不明」にして、理由を書く。
