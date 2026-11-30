@@ -16,7 +16,11 @@ export class SpatialStage{
  placeCharacter(id:string,x:number,y:number,facing:Facing){const a=this.get(id);a.x=x;a.y=y;a.facing=facing;a.motion=undefined;a.el.hidden=false;this.render(a)}
  moveCharacter(id:string,x:number,y:number,duration:number){const a=this.get(id);if(a.posture==='sit')return false;a.performance=undefined;a.facing=x<a.x?'left':x>a.x?'right':a.facing;a.motion={fromX:a.x,fromY:a.y,x,y,duration:this.reduced?0:duration,elapsed:0};a.pose='walk';return true}
  enterCharacter(id:string,from:{x:number;y:number},to:{x:number;y:number},duration:number){this.placeCharacter(id,from.x,from.y,to.x<from.x?'left':'right');this.moveCharacter(id,to.x,to.y,duration)}
- exitCharacter(id:string,to:{x:number;y:number},duration:number){if(this.moveCharacter(id,to.x,to.y,duration))this.get(id).motion!.exit=true}
+ exitCharacter(id:string,to:{x:number;y:number},duration:number,performance?:string){
+  if(!this.moveCharacter(id,to.x,to.y,duration))return;
+  const actor=this.get(id);actor.motion!.exit=true;
+  if(performance&&actor.performances?.[performance]){actor.performance=performance;actor.performanceStart=this.time}
+ }
  setFacing(id:string,facing:Facing){this.get(id).facing=facing;this.render(this.get(id))}
  setExpression(id:string,expression:Expression){this.get(id).expression=expression;this.render(this.get(id))}
  setPose(id:string,pose:Pose){const a=this.get(id);if(a.posture==='sit'&&pose==='walk')return;a.pose=pose;this.render(a)}
@@ -47,7 +51,8 @@ export class SpatialStage{
   const columns=sequence?.columns??3, rows=sequence?.rows??2;
   if(sequence){
    const elapsed=this.time-(a.performanceStart??this.time);
-   frame+=this.reduced?sequence.frames-1:Math.min(sequence.frames-1,Math.floor(elapsed*sequence.fps/1000));
+   const step=Math.floor(Math.max(0,elapsed)*sequence.fps/1000);
+   frame+=this.reduced?sequence.frames-1:a.motion?.exit?step%sequence.frames:Math.min(sequence.frames-1,step);
   }
   a.sprite.style.backgroundSize=sequence?`${columns*100}% ${rows*100}%`:'';
   const standing=a.standingImage&&!performance&&a.pose!=='walk'&&a.posture==='stand'?(a.facing==='right'?a.rightStandingImage??a.standingImage:a.standingImage):undefined;
@@ -57,7 +62,7 @@ export class SpatialStage{
  }
  update(dt:number){
   this.time+=dt;
-  for(const a of this.actors.values()){const m=a.motion;if(m){m.elapsed+=dt;const t=m.duration?Math.min(1,m.elapsed/m.duration):1;a.x=m.fromX+(m.x-m.fromX)*t;a.y=m.fromY+(m.y-m.fromY)*t;if(t===1){if(m.exit)a.el.hidden=true;a.motion=undefined;a.pose='stand'}}const g=a.gesture;if(g){g.elapsed+=dt;const t=g.duration?Math.min(1,g.elapsed/g.duration):1;a.lean=g.react?g.from+Math.sin(t*Math.PI*2)*g.to:g.from+(g.to-g.from)*t*t*(3-2*t);if(t===1)a.gesture=undefined}this.render(a)}
+  for(const a of this.actors.values()){const m=a.motion;if(m){m.elapsed+=dt;const t=m.duration?Math.min(1,m.elapsed/m.duration):1;a.x=m.fromX+(m.x-m.fromX)*t;a.y=m.fromY+(m.y-m.fromY)*t;if(t===1){if(m.exit){a.el.hidden=true;a.performance=undefined}a.motion=undefined;a.pose='stand'}}const g=a.gesture;if(g){g.elapsed+=dt;const t=g.duration?Math.min(1,g.elapsed/g.duration):1;a.lean=g.react?g.from+Math.sin(t*Math.PI*2)*g.to:g.from+(g.to-g.from)*t*t*(3-2*t);if(t===1)a.gesture=undefined}this.render(a)}
   const m=this.cameraMotion;if(m){m.elapsed+=dt;const t=m.duration?Math.min(1,m.elapsed/m.duration):1,e=t*t*(3-2*t);for(const k of ['x','y','zoom'] as const)this.camera[k]=m.from[k]+(m.to[k]-m.from[k])*e;if(t===1)this.cameraMotion=undefined;}
   // Limit the pan to the overscan supplied by zoom: no exposed edge or side bars.
   const z=this.camera.zoom,limit=(z-1)*50,px=Math.max(-limit,Math.min(limit,(50-this.camera.x)*z)),py=Math.max(-limit,Math.min(limit,(50-this.camera.y)*z));
