@@ -138,7 +138,8 @@ function board() {
   title.hidden=true;host.hidden=false;
   const frame=document.createElement('iframe');
   frame.title='倒木の窪み・防衛戦';
-  frame.src='./stage01.html?story=ep02';
+  // 比較用: 親ページに ?battle=old を付けると、戦闘画面も旧実装で動かす
+  frame.src='./stage01.html?story=ep02'+(new URLSearchParams(location.search).get('battle')==='old'?'&battle=old':'');
   host.replaceChildren(frame);
   frame.focus({preventScroll:true});
 }
