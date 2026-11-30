@@ -13,6 +13,7 @@ const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(
 import {episodeBattle,saveCombat,leaveCombat} from '../ep01/combat';
 import {HollowBattle,hollow,protectedUnits} from '../ep02/battle';
 import {HollowApiBattle} from '../ep02/apiBattle';
+import {ApiStage} from './apiStage';
 import {load as loadTwo,store as storeTwo} from '../ep02/progress';
 import {forest,prop} from '../ep02/art';
 const ep02=new URLSearchParams(location.search).get('story')==='ep02';
@@ -251,7 +252,7 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
   }
   if(battle.pendingMove)await rollback();if(!battle.beginEnemy())return;const token=epoch;busy=true;preview=undefined;render();await phaseBanner('敵フェーズ');
   for(const e of battle.living('enemy')){if(token!==epoch||battle.phase!=='enemy')break;if(e.joinRound===battle.round&&battle.round>1){e.acted=true;notify(`${e.name}は出現直後のため攻撃しません。`);continue}
-   const plan=ep02?hollowGame.planStep(e):planEnemy(battle,e),path=battle.range(e).get(key(plan.to))!;view.setPose(e.id,{pos:{x:e.x,y:e.y},frame:8,left:false});Object.assign(e,plan.to);view.focusId=e.id;notify(`${e.name}が移動${plan.target?` → ${plan.target.name}`:''}`);render();await view.walk(e,path);if(ep02){battle.check();if(battle.phase!=='enemy')break}
+   const plan=ep02?hollowGame.planStep(e):battle instanceof ApiStage?battle.planStep(e):planEnemy(battle,e),path=battle.range(e).get(key(plan.to))!;view.setPose(e.id,{pos:{x:e.x,y:e.y},frame:8,left:false});Object.assign(e,plan.to);view.focusId=e.id;notify(`${e.name}が移動${plan.target?` → ${plan.target.name}`:''}`);render();await view.walk(e,path);if(ep02){battle.check();if(battle.phase!=='enemy')break}
    if(plan.target){const use=battle.canIntercept(e,plan.target)?await interception(e,plan.target):false;const target=plan.target,before=target.hp;await view.attack(e,target,false,()=>{battle.resolveEnemyAttack(e,target,use);view.focusId=target.id;view.impact={pos:target,text:use?'迎撃':String(target.hp-before)};notify(battle.log.at(-1)!);tone();render()});view.impact=null;render()}else e.acted=true;
   }
   view.focusId=null;if(battle.phase==='enemy'){const before=battle.log.length;battle.finishEnemy();const events=battle.log.slice(before);notify(events.join(' / '));render();if(!ep02||!hollowGame.outcome)await phaseBanner(`ROUND ${battle.round} / 味方フェーズ`);arrivalPlaying=true;syncBgm();try{if(!ep01&&!ep02)await playArrival(battle.round)}finally{arrivalPlaying=false;syncBgm()}}busy=false;render();

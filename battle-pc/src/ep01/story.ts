@@ -197,7 +197,7 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8, previewLine=
  const title=document.querySelector<HTMLElement>('#chapter-title')!;title.hidden=true;
  function run(){
   if(s.episode01Completed){title.hidden=false;document.querySelector('#episode-clear')!.removeAttribute('hidden');return}
-  if(s.scene===7){location.href='./stage01.html?story=ep01';return}
+  if(s.scene===7){location.href='./stage01.html?story=ep01'+(new URLSearchParams(location.search).get('battle')==='old'?'&battle=old':'');return}
   const n=s.scene;
   const staged=n>=8?innScene(n-7,actor):episodeOneScene(n,landingReview,replyReview,returnVersion);
   // Stored lines refer to the original script even when its opening is condensed into two shots.
