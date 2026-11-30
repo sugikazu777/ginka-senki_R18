@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>S01 6人戦 新旧比較(開発用)</title>
+    <style>
+      body { font: 16px/1.7 system-ui, sans-serif; margin: 2rem auto; max-width: 60rem; padding: 0 1rem; color: #1c2430; background: #f6f3ec; }
+      h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 2rem; }
+      table { border-collapse: collapse; width: 100%; } th, td { border-bottom: 1px solid #cfc7b5; padding: .5rem .6rem; text-align: left; vertical-align: top; }
+      a.btn { display: inline-block; padding: .45rem 1rem; margin: .2rem .6rem .2rem 0; border-radius: 6px; color: #1c2430; text-decoration: none; font-weight: 700; }
+      .new { background: #dcebdc; border: 1px solid #5f8f5f; } .old { background: #e8e0f0; border: 1px solid #7d68a0; }
+      small { color: #5a6270; }
+    </style>
+  </head>
+  <body>
+    <h1>S01 6人戦 新旧比較(開発用のページ。製品には含まれません)</h1>
+    <p><span class="new">新実装</span>は共通エンジンの戦闘API、<span class="old">旧実装</span>はこれまでの戦闘コードで動きます。画面・演出・会話はどちらも同じものです。</p>
+    <p>
+      <a class="btn new" href="./stage01.html">新実装で開く</a>
+      <a class="btn old" href="./stage01.html?battle=old">旧実装で開く</a>
+    </p>
+    <p><small>S01 の6人戦にはセーブがないので、どちらも戦闘の最初から始まります。新旧を並べる時は、ウィンドウを2つ開いてください。</small></p>
+    <h2>確認していただきたい所</h2>
+    <table>
+      <tr><th>場面</th><th>見る所</th></tr>
+      <tr><td>R1(3人で開戦)</td><td>移動、攻撃、取り消し、敵フェイズの演出</td></tr>
+      <tr><td>R2 の開始</td><td>セレナ・エリスと魔狼 W4・W5 の合流、合流の会話。出現したラウンドの W4・W5 は攻撃しない(「出現直後のため攻撃しません」)</td></tr>
+      <tr><td>R2 以降</td><td>セレナの魔法(技)、エリスの回復(技。射程3、HP12 回復)</td></tr>
+      <tr><td>R3 の開始</td><td>セリアと強敵 W6 の合流、合流の会話</td></tr>
+      <tr><td>R3 以降の敵フェイズ</td><td><strong>セリアの迎撃</strong>: セリアの隣にいる味方が近接攻撃されると「銀薔薇の先読み」の問い合わせが出る。「発動」で攻撃を止めて敵に「隙」、「温存」ならそのまま攻撃される。使えるのは戦闘中1回</td></tr>
+      <tr><td>「隙」のある敵への攻撃</td><td>ダメージ +4(予測に表示され、1回で消える)</td></tr>
+      <tr><td>勝利・敗北</td><td>魔狼6体の撃退で勝利 → 銀の小鹿亭へ帰還(夕食)。リリアが戦闘不能で敗北 → 再挑戦</td></tr>
+    </table>
+    <p><small>迎撃の問い合わせを出すには、R3 以降にセリアをリリアの隣へ動かして待機し、リリアを魔狼の届く所に置いてフェーズを終了します。</small></p>
+  </body>
+</html>
