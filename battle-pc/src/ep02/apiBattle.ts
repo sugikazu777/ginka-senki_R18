@@ -32,6 +32,7 @@ export class HollowApiBattle extends HollowBattle {
   private steps: EnemyStep[] = [];
   private tail: BattleEvent[] = [];
   private current: EnemyStep | null = null;
+  private pathWanted = false;
 
   constructor() {
     super();
@@ -89,7 +90,10 @@ export class HollowApiBattle extends HollowBattle {
   // ---------- 読み取り ----------
   override range(u: Unit): Map<string, Pos[]> {
     // 敵フェイズの演出中は、戦闘APIが実際に使った経路を返す(写しは1体ずつ遅れて進むため)
-    if (this.current && this.current.id === u.id) return new Map([[key(this.current.to), this.current.path]]);
+    // planStep の直後に画面が経路を取りに来る。その1回だけ、戦闘APIが実際に使った経路を返す
+    if (this.current && this.current.id === u.id && this.pathWanted) { this.pathWanted = false; return new Map([[key(this.current.to), this.current.path]]); }
+    // 敵フェイズの演出中、戦闘APIの盤面はすでに次のターンへ進んでいる。表示(危険範囲など)は、画面に見えている写しの位置から求める
+    if (this.phase === 'enemy') return super.range(u);
     return new Map(this.engine.reachable(u.id).map((c) => [key(c), c.path]));
   }
   override targets(u: Unit, skill = false): Unit[] {
@@ -102,7 +106,7 @@ export class HollowApiBattle extends HollowBattle {
     if (!p) return { heal: false, amount: 0, remaining: b.hp, extra: '' };
     return { heal: p.heal, amount: p.amount, remaining: p.remaining, extra: p.bonus === 'exposed' ? '隙：ダメージ +4（今回消費）' : '' };
   }
-  override threats(): Set<string> { return new Set(this.engine.threatCells()); }
+  override threats(): Set<string> { return this.phase === 'enemy' ? super.threats() : new Set(this.engine.threatCells()); }
   override canIntercept(): boolean { return false; } // 第2話に迎撃はない(問い合わせは戦闘APIが出す)
 
   // ---------- 味方の操作 ----------
@@ -173,7 +177,7 @@ export class HollowApiBattle extends HollowBattle {
   override planStep(w: Unit) {
     const step = this.steps.find((s) => s.id === w.id);
     if (!step) return { to: { x: w.x, y: w.y }, target: undefined as unknown as Unit };
-    this.current = step;
+    this.current = step; this.pathWanted = true;
     const strike = step.events.find((e) => e.type === 'strike');
     return { to: { ...step.to }, target: (strike && strike.type === 'strike' ? this.units.find((u) => u.id === strike.target) : undefined) as Unit };
   }

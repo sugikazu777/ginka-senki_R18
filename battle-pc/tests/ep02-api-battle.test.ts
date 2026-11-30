@@ -27,6 +27,7 @@ function uiEnemyPhase(b: HollowBattle, paths: string[]): void {
     assert.ok(path, '敵の移動経路がある');
     paths.push(e.id + ':' + path.map(key).join('>') + (plan.target ? '!' + plan.target.id : ''));
     Object.assign(e, plan.to);
+    paths.push('危険範囲:' + [...b.threats()].join(' ')); // 演出中に危険範囲を表示していても、見えている盤面と合う
     b.check();
     if (b.phase !== 'enemy') break;
     if (plan.target) assert.ok(b.resolveEnemyAttack(e, plan.target, false)); else e.acted = true;
