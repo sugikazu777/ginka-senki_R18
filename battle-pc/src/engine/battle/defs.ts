@@ -137,8 +137,11 @@ export interface CampaignDef {
 export type RosterStatus = 'active' | 'guest' | 'away' | 'left';
 /** 起こる時点。章の開始 / 章のクリア / フラグが立った時 / 戦闘に初めて勝った時 */
 export type RosterWhen = 'start' | 'clear' | { flag: string } | { battleWon: string };
-/** ロスターの出来事。char がロスターにいなければ初期値で加え、在籍状態を status にする。キャンペーン中に1回だけ起こる */
-export interface RosterEvent { at: RosterWhen; char: string; status: RosterStatus }
+/**
+ * ロスターの出来事。char がロスターにいなければ初期値で加え、在籍状態を status にする。キャンペーン中に1回だけ起こる。
+ * id は、キャンペーンの中で重複しない固有の名前。「起こし済み」の記録に使うので、一度決めたら変えない(並べ替えや追加をしても変わらない)。
+ */
+export interface RosterEvent { id: string; at: RosterWhen; char: string; status: RosterStatus }
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 

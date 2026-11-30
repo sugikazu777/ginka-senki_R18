@@ -54,8 +54,8 @@ export interface ChapterState {
   /** その話の進行(場面番号・行など)。形は話ごと */
   adv: Record<string, unknown>;
   battles: Record<string, BattleProgress>;
-  /** 起こし済みのロスターの出来事(キャンペーン定義の roster の添字) */
-  rosterApplied: number[];
+  /** 起こし済みのロスターの出来事(キャンペーン定義の roster の id) */
+  rosterApplied: string[];
 }
 /** 再プレイ中の戦闘。ADV の分岐に使う結果の種類・ラウンド数も持つ */
 export interface ReplayBattle { status: BattleStatus; outcome: string | null; rounds: number | null; save: unknown | null }
@@ -150,9 +150,9 @@ export function newCampaign(def: CampaignDef, chars: CharactersDef, opts: { play
 /** まだ起こしていないロスターの出来事のうち、条件に合うものを起こす(next を書き換える)。正規の進行だけが呼ぶ */
 function fireRoster(next: CampaignState, def: CampaignDef, chars: CharactersDef, chapterId: string, match: (at: RosterEvent['at']) => boolean) {
   const ch = chapterOf(def, chapterId), cs = next.chapters[chapterId];
-  (ch.roster ?? []).forEach((ev, i) => {
-    if (cs.rosterApplied.includes(i) || !match(ev.at)) return;
-    cs.rosterApplied.push(i);
+  (ch.roster ?? []).forEach((ev) => {
+    if (cs.rosterApplied.includes(ev.id) || !match(ev.at)) return;
+    cs.rosterApplied.push(ev.id);
     const cur = next.roster[ev.char];
     if (cur) { cur.status = ev.status; return; }
     const c = chars.characters[ev.char];
@@ -228,6 +228,13 @@ export function advanceAdv(state: CampaignState, def: CampaignDef, chapterId: st
   return bump(next);
 }
 
+/** ADV の進行をまるごと置き換える(消えた項目を残さない)。書き込み先の決め方は advanceAdv と同じ */
+export function replaceAdv(state: CampaignState, def: CampaignDef, chapterId: string, adv: Record<string, unknown>): CampaignState {
+  const next = clone(state), t = target(next, def, chapterId);
+  if (t.replay) t.replay.adv = clone(adv); else next.chapters[chapterId].adv = clone(adv);
+  return bump(next);
+}
+
 /** ADV の進行を読む。再プレイ中の章なら再プレイ用の値 */
 export function chapterAdv(state: CampaignState, chapterId: string): Readonly<Record<string, unknown>> {
   if (state.replay?.chapter === chapterId) return clone(state.replay.adv);
@@ -284,6 +291,7 @@ export function startBattle(state: CampaignState, def: CampaignDef, battleId: st
   b.attempts++; b.save = null;
   if (!b.cleared) b.status = 'inProgress';
   next.current = { chapter: ch.id };
+  next.session = { mode: 'campaign', chapter: ch.id };
   return bump(next);
 }
 
@@ -396,6 +404,12 @@ export function validateCampaignRoster(def: CampaignDef, chars: CharactersDef, b
     if (!(flag in owners)) errs.push(`${where}: フラグ ${flag} が、どの章の flagDefaults にもない`);
     else if (owners[flag] !== ch) errs.push(`${where}: フラグ ${flag} を所有するのは章 ${owners[flag]}`);
   };
+  const eventIds = new Set<string>();
+  for (const ch of def.chapters) for (const ev of ch.roster ?? []) {
+    if (typeof ev.id !== 'string' || !ev.id) errs.push(`章 ${ch.id}: ロスターの出来事に id がない(${JSON.stringify(ev)})`);
+    else if (eventIds.has(ev.id)) errs.push(`ロスターの出来事の id ${ev.id} が重複`);
+    else eventIds.add(ev.id);
+  }
   const growthIn: Record<string, string[]> = {};
   for (const ch of def.chapters) {
     for (const ev of ch.roster ?? []) {
@@ -424,49 +438,123 @@ export function validateCampaignRoster(def: CampaignDef, chars: CharactersDef, b
   return errs;
 }
 
-/** 保存されていた状態が、この版で読める形かを調べる(保存の層=4-2 が使う) */
-export function validateCampaignState(state: unknown, def: CampaignDef): string[] {
+/**
+ * 定義が変わった後の状態を、いまの定義に合わせる(章・戦闘・フラグが増えた時に、足りない分を初期値で足す)。
+ * 既存の進行・ロスター・フラグの値は変えない。定義から消えたものには触れない(検査で誤りとして報告される)。
+ */
+export function reconcileCampaignState(state: CampaignState, def: CampaignDef, chars: CharactersDef): CampaignState {
+  const next = clone(state);
+  for (const ch of def.chapters) {
+    const cs = (next.chapters[ch.id] ??= { status: 'open', adv: {}, battles: {}, rosterApplied: [] });
+    for (const b of ch.battles) cs.battles[b] ??= emptyBattle();
+    for (const [flag, value] of Object.entries(ch.flagDefaults ?? {})) {
+      if (!(flag in next.flags)) next.flags[flag] = value;
+      if (next.replay?.chapter === ch.id && !(flag in next.replay.flags)) next.replay.flags[flag] = value;
+    }
+    if (next.replay?.chapter === ch.id) for (const b of ch.battles) next.replay.battles[b] ??= emptyReplayBattle();
+  }
+  next.defHash = campaignDefHash(def, chars);
+  return next;
+}
+
+/**
+ * 保存されていた状態が、この版・この定義で読める形で、中身のつじつまが合っているかを調べる(保存の層が使う)。
+ * 誤りがなければ空の配列を返す。
+ */
+export function validateCampaignState(state: unknown, def: CampaignDef, chars: CharactersDef): string[] {
   const errs: string[] = [], s = state as CampaignState, battleStatuses = ['pending', 'inProgress', 'won', 'lost'];
-  if (!s || typeof s !== 'object') return ['状態がオブジェクトではない'];
+  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+  const isFlag = (v: unknown) => ['boolean', 'number', 'string'].includes(typeof v);
+  const count = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
+  if (!isObj(s)) return ['状態がオブジェクトではない'];
   if (s.schema !== CAMPAIGN_SCHEMA) errs.push(`schema が ${CAMPAIGN_SCHEMA} ではない`);
   if (s.campaign !== def.id) errs.push(`campaign が ${def.id} ではない`);
-  for (const k of ['roster', 'flags', 'chapters'] as const) if (!s[k] || typeof s[k] !== 'object') errs.push(`${k} がない`);
+  for (const k of ['roster', 'flags', 'chapters'] as const) if (!isObj(s[k])) errs.push(`${k} がない`);
+  for (const k of ['current', 'replay', 'session'] as const) if (s[k] === undefined) errs.push(`${k} がない`);
   if (errs.length) return errs;
-  if (!Number.isInteger(s.revision)) errs.push('revision が整数でない');
+  // 定義
+  if (s.defHash !== campaignDefHash(def, chars)) errs.push('defHash が、いまのキャンペーン定義・キャラクター定義と違う');
+  if (!count(s.revision)) errs.push('revision が 0 以上の整数でない');
+  if (typeof s.playerName !== 'string') errs.push('playerName が文字列でない');
+  const chapterIds = new Set(def.chapters.map((c) => c.id)), battleIds = new Set(def.chapters.flatMap((c) => c.battles));
+  // ロスター
   for (const [id, r] of Object.entries(s.roster)) {
+    if (!chars.characters[id]) errs.push(`ロスター ${id} のキャラクター定義がない`);
     if (!['active', 'guest', 'away', 'left'].includes(r?.status)) errs.push(`ロスター ${id} の status が正しくない`);
-    if (!Number.isInteger(r?.level) || r.level < 1 || !Number.isInteger(r?.exp) || r.exp < 0) errs.push(`ロスター ${id} の level・exp が正しくない`);
-    for (const k of ['maxHp', 'atk', 'def', 'res', 'speed'] as const) if (!Number.isInteger(r?.stats?.[k])) errs.push(`ロスター ${id} の stats.${k} が整数でない`);
+    if (!Number.isInteger(r?.level) || r.level < 1 || !count(r?.exp)) errs.push(`ロスター ${id} の level・exp が正しくない`);
+    for (const k of ['maxHp', 'atk', 'def', 'res', 'speed'] as const) if (!count(r?.stats?.[k])) errs.push(`ロスター ${id} の stats.${k} が 0 以上の整数でない`);
+    if (!chapterIds.has(r?.joinedAt)) errs.push(`ロスター ${id} の joinedAt の章がない`);
+    if (r?.source !== null && !battleIds.has(r?.source as string)) errs.push(`ロスター ${id} の source の戦闘がない`);
   }
-  for (const flag of Object.keys(s.flags)) if (!flagOwner(def, flag)) errs.push(`フラグ ${flag} は、どの章の flagDefaults にもない`);
+  // フラグ: 定義にあるものだけ。所有されているフラグはすべて値を持つ
+  for (const [flag, value] of Object.entries(s.flags)) {
+    if (!flagOwner(def, flag)) errs.push(`フラグ ${flag} は、どの章の flagDefaults にもない`);
+    if (!isFlag(value)) errs.push(`フラグ ${flag} の値が真偽・数・文字列でない`);
+  }
+  for (const ch of def.chapters) for (const flag of Object.keys(ch.flagDefaults ?? {})) if (!(flag in s.flags)) errs.push(`フラグ ${flag} の値がない`);
+  // 章と戦闘
+  for (const id of Object.keys(s.chapters)) if (!chapterIds.has(id)) errs.push(`章 ${id} がキャンペーン定義にない`);
   for (const ch of def.chapters) {
     const cs = s.chapters[ch.id];
-    if (!cs) { errs.push(`章 ${ch.id} がない`); continue; }
+    if (!isObj(cs)) { errs.push(`章 ${ch.id} がない`); continue; }
     if (cs.status !== 'open' && cs.status !== 'cleared') errs.push(`章 ${ch.id} の status が正しくない`);
+    if (!isObj(cs.adv)) errs.push(`章 ${ch.id} の adv がない`);
+    const eventIds = new Set((ch.roster ?? []).map((e) => e.id));
+    if (!Array.isArray(cs.rosterApplied)) errs.push(`章 ${ch.id} の rosterApplied が配列でない`);
+    else {
+      for (const id of cs.rosterApplied) if (!eventIds.has(id)) errs.push(`章 ${ch.id}: 起こし済みの出来事 ${JSON.stringify(id)} が定義にない`);
+      if (new Set(cs.rosterApplied).size !== cs.rosterApplied.length) errs.push(`章 ${ch.id}: 起こし済みの出来事が重複`);
+      for (const ev of ch.roster ?? []) if (cs.rosterApplied.includes(ev.id) && !s.roster[ev.char]) errs.push(`章 ${ch.id}: 出来事 ${ev.id} は起こし済みなのに ${ev.char} がロスターにいない`);
+    }
+    for (const id of Object.keys(isObj(cs.battles) ? cs.battles : {})) if (!ch.battles.includes(id)) errs.push(`章 ${ch.id}: 戦闘 ${id} がキャンペーン定義にない`);
     for (const b of ch.battles) {
       const bp = cs.battles?.[b];
-      if (!bp) { errs.push(`戦闘 ${b} がない`); continue; }
+      if (!isObj(bp)) { errs.push(`戦闘 ${b} がない`); continue; }
       if (!battleStatuses.includes(bp.status)) errs.push(`戦闘 ${b} の status が正しくない`);
+      if (typeof bp.cleared !== 'boolean' || typeof bp.rewarded !== 'boolean') errs.push(`戦闘 ${b} の cleared・rewarded が真偽でない`);
+      if (!count(bp.wins) || !count(bp.attempts)) errs.push(`戦闘 ${b} の wins・attempts が 0 以上の整数でない`);
       if (bp.rewarded && !bp.cleared) errs.push(`戦闘 ${b}: 未クリアなのに成長が記録済みになっている`);
+      if (bp.cleared && !bp.rewarded) errs.push(`戦闘 ${b}: クリア済みなのに成長が未記録になっている`);
+      if (bp.cleared && bp.status !== 'won') errs.push(`戦闘 ${b}: クリア済みなのに status が won でない`);
+      if (!bp.cleared && bp.status === 'won') errs.push(`戦闘 ${b}: 未クリアなのに status が won になっている`);
+      if (bp.cleared && !(bp.wins >= 1)) errs.push(`戦闘 ${b}: クリア済みなのに wins が 0`);
+      if (!bp.cleared && bp.wins > 0) errs.push(`戦闘 ${b}: 未クリアなのに wins がある`);
+      if (bp.cleared === false && (bp.outcome !== null || bp.rounds !== null)) errs.push(`戦闘 ${b}: 未クリアなのに初回の結果がある`);
     }
   }
+  for (const [id, r] of Object.entries(s.roster)) {
+    if (r?.source && battleIds.has(r.source) && !Object.values(s.chapters).some((c) => c?.battles?.[r.source as string]?.rewarded)) errs.push(`ロスター ${id}: 成長の記録元の戦闘 ${r.source} が記録済みになっていない`);
+  }
+  // 正規の進行で最後に遊んでいた章
+  if (s.current !== null && !(isObj(s.current) && chapterIds.has(s.current.chapter))) errs.push('current の章が正しくない');
+  // 再プレイ用の領域
   if (s.replay !== null) {
-    const r = s.replay, ch = def.chapters.find((c) => c.id === r?.chapter);
-    if (!r || typeof r !== 'object' || !ch) errs.push('replay の章が正しくない');
+    const r = s.replay, ch = isObj(r) ? def.chapters.find((c) => c.id === r.chapter) : undefined;
+    if (!ch) errs.push('replay の章が正しくない');
     else {
       if (s.chapters[ch.id]?.status !== 'cleared') errs.push(`replay: 章 ${ch.id} は未クリアなのに再プレイ中になっている`);
-      if (!r.adv || typeof r.adv !== 'object' || !r.flags || typeof r.flags !== 'object' || !r.battles || typeof r.battles !== 'object') errs.push('replay の adv・flags・battles がない');
+      if (!isObj(r.adv) || !isObj(r.flags) || !isObj(r.battles)) errs.push('replay の adv・flags・battles がない');
       else {
-        for (const flag of Object.keys(r.flags)) if (flagOwner(def, flag) !== ch.id) errs.push(`replay: フラグ ${flag} は章 ${ch.id} のものではない`);
-        for (const b of ch.battles) if (!battleStatuses.includes(r.battles[b]?.status)) errs.push(`replay: 戦闘 ${b} の status が正しくない`);
+        for (const [flag, value] of Object.entries(r.flags)) {
+          if (flagOwner(def, flag) !== ch.id) errs.push(`replay: フラグ ${flag} は章 ${ch.id} のものではない`);
+          if (!isFlag(value)) errs.push(`replay: フラグ ${flag} の値が真偽・数・文字列でない`);
+        }
+        for (const flag of Object.keys(ch.flagDefaults ?? {})) if (!(flag in r.flags)) errs.push(`replay: フラグ ${flag} の値がない`);
+        for (const id of Object.keys(r.battles)) if (!ch.battles.includes(id)) errs.push(`replay: 戦闘 ${id} は章 ${ch.id} のものではない`);
+        for (const b of ch.battles) {
+          const rb = r.battles[b];
+          if (!isObj(rb) || !battleStatuses.includes(rb.status)) { errs.push(`replay: 戦闘 ${b} の status が正しくない`); continue; }
+          if (rb.status !== 'won' && (rb.outcome !== null || rb.rounds !== null)) errs.push(`replay: 戦闘 ${b} は勝っていないのに結果がある`);
+        }
       }
     }
   }
+  // 実行セッション
   if (s.session !== null) {
     const se = s.session;
-    if (!se || (se.mode !== 'campaign' && se.mode !== 'replay') || !def.chapters.some((c) => c.id === se.chapter)) errs.push('session が正しくない');
+    if (!isObj(se) || (se.mode !== 'campaign' && se.mode !== 'replay') || !chapterIds.has(se.chapter)) errs.push('session が正しくない');
     else if (se.mode === 'replay' && s.replay?.chapter !== se.chapter) errs.push('session が再プレイなのに、その章の replay がない');
+    else if (se.mode === 'campaign' && s.current?.chapter !== se.chapter) errs.push('session が正規の進行なのに、current の章と違う');
   }
-  if (s.current !== null && !def.chapters.some((c) => c.id === s.current?.chapter)) errs.push('current の章が正しくない');
   return errs;
 }

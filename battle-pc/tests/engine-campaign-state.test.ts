@@ -13,7 +13,7 @@ import test from 'node:test';
 import { BATTLES, CAMPAIGNS, checkCampaigns, createBattle, validateBattleDef, type BattleDef, type CampaignDef } from '../src/engine/battle/index.ts';
 import {
   CHARACTERS, advanceAdv, battleInfo, beginReplay, campaignDefHash, chapterAdv, chapterFlags, checkMainCampaign, clearChapter, commitBattle, endReplay, flagOwner, getFlag,
-  growthFromBattle, newCampaign, outcomeFromBattle, partyFor, resumeReplay,
+  growthFromBattle, newCampaign, outcomeFromBattle, partyFor, reconcileCampaignState, resumeReplay,
   saveBattle, setFlag, startBattle, startChapter, validateCampaignRoster, validateCampaignState, type BattleOutcome, type CampaignState, type CharactersDef,
 } from '../src/engine/campaign-state/index.ts';
 import { makeRng } from '../src/engine/index.ts';
@@ -109,7 +109,7 @@ test('新規キャンペーン: どの章も最初から開いている(解放�
   assert.deepEqual(chapterFlags(s, MAIN, 'ep01'), EP01_DEFAULTS);
   assert.equal(s.defHash, campaignDefHash(MAIN, CHARACTERS));
   assert.deepEqual(s.chapters.ep01.battles[EP01], { status: 'pending', cleared: false, rewarded: false, outcome: null, rounds: null, wins: 0, attempts: 0, save: null });
-  assert.deepEqual(validateCampaignState(s, MAIN), []);
+  assert.deepEqual(validateCampaignState(s, MAIN, CHARACTERS), []);
 });
 
 test('初回勝利: 成長・結果・フラグが1回でまとめて記録される', () => {
@@ -129,7 +129,7 @@ test('初回勝利: 成長・結果・フラグが1回でまとめて記録さ�
   assert.equal(getFlag(s, MAIN, 'eastFarmWolvesRepelled'), true, '戦闘中に立ったフラグ');
   assert.equal(getFlag(before, MAIN, 'eastFarmWolvesRepelled'), false);
   assert.equal(s.chapters.ep01.status, 'open', '章のクリアは別の操作');
-  assert.deepEqual(validateCampaignState(json(s), MAIN), []);
+  assert.deepEqual(validateCampaignState(json(s), MAIN, CHARACTERS), []);
 });
 
 test('初回勝利: Lv アップした味方は、上がった後の Lv・EXP・能力値で記録される', () => {
@@ -223,7 +223,7 @@ test('再プレイ: フラグ・ADV・戦闘を変更し、保存・復元・再
 
   // 保存 → 復元(ブラウザを閉じて開き直す)→ 途中から再開
   s = JSON.parse(JSON.stringify(s));
-  assert.deepEqual(validateCampaignState(s, MAIN), []);
+  assert.deepEqual(validateCampaignState(s, MAIN, CHARACTERS), []);
   s = resumeReplay(s, 'ep01'); same(s, 'resumeReplay');
   assert.deepEqual(battleInfo(s, MAIN, EP01).save, { round: 2, note: '再プレイ中' }, '再プレイの続きから');
   assert.deepEqual(chapterAdv(s, 'ep01'), { scene: 3, line: 7 });
@@ -248,7 +248,7 @@ test('再プレイ: フラグ・ADV・戦闘を変更し、保存・復元・再
   assert.deepEqual(chapterAdv(s, 'ep01'), { scene: 12, line: 4 });
   const b = s.chapters.ep01.battles[EP01];
   assert.deepEqual([b.status, b.cleared, b.rewarded, b.wins, b.attempts], ['won', true, true, 1, 1], '再プレイの勝敗は正規の回数に数えない');
-  assert.deepEqual(validateCampaignState(json(s), MAIN), []);
+  assert.deepEqual(validateCampaignState(json(s), MAIN, CHARACTERS), []);
   assert.deepEqual(regular(base), kept, '元の状態も書き換えていない');
 
   // 第2話の正規の進行は、そのまま続けられる
@@ -355,7 +355,7 @@ test('在籍状態: 第1話 → 第2話の通し(ミーナとエリスは guest�
   s = clearChapter(s, MAIN, CHARACTERS, 'ep02');
   assert.deepEqual(statuses(s), { lilia: 'active', mina: 'away', elis: 'guest' }, 'エリスは正式加入イベントまで guest のまま');
   assert.ok(!Object.values(s.roster).some((r) => r.status === 'active' && r !== s.roster.lilia));
-  assert.deepEqual(validateCampaignState(json(s), MAIN), []);
+  assert.deepEqual(validateCampaignState(json(s), MAIN, CHARACTERS), []);
 });
 
 test('在籍状態: 第2話を第1話未クリアで直接始められる。ミーナは初期値の guest で加わる', () => {
@@ -401,9 +401,9 @@ test('引き継ぎの仕組み(今後の戦闘用): carry を宣言した戦闘�
 
 test('状態の検査: 壊れた状態を見つける', () => {
   const ok = commitBattle(toEp01Battle(), MAIN, CHARACTERS, EP01, outcomeFromBattle(wonEp01()));
-  const bad = (edit: (s: any) => void) => { const s = json(ok); edit(s); return validateCampaignState(s, MAIN).join(' / '); };
-  assert.deepEqual(validateCampaignState(ok, MAIN), []);
-  assert.match(validateCampaignState(null, MAIN).join(), /オブジェクトではない/);
+  const bad = (edit: (s: any) => void) => { const s = json(ok); edit(s); return validateCampaignState(s, MAIN, CHARACTERS).join(' / '); };
+  assert.deepEqual(validateCampaignState(ok, MAIN, CHARACTERS), []);
+  assert.match(validateCampaignState(null, MAIN, CHARACTERS).join(), /オブジェクトではない/);
   assert.match(bad((s) => { s.schema = 2; }), /schema/);
   assert.match(bad((s) => { s.campaign = 'playtest'; }), /campaign/);
   assert.match(bad((s) => { delete s.roster; }), /roster がない/);
@@ -415,9 +415,74 @@ test('状態の検査: 壊れた状態を見つける', () => {
   assert.match(bad((s) => { s.replay = { chapter: 'ep01', adv: {}, flags: {}, battles: { [EP01]: { status: 'pending' } } }; }), /未クリアなのに再プレイ中/);
   assert.match(bad((s) => { s.session = { mode: 'replay', chapter: 'ep01' }; }), /その章の replay がない/);
   assert.match(bad((s) => { s.current = { chapter: 'ep99' }; }), /current/);
-  const replaying = (edit: (s: any) => void) => { const s = json(beginReplay(clearChapter(ok, MAIN, CHARACTERS, 'ep01'), MAIN, 'ep01')); edit(s); return validateCampaignState(s, MAIN).join(' / '); };
+  const replaying = (edit: (s: any) => void) => { const s = json(beginReplay(clearChapter(ok, MAIN, CHARACTERS, 'ep01'), MAIN, 'ep01')); edit(s); return validateCampaignState(s, MAIN, CHARACTERS).join(' / '); };
   assert.equal(replaying(() => { }), '');
   assert.match(replaying((s) => { s.replay.flags.ch2_battle_healed = true; }), /章 ep01 のものではない/);
   assert.match(replaying((s) => { delete s.replay.battles[EP01]; }), /replay: 戦闘 ep01-east-farm の status/);
   assert.match(replaying((s) => { s.replay.chapter = 'ep99'; }), /replay の章/);
+});
+
+test('ロスターの出来事: 固有の id で「起こし済み」を覚える。定義の並びが変わっても、もう一度は起こらない', () => {
+  let s = setFlag(startChapter(fresh(), MAIN, CHARACTERS, 'ep01'), MAIN, CHARACTERS, 'ep01', 'minaTemporaryAlly');
+  assert.deepEqual(s.chapters.ep01.rosterApplied, ['ep01-start-lilia', 'ep01-mina-joins-as-guest']);
+  // 並べ替え、先頭に新しい出来事を足した定義
+  const def2: CampaignDef = json(MAIN);
+  def2.chapters[0].roster!.reverse();
+  def2.chapters[0].roster!.unshift({ id: 'ep01-new-event', at: 'clear', char: 'lilia', status: 'active' });
+  s = reconcileCampaignState(s, def2, CHARACTERS);
+  assert.deepEqual(validateCampaignState(s, def2, CHARACTERS), []);
+  s.roster.mina.status = 'active'; // 物語の加入イベントで正式加入した、という想定
+  s = setFlag(s, def2, CHARACTERS, 'ep01', 'minaTemporaryAlly'); // 同じフラグがもう一度立っても、起こし済みの出来事は起こらない
+  s = startChapter(s, def2, CHARACTERS, 'ep01');
+  assert.equal(s.roster.mina.status, 'active');
+  s = clearChapter(s, def2, CHARACTERS, 'ep01');
+  assert.deepEqual(s.chapters.ep01.rosterApplied, ['ep01-start-lilia', 'ep01-mina-joins-as-guest', 'ep01-new-event', 'ep01-clear-mina-away']);
+  // id の重複・欠けは定義の検査で見つける
+  const dup: CampaignDef = json(MAIN); dup.chapters[1].roster![0].id = 'ep01-start-lilia';
+  assert.match(validateCampaignRoster(dup, CHARACTERS, BATTLES).join(), /id ep01-start-lilia が重複/);
+  const none: CampaignDef = json(MAIN); delete (none.chapters[0].roster![0] as { id?: string }).id;
+  assert.match(validateCampaignRoster(none, CHARACTERS, BATTLES).join(), /id がない/);
+});
+
+test('状態の検査: 定義の識別値・ロスター・フラグ・戦闘の記録・再プレイ・実行セッションのつじつま', () => {
+  let ok = commitBattle(toEp01Battle(), MAIN, CHARACTERS, EP01, outcomeFromBattle(wonEp01()));
+  ok = beginReplay(clearChapter(ok, MAIN, CHARACTERS, 'ep01'), MAIN, 'ep01');
+  ok = saveBattle(startBattle(ok, MAIN, EP01), MAIN, EP01, { round: 1 });
+  assert.deepEqual(validateCampaignState(json(ok), MAIN, CHARACTERS), []);
+  const bad = (edit: (s: any) => void) => { const s = json(ok); edit(s); return validateCampaignState(s, MAIN, CHARACTERS).join(' / '); };
+  const cases: [string, (s: any) => void, RegExp][] = [
+    ['定義の識別値', (s) => { s.defHash = '00000000'; }, /defHash/],
+    ['書き込み回数', (s) => { s.revision = -1; }, /revision/],
+    ['名前', (s) => { s.playerName = 5; }, /playerName/],
+    ['項目の欠け', (s) => { delete s.replay; }, /replay がない/],
+    ['知らないキャラクター', (s) => { s.roster.nobody = json(s.roster.lilia); }, /nobody のキャラクター定義がない/],
+    ['負の能力値', (s) => { s.roster.lilia.stats.atk = -1; }, /stats\.atk/],
+    ['加入した章', (s) => { s.roster.lilia.joinedAt = 'ep99'; }, /joinedAt/],
+    ['成長の記録元', (s) => { s.roster.lilia.source = 'nowhere'; }, /source の戦闘がない/],
+    ['成長の記録元が未記録', (s) => { s.roster.lilia.source = EP02; }, /記録済みになっていない/],
+    ['フラグの値', (s) => { s.flags.minaMet = null; }, /minaMet の値が真偽/],
+    ['フラグの欠け', (s) => { delete s.flags.ch2_battle_healed; }, /ch2_battle_healed の値がない/],
+    ['知らない章', (s) => { s.chapters.ep99 = json(s.chapters.ep02); }, /章 ep99 がキャンペーン定義にない/],
+    ['知らない戦闘', (s) => { s.chapters.ep02.battles.other = json(s.chapters.ep02.battles[EP02]); }, /戦闘 other がキャンペーン定義にない/],
+    ['起こし済みの出来事', (s) => { s.chapters.ep01.rosterApplied.push('unknown-event'); }, /unknown-event.*定義にない/],
+    ['起こし済みの出来事の重複', (s) => { s.chapters.ep01.rosterApplied.push('ep01-start-lilia'); }, /重複/],
+    ['出来事とロスターの矛盾', (s) => { delete s.roster.mina; }, /起こし済みなのに mina がロスターにいない/],
+    ['添字のままの記録', (s) => { s.chapters.ep01.rosterApplied = [0, 1, 2]; }, /定義にない/],
+    ['クリア済みで未記録', (s) => { s.chapters.ep01.battles[EP01].rewarded = false; }, /クリア済みなのに成長が未記録/],
+    ['クリア済みで勝っていない', (s) => { s.chapters.ep01.battles[EP01].status = 'lost'; }, /status が won でない/],
+    ['クリア済みで勝利数 0', (s) => { s.chapters.ep01.battles[EP01].wins = 0; }, /wins が 0/],
+    ['未クリアで勝利', (s) => { s.chapters.ep02.battles[EP02].status = 'won'; }, /未クリアなのに status が won/],
+    ['未クリアで結果あり', (s) => { s.chapters.ep02.battles[EP02].outcome = 'held'; }, /未クリアなのに初回の結果/],
+    ['回数', (s) => { s.chapters.ep02.battles[EP02].attempts = 1.5; }, /wins・attempts/],
+    ['再プレイのフラグの欠け', (s) => { delete s.replay.flags.minaMet; }, /replay: フラグ minaMet の値がない/],
+    ['再プレイのフラグの値', (s) => { s.replay.flags.minaMet = {}; }, /replay: フラグ minaMet の値が真偽/],
+    ['再プレイに別の章の戦闘', (s) => { s.replay.battles[EP02] = json(s.replay.battles[EP01]); }, /replay: 戦闘 ep02-hollow は章 ep01 のものではない/],
+    ['再プレイで勝っていないのに結果', (s) => { s.replay.battles[EP01].outcome = 'rout'; }, /勝っていないのに結果/],
+    ['未クリアの章の再プレイ', (s) => { s.replay.chapter = 'ep02'; }, /未クリアなのに再プレイ中/],
+    ['実行セッションの形', (s) => { s.session.mode = 'other'; }, /session が正しくない/],
+    ['再プレイのない再プレイ中', (s) => { s.replay = null; }, /その章の replay がない/],
+    ['正規の進行のセッションと current', (s) => { s.session = { mode: 'campaign', chapter: 'ep02' }; }, /current の章と違う/],
+  ];
+  for (const [name, edit, re] of cases) assert.match(bad(edit), re, name);
+  assert.equal(cases.length, 31);
 });
