@@ -45,6 +45,25 @@ node tools/balance/import-originals.mjs --verify   # 原本のハッシュ値の
 
 `tests/balance-import.test.ts`(`npm test` に含まれる)が、小さな見本の zip でツールを実際に動かして、上の2点(分類、失敗時に何も変わらないこと)を確かめる。
 
+## B-2 Phase 1: イベントログ
+
+戦闘の中で起きたこと(攻撃、撃破、EXP の獲得、レベルアップなど)を、1イベント1行で記録する。形の説明は `events.ts` の先頭にある。
+
+- `events.ts`: 終わった戦闘のログを、イベントの行へ直す(`normalizeBattle`)。成長のまとめ(`growthFromEvents`)と、行のつじつまの検査(`checkEvents`)もここ。
+- `record-hook.ts`: LAB 形式のツール(各 AI の実行ツールを含む)を、書き換えずに共通エンジンで動かしながら、全試行・全戦闘のイベントを `events.jsonl` へ書き出す。
+
+```sh
+# battle-pc/ で。記録しながら、LAB の sim.js を共通エンジンの上で動かす
+GINKA_EVENTS_OUT=out/run1 node --import tsx --import ./tools/balance/record-hook.ts tools/lab/reference/lab-v0.2.0/tools/sim.js --n 5 --seed 307 --out out/run1
+
+# ほかの場所にある LAB 形式のツール(GPT 版など)を動かす時は、その LAB の js フォルダを指定する
+GINKA_LAB_JS=<LAB>/js GINKA_EVENTS_OUT=out/run2 node --import tsx --import ./tools/balance/record-hook.ts <LAB>/tools/sim_team.js --ai E --config <設定>.json --n 15 --seed 307 --out out/run2
+```
+
+**エンジンには手を加えない。** エンジンがすでに記録しているログを、戦闘が終わった後で読むだけなので、戦闘の結果は変わらない(`tests/balance-events.test.ts` が、記録あり・なしで出力が1バイトも違わないことを確かめる)。
+
+EXP の獲得(`exp`)とレベルアップ(`level_up`)は別のイベント。`exp` には理由・獲得量・獲得前後の Lv と EXP、`level_up` には発生したターン・フェイズ・レベルの変化・きっかけの `exp` が入る。
+
 ## 方針
 
 - **推測で埋めない。** エンジン・設定・AI・シードは、記録と同梱の文書に書かれていることだけを書く。分からない項目は `null` か「不明」にして、理由を書く。
