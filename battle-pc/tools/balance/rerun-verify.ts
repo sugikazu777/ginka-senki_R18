@@ -19,6 +19,11 @@
  * --plan: 何を動かすかと、条件の照合の結果だけを出す(実行しない)。
  * --gzip: イベントログを events.jsonl.gz(可逆圧縮)で保存する。
  * --check-ledger: 台帳 regenerated.json と、保存してあるデータのつじつまを調べる(--runs は不要。書き込まない)。
+ * --documented <id>[,<id>…]: 元の試行データが残っていない実験(Phase 3。documented-runs.ts の定義)を、文書の条件で再生成する。
+ *   原本の出力が無いので、3. の代わりに「LAB のエンジンと共通エンジンの出力が1バイトずつ同じ」ことと、
+ *   「文書を作ったのと同じ集計ツールで作った表が、文書の表と全部のセルで同じ」ことを確かめる。
+ *   これは「既存文書の集計値との一致」で、「原本との完全一致」とは別の種類の検証。記録の verification_kind で区別する
+ *   (original-bytes = 原本の記録とバイト単位で一致 / document-aggregates = 文書の集計値と一致)。
  *
  * 同時に複数動かしてもよい。台帳への登録は、ロック(regenerated.json.lock)を取ってから「読む → 足す → 書く」を行うので、登録漏れや上書きは起きない。
  */
@@ -27,6 +32,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { pipeline } from 'node:stream/promises';
+import { compareWithDocument, documentedRuns } from './documented-runs.ts';
 import { checkEvents, growthFromEvents, type EventRow } from './events.ts';
 
 const args = process.argv.slice(2);
@@ -34,7 +41,8 @@ const arg = (k: string) => (args.includes(k) ? args[args.indexOf(k) + 1] : undef
 const ROOT = path.resolve(arg('--root') ?? 'C:/Projects/ginka-balance-data');
 const PLAN_ONLY = args.includes('--plan'), GZIP = args.includes('--gzip'), CHECK_LEDGER = args.includes('--check-ledger');
 const runIds = (arg('--runs') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-if (!runIds.length && !CHECK_LEDGER) { console.error('--runs <run_id>[,<run_id>…] が必要です'); process.exit(1); }
+const docIds = (arg('--documented') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+if (!runIds.length && !docIds.length && !CHECK_LEDGER) { console.error('--runs <run_id>[,<run_id>…] か --documented <id>[,<id>…] が必要です'); process.exit(1); }
 const BATTLE_PC = path.resolve(import.meta.dirname, '../..');
 const HOOK = path.resolve(import.meta.dirname, 'record-hook.ts');
 
@@ -54,6 +62,23 @@ function unzip(zip: string, dest: string) {
 }
 function git(...a: string[]) { return execFileSync('git', a, { cwd: BATTLE_PC, encoding: 'utf8' }).trim(); }
 function tree(dir: string, base = dir): string[] { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? tree(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name)).replaceAll('\\', '/')])).sort(); }
+const sha256Stream = async (stream: NodeJS.ReadableStream) => { const h = createHash('sha256'); for await (const c of stream) h.update(c as Buffer); return h.digest('hex'); };
+/** 大きなファイルを、1行ずつ読む(全体を1つの文字列にしない) */
+function* readLines(file: string): Generator<string> {
+  const fd = fs.openSync(file, 'r'), buf = Buffer.allocUnsafe(1 << 22);
+  let carry: Buffer = Buffer.alloc(0);
+  try {
+    for (;;) {
+      const n = fs.readSync(fd, buf, 0, buf.length, null);
+      if (!n) break;
+      const chunk = carry.length ? Buffer.concat([carry, buf.subarray(0, n)]) : buf.subarray(0, n);
+      let from = 0, i: number;
+      while ((i = chunk.indexOf(10, from)) >= 0) { if (i > from) yield chunk.toString('utf8', from, i); from = i + 1; }
+      carry = Buffer.from(chunk.subarray(from));
+    }
+    if (carry.length) yield carry.toString('utf8');
+  } finally { fs.closeSync(fd); }
+}
 const treeHash = (dir: string) => sha256Text(tree(dir).map((f) => f + ':' + sha256(path.join(dir, f))).join('\n'));
 
 /** この実行が使うコード(開始時に控える。動いている間に作業ツリーが変わっても、読み込み済みのコードはこの時点のもの) */
@@ -91,7 +116,9 @@ function checkLedger(): string[] {
     const d = path.join(dir, e.regen_id);
     if (!fs.existsSync(path.join(d, 'verify.json'))) { errs.push(`${e.regen_id}: 台帳にあるが、保存データ(verify.json)が無い`); continue; }
     const v = readJson(path.join(d, 'verify.json'));
-    if (v.regen_id !== e.regen_id || v.reproduces !== e.reproduces || v.result !== 'verified') errs.push(`${e.regen_id}: verify.json の内容が台帳と合わない`);
+    if (v.regen_id !== e.regen_id || (v.reproduces ?? null) !== (e.reproduces ?? null) || (v.regenerates ?? null) !== (e.regenerates ?? null) || v.result !== 'verified') errs.push(`${e.regen_id}: verify.json の内容が台帳と合わない`);
+    // 検証の種類(この項目が無い古い記録は、原本の記録とバイト単位で照合したもの)
+    if ((v.verification_kind ?? 'original-bytes') !== (e.verification_kind ?? 'original-bytes')) errs.push(`${e.regen_id}: 検証の種類(verification_kind)が、verify.json と台帳で違う`);
     for (const [f, h] of Object.entries(v.files as Record<string, string>)) { if (!fs.existsSync(path.join(d, f))) errs.push(`${e.regen_id}: ${f} が無い`); else if (sha256(path.join(d, f)) !== h) errs.push(`${e.regen_id}: ${f} が、保存した時のハッシュ値と違う`); }
     for (const f of tree(d)) if (f !== 'verify.json' && !(f in v.files)) errs.push(`${e.regen_id}: 記録に無いファイル ${f} がある`);
   }
@@ -115,7 +142,7 @@ const original = (id: string) => { const s = sources.find((x) => x.id === id); i
 const WORK = path.join(ROOT, '.work-rerun-' + process.pid);
 
 /** 実行の種類ごとの組み立て方(どの原本から LAB 一式を作り、どのツールをどう呼ぶか) */
-function prepare(run: any): { lab: string; tool: string; cwd: string; argv: (out: string) => string[]; mask: { trials: string[]; summary: string[]; reason?: string }; originalDir?: string; configPath: string; describe: string } {
+function prepare(run: any): { lab: string; tool: string; cwd: string; argv: (out: string) => string[]; mask: { trials: string[]; summary: string[]; reason?: string }; originalDir?: string; configPath: string | null; describe: string } {
   const kind = run.package as string, w = path.join(WORK, run.run_id);
   const base = (zipId: string) => { unzip(original(zipId), path.join(w, 'lab-src')); return path.join(w, 'lab-src', 'ginka-slg-lab'); };
   const cfg = path.join(ROOT, 'derived', 'imported', run.run_id, 'config.json'); // 記録にある「実際に使った設定」
@@ -144,6 +171,16 @@ function prepare(run: any): { lab: string; tool: string; cwd: string; argv: (out
       argv: (out) => ['--config', cfgFile, '--n', String(run.trials), '--seed', String(run.seed), '--from', String(run.from_trial ?? 0), '--out', out],
       describe: `AI-Claude の zip に同梱の LAB 一式。${fix ? 'sim_claude_fix.js' : 'sim_claude.js'} --from ${run.from_trial ?? 0}` };
   }
+  if (kind === 'lab-aiAB-documented') {
+    // 文書(docs/AI_COMPARISON.md)の実行コマンド: node tools/sim.js [--preset ginka_base | --config v3.json] --ai A|B --n 1000 --seed 1 --set rules.fionaZoc=… --set rules.selfHeal=… --out DIR
+    const lab = base('lab-v0.2.0-aiB'), d = run.documented;
+    let cfgFile: string | null = null;
+    if (d.config.file) { unzip(original(d.config.from_original), path.join(w, 'cfg')); cfgFile = path.join(w, 'cfg', d.config.file); }
+    const cfgArgs = cfgFile ? ['--config', cfgFile] : ['--preset', d.config.preset];
+    return { lab, tool: path.join(lab, 'tools/sim.js'), cwd: lab, configPath: cfgFile, mask: { trials: [], summary: [] },
+      argv: (out) => [...cfgArgs, '--ai', run.ai.id_in_summary, '--n', String(run.trials), '--seed', String(run.seed), ...d.sets.flatMap((x: string) => ['--set', x]), '--out', out],
+      describe: `LAB v0.2.0-aiB の zip のまま。tools/sim.js --ai ${run.ai.id_in_summary}(文書 ${d.document.file} の条件「${d.label}」)` };
+  }
   throw new Error(`この種類の実行(${kind})の動かし方は、まだ決めていない`);
 }
 
@@ -156,9 +193,9 @@ function expectedExp(x: any, r: EventRow): number | null {
   return Math.max(0, Math.round((v * (r.combat_role === 'counter' ? x.counterRate : x.activeRate)) / 100));
 }
 
-function verifyOne(run: any) {
+async function verifyOne(run: any) {
   const problems: string[] = [], t0 = Date.now();
-  const p = prepare(run);
+  const p = prepare(run), doc = run.documented;
   // --- 1. 同じ AI・同じ設定・同じシードか ---
   const same: Record<string, unknown> = {};
   const aiFiles: Record<string, string | null> = {};
@@ -169,9 +206,20 @@ function verifyOne(run: any) {
   const wantJs = run.engine.code_sha256 ?? run.engine.stated_base?.code_sha256_of_that_package;
   if (wantJs) for (const [f, h] of Object.entries(wantJs as Record<string, string>)) if (labJs[f] !== h) problems.push(`LAB の戦闘コード ${f} が、台帳のハッシュ値と違う`);
   same.lab_engine_code_sha256 = labJs;
-  const recordedCfg = readJson(path.join(ROOT, 'derived', 'imported', run.run_id, 'config.json'));
-  if (contentHash(recordedCfg) !== run.config.content_sha256) problems.push('取り込み済みの設定の中身が、台帳のハッシュ値と違う');
-  same.config = { content_sha256: run.config.content_sha256, rules_sha256: rulesHash(recordedCfg), input_file: path.basename(p.configPath), input_file_sha256: sha256(p.configPath) };
+  if (doc) {
+    // 文書の条件: 設定ファイル(または組み込みの設定)と、--set での上書き。文書そのものも、原本の zip の中のものであることを確かめる
+    const inSha = p.configPath ? sha256(p.configPath) : null;
+    if (doc.config.sha256 && inSha !== doc.config.sha256) problems.push('設定ファイルが、定義のハッシュ値と違う');
+    const docFile = path.join(p.lab, doc.document.file);
+    if (!fs.existsSync(docFile) || sha256(docFile) !== doc.document.sha256) problems.push(`文書 ${doc.document.file} が、定義のハッシュ値と違う`);
+    else { const m = /各条件 (\d+) 試行、シード (\d+)/.exec(fs.readFileSync(docFile, 'utf8')); if (!m || Number(m[1]) !== run.trials || Number(m[2]) !== run.seed) problems.push('文書に書かれた試行数・シードが、定義と違う'); }
+    same.config = { input: p.configPath ? doc.config.file : `preset:${doc.config.preset}`, input_from_original: doc.config.from_original ?? doc.document.package, input_file_sha256: inSha, set: doc.sets };
+    same.document = doc.document;
+  } else {
+    const recordedCfg = readJson(path.join(ROOT, 'derived', 'imported', run.run_id, 'config.json'));
+    if (contentHash(recordedCfg) !== run.config.content_sha256) problems.push('取り込み済みの設定の中身が、台帳のハッシュ値と違う');
+    same.config = { content_sha256: run.config.content_sha256, rules_sha256: rulesHash(recordedCfg), input_file: path.basename(p.configPath!), input_file_sha256: sha256(p.configPath!) };
+  }
   same.seed = run.seed; same.trials = run.trials; same.from_trial = run.from_trial; same.mode = run.mode; same.stage = run.stage;
   if (PLAN_ONLY || problems.length) return { run_id: run.run_id, describe: p.describe, same, problems, planned: true };
 
@@ -187,6 +235,7 @@ function verifyOne(run: any) {
     if (r.status !== 0) { problems.push(`${engine}: 実行が失敗した(終了コード ${r.status}): ${(r.stderr || '').slice(0, 300)}`); engines[engine] = res; continue; }
     // --- 3. 原本の記録と比べる ---
     for (const f of files) {
+      if (doc) { res.files[f] = { sha256: sha256(path.join(out, f)), original_sha256: null, compared: 'no-original' }; continue; } // 原本の出力が無い。下で、エンジンどうしと文書とを比べる
       const want = run.source_files_sha256[f], got = sha256(path.join(out, f));
       let match = got === want, how = 'bytes';
       let detail: any = {};
@@ -214,7 +263,27 @@ function verifyOne(run: any) {
     }
     engines[engine] = res;
   }
-  if (problems.length) return { run_id: run.run_id, describe: p.describe, same, engines, problems };
+  let documentCheck: any = null;
+  if (doc && !problems.length) {
+    // --- 3'. 原本の出力が無い実験: (a) 2つのエンジンの出力が1バイトずつ同じ (b) 文書と同じ集計ツールで作った表が、文書の表と同じ ---
+    for (const f of files) if (engines.original.files[f].sha256 !== engines.common.files[f].sha256) problems.push(`${f} が、LAB のエンジンと共通エンジンで違う`);
+    const cfgOut = readJson(path.join(stage, 'common', 'config.json'));
+    for (const [k, v] of Object.entries(doc.expect_rules)) if (cfgOut.rules[k] !== v) problems.push(`実際に使われた設定の rules.${k} が ${cfgOut.rules[k]}(条件は ${v})`);
+    const sum = readJson(path.join(stage, 'common', 'summary.json'));
+    if (sum.ai !== run.ai.id_in_summary || sum.trials !== run.trials || sum.seed !== run.seed || sum.mode !== run.mode) problems.push('summary.json の AI・試行数・シード・モードが、条件と違う');
+    const md = path.join(WORK, run.run_id, 'compare.md');
+    const c = spawnSync(process.execPath, [path.join(p.lab, 'tools/compare.js'), path.join(stage, 'common'), '--label', doc.label, '--out', md], { cwd: p.lab, encoding: 'utf8' });
+    if (c.status !== 0) problems.push(`集計ツール(tools/compare.js)が失敗した: ${(c.stderr || '').slice(0, 300)}`);
+    else {
+      const cmp = compareWithDocument(fs.readFileSync(md, 'utf8'), fs.readFileSync(path.join(p.lab, doc.document.file), 'utf8'), doc.label, doc.summary_cell);
+      for (const e of cmp.problems) problems.push('文書との照合: ' + e);
+      const known = ledger.runs.filter((r: any) => r.config?.content_sha256 === contentHash(cfgOut)).map((r: any) => r.run_id);
+      documentCheck = { document: doc.document, label: doc.label, tool: 'tools/compare.js(文書を作ったのと同じ集計ツール。ハッシュ値は same_conditions.ai_files_sha256)', method: '文書に印字された桁での、セルの文字列の一致。同じツールで同じ丸めをするので、丸めの差を別に許していない', engines_identical: files.every((f) => engines.original.files[f].sha256 === engines.common.files[f].sha256),
+        tables_compared: cmp.tables_compared, cells_compared: cmp.cells_compared, numbers_compared: cmp.numbers_compared, cells_differing: cmp.cells_differing, tables: cmp.tables,
+        output_config: { content_sha256: contentHash(cfgOut), rules_sha256: rulesHash(cfgOut), same_content_as_imported_runs: known.length, example: known[0] ?? null } };
+    }
+  }
+  if (problems.length) return { run_id: run.run_id, describe: p.describe, same, engines, document: documentCheck, problems };
 
   // --- 4. イベントログ: 実行ID・試行ID を付け、つじつまを確かめる ---
   const out = path.join(stage, 'common');
@@ -222,15 +291,20 @@ function verifyOne(run: any) {
   const ti = (k: string) => trials.head.indexOf(k), ci = (k: string) => chars.head.indexOf(k);
   const trialOf = new Map(trials.rows.map((r) => [r[ti('stage')] + '/' + r[ti('seed')], r]));
   if (trialOf.size !== trials.rows.length) problems.push('(話、シード)が重複する戦闘がある。試行ID を一意に付けられない');
-  const raw = fs.readFileSync(path.join(out, 'events.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as EventRow);
-  const byBattle = new Map<string, EventRow[]>();
-  for (const r of raw) { const k = r.stage + '/' + r.seed; if (!byBattle.has(k)) byBattle.set(k, []); byBattle.get(k)!.push(r); }
+  const charsOf = new Map<string, string[][]>();
+  for (const c of chars.rows) { const k = c[ci('trial')] + '/' + c[ci('stage')]; if (!charsOf.has(k)) charsOf.set(k, []); charsOf.get(k)!.push(c); }
   const X = readJson(path.join(out, 'config.json')).exp;
-  const ev = { battles: byBattle.size, rows: raw.length, by_type: {} as Record<string, number>, exp_by_reason: {} as Record<string, number>, exp_amount_checked: 0, exp_amount_unchecked: 0, level_ups: 0, growth_rows_checked: 0 };
-  const tagged: string[] = [], growthRows: string[][] = [];
-  for (const t of trials.rows) {
-    const key = t[ti('stage')] + '/' + t[ti('seed')], rows = byBattle.get(key), trial = Number(t[ti('trial')]);
-    if (!rows) { problems.push(`試行 ${trial} 第${t[ti('stage')]}話のイベントが無い`); continue; }
+  const ev = { battles: 0, rows: 0, by_type: {} as Record<string, number>, exp_by_reason: {} as Record<string, number>, exp_amount_checked: 0, exp_amount_unchecked: 0, level_ups: 0, growth_rows_checked: 0 };
+  const growthRows: string[][] = [], seen = new Set<string>();
+  // 実行ID・試行ID を付けた行は、作業用のファイルへ逐次書く(大きな実験でも、全体を1つの文字列にしない)
+  const taggedFile = path.join(stage, 'events.tagged.jsonl'), taggedFd = fs.openSync(taggedFile, 'w'), taggedHash = createHash('sha256');
+  let taggedBytes = 0;
+  const oneBattle = (key: string, rows: EventRow[]) => {
+    if (seen.has(key)) { problems.push(`戦闘 ${key} のイベントが、ひと続きになっていない`); return; }
+    seen.add(key); ev.battles++; ev.rows += rows.length;
+    const t = trialOf.get(key);
+    if (!t) { problems.push(`戦闘 ${key} が trials.csv に無い`); return; }
+    const trial = Number(t[ti('trial')]), tagged: string[] = [];
     for (const e of checkEvents(rows)) problems.push(`試行 ${trial} 第${t[ti('stage')]}話: ${e}`);
     const end = rows.at(-1)!;
     if (end.result !== t[ti('result')] || String(end.turns) !== t[ti('turns')]) problems.push(`試行 ${trial} 第${t[ti('stage')]}話: 結果・ターン数が trials.csv と違う`);
@@ -241,10 +315,9 @@ function verifyOne(run: any) {
         ev.exp_by_reason[r.reason as string] = (ev.exp_by_reason[r.reason as string] ?? 0) + 1;
         // 理由の妥当性: 撃破なら相手の defeat が直前の戦闘にある / 命中ならダメージを与えた攻撃がある / 回復なら直前に自分の杖の回復がある
         // 直前の戦闘 = この EXP の直前に並んでいる、同じ2人(獲得したキャラクターと相手)のあいだの攻撃と撃破。回復なら、直前の回復の行
-        const prev = rows.slice(0, r.seq).reverse();
         const inCombat = (x: EventRow) => (x.type === 'strike' && ((x.unit === r.unit && x.target === r.against) || (x.unit === r.against && x.target === r.unit))) || (x.type === 'defeat' && (x.unit === r.against || x.unit === r.unit));
-        const until = prev.findIndex((x) => (r.reason === 'heal' ? x.type !== 'heal' : !inCombat(x)));
-        const combat = prev.slice(0, until < 0 ? prev.length : until);
+        const combat: EventRow[] = [];
+        for (let i = r.seq - 1; i >= 0; i--) { const x = rows[i]; if (r.reason === 'heal' ? x.type !== 'heal' : !inCombat(x)) break; combat.push(x); }
         const ok = r.reason === 'kill' ? combat.some((x) => x.type === 'defeat' && x.unit === r.against && x.by === r.unit)
           : r.reason === 'hit' ? combat.some((x) => x.type === 'strike' && x.unit === r.unit && (x.damage as number) > 0) && !combat.some((x) => x.type === 'defeat' && x.unit === r.against)
           : r.reason === 'miss' ? !combat.some((x) => x.type === 'strike' && x.unit === r.unit && (x.damage as number) > 0)
@@ -255,16 +328,30 @@ function verifyOne(run: any) {
       }
       tagged.push(JSON.stringify({ run_id: run.run_id, trial, ...r }));
     }
+    const text = Buffer.from(tagged.join('\n') + '\n', 'utf8');
+    fs.writeSync(taggedFd, text); taggedHash.update(text); taggedBytes += text.length;
     // --- EXP とレベルアップ回数が chars.csv と合うか ---
     const g = growthFromEvents(rows);
-    for (const c of chars.rows.filter((x) => x[ci('trial')] === t[ti('trial')] && x[ci('stage')] === t[ti('stage')])) {
+    for (const c of charsOf.get(t[ti('trial')] + '/' + t[ti('stage')]) ?? []) {
       const u = g[c[ci('char')]]; ev.growth_rows_checked++;
       if (!u || u.level_ups !== Number(c[ci('lv_end')]) - Number(c[ci('lv_start')]) || u.exp_gained !== Number(c[ci('exp')])) problems.push(`試行 ${trial} 第${t[ti('stage')]}話 ${c[ci('char')]}: EXP・レベルアップ回数が chars.csv と違う`);
       else growthRows.push([run.run_id, String(trial), t[ti('stage')], t[ti('seed')], t[ti('result')], t[ti('turns')], u.unit, c[ci('lv_start')], c[ci('lv_end')], String(u.level_ups), String(u.first_levelup_turn ?? ''), u.levelup_turns.join(';'), u.levelup_phases.join(';'), String(u.exp_gained), ...['kill', 'hit', 'miss', 'heal'].map((k) => String(u.exp_by_reason[k] ?? 0))]);
     }
-  }
-  if (byBattle.size !== trials.rows.length) problems.push(`イベントのある戦闘の数(${byBattle.size})が、trials.csv の行数(${trials.rows.length})と違う`);
-  if (problems.length) return { run_id: run.run_id, describe: p.describe, same, engines, events: ev, problems };
+  };
+  try {
+    let key = '', rows: EventRow[] = [];
+    for (const line of readLines(path.join(out, 'events.jsonl'))) {
+      const r = JSON.parse(line) as EventRow, k = r.stage + '/' + r.seed;
+      if (k !== key) { if (rows.length) oneBattle(key, rows); key = k; rows = []; }
+      rows.push(r);
+      if (problems.length > 200) break;
+    }
+    if (rows.length) oneBattle(key, rows);
+  } finally { fs.closeSync(taggedFd); }
+  for (const k of trialOf.keys()) if (!seen.has(k)) { const t = trialOf.get(k)!; problems.push(`試行 ${t[ti('trial')]} 第${t[ti('stage')]}話のイベントが無い`); if (problems.length > 200) break; }
+  if (ev.growth_rows_checked !== chars.rows.length) problems.push(`EXP・レベルアップ回数を確かめた行数(${ev.growth_rows_checked})が、chars.csv の行数(${chars.rows.length})と違う`);
+  if (ev.battles !== trials.rows.length) problems.push(`イベントのある戦闘の数(${ev.battles})が、trials.csv の行数(${trials.rows.length})と違う`);
+  if (problems.length) return { run_id: run.run_id, describe: p.describe, same, engines, document: documentCheck, events: ev, problems };
 
   // --- 5. 保存(すべて成功した時だけ。既存の保存先は上書きしない)---
   const { commit, dirty } = CODE;
@@ -273,17 +360,29 @@ function verifyOne(run: any) {
   const tmp = path.join(ROOT, 'derived', 'regenerated', '.staging-' + regenId);
   fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
   for (const f of files) fs.copyFileSync(path.join(out, f), path.join(tmp, f));
-  const eventsText = tagged.join('\n') + '\n';
-  if (GZIP) fs.writeFileSync(path.join(tmp, 'events.jsonl.gz'), zlib.gzipSync(eventsText, { level: 9 })); else fs.writeFileSync(path.join(tmp, 'events.jsonl'), eventsText);
+  const eventsSha = taggedHash.digest('hex');
+  let eventsFile: any;
+  if (GZIP) {
+    const gz = path.join(tmp, 'events.jsonl.gz');
+    await pipeline(fs.createReadStream(taggedFile), zlib.createGzip({ level: 9 }), fs.createWriteStream(gz));
+    // 圧縮したものを伸長し直して、圧縮前と同じ内容であることを確かめる
+    const back = await sha256Stream(fs.createReadStream(gz).pipe(zlib.createGunzip()));
+    if (back !== eventsSha) { fs.rmSync(tmp, { recursive: true, force: true }); return { run_id: run.run_id, describe: p.describe, same, engines, document: documentCheck, events: ev, problems: ['events.jsonl.gz を伸長した内容が、圧縮前と違う'] }; }
+    eventsFile = { name: 'events.jsonl.gz', compression: 'gzip', uncompressed_sha256: eventsSha, uncompressed_bytes: taggedBytes, compressed_bytes: fs.statSync(gz).size, roundtrip_checked: true };
+  } else { fs.copyFileSync(taggedFile, path.join(tmp, 'events.jsonl')); eventsFile = { name: 'events.jsonl', compression: null, bytes: taggedBytes }; }
   fs.writeFileSync(path.join(tmp, 'unit_growth.csv'), [['run_id', 'trial', 'stage', 'seed', 'result', 'turns', 'char', 'lv_start', 'lv_end', 'level_ups', 'first_levelup_turn', 'levelup_turns', 'levelup_phases', 'exp_gained', 'exp_kill', 'exp_hit', 'exp_miss', 'exp_heal'], ...growthRows].map((r) => r.join(',')).join('\n') + '\n');
   const record = {
-    regen_id: regenId, source: 'regenerated', reproduces: run.run_id, comparable: run.comparable, detail: 'events', generated_at: new Date().toISOString(),
+    regen_id: regenId, source: 'regenerated',
+    // 検証の種類: original-bytes = 原本の記録(元の試行データ)とバイト単位で一致 / document-aggregates = 元の試行データは無く、既存の文書の集計値と一致
+    verification_kind: doc ? 'document-aggregates' : 'original-bytes',
+    reproduces: doc ? null : run.run_id, ...(doc ? { regenerates: run.run_id, original_trial_data: '見つかっていない(missing.json の M1)。原本とのバイト単位の照合はしていない' } : {}),
+    comparable: run.comparable, detail: 'events', generated_at: new Date().toISOString(),
     result: 'verified', seconds_total: Math.round((Date.now() - t0) / 1000),
     engine: { name: 'common-engine(battle-pc/src/engine、LAB 互換層経由)', commit, uncommitted_changes_in_engine_or_tools: dirty, code_tree_sha256: CODE.tree, node: process.version },
-    events_file: GZIP ? { name: 'events.jsonl.gz', compression: 'gzip', uncompressed_sha256: sha256Text(eventsText), uncompressed_bytes: Buffer.byteLength(eventsText) } : { name: 'events.jsonl', compression: null },
+    events_file: eventsFile,
     setup: p.describe, command: { tool: path.relative(p.lab, p.tool).replaceAll('\\', '/'), args: p.argv('<out>').map((a) => (a === p.configPath ? '<config>' : a)) },
     same_conditions: same,
-    verification: { original_engine: engines.original, common_engine: engines.common, events: ev, checks: ['出力のファイルが原本の記録と一致(original / common の両方)', 'イベントの行のつじつま(ターン、フェイズ、EXP の獲得前後、レベルアップときっかけ)', '結果・ターン数が trials.csv と一致', 'EXP とレベルアップ回数が chars.csv と一致', 'EXP の理由に合う出来事が直前にある', 'EXP の量が設定の規則どおり'] },
+    verification: { original_engine: engines.original, common_engine: engines.common, ...(doc ? { document: documentCheck } : {}), events: ev, checks: [doc ? 'LAB のエンジンと共通エンジンの出力のファイルが、1バイトずつ同じ' : '', doc ? '文書と同じ集計ツールで作った表が、文書の表と全部のセルで同じ(文書の集計値との一致。原本とのバイト単位の一致ではない)' : '', doc ? '' : '出力のファイルが原本の記録と一致(original / common の両方)', 'イベントの行のつじつま(ターン、フェイズ、EXP の獲得前後、レベルアップときっかけ)', '結果・ターン数が trials.csv と一致', 'EXP とレベルアップ回数が chars.csv と一致', 'EXP の理由に合う出来事が直前にある', 'EXP の量が設定の規則どおり'].filter(Boolean) },
     files: Object.fromEntries(tree(tmp).map((f) => [f, sha256(path.join(tmp, f))])),
   };
   writeJson(path.join(tmp, 'verify.json'), record);
@@ -292,22 +391,24 @@ function verifyOne(run: any) {
   catch (e: any) { fs.rmSync(tmp, { recursive: true, force: true }); return { run_id: run.run_id, describe: p.describe, same, engines, events: ev, problems: [`保存先 ${regenId} へ置けなかった(上書きしない): ${e.code ?? e.message}`] }; }
   updateLedger((cur) => {
     if (cur.runs.some((r: any) => r.regen_id === regenId)) throw new Error(`台帳に ${regenId} がすでにある`);
-    cur.runs.push({ regen_id: regenId, reproduces: run.run_id, result: 'verified', comparable: run.comparable, engine_commit: commit, generated_at: record.generated_at, battles: ev.battles, event_rows: ev.rows, level_ups: ev.level_ups });
+    for (const r of cur.runs) if (!r.verification_kind) r.verification_kind = 'original-bytes'; // この項目が無い古い行は、原本の記録とバイト単位で照合したもの
+    cur.runs.push({ regen_id: regenId, verification_kind: record.verification_kind, reproduces: record.reproduces, ...(doc ? { regenerates: run.run_id } : {}), result: 'verified', comparable: run.comparable, engine_commit: commit, generated_at: record.generated_at, battles: ev.battles, event_rows: ev.rows, level_ups: ev.level_ups });
     cur.generated_at = record.generated_at;
   });
-  return { run_id: run.run_id, regen_id: regenId, describe: p.describe, same, engines, events: ev, problems };
+  return { run_id: run.run_id, regen_id: regenId, describe: p.describe, same, engines, document: documentCheck, events: ev, events_file: eventsFile, problems };
 }
 
 const results: any[] = [];
 try {
-  for (const id of runIds) {
-    const run = ledger.runs.find((r: any) => r.run_id === id);
-    if (!run) { results.push({ run_id: id, problems: ['台帳 runs.json に無い'] }); continue; }
+  const documented = docIds.length ? documentedRuns() : [];
+  for (const id of [...runIds, ...docIds]) {
+    const isDoc = !runIds.includes(id), run = isDoc ? documented.find((r: any) => r.run_id === id) : ledger.runs.find((r: any) => r.run_id === id);
+    if (!run) { results.push({ run_id: id, problems: [isDoc ? '文書にもとづく実験の定義(documented-runs.ts)に無い' : '台帳 runs.json に無い'] }); continue; }
     let res: any;
-    try { res = verifyOne(run); } catch (e: any) { res = { run_id: id, problems: ['例外: ' + e.message] }; }
+    try { res = await verifyOne(run); } catch (e: any) { res = { run_id: id, problems: ['例外: ' + e.message] }; }
     results.push(res);
     const e = res.engines, sec = e ? `original ${e.original?.seconds ?? '-'}秒 / common ${e.common?.seconds ?? '-'}秒` : '';
-    console.log(`${res.problems.length ? '×' : res.planned ? '・' : '○'} ${id}  ${res.planned && !res.problems.length ? '(条件の照合のみ)' : sec}${res.events ? `  イベント ${res.events.rows} 行・レベルアップ ${res.events.level_ups}` : ''}${res.problems.length ? '\n    ' + res.problems.slice(0, 5).join('\n    ') : ''}`);
+    console.log(`${res.problems.length ? '×' : res.planned ? '・' : '○'} ${id}  ${res.planned && !res.problems.length ? '(条件の照合のみ)' : sec}${res.document ? `  文書との照合 ${res.document.cells_compared - res.document.cells_differing}/${res.document.cells_compared} セル` : ''}${res.events ? `  イベント ${res.events.rows} 行・レベルアップ ${res.events.level_ups}` : ''}${res.problems.length ? '\n    ' + res.problems.slice(0, 5).join('\n    ') : ''}`);
   }
 } finally { fs.rmSync(WORK, { recursive: true, force: true }); }
 const bad = results.filter((r) => r.problems.length);
