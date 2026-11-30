@@ -14,6 +14,7 @@ import {episodeBattle,saveCombat,leaveCombat} from '../ep01/combat';
 import {HollowBattle,hollow,protectedUnits} from '../ep02/battle';
 import {HollowApiBattle} from '../ep02/apiBattle';
 import {ApiStage} from './apiStage';
+import {playLevelUp} from './levelUp';
 import {load as loadTwo,store as storeTwo} from '../ep02/progress';
 import {forest,prop} from '../ep02/art';
 const ep02=new URLSearchParams(location.search).get('story')==='ep02';
@@ -214,11 +215,17 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
   const target=preview,actor=battle.selected;if(busy||paused||!target||!actor||!battle.canAct(actor))return;
   const isSkill=battle.activeCommand==='skill';if(!battle.targets(actor,isSkill).includes(target))return;
   const treated=hollowGame.healed;const hpBefore=target.hp;preview=undefined;busy=true;view.focusId=target.id;render();
+  // レベルアップ演出用に、行動前の値を控える(表示だけに使う)
+  const grown=actor.growth?{level:actor.growth.level,maxHp:actor.maxHp,atk:actor.atk,def:actor.def,speed:actor.growth.speed}:null;
   await view.attack(actor,target,isSkill&&actor.skill==='heal',()=>{
    if(!battle.act(target,isSkill))return;
    pendingPath=[];if(ep01){const effect=new Audio(actor.id==='mina'?new URL('../../assets/audio/sfx/ep01/bow.wav',import.meta.url).href:new URL('../../assets/audio/sfx/ep01/blade.wav',import.meta.url).href);effect.volume=volume;void effect.play().catch(()=>{})}else tone();view.impact={pos:{x:target.x,y:target.y},text:`${target.hp>hpBefore?'+':''}${target.hp-hpBefore}`};notify(battle.log.at(-1)!);render();
   });
   if(ep02&&target.team==='enemy'&&!target.hp)await view.retreatWolf(target);
+  if(grown&&actor.growth&&actor.growth.level>grown.level){
+   view.impact=null;view.focusId=actor.id;render();
+   await playLevelUp($('stage'),{name:actor.name,portrait:portraits[actor.id],from:grown.level,to:actor.growth.level,at:view.viewportPoint(actor),stats:[{label:'HP',before:grown.maxHp,after:actor.maxHp},{label:'攻撃',before:grown.atk,after:actor.atk},{label:'防御',before:grown.def,after:actor.def},...(actor.growth.speed>grown.speed?[{label:'速さ',before:grown.speed,after:actor.growth.speed}]:[])]},{speed,volume});
+  }
   view.impact=null;view.focusId=null;busy=false;render();if(embedded&&!treated&&hollowGame.healed&&battle.available.length){battle.lastAction=undefined;storyEvent('treatment')}
   else finishIfAllActed();
  }
