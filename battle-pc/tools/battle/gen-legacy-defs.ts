@@ -6,7 +6,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { StageOne } from '../../src/s01/battle.ts';
-import { episodeBattle } from '../../src/ep01/combat.ts';
+import { oldEpisodeBattle } from '../../src/ep01/combat.ts';
 import { HollowBattle, hollow, RULES } from '../../src/ep02/battle.ts';
 import type { Tile, Unit } from '../../src/s01/data.ts';
 import type { BattleDef, CampaignDef, LegacyUnitDef, MapDef } from '../../src/engine/battle/defs.ts';
@@ -51,7 +51,7 @@ const six: BattleDef = {
   enemyAi: { type: 'hunt', focus: { unit: 'lilia', bonus: 2 } },
 };
 
-const e1 = episodeBattle(false);
+const e1 = oldEpisodeBattle(false);
 const ep01: BattleDef = {
   schema: 1, id: 'ep01-east-farm', chapter: 'ep01', ruleset: 'legacy-s01',
   title: '第1話 東の畑の狼',

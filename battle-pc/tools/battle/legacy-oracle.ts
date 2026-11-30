@@ -11,14 +11,14 @@ import { StageOne } from '../../src/s01/battle.ts';
 import { planEnemy } from '../../src/s01/ai.ts';
 import { key, type Unit } from '../../src/s01/data.ts';
 import { HollowBattle } from '../../src/ep02/battle.ts';
-import { episodeBattle } from '../../src/ep01/combat.ts';
+import { oldEpisodeBattle } from '../../src/ep01/combat.ts';
 import type { BattleEvent, BattleView, Command } from '../../src/engine/battle/api.ts';
 
 export type LegacyKind = 's01' | 'ep01' | 'ep02';
 export const BATTLE_OF: Record<LegacyKind, string> = { s01: 's01-six', ep01: 'ep01-east-farm', ep02: 'ep02-hollow' };
 
 export function newOld(kind: LegacyKind): StageOne {
-  return kind === 's01' ? new StageOne() : kind === 'ep01' ? episodeBattle(false) : new HollowBattle();
+  return kind === 's01' ? new StageOne() : kind === 'ep01' ? oldEpisodeBattle(false) : new HollowBattle();
 }
 /** 旧クラスのインスタンスを複製する(試しに操作して結果だけ見る時に使う) */
 export function cloneOld<T extends StageOne>(b: T): T {
