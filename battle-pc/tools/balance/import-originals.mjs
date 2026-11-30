@@ -36,6 +36,7 @@ const SOURCES = [
   { id: 'gpt-ai-experiment', group: 'gpt', from: `${DL}/ginka_gpt_ai_experiment.zip`, kind: 'trial-records', about: 'GPT 版 AI-C・AI-D の実験(AI、実行ツール、設定、結果)' },
   { id: 'gpt-team-ai-EF', group: 'gpt', from: `${DL}/ginka_gpt_team_ai_EF.zip`, kind: 'trial-records', about: 'GPT 班 AI-E・AI-F の実験(AI、実行ツール、テスト、結果)' },
   { id: 'v5-repro-pack', group: 'lab-experiments', from: `${DL}/ginka_v5_repro_pack.zip`, kind: 'trial-records', about: '第3話の設定比較(v5 の検討)。確認6条件は試行ごとの記録あり(各500試行)。探索95条件は設定と集計表だけ' },
+  { id: 'lab-v3-source', group: 'lab-variants', from: `${DL}/ginka-slg-lab-v3-source.zip`, kind: 'trial-records', about: '「SLG LAB v3(アプリ v0.2.0)」のソース一式と、第3話の4条件(ZOC・自己回復の有無)×各500試行の記録。戦闘コードは Fable 正式版 v0.2.0 と別の内容' },
   { id: 'python-sweep-repro-pack', group: 'reference', from: `${DL}/ginka_slg_lab_repro_pack.zip`, kind: 'aggregate-only', about: 'Python 移植版でのパラメータスイープ(17条件)と v2 検証。平均値だけ' },
   { id: 'unknown-gpt-campaign-summary', group: 'unknown-origin', from: `${DL}/campaign_summary.csv`, kind: 'aggregate-only', about: '通しの集計(300試行)。GPT によるもの(制作者の説明)。条件は不明' },
   { id: 'unknown-gpt-growth-summary', group: 'unknown-origin', from: `${DL}/growth_summary.csv`, kind: 'aggregate-only', about: '話×キャラクターごとの成長の集計。GPT によるもの(制作者の説明)。条件は不明' },
@@ -267,6 +268,25 @@ function importAll(originals) {
     };
     writeJson(path.join(out, 'meta.json'), meta); aggregates.push(meta);
   }
+  // --- 「SLG LAB v3」のソース一式(戦闘コードが同梱されている。アプリの版は 0.2.0 と書かれているが、Fable 正式版 v0.2.0 とは別の内容) ---
+  {
+    const pkg = pkgOf('lab-v3-source'), base = path.join(ex(pkg.id), 'ginka-slg-lab');
+    const official = hashes(path.join(ex('lab-v0.2.0'), 'ginka-slg-lab'), LAB_JS), code = hashes(base, LAB_JS);
+    const engine = { name: 'ginka-slg-lab', version_in_summary: null, code_sha256: code, code_from: `${pkg.id}: ginka-slg-lab/js/(同梱)`,
+      differs_from_official_v020: Object.fromEntries(LAB_JS.map((f) => [f, code[f] !== official[f]])),
+      note: 'summary.json の appVersion は 0.2.0 だが、同梱の戦闘コードは Fable 正式版 ginka-slg-lab-v0.2.0.zip と一部が違う(differs_from_official_v020)。版の文字列ではなく code_sha256 で見分けること' };
+    const dirs = listFiles(path.join(base, 'results')).filter((f) => f.endsWith('/trials.csv')).map((f) => path.dirname(f));
+    for (const d of dirs) {
+      const run = importRun({
+        pkg, dir: path.join(base, 'results', d), runId: `lab-v3src__${d.replaceAll('/', '__')}`, label: `ginka-slg-lab/results/${d}`,
+        engine: { ...engine }, docs: { status: '未入手', note: 'プロンプト・設計メモは共有されていない。同梱の文書は V3_README.md、README.md、docs/', files_sha256: hashes(base, ['V3_README.md', 'README.md', 'docs/NOTES.md', 'docs/TEST_RESULTS.md', 'docs/SIMULATION.md', 'docs/CONFIG.md']) },
+        notes: ['章別(第3話だけ、標準ロスター)の実行。V3_README.md による: seed=1、各500試行', '各条件の集計の文章(base.txt など)と tests.txt が、原本の zip の results/v3-stage3/ にある'],
+        ai: { author: null, author_note: '作成者の記録なし', implementation_sha256: hashes(base, ['tools/sim.js']), implementation_from: `${pkg.id}(同梱)`, external_files: {},
+          mapping: 'tools/sim.js に組み込みの自動操作(summary.json に ai の項目は無い)' },
+      });
+      if (run) { run.engine.version_in_summary = run.summary_stated.appVersion; runs.push(run); }
+    }
+  }
   for (const r of runs) writeJson(path.join(ROOT, 'derived', 'imported', r.run_id, 'run.json'), r);
 
   // --- 参考記録(平均値だけ。実測値とは混ぜない) ---
@@ -358,7 +378,7 @@ writeJson(path.join(ROOT, 'missing.json'), { note: '欠損・未入手の一覧�
 
 // ---------- 報告 ----------
 const sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
-const groupOf = (r) => r.run_id.split('__').slice(0, /^(claude|v5-exp)/.test(r.run_id) ? 2 : 1).join(' / ');
+const groupOf = (r) => r.run_id.split('__').slice(0, /^(claude|v5-exp|lab-v3src)/.test(r.run_id) ? 2 : 1).join(' / ');
 const groups = {};
 for (const r of runs) { const g = (groups[groupOf(r)] ??= { runs: 0, trials: 0, battles: 0, units: 0, rosters: 0, win: 0, lose: 0, timeout: 0 }); g.runs++; g.trials += r.counts.trials; g.battles += r.counts.battles; g.units += r.counts.unit_battles; g.rosters += r.counts.rosters ?? 0; for (const k of ['win', 'lose', 'timeout']) g[k] += r.counts.results[k] ?? 0; }
 const cfgNames = Object.entries(byConfig).map(([h, ids]) => { const stated = [...new Set(ids.map((id) => { const r = runs.find((x) => x.run_id === id); return r.config.config_file_in_summary ?? r.config.stated.label ?? r.config.stated.title ?? '(名前の記録なし)'; }))]; return `| \`${h.slice(0, 12)}…\` | ${ids.length} | ${stated.join(' / ')} | ${[...new Set(ids.map((id) => id.split('__')[0]))].join(', ')} |`; });
