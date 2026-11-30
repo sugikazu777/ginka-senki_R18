@@ -23,11 +23,13 @@ spatialV4Button.onclick=async()=>{spatialV4Button.disabled=true;try{const [{Spat
 const dinnerButton=document.querySelector<HTMLButtonElement>('#dinner-begin')!;
 dinnerButton.onclick=async()=>{dinnerButton.disabled=true;try{const [{SpatialPlayer},{dinnerScene}]=await Promise.all([import('./spatial/player'),new URLSearchParams(location.search).get('dinner')==='v1'?import('./spatial/dinnerV1'):new URLSearchParams(location.search).get('dinner')==='v2'?import('./spatial/dinnerV2'):import('./spatial/dinner')]);root.hidden=true;const done=()=>{root.hidden=false;dinnerButton.focus()};new SpatialPlayer({...dinnerScene,ending:{...dinnerScene.ending!,continueLabel:'夕食を終える',closeLabel:'タイトルへ'}},{onClose:done,onContinue:done})}finally{dinnerButton.disabled=false}};
 
-import {load as episodeProgress} from '../ep01/progress';
+import {load as episodeProgress,otherReplayInProgress,endOtherReplay} from '../ep01/progress';
 const letterVoice=document.querySelector<HTMLInputElement>('#inn-letter-voice')!;
 letterVoice.checked=localStorage.getItem('ginka.ep01.letterVoice')!=='off';
 letterVoice.onchange=()=>localStorage.setItem('ginka.ep01.letterVoice',letterVoice.checked?'on':'off');
 async function openEpisode(resume:boolean){
+ // 再プレイは同時に1つ。別の話の再プレイが途中なら、了承を得た時だけ、それを終えて始める
+ if(!resume){const other=otherReplayInProgress();if(other){if(!window.confirm(other+'の再プレイが途中です。\nその再プレイを終了して、第1話をはじめから遊びますか？\n(クリアの記録と成長はそのまま残ります)'))return;endOtherReplay()}}
  localStorage.setItem('ginka.playerName',name.value.trim().slice(0,20)||'従者');
  const {startEpisode}=await import('../ep01/story');startEpisode(resume);
 }
