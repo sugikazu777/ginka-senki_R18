@@ -6,17 +6,17 @@
     {"id": "ep01", "title": "第1話", "battles": ["ep01-east-farm"],
      "flagDefaults": {"minaMet": false, "minaTemporaryAlly": false, "eastFarmWolvesRepelled": false, "minaTrustEstablished": false, "episode01Completed": false},
      "roster": [
-      {"at": "start", "char": "lilia", "status": "active"},
-      {"at": {"flag": "minaTemporaryAlly"}, "char": "mina", "status": "guest"},
-      {"at": "clear", "char": "mina", "status": "away"}
+      {"id": "ep01-start-lilia", "at": "start", "char": "lilia", "status": "active"},
+      {"id": "ep01-mina-joins-as-guest", "at": {"flag": "minaTemporaryAlly"}, "char": "mina", "status": "guest"},
+      {"id": "ep01-clear-mina-away", "at": "clear", "char": "mina", "status": "away"}
     ]},
     {"id": "ep02", "title": "第2話", "battles": ["ep02-hollow"],
      "flagDefaults": {"ch2_battle_healed": false},
      "roster": [
-      {"at": "start", "char": "lilia", "status": "active"},
-      {"at": "start", "char": "mina", "status": "guest"},
-      {"at": "start", "char": "elis", "status": "guest"},
-      {"at": "clear", "char": "mina", "status": "away"}
+      {"id": "ep02-start-lilia", "at": "start", "char": "lilia", "status": "active"},
+      {"id": "ep02-start-mina-guest", "at": "start", "char": "mina", "status": "guest"},
+      {"id": "ep02-start-elis-guest", "at": "start", "char": "elis", "status": "guest"},
+      {"id": "ep02-clear-mina-away", "at": "clear", "char": "mina", "status": "away"}
     ]}
   ]
 }
