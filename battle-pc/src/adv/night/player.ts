@@ -39,6 +39,7 @@ export function playNightScene():Promise<boolean>{
    frame.allow='autoplay';
    const url=new URL(previewUrl,location.href);
    url.searchParams.set('movie',new URL(urls.get('lilia-night-movie01.mp4')!,location.href).href);
+   url.searchParams.set('loopMovie',new URL(urls.get('lilia-night-movie01-loop.mp4')!,location.href).href);
    url.searchParams.set('music',new URL(musicUrl,location.href).href);
    url.searchParams.set('cup',new URL(cupUrl,location.href).href);
    frame.src=url.href;
