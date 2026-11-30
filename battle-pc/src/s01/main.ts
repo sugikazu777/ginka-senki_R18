@@ -12,11 +12,13 @@ import {emblems,commandIcons,characterRoles,iconMarkup,roleIcons} from './art';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 import {episodeBattle,saveCombat,leaveCombat} from '../ep01/combat';
 import {HollowBattle,hollow,protectedUnits} from '../ep02/battle';
+import {HollowApiBattle} from '../ep02/apiBattle';
 import {load as loadTwo,store as storeTwo} from '../ep02/progress';
 import {forest,prop} from '../ep02/art';
 const ep02=new URLSearchParams(location.search).get('story')==='ep02';
 const embedded=ep02&&parent!==window;
-const hollowGame=new HollowBattle();
+// 第2話の戦闘は共通エンジンの戦闘APIで進める。?battle=old を付けると旧実装で動く(比較用)。
+const hollowGame:HollowBattle=new URLSearchParams(location.search).get('battle')==='old'?new HollowBattle():new HollowApiBattle();
 const savedDefense=embedded?loadTwo():null;if(savedDefense?.mode==='battle'&&savedDefense.battle)hollowGame.restore(savedDefense.battle);
 function persistTwo(){const state=loadTwo();if(embedded&&state?.mode==='battle'){state.battle=hollowGame.snapshot();state.ch2_battle_healed=hollowGame.healed;storeTwo(state)}}
 function storyEvent(name:string){if(embedded){persistTwo();parent.postMessage('ep02:'+name,location.origin)}}
