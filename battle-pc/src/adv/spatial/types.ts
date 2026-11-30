@@ -8,7 +8,8 @@ export type Action=
  | {type:'bgm';level:number}
  | {type:'silenceMusicNow'}
  | {type:'propState';id:string;state:string}
- | {type:'move'|'enter'|'exit';id:string;x:number;y:number;duration:number;from?:{x:number;y:number}}
+ | {type:'move'|'enter';id:string;x:number;y:number;duration:number;from?:{x:number;y:number}}
+ | {type:'exit';id:string;x:number;y:number;duration:number;performance?:string}
  | {type:'facing';id:string;value:Facing}
  | {type:'expression';id:string;value:Expression}
  | {type:'pose';id:string;value:Pose}

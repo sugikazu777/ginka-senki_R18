@@ -191,7 +191,7 @@ export function episodeOneScene(n:number, landingReview?:LandingReview, replyRev
  props:n===2||n===3?[{id:'tracks',src:image('tracks.webp'),x:48,y:78,height:10,depth:40},{id:'fence',src:fence,x:69,y:83,height:29,depth:57}]:undefined,
  layers:n===5?[{id:'sunlit',src:image('sunlit-conversation.png')}]:undefined};
 }
-export function startEpisode(resume:boolean, previewStart?:2|3|5|8, previewLine=0, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion?:ReturnReview){
+export function startEpisode(resume:boolean, previewStart?:2|3|5|8|12, previewLine=0, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion?:ReturnReview){
  const s:Progress=previewStart?{...initial(),scene:previewStart,line:previewLine}:resume?(load()??initial()):initial();
  if(!previewStart)store(s);
  const title=document.querySelector<HTMLElement>('#chapter-title')!;title.hidden=true;
@@ -219,7 +219,7 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8, previewLine=
   player.root.querySelector('.spatial-log h2')!.textContent=staged.title;player.root.querySelector('.spatial-loading')!.textContent='場面を読み込み中…';
  }
  function next(){
-  const previewEnd=previewStart===8?12:returnVersion?6:previewStart===5?5:3;
+  const previewEnd=previewStart===8||previewStart===12?12:returnVersion?6:previewStart===5?5:3;
   if(previewStart && s.scene===previewEnd){title.hidden=false;return}
   s.line=0;if(s.scene===6){s.scene=8}else if(s.scene===12){document.querySelector('#episode-resume')!.setAttribute('hidden','');s.episode01Completed=true;s.minaTemporaryAlly=false;s.collaborators=['mina']}else if(s.scene===4){s.minaTemporaryAlly=true;s.scene=7}else s.scene++;if(!previewStart)store(s);run()}
  run();

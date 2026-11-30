@@ -17,6 +17,9 @@ import supperMusic from '../../assets/audio/music/inn/dinner-yue2-full/song.mp3?
 import quietMusic from '../../assets/audio/music/inn/lilia-night-02/lamp-after-rain-hushed.mp3?url';
 
 import casualLilia from '../../assets/images/characters/lilia/actions/ep01-inn-casual.webp?url';
+import farewellNod from '../../assets/images/characters/lilia/actions/ep01-inn-farewell-nod.webp?url';
+import departureWalk from '../../assets/images/characters/mina/actions/ep01-inn-departure-walk.webp?url';
+import farewellWave from '../../assets/images/characters/mina/actions/ep01-inn-farewell-wave.webp?url';
 import casualMina from '../../assets/images/characters/mina/actions/ep01-inn-casual.webp?url';
 import armoredLilia from '../../assets/images/characters/lilia/actions/ep01-inn-road-armored.webp?url';
 import armoredMina from '../../assets/images/characters/mina/actions/ep01-inn-road-armored.webp?url';
@@ -50,7 +53,7 @@ const cues:Record<string,Cue[]>={
  'inn-05-01':[pose('lilia','eat'),sound('cup')],'inn-05-04':[pose('mina','tease')],
  'inn-05-06':[pose('lilia','crumb')],'inn-05-09':[layer('dessert',true)],
  'inn-05-13':[layer('dessert',false),sound('spoon')],'inn-05-17':[layer('outside',true),action({type:'posture',id:'lilia',value:'stand'}),action({type:'posture',id:'mina',value:'stand'}),sound('door'),pose('lilia','smile'),pose('mina','smile')],
- 'inn-05-23':[pose('mina','smile')],'inn-05-24':[sound('steps-away',400),action({type:'exit',id:'mina',x:112,y:83,duration:1500},350)],
+ 'inn-05-23':[pose('mina','farewell')],'inn-05-24':[pose('lilia','farewellNod'),sound('steps-away',400),action({type:'exit',id:'mina',x:112,y:83,duration:2100,performance:'departureWalk'},350)],
 };
 export function innScene(index:number,actor:(id:string,x:number,y:number,close:boolean)=>ActorSpec):SpatialScene {
  const seated=index>=4;
@@ -69,6 +72,9 @@ export function innScene(index:number,actor:(id:string,x:number,y:number,close:b
    const frames:Record<string,number>=lilia?{eat:0,straight:2,crumb:1,exasperated:3}:{tease:1,rest:2,turn:3};
    a.performances=Object.fromEntries(Object.entries(frames).map(([key,frame])=>[key,{atlas:a.atlas,frame,posture:'sit' as const}]));
    a.performances.smile={atlas:a.atlas,frame:4,posture:'stand'};
+   if(index===5&&lilia)a.performances.farewellNod={atlas:farewellNod,frame:0,posture:'stand',sequence:{columns:4,rows:2,frames:8,fps:8}};
+   if(index===5&&!lilia)a.performances.farewell={atlas:farewellWave,frame:0,posture:'stand',sequence:{columns:6,rows:2,frames:11,fps:9}};
+   if(index===5&&!lilia)a.performances.departureWalk={atlas:departureWalk,frame:0,sequence:{columns:4,rows:4,frames:16,fps:18.67}};
    a.walkFrames={left:[5],right:[5]};
    a.initialPerformance=lilia?'straight':'rest';
   }
