@@ -148,3 +148,36 @@ test('イベントログ: 記録しながら LAB のツールを動かしても�
     assert.ok(rows.filter((r) => r.type === 'level_up').length > 20);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('イベントログ: 出力先にすでにイベントログがある時は、上書きせずにエラーで止まる。既存の記録は変わらない', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'balance-events-keep-'));
+  try {
+    const sim = path.resolve('tools/lab/reference/lab-v0.2.0/tools/sim.js'), cfg = path.resolve('tools/lab/reference/lab-v0.2.0/configs/ginka_patch_v3_fable_020.json');
+    const run = (events: string, simOut: string, seed: string) => spawnSync(process.execPath, ['--import', 'tsx', '--import', './tools/balance/record-hook.ts', sim, '--config', cfg, '--n', '1', '--seed', seed, '--out', simOut], { encoding: 'utf8', env: { ...process.env, GINKA_EVENTS_OUT: events } });
+    const dir = path.join(tmp, 'run'), files = () => Object.fromEntries(fs.readdirSync(dir).sort().map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
+    assert.equal(run(dir, dir, '307').status, 0);
+    const before = files();
+    assert.ok(before['events.jsonl'].length > 1000 && before['events.meta.json'] && before['trials.csv']);
+
+    // 同じ出力先へもう一度(別のシード): 何も動かす前に止まる。イベントログも、シミュレーションの出力も変わらない
+    const again = run(dir, dir, '619');
+    assert.equal(again.status, 2);
+    assert.match(again.stderr, /events\.jsonl がすでにあります。既存のイベントログは上書きしません/);
+    assert.deepEqual(files(), before, '既存のファイルは1文字も変わらない');
+
+    // events.jsonl が無くても、件数の記録(events.meta.json)が残っていれば、上書きしない
+    const metaOnly = path.join(tmp, 'meta-only');
+    fs.mkdirSync(metaOnly); fs.writeFileSync(path.join(metaOnly, 'events.meta.json'), '{"keep":true}\n');
+    const r2 = run(metaOnly, path.join(tmp, 'sim2'), '307');
+    assert.equal(r2.status, 2);
+    assert.equal(fs.readFileSync(path.join(metaOnly, 'events.meta.json'), 'utf8'), '{"keep":true}\n');
+    assert.equal(fs.existsSync(path.join(metaOnly, 'events.jsonl')), false);
+    assert.equal(fs.existsSync(path.join(tmp, 'sim2')), false, 'シミュレーションも始まっていない');
+
+    // 新しい出力先なら記録できる。前の記録はそのまま
+    const fresh = path.join(tmp, 'run2');
+    assert.equal(run(fresh, fresh, '619').status, 0);
+    assert.ok(fs.readFileSync(path.join(fresh, 'events.jsonl'), 'utf8').length > 1000);
+    assert.deepEqual(files(), before);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

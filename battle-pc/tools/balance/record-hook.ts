@@ -12,6 +12,7 @@
  * - **戦闘の進行には何も足さない。** エンジンがすでに記録しているログを、終わった後で読むだけ。乱数も盤面も触らない。
  *   記録するのは、ツールが begin を呼んだ戦闘(本物の戦闘)だけ。AI が先読みのために作る仮の盤面は記録しない。
  * - GINKA_EVENTS_OUT が無ければ、記録せずに動く(compat/hook.ts と同じ動き)。
+ * - 出力フォルダに events.jsonl(または events.meta.json)がすでにある時は、上書きせずに、何も動かす前にエラーで止まる(終了コード 2)。
  */
 import fs from 'node:fs';
 import Module from 'node:module';
@@ -31,8 +32,15 @@ const S = createLegacyGlobal() as any;
 
 if (outDir) {
   fs.mkdirSync(outDir, { recursive: true });
-  const file = path.join(outDir, 'events.jsonl');
-  fs.writeFileSync(file, '');
+  const file = path.join(outDir, 'events.jsonl'), metaFile = path.join(outDir, 'events.meta.json');
+  // すでにあるイベントログは上書きしない。何も動かす前に止める(記録は、新しい出力フォルダへ取る)
+  for (const f of [file, metaFile]) {
+    if (fs.existsSync(f)) {
+      console.error(`中止: ${f} がすでにあります。既存のイベントログは上書きしません。別の出力フォルダ(GINKA_EVENTS_OUT)を指定してください。`);
+      process.exit(2);
+    }
+  }
+  fs.writeFileSync(file, '', { flag: 'wx' }); // 同時に動いた別の実行が先に作っていたら、ここで失敗する
   const real = new WeakSet<object>(), written = new WeakSet<object>();
   let battles = 0, events = 0;
   const begin = S.lab.begin, finish = S.core.finish;
@@ -47,7 +55,7 @@ if (outDir) {
     }
     return r;
   };
-  process.on('exit', () => { try { fs.writeFileSync(path.join(outDir, 'events.meta.json'), JSON.stringify({ schema: 1, battles, events, lab_js: refJs.replaceAll('\\', '/') }, null, 2) + '\n'); } catch { /* 出力先が消えていたら何もしない */ } });
+  process.on('exit', () => { try { fs.writeFileSync(metaFile, JSON.stringify({ schema: 1, battles, events, lab_js: refJs.replaceAll('\\', '/') }, null, 2) + '\n'); } catch { /* 出力先が消えていたら何もしない */ } });
 }
 
 const M = Module as any;
