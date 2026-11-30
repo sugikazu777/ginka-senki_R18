@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "id": "playtest",
+  "title": "プレイテスト用",
+  "chapters": [
+    {"id": "playtest-s01", "title": "S01", "battles": ["s01-six"]}
+  ]
+}

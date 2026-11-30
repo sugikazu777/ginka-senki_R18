@@ -1,0 +1,77 @@
+{
+  "note": "戦闘規模の拡張を検証するための派生定義。構造の確認用で、数値は仮のもの(増援の能力値は既存の狼と同じ値を流用)。本編の仕様・脚本・確定条件は変えていない。採用には制作者の判断が必要。",
+  "variants": [
+    {
+      "id": "ep01-reinforce-2", "base": "ep01-east-farm", "title": "第1話 初期3体+増援2体",
+      "addUnits": [
+        {"id": "w4", "name": "狼 W4", "role": "増援", "team": "enemy", "x": 4, "y": 0, "hp": 18, "atk": 7, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w5", "name": "狼 W5", "role": "増援", "team": "enemy", "x": 5, "y": 0, "hp": 18, "atk": 7, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null}
+      ]
+    },
+    {
+      "id": "ep01-reinforce-3", "base": "ep01-east-farm", "title": "第1話 初期3体+増援3体",
+      "addUnits": [
+        {"id": "w4", "name": "狼 W4", "role": "増援", "team": "enemy", "x": 4, "y": 0, "hp": 18, "atk": 7, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w5", "name": "狼 W5", "role": "増援", "team": "enemy", "x": 5, "y": 0, "hp": 18, "atk": 7, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w6", "name": "狼 W6", "role": "増援", "team": "enemy", "x": 3, "y": 1, "hp": 18, "atk": 7, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 3, "skill": null}
+      ]
+    },
+    {
+      "id": "ep01-exp-half", "base": "ep01-east-farm", "title": "第1話 経験値だけ半分(敵数は現行のまま)",
+      "rules": {"exp": {"hit": 5, "kill": 15}}
+    },
+    {
+      "id": "ep02-control", "base": "ep02-hollow", "title": "第2話 現行2体(対照条件)"
+    },
+    {
+      "id": "ep02-reinforce-2", "base": "ep02-hollow", "title": "第2話 初期2体+増援2体",
+      "addUnits": [
+        {"id": "w3", "name": "野狼・増援1", "role": "野狼", "team": "enemy", "x": 4, "y": 0, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w4", "name": "野狼・増援2", "role": "野狼", "team": "enemy", "x": 6, "y": 0, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null}
+      ]
+    },
+    {
+      "id": "ep02-reinforce-4", "base": "ep02-hollow", "title": "第2話 初期2体+増援4体",
+      "addUnits": [
+        {"id": "w3", "name": "野狼・増援1", "role": "野狼", "team": "enemy", "x": 4, "y": 0, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w4", "name": "野狼・増援2", "role": "野狼", "team": "enemy", "x": 6, "y": 0, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w5", "name": "野狼・増援3", "role": "野狼", "team": "enemy", "x": 5, "y": 1, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 3, "skill": null},
+        {"id": "w6", "name": "野狼・増援4", "role": "野狼", "team": "enemy", "x": 3, "y": 2, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 3, "skill": null}
+      ]
+    },
+    {
+      "id": "ep02-reinforce-6", "base": "ep02-hollow", "title": "第2話 初期2体+増援6体",
+      "addUnits": [
+        {"id": "w3", "name": "野狼・増援1", "role": "野狼", "team": "enemy", "x": 4, "y": 0, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w4", "name": "野狼・増援2", "role": "野狼", "team": "enemy", "x": 6, "y": 0, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w5", "name": "野狼・増援3", "role": "野狼", "team": "enemy", "x": 5, "y": 1, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 3, "skill": null},
+        {"id": "w6", "name": "野狼・増援4", "role": "野狼", "team": "enemy", "x": 3, "y": 2, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 3, "skill": null},
+        {"id": "w7", "name": "野狼・増援5", "role": "野狼", "team": "enemy", "x": 7, "y": 1, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 4, "skill": null},
+        {"id": "w8", "name": "野狼・増援6", "role": "野狼", "team": "enemy", "x": 5, "y": 0, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 4, "skill": null}
+      ]
+    },
+    {
+      "id": "ep02-reinforce-4-hold6", "base": "ep02-hollow", "title": "第2話 初期2体+増援4体、防衛6ターン",
+      "holdRounds": 6,
+      "addUnits": [
+        {"id": "w3", "name": "野狼・増援1", "role": "野狼", "team": "enemy", "x": 4, "y": 0, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w4", "name": "野狼・増援2", "role": "野狼", "team": "enemy", "x": 6, "y": 0, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w5", "name": "野狼・増援3", "role": "野狼", "team": "enemy", "x": 5, "y": 1, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 4, "skill": null},
+        {"id": "w6", "name": "野狼・増援4", "role": "野狼", "team": "enemy", "x": 3, "y": 2, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 4, "skill": null}
+      ]
+    },
+    {
+      "id": "ep02-reinforce-6-cap3", "base": "ep02-hollow", "title": "第2話 初期2体+増援6体、同時出現は3体まで、防衛6ターン",
+      "holdRounds": 6,
+      "rules": {"maxEnemiesOnField": 3},
+      "addUnits": [
+        {"id": "w3", "name": "野狼・増援1", "role": "野狼", "team": "enemy", "x": 4, "y": 0, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w4", "name": "野狼・増援2", "role": "野狼", "team": "enemy", "x": 6, "y": 0, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w5", "name": "野狼・増援3", "role": "野狼", "team": "enemy", "x": 5, "y": 1, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w6", "name": "野狼・増援4", "role": "野狼", "team": "enemy", "x": 3, "y": 2, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w7", "name": "野狼・増援5", "role": "野狼", "team": "enemy", "x": 7, "y": 1, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null},
+        {"id": "w8", "name": "野狼・増援6", "role": "野狼", "team": "enemy", "x": 5, "y": 0, "hp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": null}
+      ]
+    }
+  ]
+}

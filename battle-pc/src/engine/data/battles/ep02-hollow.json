@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "ep02-hollow",
+  "chapter": "ep02",
+  "ruleset": "legacy-s01",
+  "title": "第2話 窪みの防衛",
+  "note": "旧 src/ep02/battle.ts の戦闘。4ターン守る。味方のだれか1人でも戦闘不能、または敵が窪みに入ると敗北。薬草手当ては1回。",
+  "map": {
+    "rows": ["###.....##", "##......##", "#.........", "....2.....", "..........", ".........2", "22222222..", "222222222.", "22222.222.", "###2......", "###2......", "###......."],
+    "legend": {"2": {"kind": "forest", "walk": false, "h": 2}, "#": {"kind": "forest", "walk": false, "h": 1}, ".": {"kind": "grass", "walk": true, "h": 0}}
+  },
+  "units": [
+    {"id": "lilia", "name": "リリア", "role": "騎士（仮）", "team": "ally", "x": 7, "y": 9, "hp": 24, "maxHp": 32, "atk": 12, "def": 4, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null},
+    {"id": "mina", "name": "ミーナ", "role": "弓使い（仮）", "team": "ally", "x": 8, "y": 5, "hp": 26, "maxHp": 26, "atk": 11, "def": 3, "res": 2, "move": 3, "range": 3, "joinRound": 1, "skill": null},
+    {"id": "elis", "name": "エリス", "role": "癒し手（仮）", "team": "ally", "x": 5, "y": 10, "hp": 26, "maxHp": 26, "atk": 7, "def": 3, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": "heal"},
+    {"id": "w1", "name": "野狼・森の奥", "role": "野狼", "team": "enemy", "x": 3, "y": 3, "hp": 20, "maxHp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null},
+    {"id": "w2", "name": "野狼・細道", "role": "野狼", "team": "enemy", "x": 8, "y": 4, "hp": 20, "maxHp": 20, "atk": 15, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null}
+  ],
+  "skills": {"heal": {"kind": "heal", "amount": 8, "range": [1, 1], "uses": 1}},
+  "rules": {"minDamage": 1, "exposedBonus": 4, "arrivalRest": true, "maxEnemiesOnField": null, "exp": null},
+  "checks": [
+    {"type": "anyAllyDown", "result": "defeat", "outcome": "fallen"},
+    {"type": "enemyOnCell", "cell": {"x": 4, "y": 10}, "result": "defeat", "outcome": "breach"},
+    {"type": "rout", "result": "victory", "outcome": "withdrawn"},
+    {"type": "holdRounds", "rounds": 4, "result": "victory", "outcome": "held"}
+  ],
+  "enemyAi": {"type": "seekCell", "cell": {"x": 4, "y": 10}},
+  "flags": [
+    {"flag": "ch2_battle_healed", "when": {"type": "healed", "target": "lilia"}}
+  ]
+}

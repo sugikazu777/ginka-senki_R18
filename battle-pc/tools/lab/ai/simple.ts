@@ -1,12 +1,22 @@
 /**
  * 味方の簡易自動プレイAI(検証専用。製品のビルドには含めない)。
  * SLG LAB v0.2.0 の tools/sim.js にある playerTurn(Fable 版の簡易AI)の移植。乱数は使わない。
- * 盤面を直接進める旧来の形で、合法手 API へ移す前の比較基準として残す。
+ * 既定では盤面を直接進める(LAB と同じ形。比較基準)。actVia を渡すと、決めた行動を戦闘APIの操作として流せる。
  */
 import type { BattleState, Engine, PlayerTurn, Unit } from '../../../src/engine/index.ts';
 
-export function createSimpleAi(engine: Engine): { id: string; name: string; playerTurn: PlayerTurn } {
+/** 決めた行動を盤面へ反映する方法。既定は盤面を直接進める。戦闘APIへ流す場合は呼び出し側が差し替える */
+export type SimpleAct = (st: BattleState, u: Unit, kind: 'attack' | 'heal' | 'potion' | 'wait' | 'seize', to: { x: number; y: number } | null, target: Unit | null) => void;
+
+export function createSimpleAi(engine: Engine, actVia?: SimpleAct): { id: string; name: string; playerTurn: PlayerTurn } {
   const C = engine.core;
+  const direct: SimpleAct = (st, u, kind, to, target) => {
+    const x0 = u.x, y0 = u.y;
+    if (to) { u.x = to.x; u.y = to.y; }
+    if (kind === 'attack') C.resolveCombat(st, u, target!); else if (kind === 'heal') C.doHeal(st, u, target!); else if (kind === 'potion') C.usePotion(st, u); else if (kind === 'seize') st.seized = true;
+    C.endAction(st, u, kind, u.x !== x0 || u.y !== y0);
+  };
+  const act = actVia || direct;
   type Info = { e: Unit; tiles: Set<string> }[];
   const threatInfo = (st: BattleState): Info => C.alive(st, 'enemy').map((e) => ({ e, tiles: C.threatTiles(st, e) }));
   function tileThreat(st: BattleState, info: Info, u: Unit, x: number, y: number): number {
@@ -23,8 +33,6 @@ export function createSimpleAi(engine: Engine): { id: string; name: string; play
     const us = C.alive(st, 'player').sort((a, b) => Number(a.weapon.type === 'staff') - Number(b.weapon.type === 'staff') || b.def - a.def);
     for (const u of us) {
       if (!u.alive || C.outcome(st)) continue;
-      const x0 = u.x, y0 = u.y;
-      const done = (kind: 'attack' | 'heal' | 'potion' | 'wait' | 'seize') => C.endAction(st, u, kind, u.x !== x0 || u.y !== y0);
       const reach = C.reachable(st, u);
       const stops = [...reach.values()].filter((n) => C.canStop(st, u, n.x, n.y));
       const lord = C.lord(st);
@@ -36,14 +44,13 @@ export function createSimpleAi(engine: Engine): { id: string; name: string; play
           const sc = (a.maxhp - a.hp) - risk(n) * 2;
           if (!best || sc > best.sc) best = { sc, n, a };
         }
-        if (best && best.sc > 0) { u.x = best.n.x; u.y = best.n.y; C.doHeal(st, u, best.a); done('heal'); continue; }
+        if (best && best.sc > 0) { act(st, u, 'heal', best.n, best.a); continue; }
         let bt: { x: number; y: number } | null = null, bd = 1e9;
         for (const n of stops) { const d = Math.abs(C.dist(n.x, n.y, lord.x, lord.y) - 2) + risk(n) * 3; if (d < bd) { bd = d; bt = n; } }
-        if (bt) { u.x = bt.x; u.y = bt.y; }
-        done('wait'); continue;
+        act(st, u, 'wait', bt, null); continue;
       }
-      if (C.canSeize(st, u)) { st.seized = true; done('seize'); continue; }
-      if (u.hp < u.maxhp * 0.45 && u.potions! > 0 && risk({ x: u.x, y: u.y }) < 100) { C.usePotion(st, u); done('potion'); continue; }
+      if (C.canSeize(st, u)) { act(st, u, 'seize', null, null); continue; }
+      if (u.hp < u.maxhp * 0.45 && u.potions! > 0 && risk({ x: u.x, y: u.y }) < 100) { act(st, u, 'potion', null, null); continue; }
       let best: { sc: number; n: { x: number; y: number }; e: Unit } | null = null;
       for (const n of stops) for (const e of C.alive(st, 'enemy')) {
         if (!C.inRange(u.weapon, C.dist(n.x, n.y, e.x, e.y))) continue;
@@ -54,9 +61,9 @@ export function createSimpleAi(engine: Engine): { id: string; name: string; play
         if (f.d) { const cd = f.d.dmg * (f.d.double ? 2 : 1) * f.d.hit / 100; sc -= cd * 0.7; if (f.d.dmg * (f.d.double ? 2 : 1) >= u.hp) sc -= 60; }
         if (!best || sc > best.sc) best = { sc, n, e };
       }
-      if (best && (best.sc > 0 || stalled)) { u.x = best.n.x; u.y = best.n.y; C.resolveCombat(st, u, best.e); done('attack'); continue; }
-      if (u.hp < u.maxhp * 0.6 && u.potions! > 0) { C.usePotion(st, u); done('potion'); continue; }
-      let goal: { x: number; y: number } | null = null;
+      if (best && (best.sc > 0 || stalled)) { act(st, u, 'attack', best.n, best.e); continue; }
+      if (u.hp < u.maxhp * 0.6 && u.potions! > 0) { act(st, u, 'potion', null, null); continue; }
+      let goal: { x: number; y: number } | null = null, dest: { x: number; y: number } | null = null;
       if (st.stage.objective === 'survive') goal = { x: lordStart[0], y: lordStart[1] };
       if (st.stage.objective === 'seize' && st.bossDefeated && (u.lord || !lord.alive)) { for (let y = 0; y < st.h; y++) for (let x = 0; x < st.w; x++) if (st.stage.map[y][x] === 'T') goal = { x, y }; }
       if (!goal) {
@@ -67,9 +74,9 @@ export function createSimpleAi(engine: Engine): { id: string; name: string; play
         const fromT = C.reachable(st, { x: goal.x, y: goal.y, mov: 999, team: 'player', armor: u.armor }, { unlimited: true, ignoreUnits: true });
         let bt: { x: number; y: number } | null = null, bd = 1e9;
         for (const n of stops) { const f = fromT.get(C.key(n.x, n.y)); if (!f) continue; const v = (st.stage.objective === 'survive' ? Math.min(f.cost, 3) * 0.2 : f.cost) + risk(n) * (u.armor ? 0.5 : 1.5); if (v < bd) { bd = v; bt = n; } }
-        if (bt) { u.x = bt.x; u.y = bt.y; }
+        dest = bt;
       }
-      done('wait');
+      act(st, u, 'wait', dest, null);
     }
   }
   return { id: 'simple', name: 'Fable 版の簡易AI(LAB v0.2.0 tools/sim.js の移植)', playerTurn };
