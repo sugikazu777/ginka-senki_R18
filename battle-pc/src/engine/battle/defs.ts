@@ -126,7 +126,11 @@ export interface CampaignDef {
   schema: 1;
   id: string;
   title?: string;
-  chapters: { id: string; title?: string; battles: string[]; roster?: RosterEvent[] }[];
+  chapters: {
+    id: string; title?: string; battles: string[]; roster?: RosterEvent[];
+    /** この章が所有するフラグと初期値(Phase 4)。1つのフラグを所有できるのは1つの章だけ */
+    flagDefaults?: Record<string, FlagValue>;
+  }[];
 }
 
 /** 在籍状態。active=仲間 / guest=一時同行 / away=不在(能力値は保持)/ left=離脱(能力値は保持) */

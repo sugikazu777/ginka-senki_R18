@@ -3,6 +3,8 @@
  *  - キャラクター定義・キャンペーン定義・既存の戦闘定義のつじつま(数値は現行のまま、既存の戦闘は fixed)
  *  - 初回勝利の成長記録、敗北時の不記録、再プレイ時の二重計上防止
  *  - 在籍状態の遷移(ミーナ・エリスは guest。レビューの決定どおり)
+ *  - 再プレイ: 正規の記録とは別の領域だけで進み、保存・復元・再開・終了まで行っても正規の状態が変わらないこと
+ *  - フラグの所有(章ごとの flagDefaults)と、共通関数を通した読み書き
  *  - 再プレイと新規キャンペーン開始の区別、章の解放制御がないこと
  *  - 状態が JSON で保存でき、引数の状態を書き換えないこと
  */
@@ -10,7 +12,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BATTLES, CAMPAIGNS, checkCampaigns, createBattle, validateBattleDef, type BattleDef, type CampaignDef } from '../src/engine/battle/index.ts';
 import {
-  CHARACTERS, advanceAdv, campaignDefHash, checkMainCampaign, clearChapter, commitBattle, growthFromBattle, newCampaign, outcomeFromBattle, partyFor,
+  CHARACTERS, advanceAdv, battleInfo, beginReplay, campaignDefHash, chapterAdv, chapterFlags, checkMainCampaign, clearChapter, commitBattle, endReplay, flagOwner, getFlag,
+  growthFromBattle, newCampaign, outcomeFromBattle, partyFor, resumeReplay,
   saveBattle, setFlag, startBattle, startChapter, validateCampaignRoster, validateCampaignState, type BattleOutcome, type CampaignState, type CharactersDef,
 } from '../src/engine/campaign-state/index.ts';
 import { makeRng } from '../src/engine/index.ts';
@@ -19,6 +22,9 @@ import { aggressivePolicy, autoplay, randomPolicy } from '../tools/battle/autopl
 const MAIN = CAMPAIGNS.main, EP01 = 'ep01-east-farm', EP02 = 'ep02-hollow';
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const fresh = () => newCampaign(MAIN, CHARACTERS, { playerName: '従者' });
+/** 正規キャンペーンの全状態(再プレイ用の領域・実行セッション・書き込み回数を除いたすべて) */
+const regular = (s: CampaignState) => { const { replay: _r, session: _s, revision: _v, ...rest } = json(s); return rest; };
+const EP01_DEFAULTS = { minaMet: false, minaTemporaryAlly: false, eastFarmWolvesRepelled: false, minaTrustEstablished: false, episode01Completed: false };
 const statuses = (s: CampaignState) => Object.fromEntries(Object.entries(s.roster).map(([id, r]) => [id, r.status]));
 
 /** 第1話の戦闘を、検証用の自動プレイで勝つまで進める */
@@ -82,6 +88,12 @@ test('定義の検査: 誤りを見つける', () => {
   assert.match(bad((c) => { c.chapters[0].roster![0].at = { battleWon: EP02 }; }), /battleWon の戦闘 ep02-hollow がこの章にない/);
   assert.match(bad((c) => { (c.chapters[0].roster![0] as { at: unknown }).at = 'sometime'; }), /at の書き方/);
   assert.match(bad((_c, ch) => { ch.characters.mina.name = 'ミナ'; }), /名前/);
+  // フラグ: 複数の章が同じフラグを所有できない。所有されていないフラグは使えない
+  assert.match(bad((c) => { c.chapters[1].flagDefaults!.minaMet = false; }), /フラグ minaMet を、章 ep01 と章 ep02 の両方が所有/);
+  assert.match(bad((c) => { delete c.chapters[0].flagDefaults!.minaTemporaryAlly; }), /ロスターの出来事: フラグ minaTemporaryAlly が、どの章の flagDefaults にもない/);
+  assert.match(bad((c) => { delete c.chapters[1].flagDefaults!.ch2_battle_healed; }), /戦闘 ep02-hollow: フラグ ch2_battle_healed が、どの章/);
+  assert.match(bad((c) => { c.chapters[1].flagDefaults!.eastFarmWolvesRepelled = false; delete c.chapters[0].flagDefaults!.eastFarmWolvesRepelled; }), /戦闘 ep01-east-farm: フラグ eastFarmWolvesRepelled を所有するのは章 ep02/);
+  assert.match(bad((c) => { (c.chapters[0].flagDefaults as Record<string, unknown>).minaMet = null; }), /初期値/);
   assert.match(bad((_c, ch) => { ch.characters.lilia.initial.atk = 1.5; }), /initial\.atk/);
   assert.match(bad((_c, _ch, b) => { b[EP02].party = { stats: 'carry' }; delete (_ch.characters as Record<string, unknown>).elis; }), /carry なのに elis/);
   // 同じ味方が、fixed の戦闘2つで成長する構成は受け付けない(後の記録が前の成長を上書きするため)
@@ -92,7 +104,9 @@ test('定義の検査: 誤りを見つける', () => {
 test('新規キャンペーン: どの章も最初から開いている(解放制御なし)。ロスターは空', () => {
   const s = fresh();
   assert.deepEqual(Object.fromEntries(Object.entries(s.chapters).map(([id, c]) => [id, c.status])), { ep01: 'open', ep02: 'open' });
-  assert.deepEqual(s.roster, {}); assert.deepEqual(s.flags, {}); assert.equal(s.current, null);
+  assert.deepEqual(s.roster, {}); assert.equal(s.current, null); assert.equal(s.replay, null); assert.equal(s.session, null);
+  assert.deepEqual(s.flags, { ...EP01_DEFAULTS, ch2_battle_healed: false }, 'フラグは各章の初期値から始まる');
+  assert.deepEqual(chapterFlags(s, MAIN, 'ep01'), EP01_DEFAULTS);
   assert.equal(s.defHash, campaignDefHash(MAIN, CHARACTERS));
   assert.deepEqual(s.chapters.ep01.battles[EP01], { status: 'pending', cleared: false, rewarded: false, outcome: null, rounds: null, wins: 0, attempts: 0, save: null });
   assert.deepEqual(validateCampaignState(s, MAIN), []);
@@ -112,7 +126,8 @@ test('初回勝利: 成長・結果・フラグが1回でまとめて記録さ�
   const b = s.chapters.ep01.battles[EP01];
   assert.deepEqual({ status: b.status, cleared: b.cleared, rewarded: b.rewarded, outcome: b.outcome, rounds: b.rounds, wins: b.wins, attempts: b.attempts, save: b.save },
     { status: 'won', cleared: true, rewarded: true, outcome: 'rout', rounds: battle.view().round, wins: 1, attempts: 1, save: null });
-  assert.equal(s.flags.eastFarmWolvesRepelled, true, '戦闘中に立ったフラグ');
+  assert.equal(getFlag(s, MAIN, 'eastFarmWolvesRepelled'), true, '戦闘中に立ったフラグ');
+  assert.equal(getFlag(before, MAIN, 'eastFarmWolvesRepelled'), false);
   assert.equal(s.chapters.ep01.status, 'open', '章のクリアは別の操作');
   assert.deepEqual(validateCampaignState(json(s), MAIN), []);
 });
@@ -129,12 +144,12 @@ test('初回勝利: Lv アップした味方は、上がった後の Lv・EXP・
 
 test('敗北: 成長もフラグも記録しない。再挑戦で勝った分だけが確定する', () => {
   const start = toEp01Battle(), initial = json(start.roster);
-  const lost: BattleOutcome = { result: 'defeat', outcome: 'leaderDown', rounds: 3, flags: { someFlag: true }, growth: { lilia: { level: 2, exp: 40, stats: { maxHp: 34, atk: 13, def: 4, res: 2, speed: 0 } } } };
+  const lost: BattleOutcome = { result: 'defeat', outcome: 'leaderDown', rounds: 3, flags: { eastFarmWolvesRepelled: true }, growth: { lilia: { level: 2, exp: 40, stats: { maxHp: 34, atk: 13, def: 4, res: 2, speed: 0 } } } };
   let s = saveBattle(start, MAIN, EP01, { round: 2 });
   assert.deepEqual(s.chapters.ep01.battles[EP01].save, { round: 2 });
   s = commitBattle(s, MAIN, CHARACTERS, EP01, lost);
   assert.deepEqual(s.roster, initial, '敗北ではロスターは変わらない');
-  assert.equal(s.flags.someFlag, undefined);
+  assert.equal(getFlag(s, MAIN, 'eastFarmWolvesRepelled'), false, '敗北ではフラグも書かない');
   const b = s.chapters.ep01.battles[EP01];
   assert.deepEqual([b.status, b.cleared, b.rewarded, b.outcome, b.wins, b.save], ['lost', false, false, null, 0, null]);
   // 再挑戦: 最初から作り直した戦闘で勝つ
@@ -146,35 +161,168 @@ test('敗北: 成長もフラグも記録しない。再挑戦で勝った分だ
   assert.deepEqual([s.chapters.ep01.battles[EP01].attempts, s.chapters.ep01.battles[EP01].wins, s.chapters.ep01.battles[EP01].rewarded], [2, 1, true]);
 });
 
-test('再プレイ: クリア済みの戦闘にもう一度勝っても負けても、ロスター・フラグ・初回の記録は変わらない(二重計上しない)', () => {
+/** 第1話クリア済み、第2話は戦闘の途中、という正規の進行を作る */
+function midCampaign() {
   let s = toEp01Battle();
+  s = setFlag(s, MAIN, CHARACTERS, 'ep01', 'minaTrustEstablished');
   s = commitBattle(s, MAIN, CHARACTERS, EP01, outcomeFromBattle(wonEp01()));
+  s = advanceAdv(s, MAIN, 'ep01', { scene: 12, line: 4 });
+  s = setFlag(s, MAIN, CHARACTERS, 'ep01', 'episode01Completed');
   s = clearChapter(s, MAIN, CHARACTERS, 'ep01');
-  const kept = json({ roster: s.roster, flags: s.flags, status: s.chapters.ep01.status, adv: s.chapters.ep01.adv });
-  const first = json(s.chapters.ep01.battles[EP01]);
-  const bigger: BattleOutcome = { result: 'victory', outcome: 'other', rounds: 9, flags: { replayOnly: true, eastFarmWolvesRepelled: false }, growth: { lilia: { level: 9, exp: 99, stats: { maxHp: 99, atk: 99, def: 99, res: 99, speed: 9 } }, mina: { level: 9, exp: 99, stats: { maxHp: 99, atk: 99, def: 99, res: 99, speed: 9 } } } };
+  s = startChapter(s, MAIN, CHARACTERS, 'ep02');
+  s = advanceAdv(s, MAIN, 'ep02', { scene: 4, line: 0, mode: 'battle' });
+  s = startBattle(s, MAIN, EP02);
+  s = setFlag(s, MAIN, CHARACTERS, 'ep02', 'ch2_battle_healed');
+  return saveBattle(s, MAIN, EP02, { round: 2, units: ['lilia', 'mina', 'elis'] });
+}
+const BIG: BattleOutcome = { result: 'victory', outcome: 'other', rounds: 9, flags: { eastFarmWolvesRepelled: true }, growth: { lilia: { level: 9, exp: 99, stats: { maxHp: 99, atk: 99, def: 99, res: 99, speed: 9 } }, mina: { level: 9, exp: 99, stats: { maxHp: 99, atk: 99, def: 99, res: 99, speed: 9 } } } };
 
-  s = startChapter(s, MAIN, CHARACTERS, 'ep01'); // クリア済みの章をもう一度開く
-  s = setFlag(s, MAIN, CHARACTERS, 'ep01', 'minaTemporaryAlly'); // 再プレイ中の ADV が同じフラグを立てても、ミーナは away のまま
-  assert.equal(s.roster.mina.status, 'away');
-  s = startBattle(s, MAIN, EP01);
-  assert.equal(s.chapters.ep01.battles[EP01].cleared, true, '再プレイを始めてもクリア済みのまま');
-  s = commitBattle(s, MAIN, CHARACTERS, EP01, bigger);
-  assert.deepEqual(json({ roster: s.roster, flags: s.flags, status: s.chapters.ep01.status, adv: s.chapters.ep01.adv }), kept);
-  let b = s.chapters.ep01.battles[EP01];
-  assert.deepEqual([b.status, b.cleared, b.rewarded, b.outcome, b.rounds, b.wins, b.attempts], ['won', true, true, first.outcome, first.rounds, 2, 2]);
+test('再プレイ: クリア済みの章は、再プレイを始めないかぎり書き換えられない', () => {
+  const s = midCampaign();
+  assert.throws(() => startChapter(s, MAIN, CHARACTERS, 'ep01'), /クリア済み.*beginReplay/);
+  assert.throws(() => advanceAdv(s, MAIN, 'ep01', { scene: 1 }), /クリア済み/);
+  assert.throws(() => setFlag(s, MAIN, CHARACTERS, 'ep01', 'minaMet', false), /クリア済み/);
+  assert.throws(() => startBattle(s, MAIN, EP01), /クリア済み/);
+  assert.throws(() => saveBattle(s, MAIN, EP01, {}), /クリア済み/);
+  assert.throws(() => commitBattle(s, MAIN, CHARACTERS, EP01, BIG), /クリア済み/);
+  assert.throws(() => clearChapter(s, MAIN, CHARACTERS, 'ep01'), /クリア済み/);
+});
 
-  s = commitBattle(startBattle(s, MAIN, EP01), MAIN, CHARACTERS, EP01, { ...bigger, result: 'defeat' }); // 再プレイで負ける
-  b = s.chapters.ep01.battles[EP01];
-  assert.deepEqual([b.status, b.cleared, b.rewarded, b.wins, b.attempts], ['won', true, true, 2, 3]);
-  assert.deepEqual(json({ roster: s.roster, flags: s.flags, status: s.chapters.ep01.status, adv: s.chapters.ep01.adv }), kept);
-  assert.deepEqual(clearChapter(s, MAIN, CHARACTERS, 'ep01'), s, 'クリア済みの章をもう一度クリアにしても何も変わらない');
+test('再プレイ: フラグ・ADV・戦闘を変更し、保存・復元・再開・終了まで行っても、正規キャンペーンの全状態は変わらない', () => {
+  const base = midCampaign(), kept = regular(base);
+  const same = (s: CampaignState, at: string) => assert.deepEqual(regular(s), kept, '正規の状態が変わった: ' + at);
+  assert.equal(getFlag(base, MAIN, 'minaMet'), true);
+
+  // 新規開始: 再プレイ用の領域が、その章の初期値で作られる
+  let s = beginReplay(base, MAIN, 'ep01');
+  same(s, 'beginReplay');
+  assert.deepEqual(s.replay, { chapter: 'ep01', adv: {}, flags: EP01_DEFAULTS, battles: { [EP01]: { status: 'pending', outcome: null, rounds: null, save: null } } });
+  assert.deepEqual(s.session, { mode: 'replay', chapter: 'ep01' });
+  assert.deepEqual(s.current, { chapter: 'ep02' }, '正規の current は変わらない');
+
+  // フラグ: その章のフラグは再プレイ用の値(正規の古い値へ戻らない)。ほかの章のフラグは正規の値
+  assert.deepEqual(chapterFlags(s, MAIN, 'ep01'), EP01_DEFAULTS, '正規では true の minaMet なども、再プレイでは初期値');
+  assert.equal(getFlag(s, MAIN, 'ch2_battle_healed'), true, '第2話のフラグは正規の値');
+  delete (s.replay!.flags as Record<string, unknown>).minaMet; // 再プレイ用の値が欠けていても、正規の値ではなく初期値を返す
+  assert.equal(getFlag(s, MAIN, 'minaMet'), false);
+  s = setFlag(s, MAIN, CHARACTERS, 'ep01', 'minaMet'); same(s, 'setFlag');
+  s = setFlag(s, MAIN, CHARACTERS, 'ep01', 'minaTemporaryAlly'); same(s, 'setFlag(加入のフラグ)');
+  assert.deepEqual([s.roster, s.chapters.ep01.rosterApplied], [base.roster, base.chapters.ep01.rosterApplied], '再プレイではロスターの出来事は起こらない');
+  assert.deepEqual([getFlag(s, MAIN, 'minaMet'), getFlag(s, MAIN, 'minaTemporaryAlly'), getFlag(s, MAIN, 'minaTrustEstablished')], [true, true, false]);
+
+  // ADV
+  s = advanceAdv(s, MAIN, 'ep01', { scene: 3, line: 7 }); same(s, 'advanceAdv');
+  assert.deepEqual(chapterAdv(s, 'ep01'), { scene: 3, line: 7 });
+  assert.deepEqual(chapterAdv(s, 'ep02'), { scene: 4, line: 0, mode: 'battle' });
+
+  // 戦闘: 開始、途中の保存
+  s = startBattle(s, MAIN, EP01); same(s, 'startBattle');
+  s = saveBattle(s, MAIN, EP01, { round: 2, note: '再プレイ中' }); same(s, 'saveBattle');
+  assert.deepEqual(battleInfo(s, MAIN, EP01), { status: 'inProgress', outcome: null, rounds: null, save: { round: 2, note: '再プレイ中' }, replay: true });
+  assert.deepEqual(battleInfo(s, MAIN, EP02), { status: 'inProgress', outcome: null, rounds: null, save: { round: 2, units: ['lilia', 'mina', 'elis'] }, replay: false });
+
+  // 保存 → 復元(ブラウザを閉じて開き直す)→ 途中から再開
+  s = JSON.parse(JSON.stringify(s));
   assert.deepEqual(validateCampaignState(s, MAIN), []);
+  s = resumeReplay(s, 'ep01'); same(s, 'resumeReplay');
+  assert.deepEqual(battleInfo(s, MAIN, EP01).save, { round: 2, note: '再プレイ中' }, '再プレイの続きから');
+  assert.deepEqual(chapterAdv(s, 'ep01'), { scene: 3, line: 7 });
+  assert.equal(getFlag(s, MAIN, 'minaTemporaryAlly'), true);
+
+  // 戦闘: 敗北 → 再挑戦 → 勝利(もっと大きい成長を渡しても記録されない)
+  s = commitBattle(s, MAIN, CHARACTERS, EP01, { ...BIG, result: 'defeat' }); same(s, 'commitBattle(敗北)');
+  assert.deepEqual(battleInfo(s, MAIN, EP01), { status: 'lost', outcome: null, rounds: null, save: null, replay: true });
+  assert.equal(getFlag(s, MAIN, 'eastFarmWolvesRepelled'), false);
+  s = startBattle(s, MAIN, EP01); same(s, 'startBattle(再挑戦)');
+  s = commitBattle(s, MAIN, CHARACTERS, EP01, BIG); same(s, 'commitBattle(勝利)');
+  assert.deepEqual(battleInfo(s, MAIN, EP01), { status: 'won', outcome: 'other', rounds: 9, save: null, replay: true }, 'ADV の分岐に使う結果の種類・ラウンド数は再プレイ用の領域に持つ');
+  assert.equal(getFlag(s, MAIN, 'eastFarmWolvesRepelled'), true);
+  assert.notEqual(s.roster.lilia.level, 9);
+
+  // 終了: 再プレイ用の領域を捨て、正規の進行へ戻る
+  s = advanceAdv(s, MAIN, 'ep01', { scene: 12, line: 0 });
+  s = clearChapter(s, MAIN, CHARACTERS, 'ep01'); same(s, 'clearChapter(再プレイの終了)');
+  assert.equal(s.replay, null);
+  assert.deepEqual(s.session, { mode: 'campaign', chapter: 'ep02' });
+  assert.deepEqual(chapterFlags(s, MAIN, 'ep01'), chapterFlags(base, MAIN, 'ep01'), '終了後は正規のフラグ');
+  assert.deepEqual(chapterAdv(s, 'ep01'), { scene: 12, line: 4 });
+  const b = s.chapters.ep01.battles[EP01];
+  assert.deepEqual([b.status, b.cleared, b.rewarded, b.wins, b.attempts], ['won', true, true, 1, 1], '再プレイの勝敗は正規の回数に数えない');
+  assert.deepEqual(validateCampaignState(json(s), MAIN), []);
+  assert.deepEqual(regular(base), kept, '元の状態も書き換えていない');
+
+  // 第2話の正規の進行は、そのまま続けられる
+  s = commitBattle(s, MAIN, CHARACTERS, EP02, { result: 'victory', outcome: 'held', rounds: 5, flags: { ch2_battle_healed: true }, growth: {} });
+  assert.equal(s.chapters.ep02.battles[EP02].cleared, true);
+});
+
+test('再プレイ: 新規開始と途中からの再開は別の操作。同時に進められる再プレイは1つ。途中でやめられる', () => {
+  let s = midCampaign();
+  assert.throws(() => beginReplay(s, MAIN, 'ep02'), /未クリア/);
+  assert.throws(() => resumeReplay(s, 'ep01'), /進行中ではない/);
+  assert.throws(() => endReplay(s), /進行中ではない/);
+
+  s = advanceAdv(beginReplay(s, MAIN, 'ep01'), MAIN, 'ep01', { scene: 5 });
+  assert.throws(() => beginReplay(s, MAIN, 'ep01'), /再プレイが進行中/, '進行中の再プレイを黙って捨てない');
+  assert.deepEqual(resumeReplay(s, 'ep01').replay, s.replay, '再開では再プレイ用の領域は変わらない');
+
+  // 再プレイを置いたまま、正規の進行(第2話)を進められる。再プレイ用の領域は残る
+  const replay = json(s.replay);
+  s = startChapter(s, MAIN, CHARACTERS, 'ep02');
+  assert.deepEqual(s.session, { mode: 'campaign', chapter: 'ep02' });
+  s = commitBattle(s, MAIN, CHARACTERS, EP02, { result: 'victory', outcome: 'withdrawn', rounds: 3, flags: {}, growth: {} });
+  s = clearChapter(s, MAIN, CHARACTERS, 'ep02');
+  assert.deepEqual(s.replay, replay);
+  assert.deepEqual([s.chapters.ep02.status, s.roster.mina.status, s.roster.elis.status], ['cleared', 'away', 'guest']);
+
+  // 第2話もクリア済みになった。別の章の再プレイは、いまの再プレイを捨てると明示した時だけ始められる
+  assert.throws(() => beginReplay(s, MAIN, 'ep02'), /章 ep01 の再プレイが進行中/);
+  const kept = regular(s);
+  s = beginReplay(s, MAIN, 'ep02', { discard: true });
+  assert.deepEqual([s.replay!.chapter, s.replay!.flags, s.session], ['ep02', { ch2_battle_healed: false }, { mode: 'replay', chapter: 'ep02' }]);
+  assert.equal(getFlag(s, MAIN, 'ch2_battle_healed'), false, '第2話の再プレイ中は初期値から');
+  assert.equal(getFlag(s, MAIN, 'minaMet'), true, '第1話のフラグは正規の値に戻っている');
+  assert.throws(() => advanceAdv(s, MAIN, 'ep01', { scene: 1 }), /クリア済み/, '捨てた再プレイの章へは書けない');
+
+  // 最初からやり直す再プレイ(同じ章)
+  s = setFlag(s, MAIN, CHARACTERS, 'ep02', 'ch2_battle_healed');
+  s = beginReplay(s, MAIN, 'ep02', { discard: true });
+  assert.equal(getFlag(s, MAIN, 'ch2_battle_healed'), false);
+
+  // 途中でやめる
+  s = endReplay(s);
+  assert.equal(s.replay, null); assert.deepEqual(s.session, { mode: 'campaign', chapter: 'ep02' });
+  assert.deepEqual(regular(s), kept);
 
   // 最初からやり直すのは、新規キャンペーン開始だけ
   const again = newCampaign(MAIN, CHARACTERS);
   assert.deepEqual(again.roster, {}); assert.equal(again.chapters.ep01.battles[EP01].rewarded, false);
   assert.equal(s.chapters.ep01.battles[EP01].rewarded, true, '元の状態には影響しない');
+});
+
+test('未クリアの章の中で、勝ったことのある戦闘をもう一度戦っても、成長・フラグ・初回の記録は変わらない(二重計上しない)', () => {
+  let s = commitBattle(toEp01Battle(), MAIN, CHARACTERS, EP01, outcomeFromBattle(wonEp01()));
+  const roster = json(s.roster), flags = json(s.flags), first = json(s.chapters.ep01.battles[EP01]);
+  s = commitBattle(startBattle(s, MAIN, EP01), MAIN, CHARACTERS, EP01, { ...BIG, flags: { eastFarmWolvesRepelled: false } });
+  assert.deepEqual([s.roster, s.flags], [roster, flags]);
+  let b = s.chapters.ep01.battles[EP01];
+  assert.deepEqual([b.status, b.cleared, b.rewarded, b.outcome, b.rounds, b.wins, b.attempts], ['won', true, true, first.outcome, first.rounds, 2, 2]);
+  s = commitBattle(startBattle(s, MAIN, EP01), MAIN, CHARACTERS, EP01, { ...BIG, result: 'defeat' });
+  b = s.chapters.ep01.battles[EP01];
+  assert.deepEqual([b.status, b.cleared, b.rewarded, b.wins, b.attempts], ['won', true, true, 2, 3]);
+  assert.deepEqual([s.roster, s.flags], [roster, flags]);
+});
+
+test('フラグ: 所有する章でしか書けない。定義にないフラグは読み書きできない', () => {
+  const s = startChapter(fresh(), MAIN, CHARACTERS, 'ep02');
+  assert.equal(flagOwner(MAIN, 'minaMet'), 'ep01'); assert.equal(flagOwner(MAIN, 'ch2_battle_healed'), 'ep02'); assert.equal(flagOwner(MAIN, 'nothing'), null);
+  assert.throws(() => setFlag(s, MAIN, CHARACTERS, 'ep02', 'minaMet'), /所有するのは章 ep01/);
+  assert.throws(() => setFlag(s, MAIN, CHARACTERS, 'ep02', 'nothing'), /どの章の flagDefaults にもない/);
+  assert.throws(() => getFlag(s, MAIN, 'nothing'), /どの章の flagDefaults にもない/);
+  assert.throws(() => commitBattle(startBattle(s, MAIN, EP02), MAIN, CHARACTERS, EP02, { result: 'victory', flags: { nothing: true } }), /nothing/);
+  assert.equal(getFlag(s, MAIN, 'minaMet'), false, '未プレイの章のフラグは初期値');
+  const t = json(s); delete t.flags.minaMet; // 古い保存データにフラグが欠けていても初期値を返す
+  assert.equal(getFlag(t, MAIN, 'minaMet'), false);
 });
 
 test('在籍状態: 第1話 → 第2話の通し(ミーナとエリスは guest。ミーナは各話の終わりに away)', () => {
@@ -197,11 +345,11 @@ test('在籍状態: 第1話 → 第2話の通し(ミーナとエリスは guest�
   s = startChapter(s, MAIN, CHARACTERS, 'ep02');
   assert.deepEqual(statuses(s), { lilia: 'active', mina: 'guest', elis: 'guest' });
   assert.equal(s.roster.elis.joinedAt, 'ep02'); assert.equal(s.roster.mina.joinedAt, 'ep01');
-  assert.deepEqual(s.current, { chapter: 'ep02' });
+  assert.deepEqual(s.current, { chapter: 'ep02' }); assert.deepEqual(s.session, { mode: 'campaign', chapter: 'ep02' });
   s = startChapter(s, MAIN, CHARACTERS, 'ep02'); // 続きから開き直しても同じ
   assert.deepEqual(statuses(s), { lilia: 'active', mina: 'guest', elis: 'guest' });
   s = commitBattle(startBattle(s, MAIN, EP02), MAIN, CHARACTERS, EP02, { result: 'victory', outcome: 'held', rounds: 5, flags: { ch2_battle_healed: true }, growth: {} });
-  assert.equal(s.flags.ch2_battle_healed, true);
+  assert.equal(getFlag(s, MAIN, 'ch2_battle_healed'), true);
   assert.deepEqual([s.chapters.ep02.battles[EP02].outcome, s.chapters.ep02.battles[EP02].rewarded], ['held', true]);
   assert.deepEqual(json(s.roster.mina), mina, '第2話は経験値がないので能力値は変わらない');
   s = clearChapter(s, MAIN, CHARACTERS, 'ep02');
@@ -225,12 +373,13 @@ test('在籍状態: 第2話を第1話未クリアで直接始められる。ミ�
 test('ADV の進行: 場面番号などを書ける。章の状態やロスターは変わらない。状態は JSON で往復できる', () => {
   let s = startChapter(fresh(), MAIN, CHARACTERS, 'ep01');
   const r0 = s.revision;
-  s = advanceAdv(s, 'ep01', { scene: 3, line: 9 });
-  s = advanceAdv(s, 'ep01', { line: 10 });
+  s = advanceAdv(s, MAIN, 'ep01', { scene: 3, line: 9 });
+  s = advanceAdv(s, MAIN, 'ep01', { line: 10 });
   assert.deepEqual(s.chapters.ep01.adv, { scene: 3, line: 10 });
+  assert.deepEqual(chapterAdv(s, 'ep01'), { scene: 3, line: 10 });
   assert.equal(s.revision, r0 + 2);
   assert.deepEqual(json(s), s);
-  assert.throws(() => advanceAdv(s, 'ep99', {}), /ep99/);
+  assert.throws(() => advanceAdv(s, MAIN, 'ep99', {}), /ep99/);
   assert.throws(() => startBattle(s, MAIN, 's01-six'), /s01-six/, 'S01 の6人戦は本編キャンペーンに含めない');
 });
 
@@ -262,4 +411,13 @@ test('状態の検査: 壊れた状態を見つける', () => {
   assert.match(bad((s) => { s.roster.lilia.stats.atk = 'x'; }), /stats\.atk/);
   assert.match(bad((s) => { delete s.chapters.ep02; }), /章 ep02 がない/);
   assert.match(bad((s) => { s.chapters.ep02.battles[EP02].rewarded = true; }), /未クリアなのに/);
+  assert.match(bad((s) => { s.flags.unknownFlag = true; }), /unknownFlag/);
+  assert.match(bad((s) => { s.replay = { chapter: 'ep01', adv: {}, flags: {}, battles: { [EP01]: { status: 'pending' } } }; }), /未クリアなのに再プレイ中/);
+  assert.match(bad((s) => { s.session = { mode: 'replay', chapter: 'ep01' }; }), /その章の replay がない/);
+  assert.match(bad((s) => { s.current = { chapter: 'ep99' }; }), /current/);
+  const replaying = (edit: (s: any) => void) => { const s = json(beginReplay(clearChapter(ok, MAIN, CHARACTERS, 'ep01'), MAIN, 'ep01')); edit(s); return validateCampaignState(s, MAIN).join(' / '); };
+  assert.equal(replaying(() => { }), '');
+  assert.match(replaying((s) => { s.replay.flags.ch2_battle_healed = true; }), /章 ep01 のものではない/);
+  assert.match(replaying((s) => { delete s.replay.battles[EP01]; }), /replay: 戦闘 ep01-east-farm の status/);
+  assert.match(replaying((s) => { s.replay.chapter = 'ep99'; }), /replay の章/);
 });

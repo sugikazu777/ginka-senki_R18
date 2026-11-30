@@ -7,8 +7,13 @@
  *
  * 規則(レビューで決定済み):
  *   - 成長をロスターへ書くのは、戦闘に初めて勝った時だけ(敗北・再挑戦の途中の分は持ち越さない)。
- *   - クリア済みの戦闘をもう一度遊んでも(再プレイ)、ロスター・フラグ・クリアの記録は変えない。
- *     二重計上は、戦闘ごとの rewarded で防ぐ。最初からやり直すのは newCampaign だけ。
+ *   - クリア済みの章をもう一度遊ぶこと(再プレイ)は、正規の記録とは別の領域 state.replay の中だけで進む。
+ *     再プレイ中の setFlag・advanceAdv・startBattle・saveBattle・commitBattle・clearChapter は、すべて replay 側へ向かう。
+ *     正規のロスター・フラグ・ADV の位置・戦闘の記録・current は変わらない。同時に進められる再プレイは1つ。
+ *   - クリア済みの章に対する操作は、再プレイを始めていなければ受け付けない(例外を投げる)。
+ *   - フラグは、キャンペーン定義の各章の flagDefaults で「所有する章」と初期値を決める。
+ *     読み書きは getFlag / chapterFlags / setFlag を通す。画面側は state.flags を直接読まない。
+ *   - 最初からやり直すのは newCampaign だけ。
  *   - 章の解放制御はしない(どの章も最初から open)。
  *   - 既存の戦闘定義は party.stats が fixed(既定)なので、ロスターの値は戦闘へ渡らない。
  */
@@ -31,9 +36,10 @@ export interface RosterEntry {
   /** 最後に成長を記録した戦闘(まだ無ければ null) */
   source: string | null;
 }
+export type BattleStatus = 'pending' | 'inProgress' | 'won' | 'lost';
 export interface BattleProgress {
-  status: 'pending' | 'inProgress' | 'won' | 'lost';
-  /** 一度でも勝ったか。再プレイで負けても true のまま */
+  status: BattleStatus;
+  /** 一度でも勝ったか */
   cleared: boolean;
   /** 初回勝利の成長をロスターへ記録済みか(二重計上の防止) */
   rewarded: boolean;
@@ -51,6 +57,18 @@ export interface ChapterState {
   /** 起こし済みのロスターの出来事(キャンペーン定義の roster の添字) */
   rosterApplied: number[];
 }
+/** 再プレイ中の戦闘。ADV の分岐に使う結果の種類・ラウンド数も持つ */
+export interface ReplayBattle { status: BattleStatus; outcome: string | null; rounds: number | null; save: unknown | null }
+/** 再プレイ用の領域。正規の記録とは別。再プレイが終わると捨てる */
+export interface ReplayState {
+  chapter: string;
+  adv: Record<string, unknown>;
+  /** その章が所有するフラグ(初期値から始まる) */
+  flags: Record<string, FlagValue>;
+  battles: Record<string, ReplayBattle>;
+}
+/** いま実行しているもの。campaign=正規の進行 / replay=再プレイ */
+export interface Session { mode: 'campaign' | 'replay'; chapter: string }
 export interface CampaignState {
   schema: 1;
   campaign: string;
@@ -58,9 +76,16 @@ export interface CampaignState {
   defHash: string;
   playerName: string;
   roster: Record<string, RosterEntry>;
+  /** 正規のフラグ。読む時は getFlag / chapterFlags を使う */
   flags: Record<string, FlagValue>;
   chapters: Record<string, ChapterState>;
+  /** 正規の進行で最後に遊んでいた章。再プレイでは変わらない */
   current: { chapter: string } | null;
+  /** 再プレイ用の領域(同時に1つ)。再プレイしていなければ null */
+  replay: ReplayState | null;
+  /** いまの実行セッション。current とは別に持つ */
+  session: Session | null;
+  /** 書き込みごとに +1(保存の管理用。進行の内容ではない) */
   revision: number;
 }
 
@@ -91,16 +116,38 @@ function battleChapter(def: CampaignDef, battleId: string) {
   if (!ch) throw new Error(`戦闘 ${battleId} がキャンペーン ${def.id} にない`);
   return ch;
 }
+/** フラグを所有する章。どの章も所有していなければ null */
+export function flagOwner(def: CampaignDef, flag: string): string | null {
+  return def.chapters.find((c) => c.flagDefaults && flag in c.flagDefaults)?.id ?? null;
+}
 const emptyBattle = (): BattleProgress => ({ status: 'pending', cleared: false, rewarded: false, outcome: null, rounds: null, wins: 0, attempts: 0, save: null });
+const emptyReplayBattle = (): ReplayBattle => ({ status: 'pending', outcome: null, rounds: null, save: null });
+const bump = (next: CampaignState) => { next.revision++; return next; };
+
+/**
+ * 章への書き込み先を決める。
+ *   - その章の再プレイが進行中 → 再プレイ用の領域
+ *   - 未クリアの章 → 正規の記録
+ *   - クリア済みで再プレイを始めていない → 受け付けない
+ */
+function target(next: CampaignState, def: CampaignDef, chapterId: string): { replay: ReplayState | null } {
+  chapterOf(def, chapterId);
+  if (next.replay?.chapter === chapterId) return { replay: next.replay };
+  if (next.chapters[chapterId].status === 'cleared') throw new Error(`章 ${chapterId} はクリア済み。もう一度遊ぶ時は beginReplay で再プレイを始める`);
+  return { replay: null };
+}
 
 /** 新しいキャンペーンを最初から作る。再プレイとは別の、明示的な操作 */
 export function newCampaign(def: CampaignDef, chars: CharactersDef, opts: { playerName?: string } = {}): CampaignState {
-  const chapters: Record<string, ChapterState> = {};
-  for (const ch of def.chapters) chapters[ch.id] = { status: 'open', adv: {}, battles: Object.fromEntries(ch.battles.map((b) => [b, emptyBattle()])), rosterApplied: [] };
-  return { schema: CAMPAIGN_SCHEMA, campaign: def.id, defHash: campaignDefHash(def, chars), playerName: opts.playerName ?? '', roster: {}, flags: {}, chapters, current: null, revision: 0 };
+  const chapters: Record<string, ChapterState> = {}, flags: Record<string, FlagValue> = {};
+  for (const ch of def.chapters) {
+    chapters[ch.id] = { status: 'open', adv: {}, battles: Object.fromEntries(ch.battles.map((b) => [b, emptyBattle()])), rosterApplied: [] };
+    Object.assign(flags, clone(ch.flagDefaults ?? {}));
+  }
+  return { schema: CAMPAIGN_SCHEMA, campaign: def.id, defHash: campaignDefHash(def, chars), playerName: opts.playerName ?? '', roster: {}, flags, chapters, current: null, replay: null, session: null, revision: 0 };
 }
 
-/** まだ起こしていないロスターの出来事のうち、条件に合うものを起こす(next を書き換える) */
+/** まだ起こしていないロスターの出来事のうち、条件に合うものを起こす(next を書き換える)。正規の進行だけが呼ぶ */
 function fireRoster(next: CampaignState, def: CampaignDef, chars: CharactersDef, chapterId: string, match: (at: RosterEvent['at']) => boolean) {
   const ch = chapterOf(def, chapterId), cs = next.chapters[chapterId];
   (ch.roster ?? []).forEach((ev, i) => {
@@ -114,51 +161,136 @@ function fireRoster(next: CampaignState, def: CampaignDef, chars: CharactersDef,
     next.roster[ev.char] = { status: ev.status, level, exp, stats: { ...stats }, joinedAt: chapterId, source: null };
   });
 }
-const bump = (next: CampaignState) => { next.revision++; return next; };
+
+// ---------- 章と再プレイ ----------
 
 /**
- * 章を始める(または続きから開く)。初めての時だけ、章の開始時のロスターの出来事を起こす。
- * クリア済みの章をもう一度開いても(再プレイ)、ロスターとクリアの記録は変わらない。
+ * 未クリアの章を、正規の進行として始める(または続きから開く)。初めての時だけ、章の開始時のロスターの出来事を起こす。
+ * クリア済みの章には使えない(beginReplay / resumeReplay を使う)。進行中の再プレイがあっても、そのまま残る。
  */
 export function startChapter(state: CampaignState, def: CampaignDef, chars: CharactersDef, chapterId: string): CampaignState {
   const next = clone(state);
   chapterOf(def, chapterId);
-  if (next.chapters[chapterId].status !== 'cleared') fireRoster(next, def, chars, chapterId, (at) => at === 'start');
+  if (next.chapters[chapterId].status === 'cleared') throw new Error(`章 ${chapterId} はクリア済み。もう一度遊ぶ時は beginReplay で再プレイを始める`);
+  fireRoster(next, def, chars, chapterId, (at) => at === 'start');
   next.current = { chapter: chapterId };
-  return bump(next);
-}
-
-/** ADV の進行(場面番号・行など)を書く。章の status は変えない */
-export function advanceAdv(state: CampaignState, chapterId: string, patch: Record<string, unknown>): CampaignState {
-  const next = clone(state);
-  if (!next.chapters[chapterId]) throw new Error(`章 ${chapterId} がない`);
-  Object.assign(next.chapters[chapterId].adv, clone(patch));
+  next.session = { mode: 'campaign', chapter: chapterId };
   return bump(next);
 }
 
 /**
- * フラグを立てる。そのフラグを条件にしたロスターの出来事があれば起こす(その章が未クリアの時だけ)。
- * chapterId は、フラグが立った章。
+ * クリア済みの章の再プレイを、最初から始める。再プレイ用の領域を新しく作る(フラグはその章の初期値)。
+ * 進行中の再プレイがある時は、discard: true を付けた時だけ、それを捨てて始める。
  */
-export function setFlag(state: CampaignState, def: CampaignDef, chars: CharactersDef, chapterId: string, flag: string, value: FlagValue = true): CampaignState {
-  const next = clone(state);
-  chapterOf(def, chapterId);
-  next.flags[flag] = value;
-  if (value !== false && next.chapters[chapterId].status !== 'cleared') fireRoster(next, def, chars, chapterId, (at) => sameWhen(at, { flag }));
+export function beginReplay(state: CampaignState, def: CampaignDef, chapterId: string, opts: { discard?: boolean } = {}): CampaignState {
+  const next = clone(state), ch = chapterOf(def, chapterId);
+  if (next.chapters[chapterId].status !== 'cleared') throw new Error(`章 ${chapterId} は未クリア。再プレイできるのはクリア済みの章だけ`);
+  if (next.replay && !opts.discard) throw new Error(`章 ${next.replay.chapter} の再プレイが進行中。続きは resumeReplay、捨てて始めるなら discard を付ける`);
+  next.replay = { chapter: chapterId, adv: {}, flags: clone(ch.flagDefaults ?? {}), battles: Object.fromEntries(ch.battles.map((b) => [b, emptyReplayBattle()])) };
+  next.session = { mode: 'replay', chapter: chapterId };
   return bump(next);
 }
 
-/** 戦闘を始める(再挑戦・再プレイを含む)。クリアの記録は変えない */
+/** 進行中の再プレイを、途中から再開する。再プレイ用の領域はそのまま */
+export function resumeReplay(state: CampaignState, chapterId: string): CampaignState {
+  const next = clone(state);
+  if (next.replay?.chapter !== chapterId) throw new Error(`章 ${chapterId} の再プレイは進行中ではない`);
+  next.session = { mode: 'replay', chapter: chapterId };
+  return bump(next);
+}
+
+/** 再プレイを終える(最後まで遊んだ時も、途中でやめる時も)。再プレイ用の領域を捨て、正規の進行へ戻る */
+export function endReplay(state: CampaignState): CampaignState {
+  const next = clone(state);
+  if (!next.replay) throw new Error('再プレイは進行中ではない');
+  next.replay = null;
+  next.session = next.current ? { mode: 'campaign', chapter: next.current.chapter } : null;
+  return bump(next);
+}
+
+/** 章をクリアにする。初めての時だけ、クリア時のロスターの出来事を起こす。再プレイ中の章なら、再プレイを終える */
+export function clearChapter(state: CampaignState, def: CampaignDef, chars: CharactersDef, chapterId: string): CampaignState {
+  chapterOf(def, chapterId);
+  if (state.replay?.chapter === chapterId) return endReplay(state);
+  const next = clone(state);
+  target(next, def, chapterId);
+  next.chapters[chapterId].status = 'cleared';
+  fireRoster(next, def, chars, chapterId, (at) => at === 'clear');
+  return bump(next);
+}
+
+// ---------- ADV とフラグ ----------
+
+/** ADV の進行(場面番号・行など)を書く。再プレイ中の章なら再プレイ用の領域へ書く */
+export function advanceAdv(state: CampaignState, def: CampaignDef, chapterId: string, patch: Record<string, unknown>): CampaignState {
+  const next = clone(state), t = target(next, def, chapterId);
+  Object.assign(t.replay ? t.replay.adv : next.chapters[chapterId].adv, clone(patch));
+  return bump(next);
+}
+
+/** ADV の進行を読む。再プレイ中の章なら再プレイ用の値 */
+export function chapterAdv(state: CampaignState, chapterId: string): Readonly<Record<string, unknown>> {
+  if (state.replay?.chapter === chapterId) return clone(state.replay.adv);
+  if (!state.chapters[chapterId]) throw new Error(`章 ${chapterId} がない`);
+  return clone(state.chapters[chapterId].adv);
+}
+
+/**
+ * フラグを読む。所有する章が再プレイ中なら再プレイ用の値(正規の値へは戻らない)。それ以外は正規の値。
+ * 定義にないフラグは例外。
+ */
+export function getFlag(state: CampaignState, def: CampaignDef, flag: string): FlagValue {
+  const owner = flagOwner(def, flag);
+  if (!owner) throw new Error(`フラグ ${flag} は、どの章の flagDefaults にもない`);
+  const defaults = chapterOf(def, owner).flagDefaults!;
+  if (state.replay?.chapter === owner) return flag in state.replay.flags ? state.replay.flags[flag] : defaults[flag];
+  return flag in state.flags ? state.flags[flag] : defaults[flag];
+}
+
+/** その章が所有するフラグをまとめて読む */
+export function chapterFlags(state: CampaignState, def: CampaignDef, chapterId: string): Record<string, FlagValue> {
+  return Object.fromEntries(Object.keys(chapterOf(def, chapterId).flagDefaults ?? {}).map((f) => [f, getFlag(state, def, f)]));
+}
+
+/** フラグを書く先を決めて書く(next を書き換える)。そのフラグを所有する章でしか書けない */
+function writeFlag(next: CampaignState, def: CampaignDef, chars: CharactersDef, chapterId: string, flag: string, value: FlagValue) {
+  const owner = flagOwner(def, flag);
+  if (!owner) throw new Error(`フラグ ${flag} は、どの章の flagDefaults にもない`);
+  if (owner !== chapterId) throw new Error(`フラグ ${flag} を所有するのは章 ${owner}(章 ${chapterId} からは書けない)`);
+  const t = target(next, def, chapterId);
+  if (t.replay) { t.replay.flags[flag] = value; return; }
+  next.flags[flag] = value;
+  if (value !== false) fireRoster(next, def, chars, chapterId, (at) => sameWhen(at, { flag }));
+}
+
+/**
+ * フラグを立てる。chapterId は、そのフラグを所有する章。
+ * 正規の進行では、そのフラグを条件にしたロスターの出来事があれば起こす。
+ * 再プレイ中の章なら再プレイ用の領域へ書く(正規のフラグもロスターも変わらない)。
+ */
+export function setFlag(state: CampaignState, def: CampaignDef, chars: CharactersDef, chapterId: string, flag: string, value: FlagValue = true): CampaignState {
+  const next = clone(state);
+  writeFlag(next, def, chars, chapterId, flag, value);
+  return bump(next);
+}
+
+// ---------- 戦闘 ----------
+
+/** 戦闘を始める(再挑戦を含む)。再プレイ中の章なら再プレイ用の領域へ書く */
 export function startBattle(state: CampaignState, def: CampaignDef, battleId: string): CampaignState {
-  const next = clone(state), ch = battleChapter(def, battleId), b = next.chapters[ch.id].battles[battleId];
-  b.attempts++; b.status = 'inProgress'; b.save = null;
+  const next = clone(state), ch = battleChapter(def, battleId), t = target(next, def, ch.id);
+  if (t.replay) { t.replay.battles[battleId] = { ...emptyReplayBattle(), status: 'inProgress' }; return bump(next); }
+  const b = next.chapters[ch.id].battles[battleId];
+  b.attempts++; b.save = null;
+  if (!b.cleared) b.status = 'inProgress';
   next.current = { chapter: ch.id };
   return bump(next);
 }
 
-/** 戦闘中の盤面を保存する */
+/** 戦闘中の盤面を保存する。再プレイ中の章なら再プレイ用の領域へ書く */
 export function saveBattle(state: CampaignState, def: CampaignDef, battleId: string, save: unknown): CampaignState {
-  const next = clone(state), ch = battleChapter(def, battleId), b = next.chapters[ch.id].battles[battleId];
+  const next = clone(state), ch = battleChapter(def, battleId), t = target(next, def, ch.id);
+  const b = t.replay ? t.replay.battles[battleId] : next.chapters[ch.id].battles[battleId];
   b.save = clone(save); if (b.status === 'pending') b.status = 'inProgress';
   return bump(next);
 }
@@ -167,20 +299,23 @@ export function saveBattle(state: CampaignState, def: CampaignDef, battleId: str
  * 戦闘の結果を確定する。結果・フラグ・成長を、1回でまとめて反映する。
  *   - 敗北: 状態を lost にするだけ。成長もフラグも書かない。
  *   - 初めての勝利: 結果の種類・ラウンド数・フラグを書き、成長をロスターへ書いて rewarded を立てる。
- *   - クリア済みの戦闘の勝敗(再プレイ): 回数だけ数える。ロスター・フラグ・初回の記録は変えない。
+ *   - 未クリアの章の中で、勝ったことのある戦闘をもう一度戦った時: 回数だけ数える。
+ *   - 再プレイ中の章: 結果の種類・ラウンド数・フラグを再プレイ用の領域へ書く。成長は記録しない。正規の記録は変わらない。
  */
 export function commitBattle(state: CampaignState, def: CampaignDef, chars: CharactersDef, battleId: string, out: BattleOutcome): CampaignState {
-  const next = clone(state), ch = battleChapter(def, battleId), b = next.chapters[ch.id].battles[battleId];
-  const replay = b.cleared;
-  b.save = null;
-  if (out.result === 'victory') b.wins++;
-  if (replay) { b.status = 'won'; return bump(next); }
-  if (out.result !== 'victory') { b.status = 'lost'; return bump(next); }
-  b.status = 'won'; b.cleared = true; b.outcome = out.outcome ?? null; b.rounds = out.rounds ?? null;
-  for (const [flag, value] of Object.entries(out.flags ?? {})) {
-    next.flags[flag] = value;
-    if (value !== false) fireRoster(next, def, chars, ch.id, (at) => sameWhen(at, { flag }));
+  const next = clone(state), ch = battleChapter(def, battleId), t = target(next, def, ch.id), won = out.result === 'victory';
+  if (t.replay) {
+    t.replay.battles[battleId] = { status: won ? 'won' : 'lost', outcome: won ? out.outcome ?? null : null, rounds: won ? out.rounds ?? null : null, save: null };
+    if (won) for (const [flag, value] of Object.entries(out.flags ?? {})) writeFlag(next, def, chars, ch.id, flag, value);
+    return bump(next);
   }
+  const b = next.chapters[ch.id].battles[battleId];
+  b.save = null;
+  if (won) b.wins++;
+  if (b.cleared) { b.status = 'won'; return bump(next); }
+  if (!won) { b.status = 'lost'; return bump(next); }
+  b.status = 'won'; b.cleared = true; b.outcome = out.outcome ?? null; b.rounds = out.rounds ?? null;
+  for (const [flag, value] of Object.entries(out.flags ?? {})) writeFlag(next, def, chars, ch.id, flag, value);
   if (!b.rewarded) {
     for (const [id, g] of Object.entries(out.growth ?? {})) {
       const r = next.roster[id];
@@ -193,14 +328,12 @@ export function commitBattle(state: CampaignState, def: CampaignDef, chars: Char
   return bump(next);
 }
 
-/** 章をクリアにする。初めての時だけ、章のクリア時のロスターの出来事を起こす */
-export function clearChapter(state: CampaignState, def: CampaignDef, chars: CharactersDef, chapterId: string): CampaignState {
-  const next = clone(state);
-  chapterOf(def, chapterId);
-  if (next.chapters[chapterId].status === 'cleared') return next;
-  next.chapters[chapterId].status = 'cleared';
-  fireRoster(next, def, chars, chapterId, (at) => at === 'clear');
-  return bump(next);
+/** 戦闘の状態を読む。その章が再プレイ中なら再プレイ用の値 */
+export function battleInfo(state: CampaignState, def: CampaignDef, battleId: string): ReplayBattle & { replay: boolean } {
+  const ch = battleChapter(def, battleId);
+  if (state.replay?.chapter === ch.id) return { ...clone(state.replay.battles[battleId]), replay: true };
+  const b = state.chapters[ch.id].battles[battleId];
+  return { status: b.status, outcome: b.outcome, rounds: b.rounds, save: clone(b.save), replay: false };
 }
 
 /** 戦闘の盤面から、味方の成長を取り出す(成長の仕組みを持つ味方だけ) */
@@ -241,6 +374,8 @@ export function partyFor(state: CampaignState, battle: BattleDef): LegacyOptions
   return out;
 }
 
+// ---------- 検査 ----------
+
 /** キャンペーン定義・キャラクター定義・戦闘定義のつじつまを調べる */
 export function validateCampaignRoster(def: CampaignDef, chars: CharactersDef, battles: Readonly<Record<string, BattleDef>>): string[] {
   const errs: string[] = [], statuses = ['active', 'guest', 'away', 'left'];
@@ -251,6 +386,16 @@ export function validateCampaignRoster(def: CampaignDef, chars: CharactersDef, b
     for (const k of ['level', 'exp', 'maxHp', 'atk', 'def', 'res', 'speed'] as const) if (!Number.isInteger(i?.[k]) || i[k] < 0) errs.push(`キャラクター ${id} の initial.${k} が整数でない`);
     if (i && i.level < 1) errs.push(`キャラクター ${id} の initial.level は 1 以上`);
   }
+  // フラグ: 1つのフラグを所有できるのは1つの章だけ
+  const owners: Record<string, string> = {};
+  for (const ch of def.chapters) for (const [flag, value] of Object.entries(ch.flagDefaults ?? {})) {
+    if (flag in owners) errs.push(`フラグ ${flag} を、章 ${owners[flag]} と章 ${ch.id} の両方が所有している`); else owners[flag] = ch.id;
+    if (!['boolean', 'number', 'string'].includes(typeof value)) errs.push(`章 ${ch.id}: フラグ ${flag} の初期値が真偽・数・文字列でない`);
+  }
+  const owned = (ch: string, flag: string, where: string) => {
+    if (!(flag in owners)) errs.push(`${where}: フラグ ${flag} が、どの章の flagDefaults にもない`);
+    else if (owners[flag] !== ch) errs.push(`${where}: フラグ ${flag} を所有するのは章 ${owners[flag]}`);
+  };
   const growthIn: Record<string, string[]> = {};
   for (const ch of def.chapters) {
     for (const ev of ch.roster ?? []) {
@@ -260,9 +405,11 @@ export function validateCampaignRoster(def: CampaignDef, chars: CharactersDef, b
       const ok = at === 'start' || at === 'clear' || (!!at && typeof at === 'object' && (typeof (at as { flag?: unknown }).flag === 'string' || typeof (at as { battleWon?: unknown }).battleWon === 'string'));
       if (!ok) errs.push(`章 ${ch.id}: at の書き方が正しくない(${JSON.stringify(at)})`);
       else if (typeof at === 'object' && 'battleWon' in (at as object) && !ch.battles.includes((at as { battleWon: string }).battleWon)) errs.push(`章 ${ch.id}: battleWon の戦闘 ${(at as { battleWon: string }).battleWon} がこの章にない`);
+      else if (typeof at === 'object' && 'flag' in (at as object)) owned(ch.id, (at as { flag: string }).flag, `章 ${ch.id} のロスターの出来事`);
     }
     for (const b of ch.battles) {
       const d = battles[b]; if (!d) continue;
+      for (const f of d.flags ?? []) owned(ch.id, f.flag, `戦闘 ${b}`);
       for (const u of d.units) {
         if (u.team !== 'ally') continue;
         const c = chars.characters[u.id];
@@ -279,7 +426,7 @@ export function validateCampaignRoster(def: CampaignDef, chars: CharactersDef, b
 
 /** 保存されていた状態が、この版で読める形かを調べる(保存の層=4-2 が使う) */
 export function validateCampaignState(state: unknown, def: CampaignDef): string[] {
-  const errs: string[] = [], s = state as CampaignState;
+  const errs: string[] = [], s = state as CampaignState, battleStatuses = ['pending', 'inProgress', 'won', 'lost'];
   if (!s || typeof s !== 'object') return ['状態がオブジェクトではない'];
   if (s.schema !== CAMPAIGN_SCHEMA) errs.push(`schema が ${CAMPAIGN_SCHEMA} ではない`);
   if (s.campaign !== def.id) errs.push(`campaign が ${def.id} ではない`);
@@ -291,6 +438,7 @@ export function validateCampaignState(state: unknown, def: CampaignDef): string[
     if (!Number.isInteger(r?.level) || r.level < 1 || !Number.isInteger(r?.exp) || r.exp < 0) errs.push(`ロスター ${id} の level・exp が正しくない`);
     for (const k of ['maxHp', 'atk', 'def', 'res', 'speed'] as const) if (!Number.isInteger(r?.stats?.[k])) errs.push(`ロスター ${id} の stats.${k} が整数でない`);
   }
+  for (const flag of Object.keys(s.flags)) if (!flagOwner(def, flag)) errs.push(`フラグ ${flag} は、どの章の flagDefaults にもない`);
   for (const ch of def.chapters) {
     const cs = s.chapters[ch.id];
     if (!cs) { errs.push(`章 ${ch.id} がない`); continue; }
@@ -298,9 +446,27 @@ export function validateCampaignState(state: unknown, def: CampaignDef): string[
     for (const b of ch.battles) {
       const bp = cs.battles?.[b];
       if (!bp) { errs.push(`戦闘 ${b} がない`); continue; }
-      if (!['pending', 'inProgress', 'won', 'lost'].includes(bp.status)) errs.push(`戦闘 ${b} の status が正しくない`);
+      if (!battleStatuses.includes(bp.status)) errs.push(`戦闘 ${b} の status が正しくない`);
       if (bp.rewarded && !bp.cleared) errs.push(`戦闘 ${b}: 未クリアなのに成長が記録済みになっている`);
     }
   }
+  if (s.replay !== null) {
+    const r = s.replay, ch = def.chapters.find((c) => c.id === r?.chapter);
+    if (!r || typeof r !== 'object' || !ch) errs.push('replay の章が正しくない');
+    else {
+      if (s.chapters[ch.id]?.status !== 'cleared') errs.push(`replay: 章 ${ch.id} は未クリアなのに再プレイ中になっている`);
+      if (!r.adv || typeof r.adv !== 'object' || !r.flags || typeof r.flags !== 'object' || !r.battles || typeof r.battles !== 'object') errs.push('replay の adv・flags・battles がない');
+      else {
+        for (const flag of Object.keys(r.flags)) if (flagOwner(def, flag) !== ch.id) errs.push(`replay: フラグ ${flag} は章 ${ch.id} のものではない`);
+        for (const b of ch.battles) if (!battleStatuses.includes(r.battles[b]?.status)) errs.push(`replay: 戦闘 ${b} の status が正しくない`);
+      }
+    }
+  }
+  if (s.session !== null) {
+    const se = s.session;
+    if (!se || (se.mode !== 'campaign' && se.mode !== 'replay') || !def.chapters.some((c) => c.id === se.chapter)) errs.push('session が正しくない');
+    else if (se.mode === 'replay' && s.replay?.chapter !== se.chapter) errs.push('session が再プレイなのに、その章の replay がない');
+  }
+  if (s.current !== null && !def.chapters.some((c) => c.id === s.current?.chapter)) errs.push('current の章が正しくない');
   return errs;
 }
