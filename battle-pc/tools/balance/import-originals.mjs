@@ -35,6 +35,7 @@ const SOURCES = [
   { id: 'ai-claude-results', group: 'ai-claude', from: `${LAB_DIR}/ginka-claude-ai-results.zip`, kind: 'trial-records', about: 'AI-Claude の評価一式(AI、設定、正式結果、修正後の参考結果、分析、文書)' },
   { id: 'gpt-ai-experiment', group: 'gpt', from: `${DL}/ginka_gpt_ai_experiment.zip`, kind: 'trial-records', about: 'GPT 版 AI-C・AI-D の実験(AI、実行ツール、設定、結果)' },
   { id: 'gpt-team-ai-EF', group: 'gpt', from: `${DL}/ginka_gpt_team_ai_EF.zip`, kind: 'trial-records', about: 'GPT 班 AI-E・AI-F の実験(AI、実行ツール、テスト、結果)' },
+  { id: 'v5-repro-pack', group: 'lab-experiments', from: `${DL}/ginka_v5_repro_pack.zip`, kind: 'trial-records', about: '第3話の設定比較(v5 の検討)。確認6条件は試行ごとの記録あり(各500試行)。探索95条件は設定と集計表だけ' },
   { id: 'python-sweep-repro-pack', group: 'reference', from: `${DL}/ginka_slg_lab_repro_pack.zip`, kind: 'aggregate-only', about: 'Python 移植版でのパラメータスイープ(17条件)と v2 検証。平均値だけ' },
   { id: 'unknown-gpt-campaign-summary', group: 'unknown-origin', from: `${DL}/campaign_summary.csv`, kind: 'aggregate-only', about: '通しの集計(300試行)。GPT によるもの(制作者の説明)。条件は不明' },
   { id: 'unknown-gpt-growth-summary', group: 'unknown-origin', from: `${DL}/growth_summary.csv`, kind: 'aggregate-only', about: '話×キャラクターごとの成長の集計。GPT によるもの(制作者の説明)。条件は不明' },
@@ -232,6 +233,40 @@ function importAll(originals) {
       if (run) { run.engine.version_in_summary = run.summary_stated.appVersion; runs.push(run); }
     }
   }
+  // --- 第3話の設定比較(v5 の検討)。LAB 本体は同梱されていない。AI は sim.js に組み込みの簡易AI(説明書による) ---
+  const aggregates = [];
+  {
+    const pkg = pkgOf('v5-repro-pack'), base = ex(pkg.id);
+    const lab = path.join(ex('lab-v0.2.0'), 'ginka-slg-lab');
+    const readmeText = fs.readFileSync(path.join(base, 'README.txt'), 'utf8').trim();
+    const engine = { name: 'ginka-slg-lab', version_in_summary: null, code_sha256: null, code_from: null,
+      stated_base: { text: 'README.txt に「Engine: Fable ginka-slg-lab-v0.2.0.zip, unmodified js/data.js, config.js, core.js, lab.js and tools/sim.js」とある。zip に LAB 本体は同梱されていない', package: 'lab-v0.2.0', code_sha256_of_that_package: hashes(lab, LAB_JS) } };
+    const dirs = listFiles(path.join(base, 'confirm')).filter((f) => f.endsWith('/trials.csv')).map((f) => path.dirname(f));
+    for (const d of dirs) {
+      const run = importRun({
+        pkg, dir: path.join(base, 'confirm', d), runId: `v5-exp__confirm__${d.replaceAll('/', '__')}`, label: `confirm/${d}`,
+        engine: { ...engine }, docs: { status: '未入手', note: 'プロンプト・設計メモは共有されていない。同梱されているのは README.txt だけ', readme_sha256: hashes(base, ['README.txt']) },
+        notes: ['章別(第3話だけ)の実行。README.txt による実行コマンド: node tools/sim.js --config <json> --stage 3 --n 500 --seed 20261130 --out <dir> --json'],
+        ai: { author: null, author_note: '作成者の記録なし', implementation_sha256: {}, implementation_from: null,
+          external_files: { 'tools/sim.js': { in_package: false, note: 'README.txt に「unmodified tools/sim.js」とある(LAB v0.2.0 の sim.js に組み込みの簡易AI)。summary.json に ai の項目は無い', sha256_in_lab_v020: hashes(lab, ['tools/sim.js'])['tools/sim.js'] } } },
+      });
+      if (run) { run.engine.version_in_summary = run.summary_stated.appVersion; runs.push(run); }
+    }
+    // 探索95条件と確認6条件の集計表。探索ぶんは試行ごとの行が無いので、集計として別に置く(LAB のエンジンでの実測。参考記録とは別扱い)
+    const out = path.join(ROOT, 'derived', 'imported-aggregates', 'v5-experiment'), keep = listFiles(base).filter((f) => !f.startsWith('confirm/'));
+    for (const f of keep) { fs.mkdirSync(path.dirname(path.join(out, 'files', f)), { recursive: true }); fs.copyFileSync(path.join(base, f), path.join(out, 'files', f)); }
+    const configs = listFiles(path.join(base, 'exploration'));
+    const meta = {
+      id: 'aggregate__v5-experiment', source: 'original', comparable: true, detail: 'aggregate',
+      comparable_note: 'LAB v0.2.0 のエンジンでの実測(README.txt による)。ただし探索ぶんは集計値だけで、試行ごとの行は無い',
+      package: pkg.id, package_sha256: pkg.sha256, engine, readme: readmeText,
+      conditions: { stated: 'README.txt による: 探索はシード 483・各150試行、確認はシード 20261130・各500試行。第3話だけ(章別)。通しプレイと人のプレイは試していない' },
+      results_table: { file: 'ginka_v5_experiment_results.csv', rows: countCsvRows(path.join(base, 'ginka_v5_experiment_results.csv')) },
+      exploration_configs: { count: configs.length, distinct_by_content: new Set(configs.map((f) => contentHash(readJson(path.join(base, 'exploration', f))))).size, note: 'README.txt に「一部の探索用の設定は重複、または実質的に同じ」とある。中身のハッシュ値はラベルも含めて計算しているので、ラベルだけ違う設定は別物として数えている' },
+      files: keep, files_sha256: hashes(base, keep), imported_at: TODAY,
+    };
+    writeJson(path.join(out, 'meta.json'), meta); aggregates.push(meta);
+  }
   for (const r of runs) writeJson(path.join(ROOT, 'derived', 'imported', r.run_id, 'run.json'), r);
 
   // --- 参考記録(平均値だけ。実測値とは混ぜない) ---
@@ -273,7 +308,7 @@ function importAll(originals) {
     writeJson(path.join(out, 'meta.json'), meta); references.push(meta);
   }
   fs.rmSync(work, { recursive: true, force: true });
-  return { runs, references };
+  return { runs, references, aggregates };
 }
 
 // ---------- 3. 欠損の一覧 ----------
@@ -307,8 +342,8 @@ writeJson(path.join(ROOT, 'originals', 'SOURCES.json'), { note: '原本の写し
 fs.writeFileSync(path.join(ROOT, 'originals', 'SHA256SUMS.txt'), originals.filter((o) => o.sha256).map((o) => `${o.sha256}  ${o.stored_as.replace(/^originals\//, '')}`).join('\n') + '\n');
 if (errors.length) { console.error('原本のコピーで問題があったので、取り込みを中止します'); process.exit(1); }
 
-for (const d of ['derived/imported', 'derived/reference']) fs.rmSync(path.join(ROOT, d), { recursive: true, force: true }); // 取り込みは毎回作り直す(原本から決まる)
-const { runs, references } = importAll(originals);
+for (const d of ['derived/imported', 'derived/imported-aggregates', 'derived/reference']) fs.rmSync(path.join(ROOT, d), { recursive: true, force: true }); // 取り込みは毎回作り直す(原本から決まる)
+const { runs, references, aggregates } = importAll(originals);
 for (const [d, text] of [
   ['derived/regenerated', '再生成データの置き場所(過去の条件を、エンジンで動かし直して作ったもの)。B-1 の時点では空。原本の取り込み(imported)とは混ぜない。'],
   ['derived/engine', '正式ルールでの新しい実行の置き場所。B-1 の時点では空。'],
@@ -318,12 +353,12 @@ for (const [d, text] of [
 // 設定の同一性(中身のハッシュ値が同じ実行の組)
 const byConfig = {};
 for (const r of runs) (byConfig[r.config.content_sha256] ??= []).push(r.run_id);
-writeJson(path.join(ROOT, 'runs.json'), { note: '実行の台帳。source: original=原本の記録の取り込み / regenerated=再生成 / engine=正式ルールでの実行 / reference=平均値だけの参考記録(実測値と比べない)', generated_at: TODAY, runs, references, config_groups: byConfig });
+writeJson(path.join(ROOT, 'runs.json'), { note: '実行の台帳。source: original=原本の記録の取り込み / regenerated=再生成 / engine=正式ルールでの実行 / reference=平均値だけの参考記録(実測値と比べない)', generated_at: TODAY, runs, aggregates, references, config_groups: byConfig });
 writeJson(path.join(ROOT, 'missing.json'), { note: '欠損・未入手の一覧。B-1 の時点では再生成していない', generated_at: TODAY, items: MISSING });
 
 // ---------- 報告 ----------
 const sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
-const groupOf = (r) => r.run_id.split('__').slice(0, r.run_id.startsWith('claude') ? 2 : 1).join(' / ');
+const groupOf = (r) => r.run_id.split('__').slice(0, /^(claude|v5-exp)/.test(r.run_id) ? 2 : 1).join(' / ');
 const groups = {};
 for (const r of runs) { const g = (groups[groupOf(r)] ??= { runs: 0, trials: 0, battles: 0, units: 0, rosters: 0, win: 0, lose: 0, timeout: 0 }); g.runs++; g.trials += r.counts.trials; g.battles += r.counts.battles; g.units += r.counts.unit_battles; g.rosters += r.counts.rosters ?? 0; for (const k of ['win', 'lose', 'timeout']) g[k] += r.counts.results[k] ?? 0; }
 const cfgNames = Object.entries(byConfig).map(([h, ids]) => { const stated = [...new Set(ids.map((id) => { const r = runs.find((x) => x.run_id === id); return r.config.config_file_in_summary ?? r.config.stated.label ?? r.config.stated.title ?? '(名前の記録なし)'; }))]; return `| \`${h.slice(0, 12)}…\` | ${ids.length} | ${stated.join(' / ')} | ${[...new Set(ids.map((id) => id.split('__')[0]))].join(', ')} |`; });
@@ -364,6 +399,10 @@ ${Object.entries(groups).map(([g, v]) => `| ${g} | ${v.runs} | ${v.trials} | ${v
 - 足した列: \`run_id\`、\`level_ups\`(\`lv_end − lv_start\`)。\`first_levelup_turn\` と \`levelup_turns\` は、イベントログが無いので空(不明)です。
 - 各実行の \`run.json\` に、原本の zip とそのハッシュ値、zip の中の場所、元の4ファイルのハッシュ値、AI の実装ファイルのハッシュ値、設定の中身のハッシュ値、シード、試行数を記録しています。
 
+### 集計だけの記録(derived/imported-aggregates/)
+
+${aggregates.map((a) => `- \`${a.id}\`: ${a.conditions.stated}。集計表 ${a.results_table.rows} 行、探索用の設定 ${a.exploration_configs.count} 個。${a.comparable_note}。`).join('\n')}
+
 ### 設定の同一性(中身のハッシュ値ごと)
 
 | 設定の中身のハッシュ値 | 実行 | 記録に書かれている名前 | 使っている組 |
@@ -384,6 +423,7 @@ ${references.map((m) => `| \`${m.id}\` | ${m.provenance ? m.provenance.status + 
 | --- | --- | --- | --- |
 | 原本 | \`originals/\` | 受け取ったファイルの写し(読み取り専用) | ${originals.length} ファイル |
 | 取り込みデータ | \`derived/imported/\` | 原本の試行ごとの記録を共通形式にしたもの | ${runs.length} 実行 |
+| 取り込みデータ(集計だけ) | \`derived/imported-aggregates/\` | LAB のエンジンでの実測だが、試行ごとの行が無いもの | ${aggregates.length} 件 |
 | 再生成データ | \`derived/regenerated/\` | 過去の条件をエンジンで動かし直したもの | 空 |
 | 正式ルールの実行 | \`derived/engine/\` | 本編の戦闘API での実行 | 空 |
 | 参考データ | \`derived/reference/\` | 平均値だけの記録、出所不明の記録 | ${references.length} 件 |
@@ -409,6 +449,7 @@ fs.writeFileSync(path.join(ROOT, 'README.md'), `# 銀花戦記 バランス分�
 | --- | --- | --- |
 | \`originals/\` | 受け取った原本の写し | **変更しない**(読み取り専用)。\`SHA256SUMS.txt\` で照合できる。コピー元は \`SOURCES.json\` |
 | \`derived/imported/\` | 原本の試行ごとの記録を、共通形式にしたもの | 取り込みツールが原本から作る。手で編集しない |
+| \`derived/imported-aggregates/\` | LAB のエンジンでの実測だが、集計値だけのもの | 試行ごとの行が無いので、再集計はできない |
 | \`derived/regenerated/\` | 過去の条件を、エンジンで動かし直して作ったもの | 原本の取り込みとは混ぜない |
 | \`derived/engine/\` | 正式ルール(本編の戦闘API)での実行 | |
 | \`derived/reference/\` | 平均値だけの記録、出所不明の記録 | **実測値と比べない**(\`comparable: false\`) |
