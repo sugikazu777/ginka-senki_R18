@@ -17,19 +17,24 @@
  *      既存の保存先がある時は上書きしない。原本・取り込みデータ(originals/、derived/imported/)には書き込まない。
  *
  * --plan: 何を動かすかと、条件の照合の結果だけを出す(実行しない)。
+ * --gzip: イベントログを events.jsonl.gz(可逆圧縮)で保存する。
+ * --check-ledger: 台帳 regenerated.json と、保存してあるデータのつじつまを調べる(--runs は不要。書き込まない)。
+ *
+ * 同時に複数動かしてもよい。台帳への登録は、ロック(regenerated.json.lock)を取ってから「読む → 足す → 書く」を行うので、登録漏れや上書きは起きない。
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { checkEvents, growthFromEvents, type EventRow } from './events.ts';
 
 const args = process.argv.slice(2);
 const arg = (k: string) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
 const ROOT = path.resolve(arg('--root') ?? 'C:/Projects/ginka-balance-data');
-const PLAN_ONLY = args.includes('--plan');
+const PLAN_ONLY = args.includes('--plan'), GZIP = args.includes('--gzip'), CHECK_LEDGER = args.includes('--check-ledger');
 const runIds = (arg('--runs') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-if (!runIds.length) { console.error('--runs <run_id>[,<run_id>…] が必要です'); process.exit(1); }
+if (!runIds.length && !CHECK_LEDGER) { console.error('--runs <run_id>[,<run_id>…] が必要です'); process.exit(1); }
 const BATTLE_PC = path.resolve(import.meta.dirname, '../..');
 const HOOK = path.resolve(import.meta.dirname, 'record-hook.ts');
 
@@ -51,13 +56,66 @@ function git(...a: string[]) { return execFileSync('git', a, { cwd: BATTLE_PC, e
 function tree(dir: string, base = dir): string[] { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? tree(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name)).replaceAll('\\', '/')])).sort(); }
 const treeHash = (dir: string) => sha256Text(tree(dir).map((f) => f + ':' + sha256(path.join(dir, f))).join('\n'));
 
+/** この実行が使うコード(開始時に控える。動いている間に作業ツリーが変わっても、読み込み済みのコードはこの時点のもの) */
+const CODE = (() => {
+  const commit = git('rev-parse', 'HEAD'), dirty = git('status', '--porcelain', '--', 'src/engine', 'tools/lab/compat', 'tools/balance') !== '';
+  return { commit, dirty, tree: { 'src/engine': treeHash(path.join(BATTLE_PC, 'src/engine')), 'tools/lab/compat': treeHash(path.join(BATTLE_PC, 'tools/lab/compat')), 'tools/balance/events.ts': sha256(path.join(BATTLE_PC, 'tools/balance/events.ts')), 'tools/balance/record-hook.ts': sha256(path.join(BATTLE_PC, 'tools/balance/record-hook.ts')), 'tools/balance/rerun-verify.ts': sha256(path.join(BATTLE_PC, 'tools/balance/rerun-verify.ts')) } };
+})();
+const LEDGER_FILE = path.join(ROOT, 'regenerated.json');
+const sleep = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+/** 台帳を、ロックを取ってから書き換える。同時に動いている別の実行と、読み書きが重ならないようにする */
+function updateLedger(edit: (cur: any) => void) {
+  const lock = LEDGER_FILE + '.lock', deadline = Date.now() + 120000;
+  for (;;) {
+    try { fs.writeFileSync(lock, String(process.pid), { flag: 'wx' }); break; }
+    catch (e: any) {
+      if (e.code !== 'EEXIST') throw e;
+      if (Date.now() > deadline) throw new Error('台帳のロックを取れなかった(regenerated.json.lock が残っている)');
+      sleep(50 + Math.floor(Math.random() * 100));
+    }
+  }
+  try {
+    const cur = fs.existsSync(LEDGER_FILE) ? readJson(LEDGER_FILE) : { note: '再生成データの台帳。原本の取り込み(runs.json)とは別。各行の詳しい内容は derived/regenerated/<regen_id>/verify.json', runs: [] };
+    edit(cur);
+    const tmp = `${LEDGER_FILE}.${process.pid}.tmp`;
+    writeJson(tmp, cur); fs.renameSync(tmp, LEDGER_FILE);
+  } finally { fs.rmSync(lock, { force: true }); }
+}
+/** 台帳と、保存してあるデータのつじつま */
+function checkLedger(): string[] {
+  const errs: string[] = [], dir = path.join(ROOT, 'derived', 'regenerated');
+  const entries: any[] = fs.existsSync(LEDGER_FILE) ? readJson(LEDGER_FILE).runs : [];
+  const ids = entries.map((e) => e.regen_id);
+  if (new Set(ids).size !== ids.length) errs.push('台帳に、同じ regen_id が重複している');
+  for (const e of entries) {
+    const d = path.join(dir, e.regen_id);
+    if (!fs.existsSync(path.join(d, 'verify.json'))) { errs.push(`${e.regen_id}: 台帳にあるが、保存データ(verify.json)が無い`); continue; }
+    const v = readJson(path.join(d, 'verify.json'));
+    if (v.regen_id !== e.regen_id || v.reproduces !== e.reproduces || v.result !== 'verified') errs.push(`${e.regen_id}: verify.json の内容が台帳と合わない`);
+    for (const [f, h] of Object.entries(v.files as Record<string, string>)) { if (!fs.existsSync(path.join(d, f))) errs.push(`${e.regen_id}: ${f} が無い`); else if (sha256(path.join(d, f)) !== h) errs.push(`${e.regen_id}: ${f} が、保存した時のハッシュ値と違う`); }
+    for (const f of tree(d)) if (f !== 'verify.json' && !(f in v.files)) errs.push(`${e.regen_id}: 記録に無いファイル ${f} がある`);
+  }
+  for (const name of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    if (name.startsWith('regen__') && !ids.includes(name)) errs.push(`${name}: 保存データはあるが、台帳に無い`);
+    if (name.startsWith('.staging-')) errs.push(`${name}: 途中で止まった作業用フォルダが残っている`);
+  }
+  if (fs.existsSync(LEDGER_FILE + '.lock')) errs.push('regenerated.json.lock が残っている');
+  return errs;
+}
+if (CHECK_LEDGER) {
+  const errs = checkLedger(), n = fs.existsSync(LEDGER_FILE) ? readJson(LEDGER_FILE).runs.length : 0;
+  for (const e of errs) console.error('× ' + e);
+  console.log(`台帳 ${n} 件。問題 ${errs.length} 件`);
+  process.exit(errs.length ? 1 : 0);
+}
+
 const ledger = readJson(path.join(ROOT, 'runs.json'));
 const sources = readJson(path.join(ROOT, 'originals', 'SOURCES.json')).files as { id: string; stored_as: string; sha256: string }[];
 const original = (id: string) => { const s = sources.find((x) => x.id === id); if (!s) throw new Error(`原本 ${id} が SOURCES.json に無い`); const p = path.join(ROOT, s.stored_as); if (sha256(p) !== s.sha256) throw new Error(`原本 ${id} のハッシュ値が SOURCES.json と違う`); return p; };
 const WORK = path.join(ROOT, '.work-rerun-' + process.pid);
 
 /** 実行の種類ごとの組み立て方(どの原本から LAB 一式を作り、どのツールをどう呼ぶか) */
-function prepare(run: any): { lab: string; tool: string; cwd: string; argv: (out: string) => string[]; mask: { trials: string[]; summary: string[] }; configPath: string; describe: string } {
+function prepare(run: any): { lab: string; tool: string; cwd: string; argv: (out: string) => string[]; mask: { trials: string[]; summary: string[]; reason?: string }; originalDir?: string; configPath: string; describe: string } {
   const kind = run.package as string, w = path.join(WORK, run.run_id);
   const base = (zipId: string) => { unzip(original(zipId), path.join(w, 'lab-src')); return path.join(w, 'lab-src', 'ginka-slg-lab'); };
   const cfg = path.join(ROOT, 'derived', 'imported', run.run_id, 'config.json'); // 記録にある「実際に使った設定」
@@ -81,7 +139,8 @@ function prepare(run: any): { lab: string; tool: string; cwd: string; argv: (out
     const root = path.join(w, 'pkg', 'ginka-claude-ai'), lab = path.join(root, 'ginka-slg-lab'), fix = run.run_id.includes('results_postfix');
     const cfgFile = path.join(root, 'configs', run.config.config_file_in_summary); // summary.json に設定ファイルの名前が入るので、同梱の同じ名前のファイルを使う
     return { lab, tool: path.join(lab, fix ? 'tools/sim_claude_fix.js' : 'tools/sim_claude.js'), cwd: lab, configPath: cfgFile,
-      mask: { trials: ['think_ms'], summary: ['timing'] }, // 思考時間は実行のたびに変わる
+      mask: { trials: ['think_ms'], summary: ['timing'], reason: '思考にかかった時間(ミリ秒)の記録。同じ手を選んでも、実行のたびに値が変わる。戦闘の内容には関係しない' },
+      originalDir: path.join(w, 'pkg', run.path_in_package), // 原本の出力そのもの(除外して比べる時に、列・項目の欠けが無いことまで確かめる)
       argv: (out) => ['--config', cfgFile, '--n', String(run.trials), '--seed', String(run.seed), '--from', String(run.from_trial ?? 0), '--out', out],
       describe: `AI-Claude の zip に同梱の LAB 一式。${fix ? 'sim_claude_fix.js' : 'sim_claude.js'} --from ${run.from_trial ?? 0}` };
   }
@@ -130,18 +189,27 @@ function verifyOne(run: any) {
     for (const f of files) {
       const want = run.source_files_sha256[f], got = sha256(path.join(out, f));
       let match = got === want, how = 'bytes';
-      if (!match && ((f === 'trials.csv' && p.mask.trials.length) || (f === 'summary.json' && p.mask.summary.length))) {
-        // 実行のたびに変わる項目を除いて比べる(原本の側は、取り込みの時に控えた元ファイルを使う)
+      let detail: any = {};
+      if (!match && p.originalDir && ((f === 'trials.csv' && p.mask.trials.length) || (f === 'summary.json' && p.mask.summary.length))) {
+        // 実行のたびに変わる項目だけを除いて、原本のファイルそのものと比べる。列・項目の集合と並び、行数、除いた項目以外の全部の値が同じでなければ不一致
         how = 'masked';
-        if (f === 'summary.json') { const strip = (o: any) => { const c = { ...o }; for (const k of p.mask.summary) delete c[k]; return JSON.stringify(c); }; match = strip(readJson(path.join(out, f))) === strip(readJson(path.join(ROOT, 'derived', 'imported', run.run_id, 'summary.original.json'))); }
-        else {
-          const a = csv(fs.readFileSync(path.join(out, f), 'utf8')), b = csv(fs.readFileSync(path.join(ROOT, 'derived', 'imported', run.run_id, 'battles.csv'), 'utf8'));
-          const keep = a.head.map((h, i) => (p.mask.trials.includes(h) ? -1 : i)).filter((i) => i >= 0);
-          const bIdx = keep.map((i) => b.head.indexOf(a.head[i]));
-          match = a.rows.length === b.rows.length && a.rows.every((row, n) => keep.every((i, k) => row[i] === b.rows[n][bIdx[k]]));
+        const origFile = path.join(p.originalDir, f);
+        if (sha256(origFile) !== want) { match = false; detail.error = '作業用フォルダの原本のファイルが、台帳のハッシュ値と違う'; }
+        else if (f === 'summary.json') {
+          const A = readJson(path.join(out, f)), B = readJson(origFile), ka = Object.keys(A), kb = Object.keys(B);
+          const sameKeys = JSON.stringify(ka) === JSON.stringify(kb), diff = ka.filter((k) => JSON.stringify(A[k]) !== JSON.stringify(B[k]));
+          match = sameKeys && diff.every((k) => p.mask.summary.includes(k)) && p.mask.summary.every((k) => k in A && k in B);
+          detail = { keys: ka.length, same_keys_and_order: sameKeys, differing_keys: diff, compared_keys: ka.length - p.mask.summary.length };
+        } else {
+          const A = csv(fs.readFileSync(path.join(out, f), 'utf8')), B = csv(fs.readFileSync(origFile, 'utf8'));
+          const sameHead = JSON.stringify(A.head) === JSON.stringify(B.head), keep = A.head.map((h, i) => (p.mask.trials.includes(h) ? -1 : i)).filter((i) => i >= 0);
+          let cells = 0, differing = 0;
+          if (sameHead && A.rows.length === B.rows.length) for (let n = 0; n < A.rows.length; n++) for (const i of keep) { cells++; if (A.rows[n][i] !== B.rows[n][i]) differing++; }
+          match = sameHead && A.rows.length === B.rows.length && differing === 0 && p.mask.trials.every((h) => A.head.includes(h)) && A.rows.every((r) => r.length === A.head.length);
+          detail = { columns: A.head.length, same_columns_and_order: sameHead, rows: A.rows.length, original_rows: B.rows.length, compared_columns: keep.length, compared_cells: cells, differing_cells: differing };
         }
       }
-      res.files[f] = { sha256: got, original_sha256: want, match, compared: how, ...(how === 'masked' ? { masked: f === 'summary.json' ? p.mask.summary : p.mask.trials } : {}) };
+      res.files[f] = { sha256: got, original_sha256: want, match, compared: how, ...(how === 'masked' ? { excluded: f === 'summary.json' ? p.mask.summary : p.mask.trials, excluded_reason: p.mask.reason, ...detail } : {}) };
       if (!match) problems.push(`${engine}: ${f} が原本の記録と一致しない`);
     }
     engines[engine] = res;
@@ -199,29 +267,34 @@ function verifyOne(run: any) {
   if (problems.length) return { run_id: run.run_id, describe: p.describe, same, engines, events: ev, problems };
 
   // --- 5. 保存(すべて成功した時だけ。既存の保存先は上書きしない)---
-  const commit = git('rev-parse', 'HEAD'), dirty = git('status', '--porcelain', '--', 'src/engine', 'tools/lab/compat', 'tools/balance') !== '';
+  const { commit, dirty } = CODE;
   const regenId = `regen__${run.run_id}__${commit.slice(0, 7)}`, dest = path.join(ROOT, 'derived', 'regenerated', regenId);
   if (fs.existsSync(dest)) return { run_id: run.run_id, describe: p.describe, same, engines, events: ev, problems: [`保存先 ${regenId} がすでにある(上書きしない)`] };
   const tmp = path.join(ROOT, 'derived', 'regenerated', '.staging-' + regenId);
   fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
   for (const f of files) fs.copyFileSync(path.join(out, f), path.join(tmp, f));
-  fs.writeFileSync(path.join(tmp, 'events.jsonl'), tagged.join('\n') + '\n');
+  const eventsText = tagged.join('\n') + '\n';
+  if (GZIP) fs.writeFileSync(path.join(tmp, 'events.jsonl.gz'), zlib.gzipSync(eventsText, { level: 9 })); else fs.writeFileSync(path.join(tmp, 'events.jsonl'), eventsText);
   fs.writeFileSync(path.join(tmp, 'unit_growth.csv'), [['run_id', 'trial', 'stage', 'seed', 'result', 'turns', 'char', 'lv_start', 'lv_end', 'level_ups', 'first_levelup_turn', 'levelup_turns', 'levelup_phases', 'exp_gained', 'exp_kill', 'exp_hit', 'exp_miss', 'exp_heal'], ...growthRows].map((r) => r.join(',')).join('\n') + '\n');
   const record = {
     regen_id: regenId, source: 'regenerated', reproduces: run.run_id, comparable: run.comparable, detail: 'events', generated_at: new Date().toISOString(),
     result: 'verified', seconds_total: Math.round((Date.now() - t0) / 1000),
-    engine: { name: 'common-engine(battle-pc/src/engine、LAB 互換層経由)', commit, uncommitted_changes_in_engine_or_tools: dirty, code_tree_sha256: { 'src/engine': treeHash(path.join(BATTLE_PC, 'src/engine')), 'tools/lab/compat': treeHash(path.join(BATTLE_PC, 'tools/lab/compat')), 'tools/balance/events.ts': sha256(path.join(BATTLE_PC, 'tools/balance/events.ts')), 'tools/balance/record-hook.ts': sha256(path.join(BATTLE_PC, 'tools/balance/record-hook.ts')) }, node: process.version },
+    engine: { name: 'common-engine(battle-pc/src/engine、LAB 互換層経由)', commit, uncommitted_changes_in_engine_or_tools: dirty, code_tree_sha256: CODE.tree, node: process.version },
+    events_file: GZIP ? { name: 'events.jsonl.gz', compression: 'gzip', uncompressed_sha256: sha256Text(eventsText), uncompressed_bytes: Buffer.byteLength(eventsText) } : { name: 'events.jsonl', compression: null },
     setup: p.describe, command: { tool: path.relative(p.lab, p.tool).replaceAll('\\', '/'), args: p.argv('<out>').map((a) => (a === p.configPath ? '<config>' : a)) },
     same_conditions: same,
     verification: { original_engine: engines.original, common_engine: engines.common, events: ev, checks: ['出力のファイルが原本の記録と一致(original / common の両方)', 'イベントの行のつじつま(ターン、フェイズ、EXP の獲得前後、レベルアップときっかけ)', '結果・ターン数が trials.csv と一致', 'EXP とレベルアップ回数が chars.csv と一致', 'EXP の理由に合う出来事が直前にある', 'EXP の量が設定の規則どおり'] },
     files: Object.fromEntries(tree(tmp).map((f) => [f, sha256(path.join(tmp, f))])),
   };
   writeJson(path.join(tmp, 'verify.json'), record);
-  fs.renameSync(tmp, dest);
-  const ledgerFile = path.join(ROOT, 'regenerated.json'), cur = fs.existsSync(ledgerFile) ? readJson(ledgerFile) : { note: '再生成データの台帳。原本の取り込み(runs.json)とは別。各行の詳しい内容は derived/regenerated/<regen_id>/verify.json', runs: [] };
-  cur.runs.push({ regen_id: regenId, reproduces: run.run_id, result: 'verified', comparable: run.comparable, engine_commit: commit, generated_at: record.generated_at, battles: ev.battles, event_rows: ev.rows, level_ups: ev.level_ups });
-  cur.generated_at = record.generated_at;
-  writeJson(ledgerFile + '.tmp', cur); fs.renameSync(ledgerFile + '.tmp', ledgerFile);
+  // 保存先を置く(すでにあれば、ここで失敗する=上書きしない)。置けた後で、台帳に足す
+  try { fs.renameSync(tmp, dest); }
+  catch (e: any) { fs.rmSync(tmp, { recursive: true, force: true }); return { run_id: run.run_id, describe: p.describe, same, engines, events: ev, problems: [`保存先 ${regenId} へ置けなかった(上書きしない): ${e.code ?? e.message}`] }; }
+  updateLedger((cur) => {
+    if (cur.runs.some((r: any) => r.regen_id === regenId)) throw new Error(`台帳に ${regenId} がすでにある`);
+    cur.runs.push({ regen_id: regenId, reproduces: run.run_id, result: 'verified', comparable: run.comparable, engine_commit: commit, generated_at: record.generated_at, battles: ev.battles, event_rows: ev.rows, level_ups: ev.level_ups });
+    cur.generated_at = record.generated_at;
+  });
   return { run_id: run.run_id, regen_id: regenId, describe: p.describe, same, engines, events: ev, problems };
 }
 
