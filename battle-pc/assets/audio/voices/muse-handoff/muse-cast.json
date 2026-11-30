@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "purpose": "銀花戦記・採用済みキャストの参照設定。生成APIへ直接送信する本文ではありません。",
+  "drama_tts": "読み上げの既定は 5090 API の drama_tts(2026-11-30 から)。6人とも Drama 版の声があり、voice にはこの voice_id をそのまま使う。ミーナの temperature 0.7 / top_p 0.8 は API 側の既定で自動。二人以上が話す場面は join: \"voice\" で読ませる。caption は irodori_tts 用で、drama_tts では使わない。",
   "defaults": {
     "model": "large",
     "speed": 1.0
@@ -43,11 +44,12 @@
     {
       "id": "serena",
       "name": "セレナ",
-      "candidate": "A",
-      "voice_id": "vo_d29b61896c9a41e1",
-      "voice_character": "澄んだ自然な中音域。控えめな音量でも、細く明瞭な芯がある。",
+      "candidate": "2026-11-30 選び直し",
+      "voice_id": "vo_c8e622213e5643f1",
+      "voice_character": "知的でクールだが声質は柔らかく可愛らしい。澄んだ中音域で、控えめな音量でも細く明瞭な芯がある。",
       "acting_direction": "静かで知的、繊細。日常は少し眠たげでも呂律は明瞭。調査や魔力の話では静かに集中する。",
-      "avoid": "棒読み、極端な遅さ、幼い声、過剰な色気。"
+      "avoid": "棒読み、極端な遅さ、幼い声、過剰な色気。",
+      "previous_voice_id": "vo_d29b61896c9a41e1(旧 A。使わない)"
     },
     {
       "id": "elis",

@@ -76,19 +76,15 @@
   },
   "serena": {
     "status": "approved",
-    "candidate": "A",
-    "voice_id": "vo_d29b61896c9a41e1",
-    "sourceJob": "job_6fcc912fefce4e3f",
-    "sourceIndices": [
-      0
-    ],
-    "referenceFiles": [
-      "serena-a-reference.wav"
-    ],
+    "candidate": "2026-11-30 選び直し",
+    "voice_id": "vo_c8e622213e5643f1",
+    "note": "キャプションのみ・seed 201・Irodori v4-Large で作った声。知的でクールだが声質は柔らかく可愛らしい、澄んだ中音域、細く明瞭な芯。Drama 版あり。",
+    "previousVoiceId": "vo_d29b61896c9a41e1",
+    "previousNote": "2026-11-18 採用の旧 A(job_6fcc912fefce4e3f index 0、serena-a-reference.wav)。2026-11-30 に差し替え、もう使わない。",
     "direction": "澄んだ自然な中音域。音量は控えめでも、言葉の輪郭に細く明瞭な芯がある。淡々として柔らかい女性声。感情を大きく揺らさず、知的で繊細。成人女性。同じ声質を一貫して保つ。朝の挨拶は少し眠たげだが呂律は明瞭。森の魔力の話では意識が澄み、静かな知性と集中が伝わる。最後は短く落ち着いて了承する。小さな間で気持ちを表し、棒読みや極端な遅さ、大声、幼い声、過剰な色気は避ける。",
-    "approvedDate": "2026-11-18",
+    "approvedDate": "2026-11-30",
+    "selectionBasis": "User re-selected Serena on 2026-11-30, replacing candidate A.",
     "runtimeIntegrated": true,
-    "selectionBasis": "User explicitly approved Serena A and Elis C after ensemble-balance review.",
     "integratedScenes": [
       "stage1-dinner"
     ]
