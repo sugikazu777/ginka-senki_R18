@@ -1,0 +1,126 @@
+# tools/balance — バランス分析用データの道具(開発用)
+
+過去の自動プレイ記録(SLG LAB、AI-Claude、GPT 版)と、今後の本編の戦闘API での検証結果を、共通の形式で扱うための道具です。
+**ここにあるものは開発専用で、製品のビルド(`npm run build`)には含まれません。分析用のデータは、このリポジトリには入れません。**
+
+データは、リポジトリの外の専用フォルダ `C:\Projects\ginka-balance-data\` に置きます(構成はそのフォルダの `README.md`)。
+
+## B-1: 既存の記録の取り込み
+
+```sh
+# battle-pc/ で
+node tools/balance/import-originals.mjs            # 取り込み
+node tools/balance/import-originals.mjs --verify   # 原本のハッシュ値の照合(書き込まない)
+```
+
+`import-originals.mjs` がすること:
+
+1. 原本(zip、CSV、Fable 原版のソース)を `originals/` へコピーし、コピー元とコピー先の SHA-256 を照合する。原本は移動も変更もしない。すでにコピー済みなら、照合だけする(違っていたら上書きせずにエラー)。
+2. 試行ごとの記録がある原本を、共通形式で `derived/imported/<run_id>/` へ取り込む。
+   - `battles.csv`(1戦闘1行)、`unit_battles.csv`(1戦闘×1キャラクター1行)、`rosters.csv`(あれば)、`run.json`(実行の識別情報)
+   - 勝利・敗北・時間切れのすべてを取り込む。行は足さず、減らさない。
+   - 足す列は `run_id` と `level_ups`(`lv_end − lv_start`)。レベルアップの発生ターンは、イベントログが無い記録では空(不明)にする。
+3. 平均値だけの記録(Python 版のパラメータスイープ、出所不明の CSV)は、`derived/reference/` に分けて置く。`comparable: false` で、実測値とは混ぜない。
+4. 実行の台帳 `runs.json`、欠損の一覧 `missing.json`、取り込みの報告 `IMPORT-REPORT.md` を書く。
+
+しないこと: 再生成、分析、原本の中のプログラムの実行。
+
+### 安全のための作り
+
+- 取り込みは、作業用の一時フォルダ(`<データフォルダ>/.staging-<日時>/`)の中で行う。原本の照合・取り込み・検査が**すべて成功した時だけ**、正式な場所へ反映する。
+- 失敗した時は、既存のデータにも、原本のハッシュ管理情報(`originals/SOURCES.json`、`SHA256SUMS.txt`)にも触れない。作業用フォルダだけを片付ける。
+- 反映の時、それまでのデータは消さずに `<データフォルダ>/.previous/<日時>/` へ移す。`originals/` の既存のファイルは上書きしない(新しい原本を足すだけ)。
+- `.previous/` は自動では消さない。不要になった世代は、中身を確かめてから手で消す。
+
+### 比べてよい記録・比べない記録
+
+台帳の `comparable` が `false` の記録は、正式な比較の表に入れない。
+
+- AI-Claude の「評価後に修正して測り直した結果」(`results_postfix`): 試行ごとの行はあるが、正式な評価結果ではない(`role: post-evaluation-reference`)。
+- 参考記録(`derived/reference/`): Python 版のスイープ、出所不明の CSV。
+
+`comparable` が `true` でも、エンジンの戦闘コード(`engine.code_sha256`)や実行の種類(`mode`: 通し/章別)が違う記録どうしは、その違いを示したうえで比べること。
+
+### テスト
+
+`tests/balance-import.test.ts`(`npm test` に含まれる)が、小さな見本の zip でツールを実際に動かして、上の2点(分類、失敗時に何も変わらないこと)を確かめる。
+
+## B-2 Phase 1: イベントログ
+
+戦闘の中で起きたこと(攻撃、撃破、EXP の獲得、レベルアップなど)を、1イベント1行で記録する。形の説明は `events.ts` の先頭にある。
+
+- `events.ts`: 終わった戦闘のログを、イベントの行へ直す(`normalizeBattle`)。成長のまとめ(`growthFromEvents`)と、行のつじつまの検査(`checkEvents`)もここ。
+- `record-hook.ts`: LAB 形式のツール(各 AI の実行ツールを含む)を、書き換えずに共通エンジンで動かしながら、全試行・全戦闘のイベントを `events.jsonl` へ書き出す。
+
+```sh
+# battle-pc/ で。記録しながら、LAB の sim.js を共通エンジンの上で動かす
+GINKA_EVENTS_OUT=out/run1 node --import tsx --import ./tools/balance/record-hook.ts tools/lab/reference/lab-v0.2.0/tools/sim.js --n 5 --seed 307 --out out/run1
+
+# ほかの場所にある LAB 形式のツール(GPT 版など)を動かす時は、その LAB の js フォルダを指定する
+GINKA_LAB_JS=<LAB>/js GINKA_EVENTS_OUT=out/run2 node --import tsx --import ./tools/balance/record-hook.ts <LAB>/tools/sim_team.js --ai E --config <設定>.json --n 15 --seed 307 --out out/run2
+```
+
+**エンジンには手を加えない。** エンジンがすでに記録しているログを、戦闘が終わった後で読むだけなので、戦闘の結果は変わらない(`tests/balance-events.test.ts` が、記録あり・なしで出力が1バイトも違わないことを確かめる)。
+
+EXP の獲得(`exp`)とレベルアップ(`level_up`)は別のイベント。`exp` には理由・獲得量・獲得前後の Lv と EXP、`level_up` には発生したターン・フェイズ・レベルの変化・きっかけの `exp` が入る。
+
+## B-2 Phase 2: 再実行と照合
+
+`rerun-verify.ts` が、取り込み済みの実行(台帳 `runs.json` の `run_id`)を、同じ条件で動かし直して確かめる。
+
+```sh
+# battle-pc/ で
+node --import tsx tools/balance/rerun-verify.ts --plan --runs <run_id>,<run_id>   # 条件の照合だけ(実行しない)
+node --import tsx tools/balance/rerun-verify.ts --runs <run_id>,<run_id> [--report 結果.json]
+```
+
+1. 原本の zip から、その時の LAB 一式・実行ツール・AI を作業用フォルダに組み立て、AI・実行ツール・戦闘コード・設定のハッシュ値が台帳と同じであることを確かめる。
+2. 同じシード・同じ試行数で、LAB のエンジンそのまま(`original`)と、共通エンジン(`common`。イベントログを記録)の2通りに動かす。
+3. どちらの出力も、原本の記録と1バイトずつ比べる。実行のたびに変わる項目(AI-Claude の思考時間)は除いて比べ、除いた項目を記録する。
+4. イベントログに `run_id` と `trial` を付け、行のつじつま、`chars.csv` との一致、EXP の理由と量(設定の規則での計算と同じか)を確かめる。
+5. すべて成功した時だけ、`derived/regenerated/<再生成ID>/` へ保存し、台帳 `regenerated.json` に足す。既存の保存先は上書きしない。`originals/` と `derived/imported/` には書き込まない。
+
+同時に複数動かしてもよい。台帳への登録は、ロック(`regenerated.json.lock`)を取ってから行う。
+
+```sh
+node --import tsx tools/balance/rerun-verify.ts --runs <run_id> --gzip    # イベントログを events.jsonl.gz(可逆圧縮)で保存する。Phase 3 以降はこちらを使う
+node --import tsx tools/balance/rerun-verify.ts --check-ledger           # 台帳 regenerated.json と、保存してあるデータのつじつまを調べる(書き込まない)
+```
+
+集計の CSV(`unit_growth.csv` など)と台帳は、圧縮しない。
+
+`tests/balance-rerun.test.ts` が、小さな見本のデータフォルダでツールを実際に動かして、次を確かめる: 原本と一致しない実行は保存も登録もされない / 既存の再生成データを上書きしない / 同時に動かしても台帳の登録が漏れない / 台帳と保存データのつじつまが合う。
+
+### 別エンジンによる実験
+
+「SLG LAB v3 のソース」(`lab-v3src__…`)は、戦闘コードが Fable 正式版 v0.2.0 と違う。共通エンジンでは再現しない。台帳では `comparable: false`、`role: different-engine-experiment` として、ほかの実験と区別する。
+
+### 元の試行データが無い実験の再生成(B-2 Phase 3)
+
+AI-A・AI-B の16条件(LAB v0.2.0-aiB の `docs/AI_COMPARISON.md`。各 1,000 試行、シード 1)は、元の `trials.csv` / `chars.csv` が見つかっていない。文書に書かれた条件と実行コマンドで動かし直す。定義は `documented-runs.ts`。
+
+```
+node --import tsx tools/balance/rerun-verify.ts --documented lab-aiAB__campaign__v3__aiB__zoc1__heal1__seed1 --gzip
+```
+
+原本の出力が無いので、確かめることが変わる。
+
+- LAB のエンジンと共通エンジンの出力(4ファイル)が、1バイトずつ同じ
+- 文書を作ったのと同じ集計ツール(その zip の `tools/compare.js`)で作った表が、文書の表と全部のセルで同じ(文書に印字された桁での文字列の一致。丸めの差を別に許さない)
+- イベントログのつじつま、EXP の理由と量、`chars.csv` との一致(Phase 2 と同じ)
+- gzip で保存した時は、伸長し直した内容が圧縮前と同じ
+
+**検証の種類を、記録の `verification_kind` で区別する。**
+
+| 値 | 意味 |
+| --- | --- |
+| `original-bytes` | 原本の記録(元の試行データ)と、バイト単位で一致(Phase 2) |
+| `document-aggregates` | 元の試行データは無い。既存の文書の集計値と一致(Phase 3)。`reproduces` は `null`、`regenerates` に条件の ID |
+
+## 方針
+
+- **推測で埋めない。** エンジン・設定・AI・シードは、記録と同梱の文書に書かれていることだけを書く。分からない項目は `null` か「不明」にして、理由を書く。
+- **名前で同一性を判断しない。** 設定は中身のハッシュ値、AI は実装ファイルのハッシュ値で見分ける(GPT 版の「AI-D」は実験ごとに意味が違う。記録の `preset` は全部 `custom`)。
+- 原本・取り込みデータ・再生成データ・参考データを、置き場所と台帳の `source` の両方で分ける。
+
+設計の経緯は、制作者へ提出した「バランス分析基盤の設計・棚卸し報告(第2版)」にあります。
