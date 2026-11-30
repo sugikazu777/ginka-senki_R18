@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CAMPAIGNS, type CampaignDef } from '../src/engine/battle/index.ts';
 import {
-  CHARACTERS, advanceAdv, battleInfo, chapterAdv, chapterFlags, getFlag, newCampaign, validateCampaignState, type CampaignState,
+  CHARACTERS, advanceAdv, battleInfo, chapterAdv, chapterFlags, endReplay, getFlag, newCampaign, validateCampaignState, type CampaignState,
 } from '../src/engine/campaign-state/index.ts';
-import { EP01_LEGACY, EP02_LEGACY, applyLegacy, exportLegacy, legacyHash, type LegacySave } from '../src/campaign/legacy.ts';
+import { EP01_LEGACY, EP02_LEGACY, applyLegacy, exportLegacy, legacyConflict, legacyHash, type LegacySave } from '../src/campaign/legacy.ts';
 import { CAMPAIGN_BACKUP_KEY, CAMPAIGN_KEY, CampaignStore, PLAYER_NAME_KEY, loadCampaign, saveCampaign, type CampaignSave, type KeyValueStore } from '../src/campaign/store.ts';
 import { oldEpisodeBattle } from '../src/ep01/combat.ts';
 import { initial as ep01Initial } from '../src/ep01/progress.ts';
@@ -66,6 +66,8 @@ const E2 = {
   guide: () => ({ ...ep02Initial(), scene: 4, mode: 'event', event: 'guide', battle: ep02Battle() }),
   battleStart: () => ({ ...ep02Initial(), scene: 4, mode: 'battle', battle: ep02Battle() }),
   healed: () => ({ ...ep02Initial(), scene: 4, mode: 'battle', ch2_battle_healed: true, battle: ep02Battle((g) => { g.round = 2; g.healed = true; g.herbs = 0; }) }),
+  defeatFallen: () => ({ ...ep02Initial(), scene: 4, mode: 'battle', ch2_battle_healed: true, battle: ep02Battle((g) => { g.round = 3; g.phase = 'defeat'; g.outcome = 'fallen'; g.healed = true; g.herbs = 0; g.units[0].hp = 0; }) }),
+  defeatBreach: () => ({ ...ep02Initial(), scene: 4, mode: 'battle', battle: ep02Battle((g) => { g.round = 4; g.phase = 'defeat'; g.outcome = 'breach'; }) }),
   wonInBattle: () => ({ ...ep02Initial(), scene: 4, mode: 'event', event: 'withdrawal', ch2_battle_healed: true, battle: ep02Battle((g) => { g.round = 3; g.phase = 'victory'; g.outcome = 'withdrawn'; g.healed = true; }) }),
   afterBattle: () => ({ ...ep02Initial(), scene: 5, line: 1, ch2_battle_healed: true, battle: ep02Battle((g) => { g.round = 3; g.phase = 'victory'; g.outcome = 'withdrawn'; g.healed = true; }) }),
   scene6: () => ({ ...ep02Initial(), scene: 6, battle: ep02Battle((g) => { g.round = 5; g.phase = 'victory'; g.outcome = 'held'; }) }),
@@ -92,7 +94,7 @@ test('変換: 旧セーブ → キャンペーン状態 → 旧セーブ が、�
     assert.deepEqual(again.replay, s.replay);
     n++;
   }
-  assert.equal(n, 18);
+  assert.equal(n, 20);
   assert.equal(exportLegacy(fresh(), MAIN, EP01_LEGACY), null, 'まだ遊んでいない章は書き出さない');
 });
 
@@ -151,7 +153,7 @@ test('保存: 旧セーブから最初に作る → 書く → 読み直す。�
   const m = new Memory().put(K1, E1.completed()).put(K2, E2.healed()).put(PLAYER_NAME_KEY, '  アルト  ');
   const store = new CampaignStore(m, { now: () => '2026-11-30T00:00:00.000Z' });
   const first = store.load();
-  assert.deepEqual([first.source, first.imported, first.notes, first.newerSaveFound], ['legacy', [K1, K2], [], false]);
+  assert.deepEqual([first.source, first.imported, first.deferred, first.notes, first.newerSaveFound], ['legacy', [K1, K2], [], [], false]);
   assert.deepEqual(m.writes, [], '読むだけでは書かない');
   assert.equal(first.state.playerName, 'アルト');
   assert.equal(first.state.session, null);
@@ -307,6 +309,7 @@ test('壊れた保存データ: 読めない・つじつまが合わないキャ
     ['JSON でない', '{こわれた', /壊れている/],
     ['形が違う', { hello: 1 }, /壊れている/],
     ['state がない', { schema: 1, legacySync: {} }, /壊れている/],
+    ['state が配列', { schema: 1, state: [], legacySync: {} }, /壊れている/],
     ['成長の記録の矛盾', (() => { const s = json(save); s.state.chapters.ep02.battles[EP02].rewarded = true; return s; })(), /未クリアなのに成長が記録済み/],
     ['知らないフラグ', (() => { const s = json(save); (s.state.flags as Record<string, unknown>).cheat = true; return s; })(), /cheat/],
     ['別のキャンペーン', (() => { const s = json(save); s.state.campaign = 'playtest'; return s; })(), /campaign/],
@@ -367,4 +370,182 @@ test('書き込みの失敗: 保存先が書けなくても例外にしない(�
   assert.deepEqual(m.get(K1), E1.scene4());
   m.failOn = null;
   assert.deepEqual([store.save(s).saved, m.get(K1)], [true, E1.battleStart()], '書けるようになれば書ける');
+});
+
+// ---------- 別の章の再プレイを暗黙に捨てない ----------
+test('再プレイの競合: 別の章の再プレイが進行中なら、その再プレイを捨てずに、旧キーの取り込みを保留する。競合が解消された後で取り込む', () => {
+  const m = new Memory().put(K1, E1.completed()).put(K2, E2.clear());
+  let store = new CampaignStore(m); const base = store.load().state; store.save(base);
+  const kept = regular(base);
+  assert.deepEqual([base.chapters.ep01.status, base.chapters.ep02.status], ['cleared', 'cleared']);
+  const reload = () => { store = new CampaignStore(m); const r = store.load(); return { ...r, saved: store.save(r.state) }; };
+
+  // 旧実装で第1話の再プレイを始める → 再プレイとして取り込まれる
+  m.put(K1, E1.midBattle());
+  let r = reload();
+  assert.deepEqual([r.imported, r.deferred, r.state.replay?.chapter], [[K1], [], 'ep01']);
+  const replay = json(r.state.replay);
+
+  // 旧実装で第2話も最初から始めた(第1話の再プレイは進行中のまま)
+  m.put(K2, E2.healed());
+  assert.match(legacyConflict(r.state, EP02_LEGACY, E2.healed())!, /章 ep01 の再プレイが進行中/);
+  assert.throws(() => apply2(r.state, E2.healed()), /保留/, 'applyLegacy は、進行中の再プレイを捨てない');
+  r = reload();
+  assert.deepEqual([r.imported, r.deferred], [[], [K2]], '取り込まずに保留');
+  assert.match(r.notes.join(), /章 ep01 の再プレイが進行中なので、章 ep02 の再プレイ.*保留/);
+  assert.deepEqual(r.state.replay, replay, '第1話の再プレイは残る');
+  assert.deepEqual(regular(r.state), kept);
+  assert.deepEqual([r.saved.saved, r.saved.legacySkipped], [true, [K2]], '保留中の旧キーは上書きしない');
+  assert.deepEqual(m.get(K2), E2.healed(), '旧実装の第2話の進行は旧キーに残る');
+  assert.deepEqual(m.get(K1), E1.midBattle());
+
+  // 何度読み直しても、保留のまま(取りこぼさない、勝手に捨てない)
+  r = reload();
+  assert.deepEqual([r.imported, r.deferred, r.state.replay?.chapter], [[], [K2], 'ep01']);
+  assert.deepEqual(m.get(K2), E2.healed());
+
+  // 競合の解消(その1): 第1話の再プレイを明示的に終える → 次に読む時に第2話の再プレイが取り込まれる
+  const ended = endReplay(r.state);
+  store.save(ended);
+  assert.deepEqual(m.get(K2), E2.healed(), '終えた直後の保存でも、まだ取り込んでいない旧キーは上書きしない');
+  r = reload();
+  assert.deepEqual([r.imported, r.deferred, r.state.replay?.chapter], [[K2], [], 'ep02']);
+  assert.equal(getFlag(r.state, MAIN, 'ch2_battle_healed'), true);
+  assert.deepEqual(battleInfo(r.state, MAIN, EP02).save, E2.healed().battle);
+  assert.deepEqual(regular(r.state), kept, '正規の状態は最後まで変わらない');
+  assert.deepEqual(m.get(K1), E1.completed(), '第1話の旧キーは正規の記録の内容へ戻る');
+  valid(r.state);
+});
+
+test('再プレイの競合: 旧実装が進行中の再プレイを最後まで終えていれば、保留していた旧キーも同じ読み込みで取り込める', () => {
+  for (const order of [[EP02_LEGACY, EP01_LEGACY], [EP01_LEGACY, EP02_LEGACY]]) {
+    const m = new Memory().put(K1, E1.completed()).put(K2, E2.clear()), opts = { chapters: order };
+    let store = new CampaignStore(m, opts); const base = store.load().state; store.save(base);
+    m.put(K2, E2.battleStart()); // 第2話の再プレイ
+    store = new CampaignStore(m, opts); let r = store.load(); store.save(r.state);
+    assert.equal(r.state.replay?.chapter, 'ep02');
+    m.put(K1, E1.scene4()); // 第1話も最初から(保留になる)
+    store = new CampaignStore(m, opts); r = store.load(); store.save(r.state);
+    assert.deepEqual([r.deferred, r.state.replay?.chapter], [[K1], 'ep02']);
+    m.put(K2, E2.clear()); // 旧実装で第2話の再プレイを最後まで終えた
+    store = new CampaignStore(m, opts); r = store.load();
+    assert.deepEqual([r.imported.slice().sort(), r.deferred, r.state.replay?.chapter, r.state.replay?.adv.scene], [[K1, K2], [], 'ep01', 4], '取り込む順に関係なく、同じ読み込みで解消する');
+    assert.deepEqual(regular(r.state), regular(base));
+  }
+});
+
+// ---------- 敗北した戦闘 ----------
+test('敗北: 第1話の result が defeat の旧セーブは、戦闘を lost として取り込む。再挑戦で進行中に戻り、勝てば成長が確定する', () => {
+  let s = apply1(fresh(), E1.midBattle());
+  assert.deepEqual([battleInfo(s, MAIN, EP01).status, s.chapters.ep01.battles[EP01].attempts], ['inProgress', 1]);
+
+  s = apply1(s, E1.defeat());
+  let b = s.chapters.ep01.battles[EP01];
+  assert.deepEqual([b.status, b.cleared, b.rewarded, b.wins, b.attempts, b.outcome], ['lost', false, false, 0, 1, null]);
+  assert.deepEqual(b.save, E1.defeat().battle, '敗北した盤面は、画面の復元のために持つ');
+  assert.deepEqual(exportLegacy(s, MAIN, EP01_LEGACY), E1.defeat(), '旧セーブへ書き戻すと元と同じ(result も戦闘の盤面も)');
+  assert.deepEqual([s.roster.lilia.level, s.roster.lilia.exp, getFlag(s, MAIN, 'eastFarmWolvesRepelled')], [1, 0, false], '敗北では成長もフラグも記録しない');
+  assert.deepEqual(regular(apply1(s, E1.defeat())), regular(s), '同じ敗北の旧セーブをもう一度取り込んでも変わらない(回数も増えない)');
+  valid(s);
+
+  // 再挑戦: 旧実装は新しい盤面を作り、result を消す
+  s = apply1(s, E1.battleStart());
+  b = s.chapters.ep01.battles[EP01];
+  assert.deepEqual([b.status, b.attempts, b.wins], ['inProgress', 2, 0]);
+  assert.deepEqual(b.save, E1.battleStart().battle);
+  assert.deepEqual(exportLegacy(s, MAIN, EP01_LEGACY), E1.battleStart());
+
+  // もう一度負けて、再挑戦して、勝つ
+  s = apply1(s, E1.defeat()); s = apply1(s, E1.midBattle());
+  assert.deepEqual([s.chapters.ep01.battles[EP01].status, s.chapters.ep01.battles[EP01].attempts], ['inProgress', 3]);
+  s = apply1(s, E1.afterBattle());
+  b = s.chapters.ep01.battles[EP01];
+  assert.deepEqual([b.status, b.cleared, b.rewarded, b.wins, b.attempts, b.save], ['won', true, true, 1, 3, null]);
+  assert.deepEqual([s.roster.lilia.level, s.roster.lilia.exp], [2, 20], '勝った戦闘の成長だけが確定する');
+  valid(s);
+
+  // 保存の層を通しても同じ
+  const m = new Memory().put(K1, E1.defeat()), store = new CampaignStore(m);
+  const r = store.load(); store.save(r.state);
+  assert.equal(r.state.chapters.ep01.battles[EP01].status, 'lost');
+  assert.deepEqual(m.get(K1), E1.defeat());
+});
+
+test('敗北: 第2話の戦闘の盤面の phase が defeat の旧セーブは、戦闘を lost として取り込む。再挑戦、勝利まで', () => {
+  for (const defeat of [E2.defeatFallen(), E2.defeatBreach()]) {
+    let s = apply2(fresh(), E2.healed());
+    assert.equal(battleInfo(s, MAIN, EP02).status, 'inProgress');
+    s = apply2(s, defeat);
+    let b = s.chapters.ep02.battles[EP02];
+    assert.deepEqual([b.status, b.cleared, b.rewarded, b.wins, b.attempts, b.outcome], ['lost', false, false, 0, 1, null]);
+    assert.deepEqual(b.save, defeat.battle);
+    assert.deepEqual(exportLegacy(s, MAIN, EP02_LEGACY), defeat, '旧 → 新 → 旧');
+    assert.deepEqual(regular(apply2(s, defeat)), regular(s));
+    assert.equal(s.chapters.ep02.status, 'open');
+    valid(s);
+
+    // 再挑戦: 旧実装は新しい盤面を作り、手当てのフラグを偽に戻す
+    s = apply2(s, E2.battleStart());
+    b = s.chapters.ep02.battles[EP02];
+    assert.deepEqual([b.status, b.attempts, getFlag(s, MAIN, 'ch2_battle_healed')], ['inProgress', 2, false]);
+    assert.deepEqual(exportLegacy(s, MAIN, EP02_LEGACY), E2.battleStart());
+
+    s = apply2(s, E2.afterBattle());
+    b = s.chapters.ep02.battles[EP02];
+    assert.deepEqual([b.status, b.cleared, b.outcome, b.rounds, b.wins, b.attempts], ['won', true, 'withdrawn', 3, 1, 2]);
+    valid(s);
+  }
+  // 再プレイ中の敗北も、再プレイ用の領域の中で lost になる(正規の記録は変わらない)
+  let s = apply2(fresh(), E2.clear());
+  const kept = regular(s);
+  s = apply2(s, E2.defeatBreach());
+  assert.deepEqual([battleInfo(s, MAIN, EP02).replay, battleInfo(s, MAIN, EP02).status, s.chapters.ep02.battles[EP02].status], [true, 'lost', 'won']);
+  assert.deepEqual(regular(s), kept);
+  assert.deepEqual(exportLegacy(s, MAIN, EP02_LEGACY), E2.defeatBreach());
+});
+
+// ---------- legacySync の検証 ----------
+test('識別値の検証: 保存データの legacySync が欠けている・形が正しくない時、旧実装による更新と誤認して古いセーブを取り込まない', () => {
+  const setup = () => {
+    const m = new Memory().put(K1, E1.afterBattle()).put(K2, E2.battleStart()), store = new CampaignStore(m);
+    const s0 = store.load().state; store.save(s0);
+    // キャンペーン状態だけが先へ進んでいる(旧キーは古い内容)
+    const ahead = apply2(apply1(s0, E1.completed()), E2.afterBattle());
+    const save = m.get(CAMPAIGN_KEY) as CampaignSave;
+    return { m, ahead, save: { ...save, state: ahead } };
+  };
+  const cases: [string, (sync: Record<string, unknown>) => unknown, string[]][] = [
+    ['第1話の識別値が欠けている', (sync) => { const { [K1]: _x, ...rest } = sync; return rest; }, [K1]],
+    ['数値になっている', (sync) => ({ ...sync, [K2]: 12345 }), [K2]],
+    ['空文字', (sync) => ({ ...sync, [K1]: '' }), [K1]],
+    ['オブジェクトになっている', (sync) => ({ ...sync, [K1]: { hash: 'x' }, [K2]: ['x'] }), [K1, K2]],
+    ['legacySync が無い', () => undefined, [K1, K2]],
+    ['legacySync が配列', () => ['a', 'b'], [K1, K2]],
+    ['legacySync が文字列', () => 'broken', [K1, K2]],
+    ['継承された名前だけでは、あるとみなさない', (sync) => Object.assign(Object.create({ [K1]: 'deadbeef' }), { [K2]: sync[K2] }), [K1]],
+  ];
+  for (const [name, edit, unknown] of cases) {
+    const { m, ahead, save } = setup();
+    m.put(CAMPAIGN_KEY, { ...save, legacySync: edit(save.legacySync) });
+    const store = new CampaignStore(m), r = store.load();
+    assert.deepEqual([r.source, r.imported, r.deferred], ['campaign', [], []], name + ': 古い旧セーブを取り込まない');
+    assert.deepEqual(r.state, ahead, name + ': キャンペーン状態はそのまま');
+    assert.equal(r.state.chapters.ep01.status, 'cleared', name);
+    for (const k of unknown) assert.match(r.notes.join(' / '), new RegExp(k.replaceAll('.', '\\.') + ' の識別値が保存データに無い・形が正しくない'), name);
+    assert.equal(r.notes.length, unknown.length, name);
+    // 保存すると、識別値が正しい形で書き直され、旧キーもキャンペーン状態の内容になる
+    const w = store.save(r.state);
+    assert.deepEqual([w.saved, w.legacySkipped], [true, []], name);
+    assert.deepEqual((m.get(CAMPAIGN_KEY) as CampaignSave).legacySync, { [K1]: legacyHash(E1.completed()), [K2]: legacyHash(E2.afterBattle()) }, name);
+    assert.deepEqual([m.get(K1), m.get(K2)], [E1.completed(), E2.afterBattle()], name);
+    // その後の、旧実装による本当の更新は取り込む
+    m.put(K2, E2.scene6());
+    assert.deepEqual(new CampaignStore(m).load().imported, [K2], name);
+  }
+  // 識別値が正しい形の旧キーは、これまでどおり判定する(片方だけ不明な場合)
+  const { m, save } = setup();
+  m.put(CAMPAIGN_KEY, { ...save, legacySync: { [K2]: save.legacySync[K2] } }).put(K2, E2.healed());
+  const r = new CampaignStore(m).load();
+  assert.deepEqual(r.imported, [K2], '識別値の分かっている旧キーの更新は取り込む');
+  assert.equal(r.state.chapters.ep01.status, 'cleared', '識別値の分からない旧キー(第1話)は取り込まない');
 });

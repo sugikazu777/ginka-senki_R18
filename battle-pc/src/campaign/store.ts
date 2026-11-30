@@ -15,12 +15,14 @@
  *   - 読む時に、旧キーのいまの中身の識別値が legacySync と違っていれば、旧実装側で更新されたと判断して、その旧キーの分だけ取り込む。
  *     同じなら取り込まない。旧キーが無い時も取り込まない(進行を巻き戻さない)。
  *   - 「内容がキャンペーン状態と違う」というだけでは取り込まない。判断に使うのは識別値だけ。
+ *   - 保存されていた識別値が欠けている・形が正しくない旧キーは、「更新された」とは判断しない。取り込まずに、いまの中身を基準にし直す。
+ *   - 取り込むと進行中の別の章の再プレイを捨てることになる旧キーは、取り込まずに保留する。保存でも上書きしない。再プレイが終わった後で取り込む。
  */
 import type { CampaignDef } from '../engine/battle/defs';
 import { CAMPAIGNS } from '../engine/battle/index';
 import { CHARACTERS } from '../engine/campaign-state/index';
 import { CAMPAIGN_SCHEMA, campaignDefHash, newCampaign, reconcileCampaignState, validateCampaignState, type CampaignState, type CharactersDef } from '../engine/campaign-state/state';
-import { LEGACY_CHAPTERS, applyLegacy, exportLegacy, legacyHash, type LegacyChapter } from './legacy';
+import { LEGACY_CHAPTERS, applyLegacy, exportLegacy, legacyConflict, legacyHash, type LegacyChapter } from './legacy';
 
 export const CAMPAIGN_KEY = 'ginka.campaign.v1';
 export const CAMPAIGN_BACKUP_KEY = 'ginka.campaign.v1.bak';
@@ -44,6 +46,8 @@ export interface LoadResult {
   source: 'campaign' | 'legacy' | 'new';
   /** 旧実装側で更新されていたので取り込んだ旧キー */
   imported: string[];
+  /** 旧実装側で更新されているが、進行中の別の章の再プレイを捨てないために、取り込みを保留した旧キー */
+  deferred: string[];
   /** 読めなかった・使わなかったものの説明 */
   notes: string[];
   /** 新しい版の保存データがあった。saveCampaign はキャンペーンのキーを上書きしない */
@@ -67,16 +71,33 @@ function legacyNow(store: KeyValueStore, L: LegacyChapter): { value: Record<stri
   return L.valid(v) ? { value: v, hash: legacyHash(v) } : 'invalid';
 }
 
-/** 保存されているキャンペーンの保存データを読む(中身の検査はしない) */
-function readSave(store: KeyValueStore): { save: CampaignSave | null; raw: string | null; newer: boolean; broken: boolean } {
+interface FoundSave {
+  save: CampaignSave | null; raw: string | null; newer: boolean; broken: boolean;
+  /** 形の正しい識別値だけ(旧キー → 文字列 または null) */
+  sync: Record<string, string | null>;
+  /** 識別値が欠けている・形が正しくない旧キー */
+  unknownSync: string[];
+}
+/**
+ * 保存されているキャンペーンの保存データを読む(state の中身の検査はしない)。
+ * legacySync は、形と各値の型を調べる。既知の旧キーの識別値は、文字列か null でなければ「不明」として扱う。
+ */
+function readSave(store: KeyValueStore, chapters: readonly LegacyChapter[]): FoundSave {
+  const none = { save: null, sync: {}, unknownSync: [] };
   const raw = read(store, CAMPAIGN_KEY);
-  if (raw === null) return { save: null, raw, newer: false, broken: false };
+  if (raw === null) return { ...none, raw, newer: false, broken: false };
   const v = parse(raw);
-  if (!isObj(v) || !Number.isInteger(v.schema)) return { save: null, raw, newer: false, broken: true };
-  if ((v.schema as number) > SAVE_SCHEMA) return { save: null, raw, newer: true, broken: false };
+  if (!isObj(v) || !Number.isInteger(v.schema)) return { ...none, raw, newer: false, broken: true };
+  if ((v.schema as number) > SAVE_SCHEMA) return { ...none, raw, newer: true, broken: false };
   // schema が古い保存データの変換は、版が増えた時にここへ足す(いまは 1 だけ)
-  if (v.schema !== SAVE_SCHEMA || !isObj(v.state) || !isObj(v.legacySync)) return { save: null, raw, newer: false, broken: true };
-  return { save: v as unknown as CampaignSave, raw, newer: false, broken: false };
+  if (v.schema !== SAVE_SCHEMA || !isObj(v.state)) return { ...none, raw, newer: false, broken: true };
+  const sync: Record<string, string | null> = {}, unknownSync: string[] = [], given = isObj(v.legacySync) ? v.legacySync : {};
+  for (const L of chapters) {
+    const h = given[L.key];
+    if (Object.prototype.hasOwnProperty.call(given, L.key) && (h === null || (typeof h === 'string' && h.length > 0))) sync[L.key] = h;
+    else unknownSync.push(L.key);
+  }
+  return { save: v as unknown as CampaignSave, raw, newer: false, broken: false, sync, unknownSync };
 }
 
 /**
@@ -87,8 +108,8 @@ function readSave(store: KeyValueStore): { save: CampaignSave | null; raw: strin
  */
 export function loadCampaign(store: KeyValueStore, opts: StoreOptions = {}): LoadResult {
   const def = opts.def ?? CAMPAIGNS.main, chars = opts.chars ?? CHARACTERS, chapters = opts.chapters ?? LEGACY_CHAPTERS;
-  const notes: string[] = [], imported: string[] = [];
-  const found = readSave(store);
+  const notes: string[] = [], imported: string[] = [], deferred: string[] = [];
+  const found = readSave(store, chapters);
   let state: CampaignState | null = null, sync: Record<string, string | null> | null = null;
 
   if (found.newer) notes.push('新しい版の保存データがあるので読まない(上書きもしない)');
@@ -101,7 +122,7 @@ export function loadCampaign(store: KeyValueStore, opts: StoreOptions = {}): Loa
     }
     const errs = validateCampaignState(s, def, chars);
     if (errs.length) notes.push('キャンペーンの保存データのつじつまが合わない: ' + errs.slice(0, 5).join(' / '));
-    else { state = s; sync = found.save.legacySync; }
+    else { state = s; sync = found.sync; }
   }
   // 使えなかった保存データは、控えを残す(旧セーブから作り直した状態で上書きされる前に)
   if (!state && found.raw !== null && !found.newer && read(store, CAMPAIGN_BACKUP_KEY) !== found.raw) write(store, CAMPAIGN_BACKUP_KEY, found.raw);
@@ -111,16 +132,33 @@ export function loadCampaign(store: KeyValueStore, opts: StoreOptions = {}): Loa
   let s = state ?? newCampaign(def, chars);
 
   const synced: Record<string, string | null> = {};
-  for (const L of chapters) {
+  let pending: LegacyChapter[] = [];
+  const take = (L: LegacyChapter, lastTry: boolean) => {
     const now = legacyNow(store, L);
     synced[L.key] = null;
-    if (now === null) continue; // 旧キーが無い: 取り込まない(消えたことを、進行の巻き戻しとは扱わない)
-    if (now === 'invalid') { notes.push(`旧セーブ ${L.key} は読めない形なので使わない`); continue; }
+    if (now === null) return; // 旧キーが無い: 取り込まない(消えたことを、進行の巻き戻しとは扱わない)
+    if (now === 'invalid') { notes.push(`旧セーブ ${L.key} は読めない形なので使わない`); return; }
     synced[L.key] = now.hash;
-    if (sync && now.hash === sync[L.key]) continue; // 最後に同期した時と同じ: 旧実装側では更新されていない
+    if (sync && found.unknownSync.includes(L.key)) {
+      // 最後に同期した時の識別値が分からない。「更新された」とは判断せず、いまの中身を基準にし直す
+      notes.push(`旧キー ${L.key} の識別値が保存データに無い・形が正しくないので、取り込まずに基準を取り直した`);
+      return;
+    }
+    if (sync && now.hash === sync[L.key]) return; // 最後に同期した時と同じ: 旧実装側では更新されていない
+    const keep = () => { synced[L.key] = sync?.[L.key] ?? null; }; // 取り込んでいないので、識別値は前のまま(次に読む時にもう一度調べる)
+    const conflict = legacyConflict(s, L, now.value);
+    if (conflict) {
+      keep();
+      if (lastTry) { deferred.push(L.key); notes.push(conflict); } else pending.push(L);
+      return;
+    }
     try { s = applyLegacy(s, def, chars, L, now.value); imported.push(L.key); }
-    catch (e) { synced[L.key] = sync?.[L.key] ?? null; notes.push(`旧セーブ ${L.key} を取り込めなかった: ${(e as Error).message}`); }
-  }
+    catch (e) { keep(); if (lastTry) notes.push(`旧セーブ ${L.key} を取り込めなかった: ${(e as Error).message}`); }
+  };
+  for (const L of chapters) take(L, false);
+  // 保留した旧キーは、ほかの旧キーの取り込みで再プレイが終わっていれば、ここで取り込める
+  const retry = pending; pending = [];
+  for (const L of retry) take(L, true);
 
   // 読み込みは「遊ぶ」操作ではないので、実行セッションは持たない。正規の進行で最後に遊んでいた章は、分かっていれば保つ
   if (imported.length) {
@@ -133,7 +171,7 @@ export function loadCampaign(store: KeyValueStore, opts: StoreOptions = {}): Loa
 
   const errs = validateCampaignState(s, def, chars);
   if (errs.length) throw new Error('読み込んだキャンペーン状態のつじつまが合わない: ' + errs.join(' / '));
-  return { state: s, source, imported, notes, newerSaveFound: found.newer, sync: synced };
+  return { state: s, source, imported, deferred, notes, newerSaveFound: found.newer, sync: synced };
 }
 
 export interface SaveResult {
@@ -159,13 +197,13 @@ export function saveCampaign(store: KeyValueStore, state: CampaignState, sync?: 
   const def = opts.def ?? CAMPAIGNS.main, chars = opts.chars ?? CHARACTERS, chapters = opts.chapters ?? LEGACY_CHAPTERS;
   const errs = validateCampaignState(state, def, chars);
   if (errs.length) throw new Error('つじつまの合わないキャンペーン状態は保存しない: ' + errs.join(' / '));
-  const found = readSave(store), prev = sync ?? found.save?.legacySync ?? null;
+  const found = readSave(store, chapters), prev = sync ?? (found.save ? found.sync : null);
   const legacySync: Record<string, string | null> = {};
   const result: SaveResult = { saved: false, legacyWritten: [], legacySkipped: [], notes: [], sync: legacySync };
 
   for (const L of chapters) {
     const now = legacyNow(store, L), nowHash = isObj(now) ? now.hash : null;
-    if (prev && isObj(now) && nowHash !== (prev[L.key] ?? null)) {
+    if (prev && L.key in prev && isObj(now) && nowHash !== prev[L.key]) {
       // 旧実装側の更新が、まだこの状態に取り込まれていない。上書きせず、識別値も前のまま残す
       legacySync[L.key] = prev[L.key] ?? null;
       result.legacySkipped.push(L.key);

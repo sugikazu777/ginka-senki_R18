@@ -9,6 +9,9 @@
  * 取り込みの規則(確定済みの成長と正規の進行を巻き戻さない):
  *   - 章がクリア済みなら、正規の記録(クリアの状態、ADV の位置、フラグ、戦闘の記録)には書かない。
  *     旧セーブが「クリア後にもう一度遊んでいる途中」を表している時は、再プレイ用の領域へ入れる。
+ *   - 別の章の再プレイが進行中なら、その再プレイを捨てない。取り込みは保留する(legacyConflict が理由を返し、applyLegacy は例外を投げる)。
+ *     進行中の再プレイが終わった後で、取り込める。
+ *   - 敗北が確定している旧セーブは、戦闘を lost として取り込む(盤面は、画面の復元のためにそのまま持つ)。
  *   - 成長をロスターへ書くのは、その戦闘の成長が未記録の時だけ(engine の commitBattle の規則)。
  *   - ロスターの出来事は、キャンペーン中に1回だけ起こる。
  *   - 章が未クリアなら、ADV の位置とフラグは旧セーブの値に合わせる(旧実装で最初からやり直した場合を含む)。
@@ -40,6 +43,8 @@ export interface LegacyChapter {
   cleared(p: LegacySave): boolean;
   /** 戦闘に勝って先へ進んだ状態なら、その結果。まだなら null */
   won(p: LegacySave): BattleOutcome | null;
+  /** 戦闘の敗北が確定している状態か(再挑戦の前) */
+  lost(p: LegacySave): boolean;
   /** いまは偽でも、ここまでの進行で一度は立っていたはずのフラグ(ロスターの出来事を正しく起こすため) */
   wasSet(p: LegacySave): string[];
 }
@@ -66,6 +71,8 @@ export const EP01_LEGACY: LegacyChapter = {
   cleared: (p) => p.episode01Completed === true,
   // 勝利して戦闘画面を出る時に、eastFarmWolvesRepelled と allies が書かれる
   won: (p) => (p.eastFarmWolvesRepelled === true ? { result: 'victory', outcome: 'rout', rounds: null, growth: growthFromAllies(p.allies) } : null),
+  // 敗北すると、戦闘の盤面と一緒に result: 'defeat' が書かれる。再挑戦で新しい盤面になり、result は消える
+  lost: (p) => p.result === 'defeat' && isObj(p.battle),
   // 最後の場面で minaTemporaryAlly は偽に戻されるが、場面4の後は立っていた
   wasSet: (p) => (p.episode01Completed === true || p.eastFarmWolvesRepelled === true ? ['minaTemporaryAlly'] : []),
 };
@@ -80,6 +87,8 @@ export const EP02_LEGACY: LegacyChapter = {
     const b = isObj(p.battle) ? p.battle : {};
     return { result: 'victory', outcome: typeof b.outcome === 'string' ? b.outcome : null, rounds: int(b.round) ? b.round : null, growth: {} };
   },
+  // 敗北すると、戦闘の盤面の phase が defeat になる。再挑戦で新しい盤面になる
+  lost: (p) => !((p.scene as number) >= 5) && isObj(p.battle) && p.battle.phase === 'defeat',
   wasSet: () => [],
 };
 
@@ -88,17 +97,30 @@ export const LEGACY_CHAPTERS: readonly LegacyChapter[] = [EP01_LEGACY, EP02_LEGA
 /** 旧セーブの内容の識別値(キーの並びには依存しない) */
 export const legacyHash = (p: unknown): string => stableHash(p);
 
-/** 旧セーブの内容を、キャンペーン状態へ取り込む */
+/**
+ * 旧セーブを取り込むと、進行中の別の章の再プレイを捨てることになる場合に、その理由を返す。取り込めるなら null。
+ * (旧セーブが「クリア済みの章をもう一度遊んでいる途中」で、別の章の再プレイが進行中の時)
+ */
+export function legacyConflict(state: CampaignState, L: LegacyChapter, p: LegacySave): string | null {
+  if (state.chapters[L.chapter]?.status !== 'cleared' || L.cleared(p)) return null;
+  if (!state.replay || state.replay.chapter === L.chapter) return null;
+  return `章 ${state.replay.chapter} の再プレイが進行中なので、章 ${L.chapter} の再プレイ(旧セーブ ${L.key})は取り込まずに保留する`;
+}
+
+/** 旧セーブの内容を、キャンペーン状態へ取り込む。legacyConflict が理由を返す場合は、何も変えずに例外を投げる */
 export function applyLegacy(state: CampaignState, def: CampaignDef, chars: CharactersDef, L: LegacyChapter, p: LegacySave): CampaignState {
   const ch = def.chapters.find((c) => c.id === L.chapter);
   if (!ch) throw new Error(`章 ${L.chapter} がキャンペーン ${def.id} にない`);
   const flagNames = Object.keys(ch.flagDefaults ?? {}), done = L.cleared(p);
+  const conflict = legacyConflict(state, L, p);
+  if (conflict) throw new Error(conflict);
   let s = state;
 
   if (s.chapters[L.chapter].status === 'cleared') {
     // クリア済みの章: 正規の記録には書かない
     if (done) return s.replay?.chapter === L.chapter ? endReplay(s) : s; // 旧実装で再プレイを最後まで終えた / 何も変わっていない
-    s = beginReplay(s, def, L.chapter, { discard: true }); // 旧セーブは再プレイの途中。再プレイ用の領域を、旧セーブの内容で作り直す
+    // 旧セーブは再プレイの途中。この章の再プレイ用の領域を、旧セーブの内容で作り直す(別の章の再プレイは、上の検査で除いてある)
+    s = beginReplay(s, def, L.chapter, { discard: s.replay?.chapter === L.chapter });
   } else {
     s = startChapter(s, def, chars, L.chapter);
     for (const flag of L.wasSet(p)) if (flagNames.includes(flag) && getFlag(s, def, flag) !== true) s = setFlag(s, def, chars, L.chapter, flag, true);
@@ -112,16 +134,25 @@ export function applyLegacy(state: CampaignState, def: CampaignDef, chars: Chara
   }
 
   // 戦闘
-  const won = L.won(p), inProgress = !won && p.battle !== undefined && p.battle !== null;
+  const won = L.won(p), inProgress = !won && p.battle !== undefined && p.battle !== null, lost = inProgress && L.lost(p);
   let info = battleInfo(s, def, L.battle);
   if (won) {
     if (info.status !== 'won') {
       if (info.status === 'pending') s = startBattle(s, def, L.battle);
       s = commitBattle(s, def, chars, L.battle, { ...won, flags: {} }); // フラグは上で旧セーブの値に合わせてある
     } else if (info.save !== null) s = saveBattle(s, def, L.battle, null);
+  } else if (lost) {
+    // 敗北が確定している。lost として記録し、盤面は画面の復元のために持つ
+    if (!(info.status === 'lost' && info.save !== null && stableHash(info.save) === stableHash(p.battle))) {
+      if (info.status === 'pending') s = startBattle(s, def, L.battle);
+      s = commitBattle(s, def, chars, L.battle, { result: 'defeat' });
+      s = saveBattle(s, def, L.battle, p.battle);
+    }
   } else if (inProgress) {
-    if (info.status === 'pending') { s = startBattle(s, def, L.battle); info = battleInfo(s, def, L.battle); }
-    if (info.save === null || stableHash(info.save) !== stableHash(p.battle)) s = saveBattle(s, def, L.battle, p.battle);
+    const changed = info.save === null || stableHash(info.save) !== stableHash(p.battle);
+    // 新しく始めた戦闘(初回、または敗北の後の再挑戦)
+    if (info.status === 'pending' || (info.status === 'lost' && changed)) { s = startBattle(s, def, L.battle); info = battleInfo(s, def, L.battle); }
+    if (changed || info.save === null) s = saveBattle(s, def, L.battle, p.battle);
   } else if (info.save !== null) s = saveBattle(s, def, L.battle, null);
 
   // それ以外の項目は、章の adv にそのまま持つ
