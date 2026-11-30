@@ -14,6 +14,7 @@ import {episodeBattle,saveCombat,leaveCombat} from '../ep01/combat';
 import {HollowBattle,hollow,protectedUnits} from '../ep02/battle';
 import {HollowApiBattle} from '../ep02/apiBattle';
 import {ApiStage} from './apiStage';
+import {BATTLES} from '../engine/battle/index';
 import {playLevelUp} from './levelUp';
 import {load as loadTwo,store as storeTwo} from '../ep02/progress';
 import {forest,prop} from '../ep02/art';
@@ -25,7 +26,12 @@ const savedDefense=embedded?loadTwo():null;if(savedDefense?.mode==='battle'&&sav
 function persistTwo(){const state=loadTwo();if(embedded&&state?.mode==='battle'){state.battle=hollowGame.snapshot();state.ch2_battle_healed=hollowGame.healed;storeTwo(state)}}
 function storyEvent(name:string){if(embedded){persistTwo();parent.postMessage('ep02:'+name,location.origin)}}
 const ep01=new URLSearchParams(location.search).get('story')==='ep01';
-let battle=ep02?hollowGame:ep01?episodeBattle(true):new StageOne();const view=new Battlefield(ep02?{background:forest,wolf:prop("wolf"),creatures:{elder:prop("elder"),kit:prop("kit"),lulu:prop("lulu")},den:hollow,protectedUnits}:undefined);let busy=false,paused=false,epoch=0,preview:Unit|undefined,selectedTile:Pos|undefined;
+// S01 の6人戦も共通エンジンの戦闘APIで進める。?battle=old を付けると旧実装で動く(比較用)。
+// 歩行動画の比較用の配置(debug=1&video-poc=1&party-video=1)は盤面を直接書き換えるので、旧実装で動かす。
+const stageParams=new URLSearchParams(location.search);
+const oldStage=stageParams.get('battle')==='old'||(stageParams.get('debug')==='1'&&stageParams.get('video-poc')==='1'&&stageParams.get('party-video')==='1');
+const newStage=():StageOne=>oldStage?new StageOne():new ApiStage(BATTLES['s01-six'],false,'R1：3人で開戦。好きな味方を選び、青いマスへ移動できます。');
+let battle=ep02?hollowGame:ep01?episodeBattle(true):newStage();const view=new Battlefield(ep02?{background:forest,wolf:prop("wolf"),creatures:{elder:prop("elder"),kit:prop("kit"),lulu:prop("lulu")},den:hollow,protectedUnits}:undefined);let busy=false,paused=false,epoch=0,preview:Unit|undefined,selectedTile:Pos|undefined;
 let speed=1,volume=.25,drawer='',noticeTimer=0;let pendingPath:Pos[]=[];view.speed=()=>speed;
 const bgm=new StageBgm();let arrivalPlaying=false;let returnPlaying=false,dinnerCompleted=false;
 let phaseTimer:number|undefined;
@@ -303,7 +309,7 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
  $('wait').onclick=waitAction;
  $('end').onclick=()=>{if(battle.available.length)confirm('味方フェーズを終了','未行動の味方が残っています。仮移動は取り消し、敵フェーズへ進みます。',()=>void endPhase());else void endPhase()};
  for(const button of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-panel]')))button.onclick=()=>{drawer=drawer===button.dataset.panel?'':button.dataset.panel!;renderDrawer()};
- $('retry').onclick=()=>{if(returnPlaying)return;if(embedded){storyEvent('retry');return}if(ep02){location.reload();return}dinnerCompleted=false;epoch++;view.clearMotion();view.panTo(0,homePanY());pendingPath=[];battle=ep01?episodeBattle(false):new StageOne();busy=false;paused=false;bgm.restart();preview=undefined;selectedTile=undefined;$<HTMLDialogElement>('result').close();view.build(battle);render();notify(battle.log[0])};
+ $('retry').onclick=()=>{if(returnPlaying)return;if(embedded){storyEvent('retry');return}if(ep02){location.reload();return}dinnerCompleted=false;epoch++;view.clearMotion();view.panTo(0,homePanY());pendingPath=[];battle=ep01?episodeBattle(false):newStage();busy=false;paused=false;bgm.restart();preview=undefined;selectedTile=undefined;$<HTMLDialogElement>('result').close();view.build(battle);render();notify(battle.log[0])};
  $('return').onclick=async()=>{if(battle.phase!=='victory'||busy||returnPlaying)return;if(ep02){storyEvent('withdrawal');return}if(ep01){leaveCombat(battle);return}returnPlaying=true;busy=true;$<HTMLDialogElement>('result').close();syncBgm();try{const completed=await playReturnEvent('stage1-dinner',battle.phase);dinnerCompleted ||= completed;}catch(e){console.error(e);notify('夕食を読み込めませんでした。帰還ボタンから再度お試しください。')}finally{returnPlaying=false;busy=false;render();}};
 
  const scrollKeys:Record<string,Pos>={ArrowLeft:{x:32,y:0},ArrowRight:{x:-32,y:0},ArrowUp:{x:0,y:32},ArrowDown:{x:0,y:-32}};

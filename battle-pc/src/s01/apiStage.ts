@@ -1,12 +1,14 @@
 /**
  * StageOne と同じ形のまま、戦闘を共通エンジンの戦闘API(src/engine/battle)で進める窓口(Phase 3)。
- * 第1話(ep01-east-farm)の戦闘が使う。考え方は第2話の src/ep02/apiBattle.ts と同じ。
+ * 第1話(ep01-east-farm)と S01 の6人戦(s01-six)が使う。考え方は第2話の src/ep02/apiBattle.ts と同じ。
  *
  *   - 移動範囲・対象・予測・行動・経験値と成長・取り消し・敵の動き・勝敗は、すべて戦闘APIの結果を使う。
  *   - このクラスが自分で持つのは、画面用の状態(選択中のユニット、選んだコマンド、ログの文)と、
  *     画面に見せる盤面の写し(units / round / phase)だけ。
  *   - 敵フェイズは戦闘APIが一度に最後まで進める。画面は1体ずつ演出するので、返ってきた出来事を
  *     画面の進行(planStep → 移動 → resolveEnemyAttack → finishEnemy)に合わせて順に写しへ反映する。
+ *   - 迎撃(セリアの銀薔薇の先読み)は、戦闘APIが問い合わせを出した所で敵フェイズが止まる。画面が使うかどうかを
+ *     決めたら(canIntercept → resolveEnemyAttack)、その答えを戦闘APIへ渡し、続きの出来事を受け取る。
  *   - 保存データの形は旧実装と同じ(ginka.ep01.v1 の battle。src/ep01/progress.ts の CombatSave)。
  *
  * StageOne を継承しているのは、画面が期待する形(型と読み取り用の補助)をそのまま使うため。
@@ -14,7 +16,7 @@
  */
 import { StageOne } from './battle';
 import { key, type Pos, type Unit } from './data';
-import { createBattle, restoreBattle, stableHash, type Battle, type BattleDef, type BattleEvent, type Snapshot } from '../engine/battle/index';
+import { createBattle, restoreBattle, stableHash, type Battle, type BattleDef, type BattleEvent, type Prompt, type Snapshot } from '../engine/battle/index';
 import type { LegacyState } from '../engine/battle/legacy-s01';
 
 /** 旧実装の保存データ(CombatSave)のうち、この窓口が読む項目 */
@@ -22,9 +24,10 @@ export interface StageSave {
   round: number; phase: StageOne['phase']; units: Unit[];
   selectedUnitId: string | null; activeCommand: StageOne['activeCommand'];
   pendingMove: { id: string; from: Pos } | null; log: string[];
+  skillUses?: { silverRoseForesight: number };
   lastAction?: { units: Unit[]; log: string[]; selectedUnitId: string | null; pendingMove: { id: string; from: Pos } | null };
 }
-type EnemyStep = { id: string; path: Pos[]; to: Pos; events: BattleEvent[] };
+type EnemyStep = { id: string; path: Pos[]; to: Pos; events: BattleEvent[]; prompt?: Prompt };
 
 export class ApiStage extends StageOne {
   private engine: Battle;
@@ -70,6 +73,7 @@ export class ApiStage extends StageOne {
     this.round = s.round;
     this.phase = s.phase;
     this.pendingMove = s.pendingMove ? { id: s.pendingMove.id, from: { ...s.pendingMove.from } } : null;
+    if (s.charges.rose !== undefined) this.skillUses.silverRoseForesight = s.charges.rose;
   }
 
   private oldLastAction(): StageSave['lastAction'] {
@@ -87,6 +91,7 @@ export class ApiStage extends StageOne {
       else if (e.type === 'expGained') this.say(`${this.name(e.unit)} EXP +${e.amount}`);
       else if (e.type === 'levelUp') this.say(`${this.name(e.unit)} Lv.${e.level} に成長！`);
       else if (e.type === 'actionEnded' && e.action === 'wait' && this.units.find((u) => u.id === e.unit)?.team === 'ally') this.say(`${this.name(e.unit)}は待機。`);
+      else if (e.type === 'intercepted') this.say(`銀薔薇の先読み：${this.name(e.target)}への攻撃を阻止。${this.name(e.attacker)}に「隙」。`);
       else if (e.type === 'unitArrived') this.say(`${this.name(e.unit)}が合流・出現${e.side === 'enemy' ? '（今ラウンドは攻撃しません）' : ''}`);
       else if (e.type === 'phaseStarted' && e.side === 'enemy') this.say('敵フェイズ');
       else if (e.type === 'phaseStarted') this.say(`R${e.round} 味方フェイズ${this.firstMeeting ? '' : e.round === 2 ? '：回復と魔法が使用可能。' : e.round === 3 ? '：セリアの隣接味方を一度だけ迎撃で守れます。' : ''}`);
@@ -112,7 +117,11 @@ export class ApiStage extends StageOne {
     return { heal: p.heal, amount: p.amount, remaining: p.remaining, extra: p.bonus === 'exposed' ? '隙：ダメージ +4（今回消費）' : '' };
   }
   override threats(): Set<string> { return this.phase === 'enemy' ? super.threats() : new Set(this.engine.threatCells()); }
-  override canIntercept(): boolean { return false; } // 迎撃のある戦闘(S01 の6人戦)はまだこの窓口につないでいない
+  /** 戦闘APIがこの攻撃について迎撃の問い合わせを出しているか */
+  override canIntercept(enemy: Unit, target: Unit): boolean {
+    const p = this.current?.prompt;
+    return this.phase === 'enemy' && !!p && this.current!.id === enemy.id && p.attacker === enemy.id && p.target === target.id;
+  }
 
   // ---------- 味方の操作 ----------
   override previewMove(to: Pos): boolean {
@@ -163,16 +172,19 @@ export class ApiStage extends StageOne {
     for (const e of r.events) if (e.type === 'moveCancelled') Object.assign(this.units.find((u) => u.id === e.unit)!, e.to);
     this.pendingMove = null; this.phase = 'enemy'; this.activeCommand = null; this.selectedUnitId = null;
     this.say('敵フェイズ');
-    // 出来事を、敵1体ぶんずつに分ける
     this.steps = []; this.tail = []; this.current = null;
-    let step: EnemyStep | null = null;
-    for (const e of r.events) {
-      if (e.type === 'phaseStarted' && e.side === 'enemy' || e.type === 'moveCancelled') continue;
+    this.ingest(r.events, null);
+    return true;
+  }
+  /** 出来事を、敵1体ぶんずつに分けて積む。step は続きを受け取る敵(迎撃の問い合わせに答えた直後) */
+  private ingest(events: BattleEvent[], step: EnemyStep | null): void {
+    for (const e of events) {
+      if (e.type === 'phaseStarted' && e.side === 'enemy' || e.type === 'moveCancelled' || e.type === 'unitRested') continue; // 出現直後の敵は画面側が飛ばす
+      if (e.type === 'promptOpened') { if (step) step.prompt = e.prompt; continue; }
       if (e.type === 'moved') { step = { id: e.unit, path: e.path, to: e.to, events: [] }; this.steps.push(step); continue; }
       if (e.type === 'roundStarted' || e.type === 'phaseStarted' || e.type === 'unitArrived') { step = null; this.tail.push(e); continue; }
       if (step) step.events.push(e); else this.tail.push(e);
     }
-    return true;
   }
   private settle(): void { this.steps = []; this.tail = []; this.current = null; this.sync(); }
 
@@ -182,12 +194,28 @@ export class ApiStage extends StageOne {
     if (!step) return { to: { x: e.x, y: e.y } };
     this.current = step; this.pathWanted = true;
     const strike = step.events.find((x) => x.type === 'strike');
-    return { to: { ...step.to }, target: strike && strike.type === 'strike' ? this.units.find((u) => u.id === strike.target) : undefined };
+    const targetId = strike && strike.type === 'strike' ? strike.target : step.prompt?.target;
+    return { to: { ...step.to }, target: targetId ? this.units.find((u) => u.id === targetId) : undefined };
   }
   override check(): void { /* 勝敗は戦闘APIが決める。写しへの反映は resolveEnemyAttack / finishEnemy / 行動の後で行う */ }
-  override resolveEnemyAttack(enemy: Unit, target: Unit): boolean {
+  override resolveEnemyAttack(enemy: Unit, target: Unit, intercept = false): boolean {
     const step = this.current;
     if (this.phase !== 'enemy' || !step || step.id !== enemy.id) return false;
+    if (step.prompt) {
+      // 迎撃の問い合わせに答える。この敵の結果に続けて、残りの敵フェイズの出来事が返る
+      if (step.prompt.target !== target.id) return false;
+      const r = this.engine.apply({ type: 'respond', accept: intercept });
+      if (!r.ok) return false;
+      step.prompt = undefined;
+      this.ingest(r.events, step);
+    }
+    const blocked = step.events.find((e) => e.type === 'intercepted');
+    if (blocked && blocked.type === 'intercepted') {
+      this.skillUses.silverRoseForesight--; enemy.exposed = true; enemy.acted = true;
+      this.write([blocked]);
+      this.steps = this.steps.filter((s) => s !== step); this.current = null;
+      return true;
+    }
     const strike = step.events.find((e) => e.type === 'strike');
     if (!strike || strike.type !== 'strike' || strike.target !== target.id) return false;
     target.hp = strike.targetHp; target.exposed = false; enemy.acted = true;
@@ -212,7 +240,7 @@ export class ApiStage extends StageOne {
     const state: LegacyState = {
       round: s.round, phase: s.phase === 'enemy' ? 'ally' : s.phase, side: 'ally', outcome,
       units: s.units as unknown as LegacyState['units'], pendingMove: s.pendingMove ?? null,
-      charges: {}, flags: Object.fromEntries((this.def.flags ?? []).filter((f) => f.when.type === 'battleEnded' && f.when.result === s.phase).map((f) => [f.flag, f.value ?? true])),
+      charges: s.skillUses ? { rose: s.skillUses.silverRoseForesight } : {}, flags: Object.fromEntries((this.def.flags ?? []).filter((f) => f.when.type === 'battleEnded' && f.when.result === s.phase).map((f) => [f.flag, f.value ?? true])),
       lastRetreat: null,
       lastAction: last?.selectedUnitId ? { unit: last.selectedUnitId, units: last.units as unknown as LegacyState['units'], pendingMove: last.pendingMove ?? null, charges: {}, flags: {}, lastRetreat: null } : null,
       enemyQueue: null, prompt: null,
