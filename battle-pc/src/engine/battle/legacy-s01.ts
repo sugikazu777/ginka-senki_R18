@@ -462,6 +462,7 @@ export function createLegacyBattle(def: BattleDef, opts: LegacyOptions = {}, res
     },
     predict(cmd) {
       if (cmd.type !== 'attack' && cmd.type !== 'skill') return null;
+      if (!attempt(cmd).ok) return null; // 合法な操作にだけ予測を返す(行動済み・届かない移動先・対象外は null)
       const s = clone(st), u = unit(s, cmd.unit), t = cmd.target ? unit(s, cmd.target) : undefined;
       if (!u || !t) return null;
       if (cmd.to) { u.x = cmd.to.x; u.y = cmd.to.y; }

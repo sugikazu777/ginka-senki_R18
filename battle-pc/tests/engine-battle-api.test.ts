@@ -28,7 +28,7 @@ const strip = (st: BattleState) => ({ result: st.result, turn: st.turn, log: st.
 test('lab: 簡易AIを戦闘API経由で動かしても、Phase 1 の進行(runStage)と同じログ・乱数状態・結果になる(途中の保存→復元をはさむ)', () => {
   const engine = createEngine(v3), C = engine.core;
   const direct = createSimpleAi(engine);
-  let current: LabBattle, applied = 0, checkedLegal = 0, restores = 0;
+  let current: LabBattle, applied = 0, checkedLegal = 0, restores = 0, healsSeen = 0, upsSeen = 0;
   const rnd = makeRng(99);
   const viaApi = createSimpleAi(engine, (_st, u, kind, to, target) => {
     const cmd: Command = { type: kind === 'heal' ? 'skill' : kind === 'potion' ? 'item' : kind, unit: u.uid, ...(to ? { to: { x: to.x, y: to.y } } : {}), ...(target ? { target: target.uid } : {}) };
@@ -40,6 +40,12 @@ test('lab: 簡易AIを戦闘API経由で動かしても、Phase 1 の進行(runS
     const r = current.apply(cmd);
     assert.ok(r.ok, JSON.stringify(cmd) + (r.ok ? '' : ' ' + r.reason));
     applied++;
+    // 出来事の値: 回復直後のHPが入っている。レベルアップの上昇量は能力値の名前で引ける
+    const leveled = r.events.some((e) => e.type === 'levelUp');
+    for (const e of r.events) {
+      if (e.type === 'healed') { const t = current.view().units.find((x) => x.id === e.target)!; assert.ok(e.targetHp >= e.amount && e.targetHp <= t.maxHp, JSON.stringify(e)); if (!leveled) assert.equal(e.targetHp, t.hp); healsSeen++; }
+      if (e.type === 'levelUp') { assert.deepEqual(Object.keys(e.gains), ['maxhp', 'pow', 'skl', 'spd', 'def', 'res']); assert.ok(Object.values(e.gains).every((g) => Number.isInteger(g) && g >= 0)); upsSeen++; }
+    }
   });
   const results: Record<string, number> = {};
   for (let trial = 0; trial < 8; trial++) {
@@ -62,7 +68,7 @@ test('lab: 簡易AIを戦闘API経由で動かしても、Phase 1 の進行(runS
       assert.deepEqual(rosterB, rosterA);
     }
   }
-  assert.ok(results.win > 20 && applied > 1000 && checkedLegal > 30 && restores > 30, JSON.stringify({ results, applied, checkedLegal, restores }));
+  assert.ok(results.win > 20 && applied > 1000 && checkedLegal > 30 && restores > 30 && healsSeen > 20 && upsSeen > 20, JSON.stringify({ results, applied, checkedLegal, restores, healsSeen, upsSeen }));
 });
 
 test('lab: 何もせずフェイズだけ送っても Phase 1 の進行と同じ(時間切れを含む)', () => {
@@ -284,6 +290,16 @@ test('盤面の読み取りは複製で、書き換えられない。非合法�
   assert.equal(JSON.stringify(b.snapshot()), before);
   // 合法手はすべて check を通る
   for (const c of b.legalActions()) assert.ok(b.check(c).ok, JSON.stringify(c));
+  // 予測は合法な操作にだけ返る(届かない移動先・対象外・行動済みは null)
+  assert.ok(b.predict({ type: 'attack', unit: 'mina', to: { x: 8, y: 6 }, target: 'w2' }));
+  assert.equal(b.predict({ type: 'attack', unit: 'mina', to: { x: 0, y: 11 }, target: 'w2' }), null, '届かない移動先');
+  assert.equal(b.predict({ type: 'attack', unit: 'lilia', target: 'w1' }), null, '射程外');
+  assert.equal(b.predict({ type: 'skill', unit: 'mina', target: 'lilia' }), null, 'スキルなし');
+  assert.equal(b.predict({ type: 'attack', unit: 'w1', target: 'lilia' }), null, '敵のユニット');
+  for (const c of b.legalActions()) if (c.type === 'attack' || c.type === 'skill') assert.ok(b.predict(c), JSON.stringify(c));
+  const acted = createBattle(BATTLES['ep02-hollow']);
+  assert.ok(acted.apply({ type: 'wait', unit: 'mina' }).ok);
+  assert.equal(acted.predict({ type: 'attack', unit: 'mina', to: { x: 8, y: 6 }, target: 'w2' }), null, '行動済み');
   assert.equal(JSON.stringify(b.snapshot()), before, 'check は盤面を変えない');
 });
 

@@ -44,14 +44,17 @@ interface LabSaved {
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const RESULT: Record<string, BattleResult> = { win: 'victory', lose: 'defeat', timeout: 'timeout' };
 
-/** LAB のログ1件 → 出来事 */
-export function labEvent(e: LogEntry): BattleEvent | null {
+/**
+ * LAB のログ1件 → 出来事。
+ * hpAfter は、その出来事の直後の対象のHP(回復の targetHp に入れる)。statKeys は能力値の名前(レベルアップの gains のキー)。
+ */
+export function labEvent(e: LogEntry, statKeys: readonly string[], hpAfter: number): BattleEvent | null {
   switch (e.type) {
     case 'strike': return { type: 'strike', attacker: e.att, target: e.tgt, role: e.role, skill: null, hit: e.hit, crit: e.crit, shield: e.shield, damage: e.dmg, targetHp: e.hp, defeated: e.kill };
     case 'retreat': return { type: 'unitDefeated', unit: e.unit, by: e.by, side: 'ally' };
     case 'exp': return { type: 'expGained', unit: e.unit, amount: e.amt, source: e.src, level: e.lv, exp: e.exp };
-    case 'levelup': return { type: 'levelUp', unit: e.unit, level: e.lv, gains: Object.fromEntries(e.gains.map((g, i) => [String(i), g])) };
-    case 'heal': return { type: 'healed', unit: e.unit, target: e.tgt, amount: e.amt, targetHp: -1, source: e.src };
+    case 'levelup': return { type: 'levelUp', unit: e.unit, level: e.lv, gains: Object.fromEntries(statKeys.map((k, i) => [k, e.gains[i] ?? 0])) };
+    case 'heal': return { type: 'healed', unit: e.unit, target: e.tgt, amount: e.amt, targetHp: hpAfter, source: e.src };
     case 'potion': return { type: 'itemUsed', unit: e.unit, item: 'potion', amount: e.amt };
     case 'action': return { type: 'actionEnded', unit: e.unit, action: e.kind, moved: e.moved };
     case 'turn': return { type: 'phaseStarted', side: 'ally', round: e.t };
@@ -94,11 +97,22 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
   }
 
   const since = (from: number): BattleEvent[] => {
-    const out: BattleEvent[] = [];
-    for (const e of st.log.slice(from)) {
-      if (e.type === 'reinforce') { for (const id of e.units) { const u = unit(id)!; out.push({ type: 'unitArrived', unit: id, side: 'enemy', at: { x: u.x, y: u.y }, restsThisRound: false }); } continue; }
-      const ev = labEvent(e); if (ev) out.push(ev);
+    const entries = st.log.slice(from);
+    // LAB のログは回復後のHPを持たないので、いまのHPから後ろ向きにたどって、各出来事の直後のHPを求める
+    const hp = new Map(st.units.map((u) => [u.uid, u.hp]));
+    const after: number[] = new Array(entries.length).fill(0);
+    for (let i = entries.length - 1; i >= 0; i--) {
+      const e = entries[i];
+      if (e.type === 'heal') { after[i] = hp.get(e.tgt)!; hp.set(e.tgt, after[i] - e.amt); }
+      else if (e.type === 'potion') hp.set(e.unit, hp.get(e.unit)! - e.amt);
+      else if (e.type === 'levelup') hp.set(e.unit, hp.get(e.unit)! - e.gains[0]);
+      else if (e.type === 'strike') hp.set(e.tgt, e.hp + (e.hit ? e.dmg : 0));
     }
+    const out: BattleEvent[] = [];
+    entries.forEach((e, i) => {
+      if (e.type === 'reinforce') { for (const id of e.units) { const u = unit(id)!; out.push({ type: 'unitArrived', unit: id, side: 'enemy', at: { x: u.x, y: u.y }, restsThisRound: false }); } return; }
+      const ev = labEvent(e, S.STAT_KEYS, after[i]); if (ev) out.push(ev);
+    });
     return out;
   };
 
@@ -194,6 +208,7 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
       return [...reach.values()].filter((n) => C.canStop(st, u, n.x, n.y)).map((n) => ({ x: n.x, y: n.y, path: C.pathTo(reach, n.x, n.y) }));
     },
     predict(cmd): Prediction | null {
+      if (why(cmd)) return null; // 合法な操作にだけ予測を返す
       const u = unit(cmd.unit), t = cmd.target ? unit(cmd.target) : undefined;
       if (!u || !t) return null;
       const to = cmd.to ?? { x: u.x, y: u.y };
@@ -209,7 +224,6 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
     },
     raw: () => st,
   };
-  void S;
 }
 
 export function createLabBattle(engine: Engine, opts: LabBattleOptions): LabBattle {

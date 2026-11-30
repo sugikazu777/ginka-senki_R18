@@ -42,9 +42,11 @@ export type BattleEvent =
   | { type: 'moved'; unit: string; from: Pos; to: Pos; path: Pos[]; provisional: boolean }
   | { type: 'moveCancelled'; unit: string; from: Pos; to: Pos }
   | { type: 'strike'; attacker: string; target: string; role: StrikeRole; skill: string | null; hit: boolean; crit: boolean; shield: boolean; damage: number; targetHp: number; defeated: boolean; bonus?: string }
+  /** targetHp は回復直後の対象のHP */
   | { type: 'healed'; unit: string; target: string; amount: number; targetHp: number; source: string }
   | { type: 'itemUsed'; unit: string; item: string; amount: number }
   | { type: 'expGained'; unit: string; amount: number; source: string; level: number; exp: number }
+  /** gains のキーは能力値の名前(legacy-s01: hp / atk / def / speed、lab: maxhp / pow / skl / spd / def / res) */
   | { type: 'levelUp'; unit: string; level: number; gains: Record<string, number> }
   | { type: 'unitDefeated'; unit: string; by: string | null; side: Side }
   | { type: 'intercepted'; by: string; attacker: string; target: string; skill: string }
@@ -128,7 +130,7 @@ export interface Battle {
   apply(cmd: Command): CommandResult;
   /** ユニットがいま移動できるマスと経路(自分の位置を含む) */
   reachable(unit: string): ReachCell[];
-  /** 行動の結果予測(乱数を消費しない) */
+  /** 行動の結果予測(乱数を消費しない)。その操作がいま合法な時だけ返す。非合法なら null */
   predict(cmd: ActionCommand): Prediction | null;
   /** 敵の攻撃が届きうるマス("x,y") */
   threatCells(): string[];
