@@ -96,7 +96,15 @@ export interface BattleDef {
   checks: CheckDef[];
   enemyAi: EnemyAiDef;
   flags?: FlagRule[];
+  party?: PartyPolicy;
 }
+
+/**
+ * 味方の能力値をどこから取るか(Phase 4)。省略時は stats: 'fixed'、hp: 'scripted'(この定義の値をそのまま使う)。
+ *   stats: 'carry' … Lv・EXP・能力値をキャンペーンのロスターから受け取る
+ *   hp: 'full' … 最大HPで始める / 'scripted' … 開始時HPはこの定義の値(最大HPを超える分は切り詰める)
+ */
+export interface PartyPolicy { stats?: 'fixed' | 'carry'; hp?: 'scripted' | 'full' }
 
 /** 検証用の派生定義。元の定義を書き換えずに、敵数・能力値・ターン数・経験値などを個別に変える */
 export interface BattleVariant {
@@ -118,8 +126,19 @@ export interface CampaignDef {
   schema: 1;
   id: string;
   title?: string;
-  chapters: { id: string; title?: string; battles: string[] }[];
+  chapters: {
+    id: string; title?: string; battles: string[]; roster?: RosterEvent[];
+    /** この章が所有するフラグと初期値(Phase 4)。1つのフラグを所有できるのは1つの章だけ */
+    flagDefaults?: Record<string, FlagValue>;
+  }[];
 }
+
+/** 在籍状態。active=仲間 / guest=一時同行 / away=不在(能力値は保持)/ left=離脱(能力値は保持) */
+export type RosterStatus = 'active' | 'guest' | 'away' | 'left';
+/** 起こる時点。章の開始 / 章のクリア / フラグが立った時 / 戦闘に初めて勝った時 */
+export type RosterWhen = 'start' | 'clear' | { flag: string } | { battleWon: string };
+/** ロスターの出来事。char がロスターにいなければ初期値で加え、在籍状態を status にする。キャンペーン中に1回だけ起こる */
+export interface RosterEvent { at: RosterWhen; char: string; status: RosterStatus }
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
@@ -135,6 +154,8 @@ export function validateBattleDef(d: BattleDef): string[] {
   if (!d.id) E('id がない');
   if (!d.chapter) E('chapter がない');
   if (d.ruleset !== 'legacy-s01') E('ruleset は legacy-s01');
+  if (d.party?.stats !== undefined && d.party.stats !== 'fixed' && d.party.stats !== 'carry') E('party.stats は fixed か carry');
+  if (d.party?.hp !== undefined && d.party.hp !== 'scripted' && d.party.hp !== 'full') E('party.hp は scripted か full');
   const rows = d.map?.rows;
   if (!Array.isArray(rows) || !rows.length || !rows[0].length) { E('map.rows が空'); return errs; }
   const { width, height } = mapSize(d.map);
