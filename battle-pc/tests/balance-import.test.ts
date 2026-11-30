@@ -13,29 +13,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import zlib from 'node:zlib';
+import { makeZip } from './zip-fixture.ts';
 
 const TOOL = path.resolve('tools/balance/import-originals.mjs');
-
-/** 圧縮なしの zip を作る(テスト用の最小限の実装) */
-function makeZip(file: string, entries: Record<string, string>) {
-  const local: Buffer[] = [], central: Buffer[] = [];
-  let offset = 0;
-  for (const [name, text] of Object.entries(entries)) {
-    const n = Buffer.from(name, 'utf8'), data = Buffer.from(text, 'utf8'), crc = zlib.crc32(data);
-    const h = Buffer.alloc(30);
-    h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(0, 8);
-    h.writeUInt32LE(crc, 14); h.writeUInt32LE(data.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(n.length, 26);
-    const c = Buffer.alloc(46);
-    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(0x0800, 8);
-    c.writeUInt32LE(crc, 16); c.writeUInt32LE(data.length, 20); c.writeUInt32LE(data.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(offset, 42);
-    local.push(h, n, data); central.push(c, n);
-    offset += 30 + n.length + data.length;
-  }
-  const cd = Buffer.concat(central), end = Buffer.alloc(22), count = Object.keys(entries).length;
-  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(count, 8); end.writeUInt16LE(count, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(offset, 16);
-  fs.writeFileSync(file, Buffer.concat([...local, cd, end]));
-}
 
 const TRIALS = 'trial,stage,seed,result,turns,enemies_defeated,enemies_total,players,players_defeated\n0,1,11,win,9,5,5,2,0\n1,1,12,lose,7,3,5,2,2\n';
 const CHARS = 'trial,stage,result,char,lv_start,lv_end,opportunities,activeAttacks,counterAttacks,followUps,attackRate,dmgDealt,dmgTaken,kills,killShare,exp,expShare,heals,healAmount,potions,moveOnly,fullWait,defeated\n'
@@ -155,5 +135,29 @@ test('取り込みの安全性: 失敗した時は、既存のデータも原本
   } finally {
     for (const f of walk(path.join(t.root, 'originals'))) fs.chmodSync(path.join(t.root, 'originals', f), 0o666);
     fs.rmSync(t.tmp, { recursive: true, force: true });
+  }
+});
+
+test('取り込み: 戦闘コードが正式版と違う「別エンジンによる実験」は、ほかの実験と区別する(comparable: false)', { skip: !hasUnzip && 'unzip が無い環境' }, () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'balance-import-v3-')), root = path.join(tmp, 'data'), list = path.join(tmp, 'sources.json');
+  try {
+    const js = (core: string, config: string) => ({ 'ginka-slg-lab/js/data.js': '// data\n', 'ginka-slg-lab/js/lab.js': '// lab\n', 'ginka-slg-lab/js/core.js': core, 'ginka-slg-lab/js/config.js': config });
+    makeZip(path.join(tmp, 'lab.zip'), { ...js('// 正式版の core\n', '// 正式版の config\n'), 'ginka-slg-lab/tools/sim.js': '// sim\n' });
+    makeZip(path.join(tmp, 'v3.zip'), { ...js('// 別の core\n', '// 別の config\n'), 'ginka-slg-lab/tools/sim.js': '// sim v3\n', 'ginka-slg-lab/V3_README.md': '# v3\n', ...runFiles('ginka-slg-lab/results/v3-stage3/zoc', 'x') });
+    fs.writeFileSync(list, JSON.stringify([
+      { id: 'lab-v0.2.0', group: 'lab', from: path.join(tmp, 'lab.zip'), kind: 'engine-package', about: '見本' },
+      { id: 'lab-v3-source', group: 'lab-variants', from: path.join(tmp, 'v3.zip'), kind: 'trial-records', about: '見本' },
+    ]));
+    const r = spawnSync(process.execPath, [TOOL, '--root', root, '--sources', list], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    const [run] = ledger(root).runs;
+    assert.deepEqual([run.run_id, run.comparable, run.role], ['lab-v3src__v3-stage3__zoc', false, 'different-engine-experiment']);
+    assert.match(run.comparable_note, /別エンジン/);
+    assert.deepEqual(run.engine.differs_from_official_v020, { 'js/data.js': false, 'js/config.js': true, 'js/core.js': true, 'js/lab.js': false }, '正式版と違うファイルが記録される');
+    assert.ok(run.engine.code_sha256['js/core.js'], '同梱の戦闘コードのハッシュ値を持つ');
+    assert.match(fs.readFileSync(path.join(root, 'IMPORT-REPORT.md'), 'utf8'), /別エンジンによる実験.*1 実行/);
+  } finally {
+    for (const f of walk(path.join(root, 'originals'))) fs.chmodSync(path.join(root, 'originals', f), 0o666);
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 });

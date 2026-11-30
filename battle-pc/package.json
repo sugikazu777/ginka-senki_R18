@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "test": "tsx --test tests/core.test.ts tests/s01.test.ts tests/s01-motion.test.ts tests/ch01.test.ts tests/ep02.test.ts tests/engine-lab-parity.test.ts tests/engine-sim.test.ts tests/engine-battle-legacy.test.ts tests/engine-battle-api.test.ts tests/ep02-api-battle.test.ts tests/ep01-api-battle.test.ts tests/s01-api-battle.test.ts tests/engine-campaign-state.test.ts tests/campaign-save.test.ts tests/balance-import.test.ts tests/balance-events.test.ts",
+    "test": "tsx --test tests/core.test.ts tests/s01.test.ts tests/s01-motion.test.ts tests/ch01.test.ts tests/ep02.test.ts tests/engine-lab-parity.test.ts tests/engine-sim.test.ts tests/engine-battle-legacy.test.ts tests/engine-battle-api.test.ts tests/ep02-api-battle.test.ts tests/ep01-api-battle.test.ts tests/s01-api-battle.test.ts tests/engine-campaign-state.test.ts tests/campaign-save.test.ts tests/balance-import.test.ts tests/balance-events.test.ts tests/balance-rerun.test.ts",
     "lab:parity": "node --import tsx tools/lab/parity/full-check.ts",
     "lab:sim": "node --import tsx tools/lab/sim.ts",
     "battle:sim": "node --import tsx tools/battle/sim.ts",

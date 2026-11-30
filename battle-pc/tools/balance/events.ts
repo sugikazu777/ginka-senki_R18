@@ -13,7 +13,7 @@
  *   turn_start     alive[](そのターンの開始時に生存している味方)
  *   enemy_phase_start
  *   weapon_change  unit, weapon
- *   reinforce      units[]
+ *   reinforce      units[], detail[{id, cls, lv, boss}]
  *   action         unit, kind(attack / heal / potion / wait / seize), moved
  *   strike         unit(攻撃した側), unit_team, target, target_team, role(active=能動 / counter=反撃 / follow=追撃 / counterFollow=反撃側の追撃),
  *                  hit, crit, shield, damage, target_hp_after, kill
@@ -21,7 +21,7 @@
  *   heal           unit, target, amount, source(staff=杖 / terrain=地形 / passive=常時効果)
  *   item           unit, item('potion'), amount
  *   exp            unit, amount, source(combat / heal), reason(kill / hit / miss / heal), combat_role(active / counter / null),
- *                  against(相手の敵。回復なら回復した相手), against_boss, lv_before, exp_before, lv_after, exp_after, level_ups(この獲得で上がったレベル数),
+ *                  against(相手の敵。回復なら回復した相手), against_boss, against_cls, against_lv(相手の敵の種類と Lv。回復なら null), lv_before, exp_before, lv_after, exp_after, level_ups(この獲得で上がったレベル数),
  *                  capped(最大レベルで EXP が切り捨てられた)
  *   level_up       unit, level_from, level_to, gains{hp, pow, skl, spd, def, res}, cause_seq(きっかけの exp イベントの seq), cause_reason, nth_in_battle(その戦闘で何回目か)
  *   battle_end     result(win / lose / timeout), turns
@@ -71,9 +71,12 @@ export function normalizeBattle(st: BattleRecord | BattleState): EventRow[] {
       case 'turn': phase = 'player'; push('turn_start', { alive: [...e.alive] }); break;
       case 'enemyPhase': phase = 'enemy'; push('enemy_phase_start'); break;
       case 'weapon': push('weapon_change', { unit: e.unit, weapon: e.weapon }); break;
-      case 'reinforce': push('reinforce', { units: [...e.units] }); break;
+      case 'reinforce': push('reinforce', { units: [...e.units], detail: e.units.map((id) => ({ id, cls: unitOf.get(id)?.cls ?? null, lv: unitOf.get(id)?.lv ?? null, boss: !!unitOf.get(id)?.boss })) }); break;
       case 'action': push('action', { unit: e.unit, kind: e.kind, moved: e.moved }); break;
       case 'strike': {
+        // 1回の戦闘は、同じ2人のあいだの攻撃の並び。相手が変わったら、別の戦闘
+        // (味方が倒された戦闘の後には exp が出ないので、ここで区切らないと、次の戦闘と混ざる)
+        if (strikes.length && !((strikes[0].att === e.att && strikes[0].tgt === e.tgt) || (strikes[0].att === e.tgt && strikes[0].tgt === e.att))) strikes = [];
         strikes.push(e);
         push('strike', { unit: e.att, unit_team: team(e.att), target: e.tgt, target_team: team(e.tgt), role: e.role, hit: e.hit, crit: e.crit, shield: e.shield, damage: e.dmg, target_hp_after: e.hp, kill: e.kill });
         if (e.kill) push('defeat', { unit: e.tgt, unit_team: team(e.tgt), by: e.att, by_role: e.role });
@@ -97,6 +100,7 @@ export function normalizeBattle(st: BattleRecord | BattleState): EventRow[] {
         const expected = before.lv * 100 + before.exp + e.amt, actual = after.lv * 100 + after.exp;
         lastExp = push('exp', {
           unit: e.unit, amount: e.amt, source: e.src, reason, combat_role: role, against, against_boss: against ? !!unitOf.get(against)?.boss : false,
+          against_cls: e.src === 'heal' || !against ? null : unitOf.get(against)?.cls ?? null, against_lv: e.src === 'heal' || !against ? null : unitOf.get(against)?.lv ?? null,
           lv_before: before.lv, exp_before: before.exp, lv_after: after.lv, exp_after: after.exp, level_ups: after.lv - before.lv, capped: actual !== expected,
         });
         now.set(e.unit, after);

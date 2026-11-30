@@ -181,3 +181,32 @@ test('イベントログ: 出力先にすでにイベントログがある時は
     assert.deepEqual(files(), before);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('イベントログ: 味方が倒された戦闘の直後でも、次の戦闘の EXP の理由と相手を取り違えない', () => {
+  // 敵フェイズ: 弓兵#2 がセレナを倒す(セレナに EXP は出ない)→ 傭兵#3 がリリアを攻撃し、リリアが反撃で倒す
+  const strike = (att: string, tgt: string, role: string, dmg: number, hp: number, kill: boolean) => ({ type: 'strike', t: 3, ph: 'enemy', att, tgt, role, hit: true, crit: false, shield: false, dmg, hp, kill });
+  const record = {
+    stageIdx: 5, seed: 99, turn: 3, result: 'win',
+    units: [
+      { uid: 'lilia', id: 'lilia', team: 'player', cls: '騎士', lv: 11 }, { uid: 'serena', id: 'serena', team: 'player', cls: '魔導士', lv: 11 },
+      { uid: 'archer#2', id: 'archer', team: 'enemy', cls: '弓兵', lv: 10 }, { uid: 'merc#3', id: 'merc', team: 'enemy', cls: '傭兵', lv: 9 },
+    ],
+    meta: { mode: 'sim-campaign', startRoster: [{ id: 'lilia', lv: 11, exp: 80 }, { id: 'serena', lv: 11, exp: 16 }], enemies: [{ uid: 'archer#2', cls: '弓兵', lv: 10, hp: 20 }, { uid: 'merc#3', cls: '傭兵', lv: 9, hp: 11 }] },
+    log: [
+      { type: 'turn', t: 3, alive: ['lilia', 'serena'] }, { type: 'enemyPhase', t: 3 },
+      strike('archer#2', 'serena', 'active', 11, 0, true), { type: 'retreat', t: 3, unit: 'serena', by: 'archer#2' },
+      strike('merc#3', 'lilia', 'active', 6, 26, false), strike('lilia', 'merc#3', 'counter', 11, 0, true),
+      { type: 'exp', t: 3, unit: 'lilia', amt: 22, src: 'combat', lv: 12, exp: 2 }, { type: 'levelup', t: 3, unit: 'lilia', lv: 12, gains: [0, 0, 0, 1, 0, 0] },
+      { type: 'end', t: 3, result: 'win' },
+    ],
+  };
+  const rows = normalizeBattle(record as never);
+  assert.deepEqual(checkEvents(rows), []);
+  const exp = rows.find((r) => r.type === 'exp')!;
+  assert.deepEqual([exp.reason, exp.combat_role, exp.against, exp.against_cls, exp.against_lv], ['kill', 'counter', 'merc#3', '傭兵', 9], '相手は傭兵#3(直前の戦闘の相手)。弓兵#2 ではない');
+  assert.deepEqual([exp.lv_before, exp.exp_before, exp.lv_after, exp.exp_after, exp.level_ups], [11, 80, 12, 2, 1]);
+  const defeats = rows.filter((r) => r.type === 'defeat').map((r) => [r.unit, r.unit_team, r.by]);
+  assert.deepEqual(defeats, [['serena', 'player', 'archer#2'], ['merc#3', 'enemy', 'lilia']], '味方の戦闘不能と敵の撃破が、1回ずつ出る');
+  const up = rows.find((r) => r.type === 'level_up')!;
+  assert.deepEqual([up.level_from, up.level_to, up.phase, up.cause_reason, rows[up.cause_seq as number].unit], [11, 12, 'enemy', 'kill', 'lilia']);
+});
