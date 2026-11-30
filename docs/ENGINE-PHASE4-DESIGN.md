@@ -66,9 +66,11 @@ interface CampaignState {
   defHash: string;                // キャンペーン定義の識別値(定義が変わったことの検出用)
   playerName: string;
   roster: Record<CharId, RosterEntry>;
-  flags: Record<string, boolean | number | string>;
+  flags: Record<string, boolean | number | string>;   // 正規のフラグ。読み書きは共通関数を通す(5.2)
   chapters: Record<ChapterId, ChapterState>;
-  current: { chapter: ChapterId } | null;   // 最後に遊んでいた章
+  current: { chapter: ChapterId } | null;   // 正規の進行で最後に遊んでいた章。再プレイでは変わらない
+  replay: ReplayState | null;     // 再プレイ用の領域(同時に1つ)。3.3
+  session: { mode: 'campaign' | 'replay'; chapter: ChapterId } | null;   // いまの実行セッション
   revision: number;               // 書き込みごとに +1
   savedAt: string;                // 表示用
 }
@@ -87,11 +89,18 @@ interface ChapterState {
   battles: Record<BattleId, BattleProgress>;
 }
 
+interface ReplayState {
+  chapter: ChapterId;
+  adv: Record<string, unknown>;   // 再プレイ中の ADV の位置
+  flags: Record<string, boolean | number | string>;   // その章が所有するフラグ(初期値から始まる)
+  battles: Record<BattleId, { status; outcome; rounds; save }>;   // ADV の分岐に使う結果の種類・ラウンド数も持つ
+}
+
 interface BattleProgress {
   status: 'pending' | 'inProgress' | 'won' | 'lost';
   outcome?: string;               // 'held'、'withdrawn' など、戦闘定義の outcome
   rounds?: number;
-  cleared: boolean;               // 一度でも勝ったか(再プレイで負けても true のまま)
+  cleared: boolean;               // 一度でも勝ったか
   rewarded: boolean;              // 初回勝利の成長をロスターへ記録済みか(二重計上の防止)
   wins: number; attempts: number;
   save?: unknown;                 // 戦闘中の盤面。当面は旧セーブと同じ形(6章)
@@ -134,7 +143,29 @@ interface BattleProgress {
 - **再プレイ**: クリア済みの章・戦闘をもう一度遊ぶこと。**キャンペーンの進行、ロスター、フラグは変えない。** 成長も記録しない。再プレイで負けても、クリア済みの記録(`cleared`)は消えない。
 - **新規キャンペーン開始**: キャンペーン状態を最初から作り直す、別の明示的な操作(`newCampaign`)。再プレイからこの操作が起きることはない。
 - 二重計上の防止は、戦闘ごとの `rewarded`(初回勝利の成長を記録済み)で明示的に管理する。`commitBattle` は、勝利かつ `rewarded` が偽の時だけロスターへ書き、同時に `rewarded` を真にする。
-- 再プレイ中の章の ADV の位置(場面番号・行)をどこに持つかは、画面をつなぐ 4-3 で決める(クリア済みの記録とは別の場所に持ち、クリアの記録を上書きしない)。
+- 再プレイ中の状態の持ち方は 3.3 のとおり(4-1 で実装)。
+
+### 3.3 再プレイの分離(レビューでの決定。4-1 で実装)
+
+クリア済みの章の再プレイは、正規の記録とは別の領域 `state.replay` の中だけで進む。
+
+**書き込み先の決め方(状態モジュールの中の1か所で判定する。画面側は同じ関数を呼ぶだけ)**
+
+| 章の状態 | `setFlag`・`advanceAdv`・`startBattle`・`saveBattle`・`commitBattle`・`clearChapter` の書き込み先 |
+| --- | --- |
+| その章の再プレイが進行中 | 再プレイ用の領域 |
+| 未クリア | 正規の記録 |
+| クリア済みで、再プレイを始めていない | 受け付けない(例外) |
+
+- 再プレイ中は、ロスターの出来事は起こらず、成長も記録しない。正規のフラグ、ADV の位置、戦闘の記録(`status`・`save`・回数・`cleared`・`rewarded`・初回の結果)、`current` は変わらない。
+- **新規開始と再開は別の操作。** `beginReplay`(最初から。再プレイ用の領域を新しく作る)と `resumeReplay`(途中から。領域はそのまま)。
+- **同時に進められる再プレイは1つ。** 進行中の再プレイがある時に新しく始めるには、捨てることを明示する。黙って捨てない。
+- **実行セッション**: 正規の `current` とは別に、いま実行しているもの(`session`: 正規の進行か再プレイか、どの章か)を持つ。
+- 再プレイを置いたまま、別の未クリアの章の正規の進行を続けられる。
+- `replay` は状態の一部なので、ブラウザを閉じても再読み込みしても、再プレイの続きから再開できる(現行の「続きから」と同じ)。
+- `replay.battles` は、`status`・`save` に加えて、ADV の分岐に使う `outcome`・`rounds` を持つ。
+- **再プレイの終了**(最後まで遊んだ時、途中でやめた時)に再プレイ用の領域を捨て、`session` を正規の進行へ戻す。
+- 画面のどの操作に結び付けるか(「はじめから」「続きから」)と、進行中の再プレイがある時の画面上の扱いは 4-3 で決める。
 
 ### 3.3 成長表の置き場所
 
@@ -220,7 +251,12 @@ interface BattleProgress {
 
 ### 5.2 フラグ
 
-- フラグは `state.flags` に1か所で持つ。名前は現行のまま(`minaMet`、`ch2_battle_healed` など)。
+- 正規のフラグは `state.flags` に1か所で持つ。名前は現行のまま(`minaMet`、`ch2_battle_healed` など)。
+- **フラグの所有(レビューでの決定。4-1 で実装)**: キャンペーン定義の各章に、所有するフラグと初期値を `flagDefaults` として書く。
+  1. 同じフラグを複数の章が所有しないよう、定義の検査で確かめる。
+  2. 再プレイ中は、その章が所有するフラグを `replay.flags` から読む。正規のフラグの古い値へは戻らない(値が欠けていれば初期値)。
+  3. ほかの章が所有するフラグは、正規の値を読む。
+  4. 読み書きは共通関数(`getFlag`・`chapterFlags`・`setFlag`)を通す。画面側は `state.flags` を直接読まない。フラグは、所有する章でしか書けない。
 - 戦闘の中で立つフラグは、戦闘APIの `flagSet` と `battleEnded` から受け取る(Phase 2 で用意済み)。
 - ADV は読むだけ。第2話の `ch2_battle_healed` による台詞の分岐は、現行と同じ値を受け取るので変わらない。
 - 章をまたいで読めるようになる(例: 第2話以降の台本が `minaTrustEstablished` を見る)。**既存の台本にそういう分岐を足すことはしない。** 仕組みだけ用意する。
