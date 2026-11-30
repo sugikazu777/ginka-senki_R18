@@ -17,6 +17,8 @@ import supperMusic from '../../assets/audio/music/inn/dinner-yue2-full/song.mp3?
 import quietMusic from '../../assets/audio/music/inn/lilia-night-02/lamp-after-rain-hushed.mp3?url';
 
 import casualLilia from '../../assets/images/characters/lilia/actions/ep01-inn-casual.webp?url';
+import dinnerBashful from '../../assets/images/characters/mina/actions/ep01-inn-dinner-bashful.webp?url';
+import honeySmile from '../../assets/images/characters/lilia/actions/ep01-inn-honey-smile.webp?url';
 import farewellNod from '../../assets/images/characters/lilia/actions/ep01-inn-farewell-nod.webp?url';
 import departureWalk from '../../assets/images/characters/mina/actions/ep01-inn-departure-walk.webp?url';
 import farewellWave from '../../assets/images/characters/mina/actions/ep01-inn-farewell-wave.webp?url';
@@ -31,7 +33,8 @@ const titles=['宿の灯り','荷馬車の脇で','セリアからの紹介状',
 const action=(a:Cue['action'],at=0):Cue=>({at,action:a});
 const sound=(value:string,at=0)=>action({type:'sound',value},at);
 const layer=(id:string,visible:boolean)=>action({type:'layer',id,visible});
-const pose=(id:string,key:string)=>action({type:'perform',id,key});
+const honeyTastePauseMs=1500;
+const pose=(id:string,key:string,at=0)=>action({type:'perform',id,key},at);
 const focus=(ids:string[],zoom:number)=>action({type:'cameraFocus',ids,zoom,duration:550});
 const duck=(level:number)=>action({type:'bgm',level});
 const cues:Record<string,Cue[]>={
@@ -44,13 +47,13 @@ const cues:Record<string,Cue[]>={
  'inn-03-01':[sound('paper'),pose('lilia','surprise')],'inn-03-06':[pose('lilia','smile'),sound('paper')],
  'inn-03-15':[pose('mina','smile')],'inn-03-18':[pose('lilia','serious')],'inn-03-19':[pose('mina','smile')],
  'inn-03-21':[sound('crate')],'inn-03-23':[sound('door',300)],
- 'inn-04-01':[duck(.55),sound('spoon')],'inn-04-06':[pose('lilia','straight')],
- 'inn-04-09':[pose('mina','tease'),sound('cup')],'inn-04-10':[duck(.23),pose('mina','rest')],
+ 'inn-04-01':[duck(.55),sound('spoon')],'inn-04-02':[sound('stew-bowl-set-down')],'inn-04-06':[pose('lilia','straight')],
+ 'inn-04-09':[pose('mina','tease'),sound('cup')],'inn-04-10':[duck(.23),pose('mina','rest'),sound('dining-chair-creak')],
  'inn-04-13':[pose('lilia','straight'),sound('spoon')],'inn-04-15':[pose('mina','tease')],
  'inn-04-17':[pose('mina','tease')],'inn-04-18':[pose('lilia','crumb')],
- 'inn-04-20':[pose('lilia','exasperated')],'inn-04-21':[pose('mina','turn')],
+ 'inn-04-20':[pose('lilia','exasperated')],'inn-04-21':[pose('mina','turn'),pose('mina','dinnerBashful',650)],
  'inn-04-22':[duck(.52)],'inn-04-23':[sound('cup'),action({type:'propState',id:'meal',state:'finished'})],
- 'inn-05-01':[pose('lilia','eat'),sound('cup')],'inn-05-04':[pose('mina','tease')],
+ 'inn-05-01':[pose('lilia','eat'),sound('cup'),pose('lilia','honeySmile',honeyTastePauseMs)],'inn-05-04':[pose('mina','tease')],
  'inn-05-06':[pose('lilia','crumb')],'inn-05-09':[layer('dessert',true)],
  'inn-05-13':[layer('dessert',false),sound('spoon')],'inn-05-17':[layer('outside',true),action({type:'posture',id:'lilia',value:'stand'}),action({type:'posture',id:'mina',value:'stand'}),sound('door'),pose('lilia','smile'),pose('mina','smile')],
  'inn-05-23':[pose('mina','farewell')],'inn-05-24':[pose('lilia','farewellNod'),sound('steps-away',400),action({type:'exit',id:'mina',x:112,y:83,duration:2100,performance:'departureWalk'},350)],
@@ -72,6 +75,8 @@ export function innScene(index:number,actor:(id:string,x:number,y:number,close:b
    const frames:Record<string,number>=lilia?{eat:0,straight:2,crumb:1,exasperated:3}:{tease:1,rest:2,turn:3};
    a.performances=Object.fromEntries(Object.entries(frames).map(([key,frame])=>[key,{atlas:a.atlas,frame,posture:'sit' as const}]));
    a.performances.smile={atlas:a.atlas,frame:4,posture:'stand'};
+   if(index===4&&!lilia)a.performances.dinnerBashful={atlas:dinnerBashful,frame:0,posture:'sit',sequence:{columns:4,rows:4,frames:16,fps:12}};
+   if(index===5&&lilia)a.performances.honeySmile={atlas:honeySmile,frame:0,posture:'sit',sequence:{columns:4,rows:3,frames:12,fps:12}};
    if(index===5&&lilia)a.performances.farewellNod={atlas:farewellNod,frame:0,posture:'stand',sequence:{columns:4,rows:2,frames:8,fps:8}};
    if(index===5&&!lilia)a.performances.farewell={atlas:farewellWave,frame:0,posture:'stand',sequence:{columns:6,rows:2,frames:11,fps:9}};
    if(index===5&&!lilia)a.performances.departureWalk={atlas:departureWalk,frame:0,sequence:{columns:4,rows:4,frames:16,fps:18.67}};
@@ -87,7 +92,8 @@ export function innScene(index:number,actor:(id:string,x:number,y:number,close:b
   const durationMs=src?((durations as Record<string,number>)[r.id]??0):0;
   const speaker=r.name==='青年'?'youth':r.actor;
   const prior=script[index-1][i-1];
-  return {id:r.id,speaker,text:displayText(r.text,name),lead:250,duration:Math.max(durationMs+550,1100+r.text.length*70),
+  const lead=r.id==='inn-05-01'?honeyTastePauseMs:250;
+  return {id:r.id,speaker,text:displayText(r.text,name),lead,duration:(lead-250)+Math.max(durationMs+550,1100+r.text.length*70),
    voice:src?{src,durationMs}:undefined,
    dialogue:prior?{mode:'duo',retain:prior.id}:undefined,
    focusIds:r.actor==='attendant'||r.actor==='celia'?['mina','lilia']:[r.actor],actions:cues[r.id]??[]};
