@@ -64,6 +64,22 @@ GINKA_LAB_JS=<LAB>/js GINKA_EVENTS_OUT=out/run2 node --import tsx --import ./too
 
 EXP の獲得(`exp`)とレベルアップ(`level_up`)は別のイベント。`exp` には理由・獲得量・獲得前後の Lv と EXP、`level_up` には発生したターン・フェイズ・レベルの変化・きっかけの `exp` が入る。
 
+## B-2 Phase 2: 再実行と照合
+
+`rerun-verify.ts` が、取り込み済みの実行(台帳 `runs.json` の `run_id`)を、同じ条件で動かし直して確かめる。
+
+```sh
+# battle-pc/ で
+node --import tsx tools/balance/rerun-verify.ts --plan --runs <run_id>,<run_id>   # 条件の照合だけ(実行しない)
+node --import tsx tools/balance/rerun-verify.ts --runs <run_id>,<run_id> [--report 結果.json]
+```
+
+1. 原本の zip から、その時の LAB 一式・実行ツール・AI を作業用フォルダに組み立て、AI・実行ツール・戦闘コード・設定のハッシュ値が台帳と同じであることを確かめる。
+2. 同じシード・同じ試行数で、LAB のエンジンそのまま(`original`)と、共通エンジン(`common`。イベントログを記録)の2通りに動かす。
+3. どちらの出力も、原本の記録と1バイトずつ比べる。実行のたびに変わる項目(AI-Claude の思考時間)は除いて比べ、除いた項目を記録する。
+4. イベントログに `run_id` と `trial` を付け、行のつじつま、`chars.csv` との一致、EXP の理由と量(設定の規則での計算と同じか)を確かめる。
+5. すべて成功した時だけ、`derived/regenerated/<再生成ID>/` へ保存し、台帳 `regenerated.json` に足す。既存の保存先は上書きしない。`originals/` と `derived/imported/` には書き込まない。
+
 ## 方針
 
 - **推測で埋めない。** エンジン・設定・AI・シードは、記録と同梱の文書に書かれていることだけを書く。分からない項目は `null` か「不明」にして、理由を書く。
