@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "note": "本編キャンペーンのキャラクター定義。initial は加入時の値(現行の戦闘定義と同じ値)。growth は Lv アップ時の成長表(現行の第1話と同じ値)。growth のないキャラクターは defaultGrowth を使う。戦闘定義に成長表があれば、その戦闘ではそちらが使われる。",
+  "defaultGrowth": {"hp": 2, "atk": 1, "def": 0, "speed": 0},
+  "characters": {
+    "lilia": {"name": "リリア", "role": "騎士（仮）", "initial": {"level": 1, "exp": 0, "maxHp": 32, "atk": 12, "def": 4, "res": 2, "speed": 0}, "growth": {"hp": 2, "atk": 1, "def": [0, 1], "speed": [0, 0, 1]}},
+    "mina": {"name": "ミーナ", "role": "弓使い（仮）", "initial": {"level": 1, "exp": 0, "maxHp": 26, "atk": 11, "def": 3, "res": 2, "speed": 0}},
+    "elis": {"name": "エリス", "role": "癒し手（仮）", "initial": {"level": 1, "exp": 0, "maxHp": 26, "atk": 7, "def": 3, "res": 2, "speed": 0}}
+  }
+}
