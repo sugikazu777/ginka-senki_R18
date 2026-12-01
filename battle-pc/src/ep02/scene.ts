@@ -8,7 +8,7 @@ import {
   morning,
   evening,
   tense,
-  street,
+  innEntranceMorning,
   sunset,
   figures,
   prop,
@@ -60,8 +60,8 @@ const cues: Record<number, Cue[]> = {
     cue({type: 'perform', id: 'elis', key: 'gather'}),
     cue({ type: 'camera', x: 55, y: 73, zoom: 1.25, duration: 720 }),
   ],
-  93: [enter('mina', 66, 85), sound('steps')],
-  111: [layer('path'), show('sprout')],
+  93: [enter('mina', 71, 85), sound('steps')],
+  111: [layer('path'), move('lilia', 28, 88, 0), move('mina', 66, 85, 0), show('sprout')],
   121: [enter('elis', 49, 84)],
   161: [enter('lulu', 54, 87), sound('lulu')],
   181: [focus('elis'), mood(0.23)],
@@ -107,7 +107,7 @@ export function makeScene(
   wolves: string[] = ['w1', 'w2'],
 ): SpatialScene {
   const xs: Record<string, number> = {
-    lilia: 28,
+    lilia: n === 2 ? 56 : 28,
     mina: 72,
     elis: n === 1 ? 49 : 51,
     lulu: n === 1 ? 60 : 58,
@@ -337,7 +337,7 @@ export function makeScene(
       n === 1
         ? prop('forest-edge')
         : n === 2
-          ? street
+          ? innEntranceMorning
           : n === 6
             ? sunset
             : forest,

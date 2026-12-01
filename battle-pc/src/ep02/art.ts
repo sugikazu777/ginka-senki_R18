@@ -4,9 +4,9 @@ import porch from '../../assets/images/backgrounds/silver-fawn-inn/porch.webp?ur
 import morning from '../../assets/audio/music/inn/breakfast-yue2-full/song.mp3?url';
 import evening from '../../assets/audio/music/inn/dinner-yue2-full/song.mp3?url';
 import tense from '../../assets/audio/music/battle/kusakage-full.mp3?url';
-import street from '../../assets/images/collections/chapter-finale/dialogue/bg-street.webp?url';
+import innEntranceMorning from '../../assets/images/backgrounds/silver-fawn-inn/exterior/entrance-morning.webp?url';
 import sunset from '../../assets/images/backgrounds/berna/road-evening.webp?url';
-export { forest, porch, morning, evening, tense, street, sunset };
+export { forest, porch, morning, evening, tense, innEntranceMorning, sunset };
 const images: Record<string,string> = {
   'basket': new URL('../../assets/images/props/field/herb-basket.webp', import.meta.url).href,
   'biscuits': new URL('../../assets/images/props/dining/biscuits.webp', import.meta.url).href,

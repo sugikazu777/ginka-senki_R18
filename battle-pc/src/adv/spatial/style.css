@@ -21,3 +21,33 @@
 
 
 :is(.episode-one,.episode-two) .spatial-dialogue{box-sizing:border-box;align-content:start}
+
+/* The six diners and their table are painted into the adopted dinner background. */
+.dinner-illustration .spatial-world { transform: none !important; }
+.dinner-illustration .spatial-background { transform: scale(1.12); }
+.dinner-illustration :is(.spatial-actor:not([data-actor="landlady"]), .spatial-prop, .spatial-steam, .spatial-fire, .spatial-sun) { visibility: hidden; }
+.dinner-illustration :is(.story-current,.story-prior)[data-speaker="serena"] {
+  left: 46% !important;
+  top: auto !important;
+  bottom: min(78%, calc(100% - 8px - 6em)) !important;
+  transform: translateX(-50%) !important;
+  --tail-x: 50% !important;
+}
+.dinner-illustration :is(.story-current,.story-prior)[data-speaker="serena"][data-tail="up"]::after,
+.dinner-illustration :is(.story-current,.story-prior)[data-speaker="serena"][data-tail="up"]::before {
+  top: 100% !important;
+  bottom: auto !important;
+  scale: 1 -1;
+}
+
+/* Match the cover-fitted dinner illustration and its 1.12 camera zoom. */
+.dinner-illustration .spatial-world { container-type: size; }
+.dinner-nod-plate {
+ position: absolute; left: 50%; top: 50%;
+ width: max(112cqw, calc(112cqh * 3340 / 1882)); aspect-ratio: 3340 / 1882;
+ transform: translate(-50%, -50%); pointer-events: none;
+}
+.dinner-nod-frame {
+ position: absolute; left: 48.3832335%; top: 36.3443146%; width: 15.3293413%; aspect-ratio: 1;
+ background: url('../../../assets/images/backgrounds/silver-fawn-inn/dining-lilia-nod.webp') 0 0 / 800% 800% no-repeat;
+}
