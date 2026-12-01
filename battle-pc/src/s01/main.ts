@@ -1,5 +1,6 @@
 import './style.css';
 import './art.css';
+import {eastFarmEnemies,enemyIdleArt} from './enemyArt';
 import {setBoardView,screen,type BoardView} from './projection';
 import {StageBgm} from './bgm';
 import {playArrival} from '../adv/player';
@@ -31,7 +32,7 @@ const ep01=new URLSearchParams(location.search).get('story')==='ep01';
 const stageParams=new URLSearchParams(location.search);
 const oldStage=stageParams.get('battle')==='old'||(stageParams.get('debug')==='1'&&stageParams.get('video-poc')==='1'&&stageParams.get('party-video')==='1');
 const newStage=():StageOne=>oldStage?new StageOne():new ApiStage(BATTLES['s01-six'],false,'R1：3人で開戦。好きな味方を選び、青いマスへ移動できます。');
-let battle=ep02?hollowGame:ep01?episodeBattle(true):newStage();const view=new Battlefield(ep02?{background:forest,wolf:prop("wolf"),creatures:{elder:prop("elder"),kit:prop("kit"),lulu:prop("lulu")},den:hollow,protectedUnits}:undefined);let busy=false,paused=false,epoch=0,preview:Unit|undefined,selectedTile:Pos|undefined;
+let battle=ep02?hollowGame:ep01?episodeBattle(true):newStage();const view=new Battlefield(ep02?{background:forest,wolf:prop("wolf"),creatures:{elder:prop("elder"),kit:prop("kit"),lulu:prop("lulu")},den:hollow,protectedUnits}:undefined,ep01?eastFarmEnemies:undefined);let busy=false,paused=false,epoch=0,preview:Unit|undefined,selectedTile:Pos|undefined;
 let speed=1,volume=.25,drawer='',noticeTimer=0;let pendingPath:Pos[]=[];view.speed=()=>speed;
 const bgm=new StageBgm();let arrivalPlaying=false;let returnPlaying=false,dinnerCompleted=false;
 let phaseTimer:number|undefined;
@@ -48,10 +49,21 @@ document.addEventListener('visibilitychange',syncBgm);
 addEventListener('pagehide',()=>bgm.dispose());
 const wait=(ms:number)=>new Promise<void>(r=>setTimeout(r,ms/speed));
 const status=(u:Unit)=>!u.joined?`R${u.joinRound}合流予定`:u.hp<=0?'戦闘不能：HP0':u.acted?'✓ 行動済み':'◇ 行動可能';
-const hp=(u:Unit)=>`<span class="health">HP ${u.hp} / ${u.maxHp}</span><meter min="0" max="${u.maxHp}" value="${u.hp}" aria-label="${u.name} HP ${u.hp}/${u.maxHp}"></meter>`;
+function unitName(u:Unit){
+ const entry=ep01 && eastFarmEnemies[u.id];
+ if(!entry)return u.name;
+ const name=enemyIdleArt.get(entry.art)!.name;
+ return entry.boss?name:name+' '+u.id.toUpperCase();
+}
+function noticeText(text:string){
+ if(!ep01)return text;
+ for(const u of battle.units.filter(u=>u.team==='enemy'))text=text.replaceAll(u.name,unitName(u));
+ return text;
+}
+const hp=(u:Unit)=>`<span class="health">HP ${u.hp} / ${u.maxHp}</span><meter min="0" max="${u.maxHp}" value="${u.hp}" aria-label="${unitName(u)} HP ${u.hp}/${u.maxHp}"></meter>`;
 function resize(){const scale=Math.min(innerWidth/1672,innerHeight/941),width=innerWidth/scale;$('stage').style.width=`${width}px`;$('stage').style.transform=`scale(${scale})`;$('stage').style.left='0';$('stage').style.top=`${(innerHeight-941*scale)/2}px`;view.setViewport(width)}
 addEventListener('resize',resize);resize();
-function notify(text:string){$('notice').textContent=text;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>{$('notice').textContent=battle.phase==='ally'?(battle.available.length?'好きな順で味方を選択。右クリックで一段戻る。':'全員行動済みです。敵フェーズに移ります。'):battle.log.at(-1)!},6500)}
+function notify(text:string){$('notice').textContent=noticeText(text);clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>{$('notice').textContent=battle.phase==='ally'?(battle.available.length?'好きな順で味方を選択。右クリックで一段戻る。':'全員行動済みです。敵フェーズに移ります。'):noticeText(battle.log.at(-1)!)},6500)}
 function tone(){if(!volume)return;try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=620;g.gain.setValueAtTime(volume*.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.15);o.start();o.stop(c.currentTime+.16);o.onended=()=>void c.close()}catch{/* Sound is optional. */}}
 function render(){
  $<HTMLSelectElement>('board-view').disabled=busy;
@@ -69,7 +81,7 @@ function render(){
  const targets=targeting?battle.targets(u!,battle.activeCommand==='skill'):[];
  $('targets').hidden=!targeting;
  if(targeting){
-  $('targets').innerHTML=`<h3>${battle.activeCommand==='skill'&&u?.skill==='heal'?'回復':'攻撃'}対象を選択</h3><small>足元のアイコン・下の一覧から選べます</small>${targets.map(t=>`<button data-target="${t.id}" aria-pressed="${preview?.id===t.id}"><b>${t.name}</b><span>HP ${t.hp} / ${t.maxHp}　セル (${t.x}, ${t.y})</span></button>`).join('')||'<p>射程内に対象がいません。</p>'}`;
+  $('targets').innerHTML=`<h3>${battle.activeCommand==='skill'&&u?.skill==='heal'?'回復':'攻撃'}対象を選択</h3><small>足元のアイコン・下の一覧から選べます</small>${targets.map(t=>`<button data-target="${t.id}" aria-pressed="${preview?.id===t.id}"><b>${unitName(t)}</b><span>HP ${t.hp} / ${t.maxHp}　セル (${t.x}, ${t.y})</span></button>`).join('')||'<p>射程内に対象がいません。</p>'}`;
   for(const el of Array.from($('targets').querySelectorAll<HTMLButtonElement>('[data-target]'))){
    el.onclick=()=>unit(targets.find(t=>t.id===el.dataset.target)!);
    const highlight=()=>{view.focusId=el.dataset.target!;view.draw(battle)};
@@ -79,7 +91,7 @@ function render(){
  }
  for(const card of Array.from($('cards').querySelectorAll<HTMLElement>('[data-unit]')))card.classList.toggle('legal-target',targets.some(t=>t.id===card.dataset.unit));
  const animal=ep02&&selectedTile&&protectedUnits.find(a=>key(a)===key(selectedTile!));
- if(u){$('details').innerHTML=`${portraits[u.id]?`<img class="detail-portrait" src="${portraits[u.id]}" alt="${u.name}">`:''}<div class="detail-copy"><small>${u.team==='ally'?'ALLY':'ENEMY'} / ${characterRoles[u.id]||u.role}</small><h2 class="unit-name ${u.id==='lilia'?'lilia-name':''}">${u.name}</h2><p>${u.team==='ally'?status(u):u.exposed?'隙：次の直接攻撃 +4' :ep02?'野狼':'魔狼'}</p>${hp(u)}<div class="stats"><span>攻撃 <b>${u.atk}</b></span><span title="命中：表示のみ／—は未設定">命中 <b>${u.hit??'—'}</b></span><span>防御 <b>${u.def}</b></span><span title="回避：表示のみ／—は未設定">回避 <b>${u.evade??'—'}</b></span><span>魔防 <b>${u.res}</b></span><span>移動 <b>${u.move}</b></span><span>射程 <b>${u.range}</b></span></div><small>${u.growth?`Lv.${u.growth.level}　EXP ${u.growth.exp}/100`:'能力値は検証用'}</small></div>`}
+ if(u){$('details').innerHTML=`${portraits[u.id]?`<img class="detail-portrait" src="${portraits[u.id]}" alt="${u.name}">`:''}<div class="detail-copy"><small>${u.team==='ally'?'ALLY':'ENEMY'} / ${characterRoles[u.id]||u.role}</small><h2 class="unit-name ${u.id==='lilia'?'lilia-name':''}">${unitName(u)}</h2><p>${u.team==='ally'?status(u):u.exposed?'隙：次の直接攻撃 +4' :ep01?(eastFarmEnemies[u.id]?.boss?'頭目':'通常敵'):ep02?'野狼':'魔狼'}</p>${hp(u)}<div class="stats"><span>攻撃 <b>${u.atk}</b></span><span title="命中：表示のみ／—は未設定">命中 <b>${u.hit??'—'}</b></span><span>防御 <b>${u.def}</b></span><span title="回避：表示のみ／—は未設定">回避 <b>${u.evade??'—'}</b></span><span>魔防 <b>${u.res}</b></span><span>移動 <b>${u.move}</b></span><span>射程 <b>${u.range}</b></span></div><small>${u.growth?`Lv.${u.growth.level}　EXP ${u.growth.exp}/100`:'能力値は検証用'}</small></div>`}
  else if(animal)$('details').innerHTML=`<small>保護対象</small><h2>${animal.name}</h2><p>倒木の窪みで保護しています。</p>`;
  else if(selectedTile){const t=battle.tile(selectedTile)!;$('details').innerHTML=`<small>TERRAIN / 論理マップ</small><h2>${{grass:'草地',road:'農道',wheat:'麦畑',forest:'森林',barn:'納屋'}[t.kind]}</h2><p>座標 (${t.x}, ${t.y}) / 高さ ${t.h}</p><p>${t.walk?'進入可能':'進入不可'}</p><small>高さは視覚表現のみ。戦闘補正なし。</small>`}
  else if(ep02)$('details').innerHTML='<small>STAGE 2 / FIELD NOTES</small><h2>倒木の窪みを守る</h2><p>エリスは隣の傷ついた味方に一度だけ薬草手当てができます。</p>';
@@ -94,7 +106,7 @@ function render(){
  $<HTMLButtonElement>('end').disabled=busy||paused||battle.phase!=='ally';
  $<HTMLButtonElement>('cancel').disabled=busy||paused||(!battle.lastAction&&!preview&&!battle.pendingMove&&!battle.activeCommand);
  $('forecast').hidden=!preview;
- if(preview&&u){const p=battle.prediction(u,preview,battle.activeCommand==='skill');$('forecast').innerHTML=`<small><strong>戦闘予測</strong> / ${battle.activeCommand==='skill'?'技':'通常攻撃'}</small><h3>${preview.name}</h3><p>${p.heal?'回復':'ダメージ'} ${p.amount}<br>HP ${preview.hp} → ${p.remaining}<br>${p.extra}</p><button id="execute">${p.heal?'回復':'攻撃'}</button><button id="back">戻る</button>`;$('execute').onclick=()=>void execute();$('back').onclick=()=>{preview=undefined;render()}}
+ if(preview&&u){const p=battle.prediction(u,preview,battle.activeCommand==='skill');$('forecast').innerHTML=`<small><strong>戦闘予測</strong> / ${battle.activeCommand==='skill'?'技':'通常攻撃'}</small><h3>${unitName(preview)}</h3><p>${p.heal?'回復':'ダメージ'} ${p.amount}<br>HP ${preview.hp} → ${p.remaining}<br>${p.extra}</p><button id="execute">${p.heal?'回復':'攻撃'}</button><button id="back">戻る</button>`;$('execute').onclick=()=>void execute();$('back').onclick=()=>{preview=undefined;render()}}
  view.targetId=preview?.id||null;view.draw(battle);positionForecast();
  if(drawer)renderDrawer();
  if(ep01&&!busy&&!returnPlaying&&battle.phase==='victory'){
@@ -273,7 +285,7 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
  async function cancel(){if(busy||paused)return;view.focusId=null;if(preview){preview=undefined}else{await rollback();battle.activeCommand=null}render()}
  function renderDrawer(){const d=$('drawer');d.hidden=!drawer;if(!drawer)return;const close='<button id="close-drawer">閉じる</button>';
  if(drawer==='menu')d.innerHTML=`<h2>戦闘メニュー</h2><p>${paused?'中断中です。':'この戦闘は試作版です。'}</p><button id="pause">${paused?'再開':'中断'}</button><button id="title">タイトルへ</button><p><a href="./index.html">旧B01「風紡ぐ橋」</a></p>${close}`;
- if(drawer==='intel'&&ep01)d.innerHTML=`<h2>東の畑の狼</h2><p>勝利：狼3体を撃退<br>敗北：リリアが戦闘不能</p><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲</label>${close}`;
+ if(drawer==='intel'&&ep01)d.innerHTML=`<h2>東の畑の狼</h2><p>勝利：荒狼2体と赤牙の荒狼を撃退<br>敗北：リリアが戦闘不能</p><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲</label>${close}`;
  if(drawer==='intel'&&ep02)d.innerHTML=`<h2>倒木の窪み・防衛戦</h2><p>4ターン守るか、野狼2頭を退ければ勝利。窪みへの侵入または味方の戦闘不能で敗北。</p><p>薬草手当て　残り ${hollowGame.herbs} 回</p><label><input id="diagnostic" type="checkbox" ${view.diagnostic?'checked':''}> 地形座標・高さ</label><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲</label>${close}`;
  if(drawer==='intel'&&!ep01&&!ep02)d.innerHTML=`<h2>戦場情報</h2><p>勝利：全魔狼6体の撃退<br>敗北：リリアが戦闘不能</p><p>敵残数 ${battle.living('enemy').length} / 未出現 ${battle.units.filter(u=>u.team==='enemy'&&!u.joined).length}<br>R2：セレナ・エリス、W4・W5<br>R3：ローザ、W6<br>増援は出現ラウンドに攻撃しません。</p><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲（移動＋攻撃の予測）</label><p>敵AIの確定行動を示す表示ではありません。</p><small>最近の記録</small><ul>${battle.log.slice(-4).map(s=>`<li>${s}</li>`).join('')}</ul>${close}`;
  if(drawer==='units')d.innerHTML=`<h2>ユニット一覧</h2>${battle.units.filter(u=>u.team==='ally').map(u=>`<p>${u.name}　HP ${u.hp}/${u.maxHp}<br>${status(u)}</p>`).join('')}${ep02?'<h3>保護対象</h3>'+protectedUnits.map(u=>'<p>'+u.name+'</p>').join(''):''}${close}`;

@@ -16,7 +16,7 @@ export {CELL_X,CELL_Y,screen} from './projection';
 export type FieldArt = {background:string; wolf:string; creatures:Record<string,string>; den:Pos; protectedUnits:readonly (Pos & {id:string;name:string;width:number})[]};
 export class Battlefield {
  private readonly reviewEnemyId = new URLSearchParams(location.search).get('enemy-idle');
- constructor(private fieldArt?:FieldArt){}
+ constructor(private fieldArt?:FieldArt, private enemyRoster: Readonly<Record<string, {art: string; boss?: boolean}>> = {}){}
  walkVideo=new WalkVideo();attackVideo=new AttackVideo();private walkingId:string|null=null;private attackingId:string|null=null;private attackProgress=0;
  viewportWidth=1672;private ready=false;
  app=new Application();camera=new Container();pan:Pos={x:0,y:0};dragging=false;
@@ -356,7 +356,7 @@ export class Battlefield {
     const image=new Sprite(animated[8]);image.anchor.set(.5,230/256);
     image.scale.set(208/512 * standingHeightRatio(id));sprite=image;
    }else{
-    const enemyId = this.reviewEnemyId ?? u.id.split('#')[0];
+    const enemyId = this.reviewEnemyId ?? this.enemyRoster[u.id]?.art ?? u.id.split('#')[0];
     const enemyArt = u.team==='enemy' ? enemyIdleArt.get(enemyId) : undefined;
     const image = new Sprite(this.textures[enemyArt ? enemyId : id]);
     if (enemyArt) {
@@ -386,6 +386,7 @@ export class Battlefield {
    hp.addChild(new Graphics().poly([-29,-19,-13,-10,-13,10,-29,19,-45,10,-45,-10]).fill(0x1b2d43).stroke({color:0xead4a1,width:1.3}));
    {const id=u.team==='ally'?u.id:'wolf',icon=new Sprite(this.textures['icon-'+id]);const [ax,ay]=badgeIconAnchors[roleIcons[id]]||[.5,.5];icon.anchor.set(ax,ay);icon.position.set(-29,0);icon.width=28;icon.height=28;hp.addChild(icon)}
 
+   if(this.enemyRoster[u.id]?.boss)hp.addChild(this.label('頭目',8,-15,14,0xffdc8d));
    if(u.acted)hp.addChild(this.label('✓',29,-11,12));
    if(u.exposed)hp.addChild(this.label('隙',8,-13,12,0xffdc8d));
    if(u.id===this.focusId||u.id===this.targetId)hp.addChild(new Graphics().roundRect(-47,-21,82,42,5).stroke({color:0xffd998,width:2}));
