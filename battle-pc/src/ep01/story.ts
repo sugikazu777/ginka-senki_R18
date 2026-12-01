@@ -14,7 +14,8 @@ import tracksClip from '../../assets/video/events/ep01/s02/lilia-inspects-tracks
 import landingClip from '../../assets/video/events/ep01/s03/mina-fence-landing.mp4?url';
 import blushReplyClip from '../../assets/video/events/ep01/s05/mina-blush-reply.mp4?url';
 import './style.css';
-import {innScene} from './inn';
+import {innScene,returnVisitScene} from './inn';
+import {chooseDestination} from '../adv/postBattle';
 const images:Record<string,string>={
   'forest-acting.webp': new URL('../../assets/images/collections/forest/ep01-forest-acting.webp', import.meta.url).href,
   'hanna.webp': new URL('../../assets/images/characters/hanna/standing/ep01-hanna.webp', import.meta.url).href,
@@ -198,6 +199,7 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previe
  const title=document.querySelector<HTMLElement>('#chapter-title')!;title.hidden=true;
  function run(){
   if(s.episode01Completed){title.hidden=false;document.querySelector('#episode-clear')!.removeAttribute('hidden');return}
+  if(s.townVisits){void visitTown();return}
   if(s.scene===7){location.href='./stage01.html?story=ep01'+(new URLSearchParams(location.search).get('battle')==='old'?'&battle=old':'');return}
   const n=s.scene;
   const staged=n>=8?innScene(n-7,actor):episodeOneScene(n,landingReview,replyReview,returnVersion);
@@ -219,9 +221,25 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previe
   player.root.classList.add('episode-one','ep-scene-'+n);player.root.classList.toggle('inn-return',n>=8);player.root.style.setProperty('--basket','url("'+basket+'")');
   player.root.querySelector('.spatial-log h2')!.textContent=staged.title;player.root.querySelector('.spatial-loading')!.textContent='場面を読み込み中…';
  }
+ async function visitTown(){
+  const play=(place:'dining'|'entrance')=>new Promise<boolean>(resolve=>{
+   const player=new SpatialPlayer(returnVisitScene(place),{onClose:()=>resolve(false),onEnd:()=>resolve(true),onContinue:()=>resolve(true)});
+   player.root.classList.add('episode-one','inn-return',place==='dining'?'ep-scene-11':'ep-scene-12');
+  });
+  await chooseDestination([
+   {id:'honey-parcel',place:'食堂',play:()=>play('dining')},
+   {id:'night-door',place:'玄関先',requires:'honey-parcel',play:()=>play('entrance')}
+  ],s.townVisits,()=>{if(!previewStart)store(s)});
+  if(previewStart){title.hidden=false;return}
+  delete s.townVisits;s.line=0;s.episode01Completed=true;s.minaTemporaryAlly=false;s.collaborators=['mina'];
+  document.querySelector('#episode-resume')!.setAttribute('hidden','');store(s);run();
+ }
  function next(){
+  if(s.scene===12&&(!previewStart||new URLSearchParams(location.search).get('preview')==='berna-return')){
+   s.townVisits=[];if(!previewStart)store(s);void visitTown();return;
+  }
   const previewEnd=previewStart===11?11:previewStart===8||previewStart===12?12:returnVersion?6:previewStart===5?5:3;
   if(previewStart && s.scene===previewEnd){title.hidden=false;return}
-  s.line=0;if(s.scene===6){s.scene=8}else if(s.scene===12){document.querySelector('#episode-resume')!.setAttribute('hidden','');s.episode01Completed=true;s.minaTemporaryAlly=false;s.collaborators=['mina']}else if(s.scene===4){s.minaTemporaryAlly=true;s.scene=7}else s.scene++;if(!previewStart)store(s);run()}
+  s.line=0;if(s.scene===6){s.scene=8}else if(s.scene===4){s.minaTemporaryAlly=true;s.scene=7}else s.scene++;if(!previewStart)store(s);run()}
  run();
 }

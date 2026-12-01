@@ -21,7 +21,7 @@ const spatialV4Button=document.querySelector<HTMLButtonElement>('#spatial-v4-beg
 spatialV4Button.onclick=async()=>{spatialV4Button.disabled=true;try{const [{SpatialPlayer},{breakfastV4}]=await Promise.all([import('./spatial/player'),import('./spatial/breakfastV4')]);root.hidden=true;new SpatialPlayer(breakfastV4,{onClose:()=>{root.hidden=false;spatialV4Button.focus()},onContinue:()=>{new AdvPlayer({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{spatialV4Button.disabled=false}};
 
 const dinnerButton=document.querySelector<HTMLButtonElement>('#dinner-begin')!;
-dinnerButton.onclick=async()=>{dinnerButton.disabled=true;try{const [{SpatialPlayer},{dinnerScene}]=await Promise.all([import('./spatial/player'),new URLSearchParams(location.search).get('dinner')==='v1'?import('./spatial/dinnerV1'):new URLSearchParams(location.search).get('dinner')==='v2'?import('./spatial/dinnerV2'):import('./spatial/dinner')]);root.hidden=true;const done=()=>{root.hidden=false;dinnerButton.focus()};new SpatialPlayer({...dinnerScene,ending:{...dinnerScene.ending!,continueLabel:'夕食を終える',closeLabel:'タイトルへ'}},{onClose:done,onContinue:done})}finally{dinnerButton.disabled=false}};
+dinnerButton.onclick=async()=>{dinnerButton.disabled=true;try{const [{SpatialPlayer},{dinnerScene}]=await Promise.all([import('./spatial/player'),new URLSearchParams(location.search).get('dinner')==='v1'?import('./spatial/dinnerV1'):new URLSearchParams(location.search).get('dinner')==='v2'?import('./spatial/dinnerV2'):import('./spatial/dinner')]);root.hidden=true;const done=()=>{root.hidden=false;dinnerButton.focus()};new SpatialPlayer({...dinnerScene,ending:{...dinnerScene.ending!,continueLabel:'行き先を選ぶ',closeLabel:'タイトルへ'}},{onClose:done,onContinue:async()=>{try{const {afterDinnerMenu}=await import('./postBattle');await afterDinnerMenu()}finally{done()}}})}finally{dinnerButton.disabled=false}};
 
 import {load as episodeProgress,otherReplayInProgress,endOtherReplay} from '../ep01/progress';
 const letterVoice=document.querySelector<HTMLInputElement>('#inn-letter-voice')!;
@@ -51,6 +51,7 @@ if(preview==='inn-return'){
  };
 }
 const previewEntries={
+ 'berna-return':[12,21,'ベルナの夜','ミーナを見送ったあと、小鹿亭で行き先を選べます。','別れの場面から試す'],
  'inn-dinner':[11,0,'二人の夕食','シチューが届く場面から、リリアとミーナの会話を再生します。','夕食の最初から再生'],
  'dinner-bashful':[11,19,'二人の夕食','リリアの返事と、それを聞いたミーナの仕草を再生します。','リリアの返事から再生'],
  'inn-honey':[12,0,'蜂蜜菓子と夜の玄関','リリアとミーナが焼き菓子を分ける場面から再生します。','場面の最初から再生'],

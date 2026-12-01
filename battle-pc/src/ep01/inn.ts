@@ -111,3 +111,33 @@ export function innScene(index:number,actor:(id:string,x:number,y:number,close:b
   props:seated?[{id:'meal',src:diningAsset(index===4?'table-meal':'table-finished'),states:{finished:diningAsset('table-finished')},x:50,y:97,height:43,depth:95},...(index===5?[{id:'cakes',src:biscuits,x:49,y:77,height:9,depth:97}]:[])]:[],
  };
 }
+
+/** Optional scenes after Mina has left. Only Lilia remains at the inn. */
+export function returnVisitScene(place:'dining'|'entrance'):SpatialScene {
+ const diningRoom=place==='dining';
+ const lilia:ActorSpec={id:'lilia',name:'リリア',atlas:casualLilia,x:49,y:85,height:60,facing:'right',
+  performances:{seated:{atlas:casualLilia,frame:2,posture:'sit'},standing:{atlas:casualLilia,frame:4,posture:'stand'},
+   smile:{atlas:honeySmile,frame:0,posture:'sit',sequence:{columns:4,rows:3,frames:12,fps:12}}},
+  initialPerformance:diningRoom?'seated':'standing'};
+ const lines: [string,string,Cue[]][] = diningRoom ? [
+  ['', '卓に戻ると、籠の底に蜂蜜菓子がひとつ残っていた。', []],
+  ['lilia','女将さん、これを包んでいただけますか？　明日の楽しみにしたくて。',[pose('lilia','smile')]],
+  ['', '女将は小さな紙を四角く折って、包みの口をきゅっとひねった。',[sound('paper')]],
+  ['lilia','ありがとうございます。……朝のお茶に、きっと合いますね。',[]],
+ ] : [
+  ['', '玄関の戸を引くと、夜風が包み紙の端を鳴らした。',[sound('door')]],
+  ['lilia','あら……。あなたまで、お散歩したいの？',[]],
+  ['', 'リリアは浮いた紙の端をそっと折り込み、包みを両手で抱えて宿の灯りへ戻った。',[sound('paper')]],
+ ];
+ return {title:diningRoom?'明日のひと包み':'夜風のいたずら',background:diningRoom?dining:night,
+  music:quietMusic,evening:true,actors:[lilia],soundFiles:sounds,
+  props:diningRoom?[{id:'meal',src:diningAsset('table-finished'),x:50,y:97,height:43,depth:95},
+   {id:'cakes',src:biscuits,x:49,y:77,height:9,depth:97}]:[],
+  beats:lines.map(([speaker,text,actions],i)=>{
+   const id=place+'-'+(i+1);
+   const src=speaker?voices['../../assets/audio/dialogue/ep01/inn/'+id+'.wav']:undefined;
+   const durationMs=(durations as Record<string,number>)[id]??0;
+   return {id,speaker:speaker||undefined,text,actions,voice:src?{src,durationMs}:undefined,
+    duration:Math.max(1400+text.length*80,durationMs+550)};
+  })};
+}
