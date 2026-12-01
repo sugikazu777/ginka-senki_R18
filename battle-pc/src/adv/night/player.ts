@@ -30,7 +30,7 @@ function installToolbarToggle(dialogue: HTMLButtonElement | null) {
  };
 }
 
-export function playNightScene():Promise<boolean>{
+export function playNightScene(fromTown=false):Promise<boolean>{
  if(!new URLSearchParams(location.search).has('textOnly')){
   return new Promise(resolve=>{
    const frame=document.createElement('iframe');
@@ -44,6 +44,21 @@ export function playNightScene():Promise<boolean>{
    url.searchParams.set('cup',new URL(cupUrl,location.href).href);
    frame.src=url.href;
    frame.onload=()=>{
+    if(fromTown){
+     const doc=frame.contentDocument;
+     const end=doc?.querySelector<HTMLElement>('.spatial-end');
+     const back=end?.querySelector('button[data-spatial=continue]');
+     if(back)back.textContent='行き先選択へ戻る';
+     const close=end?.querySelector<HTMLButtonElement>('button[data-spatial=end-close]');
+     if(close)close.hidden=true;
+     const log=doc?.querySelector('.spatial-log');
+     if(doc&&log){
+      const leave=doc.createElement('button');
+      leave.textContent='イベントを中断して戻る';
+      leave.onclick=()=>{frame.remove();resolve(false)};
+      log.append(leave);
+     }
+    }
     frame.contentWindow?.addEventListener('night-preview-end',event=>{
      frame.remove();
      resolve((event as CustomEvent<boolean>).detail);
