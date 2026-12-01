@@ -16,9 +16,9 @@ SHEETS = [
  ("images/collections/inn-dining/breakfast/lilia-seated","lilia","eat reach freeze straighten crumb fluster",[(76,21,64,36),(73,21,24,45),(74,21,29,46),(85,20,83,79),(84,21,90,39),(87,20,89,68)]),
  ("images/collections/inn-dining/dinner/serena","serena","eat lower ponder speak cup smile",[(83,25,64,38),(82,25,57,56),(82,25,57,52),(82,25,70,68),(82,25,73,63),(82,25,57,52)]),
  ("images/collections/inn-dining/dinner/elis","elis","cup pet-reach lift-lulu soothe-lulu listen eat",[(83,24,79,49),(83,24,63,64),(84,24,77,57),(84,24,75,58),(84,24,74,60),(84,24,64,37)]),
- ("images/collections/inn-dining/dinner/celia","celia","eat smile listen tease laugh cup",[(74,22,56,36),(74,22,54,54),(74,22,70,72),(73,23,65,61),(73,23,68,73),(73,22,66,73)]),
+ ("images/collections/inn-dining/dinner/rosa","rosa","eat smile listen tease laugh cup",[(74,22,56,36),(74,22,54,54),(74,22,70,72),(73,23,65,61),(73,23,68,73),(73,22,66,73)]),
  ("images/collections/inn-dining/lilia-reaction/lilia-relief","lilia","watch-left watch-center reflect share listen-evening relief",[(72,21,80,73),(73,21,80,73),(77,21,80,73),(82,21,82,73),(82,21,82,73),(82,24,82,73)]),
- ("ch01-spatial-v1/celia-plain-v4","celia","stand-smile greet turn",[(75,16,75,62),(67,17,40,38),(79,16,90,51)]),
+ ("ch01-spatial-v1/rosa-plain-v4","rosa","stand-smile greet turn",[(75,16,75,62),(67,17,40,38),(79,16,90,51)]),
  ("images/collections/inn-dining/dinner/landlady","landlady","offer speak look-right",[(80,20,80,69),(72,20,63,68),(85,20,90,68)]),
 ]
 FPS, COUNT = 24, 72
@@ -28,7 +28,7 @@ EYES={
  ("mina","tease"):[(213,82,7,-.32),(242,72,9,-.34)],
  ("serena","ponder"):[(239,73,4,-.10),(266,69,9,-.12)],
  ("lilia","share"):[(269,60,8,-.10),(290,59,3,-.12)],
- ("celia","tease"):[(216,82,5,-.34),(235,75,7,-.36)],
+ ("rosa","tease"):[(216,82,5,-.34),(235,75,7,-.36)],
 }
 def blink_map(xx,yy,eyes,amount):
     shift=np.zeros_like(xx)
@@ -61,7 +61,7 @@ def build(args):
     torso=influence(hx,hy+27,20,30)
     head=influence(hx,hy,22,21)
     hand=influence(kx,ky,15,14)
-    hair=influence(hx+(10 if actor in ["serena","celia","elis"] else -12),hy+24,13,21)
+    hair=influence(hx+(10 if actor in ["serena","rosa","elis"] else -12),hy+24,13,21)
     active=action in ("eat","sip","cup","lower","reach","lift-lulu","soothe-lulu","crumb","offer")
     target=OUT/actor/(action+".webm")
     target.parent.mkdir(exist_ok=True,parents=True)
@@ -98,7 +98,7 @@ def build(args):
 if __name__=="__main__":
     cv2.setNumThreads(1)
     tasks=[(s,a,k,i,p[i]) for s,a,keys,p in SHEETS for i,k in enumerate(keys.split())]
-    tasks.append(("images/collections/inn-dining/dinner/celia","celia","nod",2,(74,22,70,72)))
+    tasks.append(("images/collections/inn-dining/dinner/rosa","rosa","nod",2,(74,22,70,72)))
     if "--nod" in sys.argv: tasks=tasks[-1:]
     if "--eyes" in sys.argv:
         tasks=[t for t in tasks if (t[1],t[2]) in EYES]

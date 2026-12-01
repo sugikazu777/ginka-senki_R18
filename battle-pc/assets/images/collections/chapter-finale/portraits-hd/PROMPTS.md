@@ -18,9 +18,9 @@ Identity-preserving high-resolution ADV portrait pair. Canonical sheet is sole d
 
 Identity-preserving high-resolution ADV portrait pair. Canonical sheet is sole design authority. SERENA: composed adult face, violet eyes, long nearlyblack flowing hair, star hairpiece on anatomicalLEFT temple, navy white gold celestial dress and cape, intricate star chains, purple orb staff held relaxed in anatomicalRIGHT hand. Output landscape3072x2048, exactly TWO equal side-by-side portrait panels. Crown-to-mid-thigh, large detailed faces, both shoulders arms hands hair safely within eachpanel with transparent margins. SAME frontthreequarter relaxed standing pose and framing in both. LEFT neutral calm closedlips, RIGHT warm small smile. Preserve reference face anatomy, eye shape, hairstyle, all clothing and colors. ONLY expression changes. Sharply rendered eyelashes irises hair strands embroidery metalwork, sophisticated semi-real anime original style. No softfocus or haze, no newdesigns, no mirrored accessories, no scene, labels, grid, floor or shadows. True TRANSPARENT alpha. Crown6%, faceheight20%, midthigh98%. Only TWO large figures.
 
-## celia-01
+## rosa-01
 
-Create high resolution 1536x1024 (3:2 aspect) transparent ADV pair, never wide3:1 banner. First image is canonical identity/outfit reference: CELIA, mature28 face, reddish brown long hair braid, reddish eyes, silver-gold armor, crimson white cape and skirt, white flower ruby red ribbons on herLEFT temple, sheathed sword, relaxed hands. Second image is framing/detailquality guide ONLY, do not copy that person's identity. Exactly TWO crown-to-mid-thigh portraits side by side, each fills a 768x1024 panel. Left neutral closedlips, right gentle smile. Samepose, headtilt, hair silhouette, anatomy, folds, costume, lighting; only mouth eyes brows change. Face very crisp and large, about200px tall, details no blur. Preserve firstimage face proportions, hairstyle, costume ornamental shapes/colors and anatomical sides. Both shoulders and hair fully contained, generous 30px transparent margin, crown near40px, thighs reachbottom. No feet, no background, no floor/shadows/text/grid. Refined semi-real anime matching canonical, sharp irises eyelashes individual hair embroidery engravings. Actual transparentalpha.
+Create high resolution 1536x1024 (3:2 aspect) transparent ADV pair, never wide3:1 banner. First image is canonical identity/outfit reference: ROSA, mature28 face, reddish brown long hair braid, reddish eyes, silver-gold armor, crimson white cape and skirt, white flower ruby red ribbons on herLEFT temple, sheathed sword, relaxed hands. Second image is framing/detailquality guide ONLY, do not copy that person's identity. Exactly TWO crown-to-mid-thigh portraits side by side, each fills a 768x1024 panel. Left neutral closedlips, right gentle smile. Samepose, headtilt, hair silhouette, anatomy, folds, costume, lighting; only mouth eyes brows change. Face very crisp and large, about200px tall, details no blur. Preserve firstimage face proportions, hairstyle, costume ornamental shapes/colors and anatomical sides. Both shoulders and hair fully contained, generous 30px transparent margin, crown near40px, thighs reachbottom. No feet, no background, no floor/shadows/text/grid. Refined semi-real anime matching canonical, sharp irises eyelashes individual hair embroidery engravings. Actual transparentalpha.
 
 ## elis-01
 
@@ -50,7 +50,7 @@ Edit this existing TWO-panel highresolution transparent character portrait. KEEP
 
 Edit existing two-panel high-resolution portrait. Keep exact1536x1024 framing, pose, headtilt, faceanatomy, body, hairstyle, clothing, equipment, details, colors and alpha silhouette. ONLY facialexpressions change: LEFT shy embarrassed blush slightavertedgaze and partedlips; RIGHT surprise raisedbrows widenedeyes smallopenmouth. Natural adult identity preserved. No newdesign, no mirroring, no zoomorrecrop. Preserve crisp detail, truealpha, no labels backdrop orshadows.
 
-## celia-23
+## rosa-23
 
 Edit existing two-panel high-resolution portrait. Keep exact1536x1024 framing, pose, headtilt, faceanatomy, body, hairstyle, clothing, equipment, details, colors and alpha silhouette. ONLY facialexpressions change: LEFT shy embarrassed blush slightavertedgaze and partedlips; RIGHT surprise raisedbrows widenedeyes smallopenmouth. Natural adult identity preserved. No newdesign, no mirroring, no zoomorrecrop. Preserve crisp detail, truealpha, no labels backdrop orshadows.
 
@@ -74,7 +74,7 @@ Precisely edit this two-panel1536x1024 transparent portrait pair. Change faciale
 
 Precisely edit existing TWO-panel1536x1024 transparent portrait pair. ONLY change facialexpressions: LEFT serious focused calm resolutegaze closedlips. RIGHT sleepy halfclosedeyes with small yawningmouth for breakfast. Keep EXACT faceanatomy headposition tilt hair silhouette strands, pose, clothing everyornament, equipment, framing andcolors. Nozoom recrop mirrors ornewdesigns. Natural adultidentity, crispirises lashes embroidery metalwork. Truealpha, no backdrops labels floors shadows. Exactly2largeportraits matchinginput.
 
-## celia-45
+## rosa-45
 
 Precisely edit existing TWO-panel1536x1024 transparent portrait pair. ONLY change facialexpressions: LEFT serious resolute focusedgaze closedlips. RIGHT concerned gentlyraised innerbrows uneasy smallfrown. Keep EXACT faceanatomy headposition tilt hair silhouette strands, pose, clothing everyornament, equipment, framing andcolors. Nozoom recrop mirrors ornewdesigns. Natural adultidentity, crispirises lashes embroidery metalwork. Truealpha, no backdrops labels floors shadows. Exactly2largeportraits matchinginput.
 

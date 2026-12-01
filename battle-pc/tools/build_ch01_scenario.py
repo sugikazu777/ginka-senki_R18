@@ -3,7 +3,7 @@ from pathlib import Path
 import re,json,hashlib
 ROOT=Path(__file__).resolve().parents[1]
 src=ROOT.parent/'docs/ch01-source/ginka_ch01_adv_scenario_draft2.md'
-names={'リリア':'lilia','フィオナ':'fiona','ミーナ':'mina','セレナ':'serena','エリス':'elis','セリア':'celia','ルル':'lulu','ハンス':'hans','ゴブリン':'goblin','【プレイヤー名】':'player'}
+names={'リリア':'lilia','フィオナ':'fiona','ミーナ':'mina','セレナ':'serena','エリス':'elis','ローザ':'rosa','ルル':'lulu','ハンス':'hans','ゴブリン':'goblin','【プレイヤー名】':'player'}
 sections={k:[] for k in ['scene1','optional','scene2','scene3','round2','round3']}
 bg={'scene1':'dining','optional':'courtyard','scene2':'street','scene3':'field','round2':'field','round3':'field'}
 music={'scene1':'morning','optional':'morning','scene2':'town','scene3':'ominous','round2':'battle','round3':'battle'}

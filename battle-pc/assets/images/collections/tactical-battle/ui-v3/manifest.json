@@ -2,7 +2,7 @@
   "version": 3,
   "portraits": [
     {
-      "file": "portrait-celia.png",
+      "file": "portrait-rosa.png",
       "size": [
         1254,
         1254
@@ -12,7 +12,7 @@
         0,
         255
       ],
-      "reference": "docs/s01-reference/characters/celia.png",
+      "reference": "docs/s01-reference/characters/rosa.png",
       "method": "built-in imagegen; canonical identity reference; shared portrait framing"
     },
     {

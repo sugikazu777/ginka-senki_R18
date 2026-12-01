@@ -7,7 +7,7 @@ try{
  const results=await page.evaluate(async()=>{
   const {detailedAtlas}=await import('/src/s01/detailTextures.ts');
   const rows=[];
-  for(const id of ['lilia','fiona','mina','serena','elis','celia'].flatMap(id=>[id,`${id}-left`])){
+  for(const id of ['lilia','fiona','mina','serena','elis','rosa'].flatMap(id=>[id,`${id}-left`])){
    const folder='s01-motion-v15',name=id;
    const tex=await detailedAtlas(id,`/assets/${folder}/${name}.webp`),canvas=tex.source.resource;
    const ctx=canvas.getContext('2d');let occupied=0,edgePixels=0;

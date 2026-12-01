@@ -22,7 +22,7 @@ async function end(){await page.locator('#end').click();if(await page.locator('#
 try{
  await page.goto(process.env.S01_URL||'http://127.0.0.1:4191/stage01.html?debug=1');await idle();assert.equal(await page.locator('.card').count(),6);
  await page.screenshot({path:`${out}/01-initial.png`});
- await select('celia');assert.ok(await page.locator('#move').isDisabled());
+ await select('rosa');assert.ok(await page.locator('#move').isDisabled());
  await select('lilia');await cell(4,7);assert.ok((await state()).pendingMove);await page.locator('#cancel').click();await idle();assert.equal((await state()).units[0].y,8);
  await cell(4,7); // cancel clears command; select again to enter move mode
  await select('lilia');await cell(4,7);await page.locator('#wait').click();assert.ok((await state()).units[0].acted);assert.ok(await page.locator('#move').isDisabled());

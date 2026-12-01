@@ -181,13 +181,13 @@ export class Battlefield {
    'mina.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/mina.webp',import.meta.url).href,
    'serena.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/serena.webp',import.meta.url).href,
    'elis.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/elis.webp',import.meta.url).href,
-   'celia.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/celia.webp',import.meta.url).href,
+   'rosa.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/rosa.webp',import.meta.url).href,
    'lilia-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/lilia-left.webp',import.meta.url).href,
    'fiona-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/fiona-left.webp',import.meta.url).href,
    'mina-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/mina-left.webp',import.meta.url).href,
    'serena-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/serena-left.webp',import.meta.url).href,
    'elis-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/elis-left.webp',import.meta.url).href,
-   'celia-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/celia-left.webp',import.meta.url).href,
+   'rosa-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/rosa-left.webp',import.meta.url).href,
   };
   const wanted=unitIds&&new Set(unitIds.flatMap(id=>[id,id+'-left']));
   // Every image is requested at once; nothing is drawn until all of them are ready.

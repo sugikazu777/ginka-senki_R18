@@ -21,14 +21,14 @@
     "clippedSamples": 3
   },
   {
-    "beat": "celia-before",
+    "beat": "rosa-before",
     "durationMs": 4320,
     "peak": 0.98736572265625,
     "rms": 0.13609268329688765,
     "clippedSamples": 0
   },
   {
-    "beat": "celia-soup",
+    "beat": "rosa-soup",
     "durationMs": 3160,
     "peak": 0.99078369140625,
     "rms": 0.14333110304588603,

@@ -1,0 +1,16 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ローザ 声優キャスティング — 3候補</title>
+<style>body{background:#171e2c;color:#f4ecdc;font:17px/1.9 system-ui;margin:0}main{max-width:950px;margin:auto;padding:32px 22px}h1{font-family:serif;font-weight:500}section,.script{border:1px solid #bca16a;border-radius:12px;padding:18px 24px;margin:20px 0;background:#263043}h2{margin:0;font-size:22px}p{margin:8px 0}audio{width:100%;margin-top:12px}button{font:inherit;padding:9px 18px;background:#e5d1a6;color:#1e2736;border:0;border-radius:8px;cursor:pointer;margin:4px}small{color:#c0c9d8}a{color:#e9ce91}#status{min-height:2em}</style>
+<main><small>銀花戦記 · ローザ · 初回キャスティング</small><h1>落ち着いた余裕と、優しくからかう微笑み。</h1>
+<p>同じ台詞で3候補を比較します。候補名は演技の狙いです。まだ採用・ゲーム組み込みはしていません。</p>
+<div class="script">「おはよう。みんな、支度は進んでいる？」<br>「……その前に、パンくずを取ったほうがいいわね。」<br>「隊長、スープが冷めてしまうわ。」<br>「ふふっ。」</div>
+<button id="sequence">A → B → C を順番に再生</button><button id="stop">停止</button><p id="status" role="status" aria-live="polite"></p>
+<section><h2>A：温かな包容力</h2><p>柔らかく丸い中音域。温かく見守りながら、親愛を込めてからかう方向。</p><audio controls preload="metadata" src="00.wav" data-name="A：温かな包容力"></audio></section>
+<section><h2>B：端正な副隊長</h2><p>やや低めの澄んだ中音域。端正な落ち着きが、リリアに向けてふっと柔らかくなる方向。</p><audio controls preload="metadata" src="01.wav" data-name="B：端正な副隊長"></audio></section>
+<section><h2>C：柔らかないたずら心</h2><p>明るく澄んだ中音域。大人の余裕を保ち、リリアの反応を楽しむ微笑みを含める方向。</p><audio controls preload="metadata" src="02.wav" data-name="C：柔らかないたずら心"></audio></section>
+<p><a href="request.json">生成指示を見る</a></p></main>
+<script>
+const tracks=[...document.querySelectorAll('audio')],status=document.querySelector('#status');let sequential=false,timer;
+function stop(){sequential=false;clearTimeout(timer);tracks.forEach(a=>a.pause());status.textContent='停止しました';}
+tracks.forEach((a,i)=>{a.addEventListener('play',()=>{tracks.forEach(b=>{if(a!==b)b.pause()});status.textContent=a.dataset.name+' を再生中';});a.addEventListener('ended',()=>{if(sequential&&i<2){timer=setTimeout(()=>{tracks[i+1].currentTime=0;tracks[i+1].play().catch(stop)},700)}else{sequential=false;status.textContent='再生が終わりました';}});a.addEventListener('error',()=>{stop();status.textContent='音声を読み込めませんでした。ページを再読み込みしてください。';});a.addEventListener('pointerdown',()=>{sequential=false;clearTimeout(timer)});});
+document.querySelector('#sequence').onclick=()=>{stop();sequential=true;tracks[0].currentTime=0;tracks[0].play().catch(stop)};document.querySelector('#stop').onclick=stop;
+</script></html>

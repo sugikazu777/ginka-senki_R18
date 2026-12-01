@@ -15,7 +15,7 @@ sources={
  'mina-left':'9b36dbbc-cd20-4bab-a7a1-a76c868ed148',
  'serena-left':'e95c7db4-d6bd-4d84-a15d-f71befb0f88c',
  'elis-left':'b3055450-0150-4023-9d3c-b384ce4e91f4',
- 'celia-left':'9995af40-b18c-4bcb-8c7a-095e9360d812',
+ 'rosa-left':'9995af40-b18c-4bcb-8c7a-095e9360d812',
  'serena-right':'e8d916ad-7768-4e8d-8cd6-7c0d8933e616',
 }
 OUT.mkdir(exist_ok=True);QA.mkdir(exist_ok=True)

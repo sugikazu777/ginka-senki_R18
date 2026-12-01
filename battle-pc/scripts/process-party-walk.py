@@ -39,7 +39,7 @@ for task in tasks:
   mask=(alpha>100).astype('uint8');n,labels,stats,centers=cv2.connectedComponentsWithStats(mask)
   keep=np.zeros_like(mask)
   for k in range(1,n):
-   if stats[k,cv2.CC_STAT_AREA]>20 and (not (task.get('largestComponentOnly') or (character=='celia' and direction=='down')) or k==1+np.argmax(stats[1:,cv2.CC_STAT_AREA])):keep[labels==k]=1
+   if stats[k,cv2.CC_STAT_AREA]>20 and (not (task.get('largestComponentOnly') or (character=='rosa' and direction=='down')) or k==1+np.argmax(stats[1:,cv2.CC_STAT_AREA])):keep[labels==k]=1
   alpha*=cv2.dilate(keep,np.ones((3,3),np.uint8));ys,xs=np.where(alpha>128)
   if len(xs)<100:raise RuntimeError(direction+' empty foreground')
   edge=alpha<250

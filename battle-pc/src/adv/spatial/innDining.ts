@@ -12,7 +12,7 @@ export function innDiningCast(cast:ActorSpec[]):ActorSpec[]{return cast.map(a=>{
  if(a.id==='fiona')return {...a,x:27,y:83,height:40,performances:diningPerformances.fiona,initialPerformance:'eat'};
  if(a.id==='mina')return {...a,x:41,y:74,height:39,layerDepth:77,performances:diningPerformances.mina,initialPerformance:'sip'};
  if(a.id==='lilia')return {...a,x:57,y:82,height:40,layerDepth:79,performances:diningPerformances.lilia,initialPerformance:'eat'};
- return a.id==='celia'?{...a,height:51}:{...a};
+ return a.id==='rosa'?{...a,height:51}:{...a};
 })}
 export const diningTableState=(state:'meal'|'finished',at=0):Cue=>({at,action:{type:'propState',id:'breakfast-table',state}});
 export const diningFurniture=():Pick<SpatialScene,'props'|'steam'|'fireplace'|'roomTone'|'uiSound'>=>({

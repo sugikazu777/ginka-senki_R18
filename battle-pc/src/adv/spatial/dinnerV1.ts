@@ -17,7 +17,7 @@ export const dinnerScene:SpatialScene={
   {...base('fiona'),x:22,y:87,height:36,initialPerformance:'cup'},
   {...base('mina'),x:33,y:75,height:35,layerDepth:77,initialPerformance:'rest'},
   newSeat('serena','セレナ',47,74,35,['eat','lower','serious','speak','cup','smile'],77),
-  newSeat('celia','セリア',65,75,35,['eat','smile','listen','tease','laugh','cup'],77),
+  newSeat('rosa','ローザ',65,75,35,['eat','smile','listen','tease','laugh','cup'],77),
   {...base('lilia'),x:60,y:88,height:36,layerDepth:89,initialPerformance:'exasperated'},
   newSeat('elis','エリス',81,86,36,['cup','lulu-reach','lulu-lift','lulu-calm','listen','eat'],87),
   {id:'landlady',name:'女将',atlas:asset('landlady'),x:95,y:69,height:46,facing:'left',visible:false,depth:true}
@@ -29,12 +29,12 @@ export const dinnerScene:SpatialScene={
   {id:'mina-tease',group:2,duration:3400,speaker:'mina',text:'フィオナ、もうおかわりのこと考えてる？',lead:700,actions:[cameraFocusTwo('fiona','mina',1.24,800),act('mina','inspect'),act('mina','tease',650),act('fiona','lower'),characterExit('landlady',{x:98,y:70},1600),sound('spoon',400)]},
   {id:'fiona-shy',group:2,duration:2300,speaker:'fiona',text:'……わかりますか？',lead:350,actions:[act('fiona','bashful'),act('mina','rest')]},
   {id:'mina-laugh',group:2,duration:2200,speaker:'mina',text:'わかるよ！',lead:250,actions:[act('mina','laugh'),act('fiona','laugh',700)]},
-  {id:'elis-lulu',group:3,duration:3500,speaker:'elis',text:'こら、ルル。熱いですよ',lead:1000,actions:[cue({type:'cameraFocus',ids:['serena','lilia','celia','elis'],zoom:1.12,duration:850}),act('elis','lulu-reach'),act('elis','lulu-lift',650),sound('cloth',650)]},
-  {id:'serena-concern',group:3,duration:4200,speaker:'serena',text:'……でも、森の魔力は気になりますね',lead:650,actions:[act('serena','serious'),act('elis','listen',350),act('mina','turn',400),act('fiona','finished',450),act('celia','listen',450),act('lilia','straight',450),cue({type:'bgm',level:.18},900)]},
+  {id:'elis-lulu',group:3,duration:3500,speaker:'elis',text:'こら、ルル。熱いですよ',lead:1000,actions:[cue({type:'cameraFocus',ids:['serena','lilia','rosa','elis'],zoom:1.12,duration:850}),act('elis','lulu-reach'),act('elis','lulu-lift',650),sound('cloth',650)]},
+  {id:'serena-concern',group:3,duration:4200,speaker:'serena',text:'……でも、森の魔力は気になりますね',lead:650,actions:[act('serena','serious'),act('elis','listen',350),act('mina','turn',400),act('fiona','finished',450),act('rosa','listen',450),act('lilia','straight',450),cue({type:'bgm',level:.18},900)]},
   {id:'lilia-tomorrow',group:3,duration:3200,speaker:'lilia',text:'ええ。明日、もう一度調べましょう',lead:500,actions:[act('lilia','straight'),act('serena','lower')]},
-  {id:'celia-before',group:3,duration:2800,speaker:'celia',text:'そうしましょう。……でも、その前に',lead:350,actions:[act('celia','tease'),cue({type:'bgm',level:.65},350)]},
-  {id:'celia-soup',group:3,duration:2900,speaker:'celia',text:'隊長、スープが冷めてしまうわ',lead:450,actions:[act('celia','tease'),act('lilia','crumb',1200)]},
-  {id:'lilia-smile',group:3,duration:2700,speaker:'lilia',text:'……そうね。いただきましょう！',lead:450,actions:[act('lilia','exasperated',250),act('celia','smile'),act('elis','lulu-calm'),cue({type:'bgm',level:1})]},
-  {id:'home',group:4,duration:4800,text:'',actions:[cameraWide(1800),act('fiona','eat',200),act('mina','rest',400),act('serena','eat',450),act('celia','eat',600),act('elis','eat',750),act('lilia','eat',700),sound('spoon',800),act('mina','tease',1300),act('fiona','laugh',1800),act('elis','lulu-calm',1900),act('lilia','exasperated',2200),act('celia','smile',2200),sound('cup',2300),cue({type:'fade',opacity:1,duration:1800},2900),cue({type:'bgm',level:.15},3100)]}
+  {id:'rosa-before',group:3,duration:2800,speaker:'rosa',text:'そうしましょう。……でも、その前に',lead:350,actions:[act('rosa','tease'),cue({type:'bgm',level:.65},350)]},
+  {id:'rosa-soup',group:3,duration:2900,speaker:'rosa',text:'隊長、スープが冷めてしまうわ',lead:450,actions:[act('rosa','tease'),act('lilia','crumb',1200)]},
+  {id:'lilia-smile',group:3,duration:2700,speaker:'lilia',text:'……そうね。いただきましょう！',lead:450,actions:[act('lilia','exasperated',250),act('rosa','smile'),act('elis','lulu-calm'),cue({type:'bgm',level:1})]},
+  {id:'home',group:4,duration:4800,text:'',actions:[cameraWide(1800),act('fiona','eat',200),act('mina','rest',400),act('serena','eat',450),act('rosa','eat',600),act('elis','eat',750),act('lilia','eat',700),sound('spoon',800),act('mina','tease',1300),act('fiona','laugh',1800),act('elis','lulu-calm',1900),act('lilia','exasperated',2200),act('rosa','smile',2200),sound('cup',2300),cue({type:'fade',opacity:1,duration:1800},2900),cue({type:'bgm',level:.15},3100)]}
  ]
 };

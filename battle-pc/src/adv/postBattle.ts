@@ -1,9 +1,9 @@
-export type ReturnEventId='stage1-dinner'|'night-breeze'|'celia-hair-ribbon'|'lilia-night-02';
+export type ReturnEventId='stage1-dinner'|'night-breeze'|'rosa-hair-ribbon'|'lilia-night-02';
 export const returnEvents={
  'stage1-dinner':{title:'いつもの食卓',after:'stage1-victory',implemented:true},
  'lilia-night-02':{title:'銀の肩書きを脱ぐ夜',after:'stage1-dinner',implemented:true},
  'night-breeze':{title:'夜風のいたずら',after:'stage1-dinner',implemented:false},
- 'celia-hair-ribbon':{title:'セリアのほどけた髪紐',after:'stage1-dinner',implemented:false}
+ 'rosa-hair-ribbon':{title:'ローザのほどけた髪紐',after:'stage1-dinner',implemented:false}
 } as const;
 export type ReturnEventHandler=()=>Promise<boolean>;
 const handlers=new Map<ReturnEventId,ReturnEventHandler>();

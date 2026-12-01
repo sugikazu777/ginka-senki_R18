@@ -24,7 +24,7 @@ src/s01/art.ts, art.css, renderer.ts, main.ts, stage01.html。
 ## 確認
 - npm test: 25件成功。
 - npm run build: TypeScript / Vite成功。
-- tests/s01-browser.mjs: 32行動、対象一覧18回、カード回復1回、セリア迎撃1回、ROUND 6勝利、ブラウザー例外なし。ROUND 2/3合流含む。
+- tests/s01-browser.mjs: 32行動、対象一覧18回、カード回復1回、ローザ迎撃1回、ROUND 6勝利、ブラウザー例外なし。ROUND 2/3合流含む。
 - tests/s01-pan-browser.mjs: 右ドラッグ、HUD固定、パン後移動・取消、Home復帰、A1等の削除を確認。
 - evidence/s01-generated-v10/final.png: 最終見た目。browser.log / result.json / pan-results.json: 動作記録。
 

@@ -15,7 +15,7 @@
     {"id": "mina", "name": "ミーナ", "role": "弓使い（仮）", "team": "ally", "x": 3, "y": 9, "hp": 26, "maxHp": 26, "atk": 11, "def": 3, "res": 2, "move": 3, "range": 3, "joinRound": 1, "skill": null},
     {"id": "serena", "name": "セレナ", "role": "魔導士（仮）", "team": "ally", "x": 2, "y": 10, "hp": 24, "maxHp": 24, "atk": 13, "def": 2, "res": 2, "move": 3, "range": 3, "joinRound": 2, "skill": "magic"},
     {"id": "elis", "name": "エリス", "role": "癒し手（仮）", "team": "ally", "x": 5, "y": 11, "hp": 26, "maxHp": 26, "atk": 7, "def": 3, "res": 2, "move": 3, "range": 1, "joinRound": 2, "skill": "heal"},
-    {"id": "celia", "name": "セリア", "role": "剣士（仮）", "team": "ally", "x": 4, "y": 10, "hp": 30, "maxHp": 30, "atk": 12, "def": 4, "res": 2, "move": 4, "range": 1, "joinRound": 3, "skill": "rose"},
+    {"id": "rosa", "name": "ローザ", "role": "剣士（仮）", "team": "ally", "x": 4, "y": 10, "hp": 30, "maxHp": 30, "atk": 12, "def": 4, "res": 2, "move": 4, "range": 1, "joinRound": 3, "skill": "rose"},
     {"id": "w1", "name": "魔狼 W1", "role": "魔狼", "team": "enemy", "x": 4, "y": 5, "hp": 20, "maxHp": 20, "atk": 8, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null},
     {"id": "w2", "name": "魔狼 W2", "role": "魔狼", "team": "enemy", "x": 7, "y": 4, "hp": 20, "maxHp": 20, "atk": 8, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null},
     {"id": "w3", "name": "魔狼 W3", "role": "魔狼", "team": "enemy", "x": 6, "y": 2, "hp": 22, "maxHp": 22, "atk": 8, "def": 2, "res": 2, "move": 3, "range": 1, "joinRound": 1, "skill": null},

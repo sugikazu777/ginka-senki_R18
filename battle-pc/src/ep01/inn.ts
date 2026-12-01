@@ -29,7 +29,7 @@ import armoredMina from '../../assets/images/characters/mina/actions/ep01-inn-ro
 const voices=import.meta.glob('../../assets/audio/dialogue/ep01/inn/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const foley=import.meta.glob(['../../assets/audio/sfx/ep01/inn/*.wav','../../assets/audio/sfx/inn/inn-foley-v1/runtime/{steps,cup,spoon,door,cloth}.wav'],{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const sounds=Object.fromEntries(Object.entries(foley).map(([path,url])=>[path.split('/').pop()!.slice(0,-4),url]));
-const titles=['宿の灯り','荷馬車の脇で','セリアからの紹介状','二人の夕食','蜂蜜菓子と夜の玄関'];
+const titles=['宿の灯り','荷馬車の脇で','ローザからの紹介状','二人の夕食','蜂蜜菓子と夜の玄関'];
 const action=(a:Cue['action'],at=0):Cue=>({at,action:a});
 const sound=(value:string,at=0)=>action({type:'sound',value},at);
 const layer=(id:string,visible:boolean)=>action({type:'layer',id,visible});
@@ -85,9 +85,9 @@ export function innScene(index:number,actor:(id:string,x:number,y:number,close:b
   }
  }
  const invisible=(id:string,label:string):ActorSpec=>({...people[0],id,name:label,visible:false});
- const cast=[...people,invisible('youth','青年'),invisible('attendant',name),invisible('celia','セリアの手紙')];
+ const cast=[...people,invisible('youth','青年'),invisible('attendant',name),invisible('rosa','ローザの手紙')];
  const beats:Beat[]=script[index-1].map((r,i)=>{
-  const voiced=r.actor!=='attendant'&&(r.actor!=='celia'||localStorage.getItem('ginka.ep01.letterVoice')!=='off');
+  const voiced=r.actor!=='attendant'&&(r.actor!=='rosa'||localStorage.getItem('ginka.ep01.letterVoice')!=='off');
   const src=voiced?voices['../../assets/audio/dialogue/ep01/inn/'+r.id+'.wav']:undefined;
   const durationMs=src?((durations as Record<string,number>)[r.id]??0):0;
   const speaker=r.name==='青年'?'youth':r.actor;
@@ -96,7 +96,7 @@ export function innScene(index:number,actor:(id:string,x:number,y:number,close:b
   return {id:r.id,speaker,text:displayText(r.text,name),lead,duration:(lead-250)+Math.max(durationMs+550,1100+r.text.length*70),
    voice:src?{src,durationMs}:undefined,
    dialogue:prior?{mode:'duo',retain:prior.id}:undefined,
-   focusIds:r.actor==='attendant'||r.actor==='celia'?['mina','lilia']:[r.actor],actions:cues[r.id]??[]};
+   focusIds:r.actor==='attendant'||r.actor==='rosa'?['mina','lilia']:[r.actor],actions:cues[r.id]??[]};
  });
  if(index===2)beats.unshift({
   id:'inn-a07',text:'',duration:550,clickReveal:{layer:'a07',readyAt:550},

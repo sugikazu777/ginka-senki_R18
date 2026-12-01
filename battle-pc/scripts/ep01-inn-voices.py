@@ -29,7 +29,7 @@ def render():
  submit.add_argument('--render',action='store_true')
  active=submit.parse_args().render
  jobs=[]
- for actor in ['lilia','mina','celia']:
+ for actor in ['lilia','mina','rosa']:
   lines=[];ids=[]
   for row in [line for scene in rows for line in scene if line['actor']==actor]:
    caption=cast[actor]['acting_direction']

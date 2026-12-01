@@ -17,7 +17,7 @@
 ## フォルダ・ファイルの命名規則
 
 1. 新規の本編素材は `images/`、`audio/`、`video/` のいずれかから始める。画像は「何を描いたか」、音声は「台詞・音楽・効果音」、動画は「人物の動作・イベント」の順に分ける。複数話で使う素材の住所に初出話数を含めない。
-2. フォルダと新規ファイル名は英小文字・数字・ハイフンを基本にする。人物IDは `lilia`、`fiona`、`mina`、`serena`、`elis`、`celia`。固有の一枚絵は `images/event-cg/ep01/s05/lilia-mina-sunlit-conversation.png` のように、人物と行為が伝わる名前にする。
+2. フォルダと新規ファイル名は英小文字・数字・ハイフンを基本にする。人物IDは `lilia`、`fiona`、`mina`、`serena`、`elis`、`rosa`。固有の一枚絵は `images/event-cg/ep01/s05/lilia-mina-sunlit-conversation.png` のように、人物と行為が伝わる名前にする。
 3. エンジンや生成ツールが組み立てる識別子はその契約を優先する。歩行の `walk_up.webm` と左右別ファイル、台詞の `s05-10` や `ep02-31` は実例。第2話の番号は第三稿の原稿行に対応する。見栄えのために振り直さない。
 4. `latest`、`final`、修正箇所だけの名前で採用を表さない。通常版・比較版・代替版の対応は索引と実行コードに記す。向き・姿勢・使用先が異なる場合は `shield-forward` のように用途を明示する。
 5. `images/collections/` は既存のアトラス、背景と表情セット、マニフェストなどを一緒に使う単位。セット内の `v2`、`v3` などは制作履歴であり、数字の大きさから採用素材を選ばない。
@@ -30,7 +30,7 @@
 | --- | --- | --- |
 | リリア | [リリアの歩行](video/characters/lilia/battle/walk/runtime/) の `walk_{方向}.webm` | 人物は親フォルダ名で識別する。 |
 | フィオナ | [盾を前にした歩行](video/characters/fiona/battle/walk/shield-forward/) の `walk_{方向}.webm` | 標準は `fiona-guard=2`。旧盾歩行は [guard版](video/characters/fiona/battle/walk/guard-study/runtime/)（`1`）、通常歩行との比較は [party版](video/characters/party/battle/walk/runtime/)（`0`）。盾歩行の該当方向が登録されていないときもparty版を参照する。 |
-| ミーナ・セレナ・エリス・セリア | [video/characters/party/battle/walk/runtime](video/characters/party/battle/walk/runtime/) の `walk_{人物ID}_{方向}.webm` | 人物IDは順に `mina`、`serena`、`elis`、`celia`。 |
+| ミーナ・セレナ・エリス・ローザ | [video/characters/party/battle/walk/runtime](video/characters/party/battle/walk/runtime/) の `walk_{人物ID}_{方向}.webm` | 人物IDは順に `mina`、`serena`、`elis`、`rosa`。 |
 
 歩行動画を無効にした場合や再生に失敗した場合は既存の駒絵で描画する。動画の選択は [walkVideo.ts](../src/s01/walkVideo.ts)、駒絵との切り替えは [renderer.ts](../src/s01/renderer.ts) が担当する。
 
