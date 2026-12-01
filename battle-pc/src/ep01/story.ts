@@ -32,7 +32,8 @@ const images:Record<string,string>={
   'mina-journey.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-journey.webp', import.meta.url).href,
   'mina-road-right.webp': new URL('../../assets/images/characters/mina/actions/ep01-mina-road-right.webp', import.meta.url).href,
   'mina-standing.webp': minaArmoredStanding,
-  'road-evening.webp': new URL('../../assets/images/backgrounds/berna/road-evening.webp', import.meta.url).href,
+  'east-farm-day.webp': new URL('../../assets/images/backgrounds/berna/east-farm-day.webp', import.meta.url).href,
+  'east-farm-evening.webp': new URL('../../assets/images/backgrounds/berna/east-farm-evening.webp', import.meta.url).href,
   'sunlit-conversation.png': new URL('../../assets/images/event-cg/ep01/s05/lilia-mina-sunlit-conversation.png', import.meta.url).href,
   'tracks.webp': new URL('../../assets/images/props/field/ep01-tracks.webp', import.meta.url).href,
 };
@@ -187,7 +188,7 @@ export function episodeOneScene(n:number, landingReview?:LandingReview, replyRev
   const duration=newEnding?13500:15000-startAt*1000;
   beats.push({id:'walk-home',text:'',clip:{src,startAt},timedCut:true,duration,actions:[camera(57,48,1,1900),step('lilia',67,59,2900),step('mina',73,57,2900),sound('steps'),cue({type:'fade',opacity:1,duration:930},duration-930)]});
  }
- return {soundFiles:import.meta.glob('../../assets/audio/sfx/ep01/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>,title:'第'+['一','二','三','四','五','六'][n-1]+'場　'+titles[n-1],background:n===1?asset('bg-street.webp'):n===6?image('road-evening.webp'):asset('bg-field.webp'),music:n>=5?evening:n<=2?morning:undefined,musicMood:n===4?'tense':'warm',actors,beats,uiSound:true,
+ return {soundFiles:import.meta.glob('../../assets/audio/sfx/ep01/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>,title:'第'+['一','二','三','四','五','六'][n-1]+'場　'+titles[n-1],background:n===1?asset('bg-street.webp'):n===6?image('east-farm-evening.webp'):image('east-farm-day.webp'),music:n>=5?evening:n<=2?morning:undefined,musicMood:n===4?'tense':'warm',actors,beats,uiSound:true,
  props:n===2||n===3?[{id:'tracks',src:image('tracks.webp'),x:48,y:78,height:10,depth:40},{id:'fence',src:fence,x:69,y:83,height:29,depth:57}]:undefined,
  layers:n===5?[{id:'sunlit',src:image('sunlit-conversation.png')}]:undefined};
 }

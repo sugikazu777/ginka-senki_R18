@@ -3,6 +3,7 @@ import dinnerMusic from '../../../assets/audio/music/inn/dinner-yue2-full/song.m
 import voiceManifest from '../../../assets/audio/voices/dinner-v1/manifest.json';
 import type {SpatialScene,Beat,Cue} from './types';
 import {dinnerScene as v2} from './dinnerV2';
+import dinnerBackground from '../../../assets/images/backgrounds/silver-fawn-inn/dining-night-six-hd.webp?url';
 import {cameraWide,cameraFocusTwo,characterPerform as act,characterLookAt as look} from './presets';
 const cue=(action:Cue['action'],at=0):Cue=>({at,action});
 const sound=(value:string,at=0)=>cue({type:'sound',value},at);
@@ -10,7 +11,7 @@ const voiceFiles=import.meta.glob('../../../assets/audio/voices/dinner-v1/*.wav'
 const sixVoiceFiles=import.meta.glob('../../../assets/audio/voices/dinner-six-v1/*.wav',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const groups:Record<number,string[]>={1:['fiona','mina','serena','elis','lilia','rosa','landlady'],2:['fiona','mina'],3:['elis','serena'],4:['lilia','rosa'],5:['fiona','mina','serena','elis','lilia','rosa']};
 /** V3 refines dining rhythms and the silent emotional arc; dialogue and V2 are preserved. */
-export const dinnerScene:SpatialScene={...v2,music:dinnerMusic,
+export const dinnerScene:SpatialScene={...v2,music:dinnerMusic,background:dinnerBackground,layout:"dinner-illustration",
  steam:{x:29,y:50,depth:80},extraSteam:[{x:46,y:49,depth:80},{x:64,y:49,depth:80}],
  actors:v2.actors.map(a=>a.id==='lilia'?{...a,initialPerformance:'share'}:a),
  beats:v2.beats.map(b=>{

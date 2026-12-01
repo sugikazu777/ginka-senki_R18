@@ -12,7 +12,7 @@ import clothReaction from '../../assets/images/event-cg/ep01/inn/lilia-receives-
 import dessert from '../../assets/images/event-cg/ep01/inn/sharing-honey-cakes-casual.webp?url';
 import dining from '../../assets/images/collections/inn-dining/dinner/evening.png?url';
 import biscuits from '../../assets/images/props/dining/biscuits.webp?url';
-import road from '../../assets/images/backgrounds/berna/road-evening.webp?url';
+import road from '../../assets/images/backgrounds/berna/east-farm-evening.webp?url';
 import supperMusic from '../../assets/audio/music/inn/dinner-yue2-full/song.mp3?url';
 import quietMusic from '../../assets/audio/music/inn/lilia-night-02/lamp-after-rain-hushed.mp3?url';
 

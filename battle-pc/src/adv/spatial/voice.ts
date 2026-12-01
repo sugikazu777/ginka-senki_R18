@@ -18,6 +18,7 @@ export class DialogueVoice{
  pause(paused:boolean){if(paused&&this.state==='playing'){this.state='paused';this.element?.pause();this.publish()}else if(!paused&&this.state==='paused')this.play()}
  setMuted(muted:boolean){this.muted=muted;if(this.element)this.element.muted=muted}
  tick(dt:number){if(this.state==='playing'){this.elapsed+=dt;if(this.elapsed>this.limit)this.fail()}if(this.state==='ended')this.tail=Math.max(0,this.tail-dt)}
+ get playbackMs(){return this.element && this.state!=='failed' ? this.element.currentTime*1000 : undefined}
  get finished(){return ['idle','ended','failed'].includes(this.state)&&this.tail<=0}
  private fail(){this.element?.pause();this.state='failed';this.tail=0;this.publish()}
  private publish(){this.host.dataset.voiceState=this.state}
