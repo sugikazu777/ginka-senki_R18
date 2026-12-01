@@ -29,11 +29,11 @@ def clean_alpha(im, cutoff=12, opaque=240):
     return im.crop(bbox), bbox
 
 # Large portrait regions deliberately exclude every caption/name/statistic.
-# All sources are 1672x941 except Fiona/Celia; coordinates are scaled from that reference.
+# All sources are 1672x941 except Fiona/Rosa; coordinates are scaled from that reference.
 portraits = {
  'lilia': (190, 0, 465, 480), 'serena': (185, 0, 465, 480),
  'mina': (180, 0, 465, 480), 'elis': (180, 0, 477, 480),
- 'fiona': (20, 20, 375, 452), 'celia': (184, 0, 495, 458),
+ 'fiona': (20, 20, 375, 452), 'rosa': (184, 0, 495, 458),
 }
 for name, box in portraits.items():
     source=SHEETS/f'{name}.png'
@@ -44,7 +44,7 @@ for name, box in portraits.items():
     crop.save(OUT/f'portrait-{name}.webp', quality=95)
     record(f'portrait-{name}', source, 'sheet-crop-no-upscale', rect=rect, output=f'portrait-{name}.webp', size=crop.size)
 
-for name in ['lilia','fiona','mina','serena','elis','celia','wolf']:
+for name in ['lilia','fiona','mina','serena','elis','rosa','wolf']:
     source=OUT/f'unit-{name}-source.png'
     im, bbox=clean_alpha(Image.open(source))
     im.thumbnail((620,800), Image.Resampling.LANCZOS)
@@ -70,7 +70,7 @@ for index,name in enumerate(['wheat','fence','cart','tree','barn','tools']):
 
 # A contact sheet for visual QA over opaque colors, not used by the game.
 contact=Image.new('RGB',(1400,820),'#d6dfdc');draw=ImageDraw.Draw(contact)
-names=['lilia','fiona','mina','serena','elis','celia','wolf']
+names=['lilia','fiona','mina','serena','elis','rosa','wolf']
 for i,name in enumerate(names):
     unit=Image.open(OUT/f'unit-{name}.png');unit.thumbnail((185,310),Image.Resampling.LANCZOS)
     contact.paste(unit,(i*200+(200-unit.width)//2,330-unit.height),unit)

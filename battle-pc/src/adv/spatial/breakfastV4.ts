@@ -20,10 +20,10 @@ export const breakfastV4:SpatialScene={...breakfastV3,music:breakfastMusic,title
   case 'fiona-reaction':actions.push(act('mina','rest',1000));break;
   case 'bread':actions.push(act('mina','turn',150));break;
   case 'lilia':actions.push(act('mina','laugh',900));break;
-  case 'celia-entry':actions.push(act('mina','turn',800),sound('cup',750));break;
-  case 'celia-question':actions=actions.filter(c=>c.action.type!=='cameraFocus');actions.push({at:0,action:{type:'cameraFocus',ids:['fiona','mina','lilia','celia'],zoom:1.12,duration:800}});break;
+  case 'rosa-entry':actions.push(act('mina','turn',800),sound('cup',750));break;
+  case 'rosa-question':actions=actions.filter(c=>c.action.type!=='cameraFocus');actions.push({at:0,action:{type:'cameraFocus',ids:['fiona','mina','lilia','rosa'],zoom:1.12,duration:800}});break;
   case 'crumb':actions.push(act('mina','laugh',2100));break;
-  case 'closing':actions.push(act('fiona','cup',400),act('mina','rest',300),sound('cup',450),diningTableState('finished',700),{at:0,action:{type:'move',id:'celia',x:66.5,y:80,duration:800}},look('celia','lilia',900));break;
+  case 'closing':actions.push(act('fiona','cup',400),act('mina','rest',300),sound('cup',450),diningTableState('finished',700),{at:0,action:{type:'move',id:'rosa',x:66.5,y:80,duration:800}},look('rosa','lilia',900));break;
  }
  return {...b,actions};
 })};

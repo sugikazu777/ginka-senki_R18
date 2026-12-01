@@ -115,17 +115,17 @@
     "method": "builtin imagegen; alpha-only cleanup and 3x2 extraction"
   },
   {
-    "id": "celia",
-    "source": "sources/celia.png",
+    "id": "rosa",
+    "source": "sources/rosa.png",
     "sourceSha256": "22d7cfb674cde23e6e94fbb0ed4bdbf58171193f8f8deda8f1aabab8b54a73f2",
-    "canonical": "docs/s01-reference/characters/celia.png",
+    "canonical": "docs/s01-reference/characters/rosa.png",
     "outputs": [
-      "celia-0.png",
-      "celia-1.png",
-      "celia-2.png",
-      "celia-3.png",
-      "celia-4.png",
-      "celia-5.png"
+      "rosa-0.png",
+      "rosa-1.png",
+      "rosa-2.png",
+      "rosa-3.png",
+      "rosa-4.png",
+      "rosa-5.png"
     ],
     "method": "builtin imagegen; alpha-only cleanup and 3x2 extraction"
   }

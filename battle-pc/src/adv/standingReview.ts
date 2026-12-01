@@ -54,7 +54,7 @@ function candidateStyle(scene:string, detailed=false){
 }
 
 export function openStandingReview() {
-  const scenes = [['letter','紹介状'],['forest','倒木の奥'],['arrival','セリア合流'],['meeting','第一話・自己紹介'],['hanna','第一話・ハンナの依頼'],['morning','第二話・朝の再会'],['order','銀狼編・出動の決断'],['field','銀狼編・東の畑'],['thanks','第一話・援護への感謝'],['healed','第二話・手当て後'],['tea','第二話・裏軒のお茶'],['relief','銀狼編・食卓の安堵']];
+  const scenes = [['letter','紹介状'],['forest','倒木の奥'],['arrival','ローザ合流'],['meeting','第一話・自己紹介'],['hanna','第一話・ハンナの依頼'],['morning','第二話・朝の再会'],['order','銀狼編・出動の決断'],['field','銀狼編・東の畑'],['thanks','第一話・援護への感謝'],['healed','第二話・手当て後'],['tea','第二話・裏軒のお茶'],['relief','銀狼編・食卓の安堵']];
   const requested = new URLSearchParams(location.search).get('scene');
   const scene = scenes.find(([id])=>id===requested)?.[0] ?? 'letter';
   document.querySelector<HTMLElement>('#chapter-title')!.hidden=true;
@@ -108,15 +108,15 @@ export function openStandingReview() {
   const close=()=>location.assign('./chapter01.html');
   if(scene==='arrival'){
     const label=document.createElement('label');
-    label.textContent='セリア ';
+    label.textContent='ローザ ';
     const height=document.createElement('select');
-    height.setAttribute('aria-label','セリアの立ち絵倍率');
+    height.setAttribute('aria-label','ローザの立ち絵倍率');
     height.add(new Option('105%',''));
     height.add(new Option('110%（旧）','1.10'));
     const style=document.createElement('style');
     document.head.append(style);
     height.onchange=()=>{
-      style.textContent=height.value?'.adv-actor[data-character="celia"]{--standing-height:1.10!important}':'';
+      style.textContent=height.value?'.adv-actor[data-character="rosa"]{--standing-height:1.10!important}':'';
     };
     label.append(height);
     panel.append(label);

@@ -2,14 +2,14 @@ from pathlib import Path
 import json
 root=Path('assets/video/characters/party/battle/walk');out=Path('evidence/s01-party-walk-v1/report.md')
 rows=[]
-for a,n in [('fiona','フィオナ'),('mina','ミーナ'),('serena','セレナ'),('elis','エリス'),('celia','セリア')]:
+for a,n in [('fiona','フィオナ'),('mina','ミーナ'),('serena','セレナ'),('elis','エリス'),('rosa','ローザ')]:
  complete=sum((root/a/d/'processing.json').exists() for d in ['up','down','left','right'])
  tested=Path(f'evidence/s01-party-walk-v1/{a}/browser-summary.json').exists()
  rows.append(f'| {n} | {complete}/4 | '+('確認済み' if tested else '準備中')+' |')
 text='''# 仲間5人のR2V歩行比較
 
 ## 範囲
-フィオナ・ミーナ・セレナ・エリス・セリア各4方向。リリアの採用済みR2V方式を再利用。
+フィオナ・ミーナ・セレナ・エリス・ローザ各4方向。リリアの採用済みR2V方式を再利用。
 既存の左右別アトラス（3072×1536 RGBA、1セル768×512）の4フレームを方向ごとに参照。左右反転は使用しない。
 
 | キャラ | 透過・ループ化 | ブラウザ比較 |
@@ -41,7 +41,7 @@ text='''# 仲間5人のR2V歩行比較
 AI特有の細部の揺らぎやループ境界の微小なずれはレビュー対象。
 この段階では5人の新素材は比較用で、採用確定とはしていない。
 '''
-if all(Path(f'evidence/s01-party-walk-v1/{a}/comparison.mp4').exists() for a in ['fiona','mina','serena','elis','celia']):
+if all(Path(f'evidence/s01-party-walk-v1/{a}/comparison.mp4').exists() for a in ['fiona','mina','serena','elis','rosa']):
  text=text.replace('生成中のキャラの透過処理・目視・ブラウザ確認を継続中。','全5人の4方向を生成し、透過版とゲーム内比較動画を作成。目視確認の記録は visual-review.json、操作検証は各キャラの browser-summary.json を参照。')
-text+='\n## 不採用と再生成\nセレナRIGHT・セリアDOWN/LEFTの第1候補は複数人物・残像が生成され、セレナRIGHTはChromiumの透過外周チェックでも失敗したため除外。`assets/video/characters/party/battle/walk/serena/right/attempt-1` と `celia/down/attempt-1`・`celia/left/attempt-1` に記録を保存。再生成では元の4フレームのうち1枚に参照を絞り、人物の重複を禁止する指示を追加。\n\n## 元素材の追跡\n`assets/video/characters/party/battle/walk/source-audit.json` に元PNG、透過WebP、実表示アトラスの寸法・SHA256・使用フレーム・足元アンカーを記録。原本は変更していない。\n'
+text+='\n## 不採用と再生成\nセレナRIGHT・ローザDOWN/LEFTの第1候補は複数人物・残像が生成され、セレナRIGHTはChromiumの透過外周チェックでも失敗したため除外。`assets/video/characters/party/battle/walk/serena/right/attempt-1` と `rosa/down/attempt-1`・`rosa/left/attempt-1` に記録を保存。再生成では元の4フレームのうち1枚に参照を絞り、人物の重複を禁止する指示を追加。\n\n## 元素材の追跡\n`assets/video/characters/party/battle/walk/source-audit.json` に元PNG、透過WebP、実表示アトラスの寸法・SHA256・使用フレーム・足元アンカーを記録。原本は変更していない。\n'
 out.write_text(text,encoding='utf8')

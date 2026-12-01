@@ -15,16 +15,16 @@ export const dinnerScene:SpatialScene={...original,lighting:'hearth',musicMood:'
   if(b.id==='elis-lulu')beat.actions=[cameraFocusTwo('serena','elis',1.13,1450),...b.actions.slice(1),sound('lulu',300)];
   if(b.id==='serena-concern')beat.actions=b.actions.map(c=>c.action.type==='bgm'?cue({type:'bgm',level:.78},c.at):c);
   if(b.id==='lilia-tomorrow')beat.actions=[...b.actions,act('serena','smile',1500),act('lilia','watchCenter',250)];
-  if(b.id==='celia-before'){beat.group=4;beat.actions=[cameraFocusTwo('lilia','celia',1.17,1450),act('celia','listen'),act('celia','tease',600),cue({type:'bgm',level:.9},500)];}
-  if(b.id==='celia-soup'||b.id==='lilia-smile')beat.group=4;
+  if(b.id==='rosa-before'){beat.group=4;beat.actions=[cameraFocusTwo('lilia','rosa',1.17,1450),act('rosa','listen'),act('rosa','tease',600),cue({type:'bgm',level:.9},500)];}
+  if(b.id==='rosa-soup'||b.id==='lilia-smile')beat.group=4;
   if(b.id==='lilia-smile')return [beat,{id:'lilia-relief',group:4,duration:4600,text:'',actions:[
    act('mina','laugh'),act('fiona','laugh',150),act('elis','lulu-calm',200),act('serena','smile',300),
    cue({type:'cameraFocus',ids:['lilia'],zoom:1.27,duration:1800},350),
    act('lilia','watchLeft',350),look('lilia','fiona',350),act('lilia','watchCenter',1250),look('lilia','serena',1250),
    act('lilia','relief',2300),cue({type:'bgm',level:1},1600),
-   act('celia','smile',2800),look('celia','lilia',2800),act('lilia','share',3400),look('lilia','celia',3400)
+   act('rosa','smile',2800),look('rosa','lilia',2800),act('lilia','share',3400),look('lilia','rosa',3400)
   ]}];
-  if(b.id==='home'){beat.group=5;beat.duration=6500;beat.actions=[cameraWide(2400),act('fiona','eat',400),act('mina','rest',650),act('serena','eat',1000),act('elis','eat',1200),act('lilia','eat',1400),sound('spoon',1300),act('celia','smile',1500),act('elis','lulu-calm',2300),sound('cup',2700),cue({type:'fade',opacity:1,duration:2400},4000),cue({type:'bgm',level:.3},4300)];}
+  if(b.id==='home'){beat.group=5;beat.duration=6500;beat.actions=[cameraWide(2400),act('fiona','eat',400),act('mina','rest',650),act('serena','eat',1000),act('elis','eat',1200),act('lilia','eat',1400),sound('spoon',1300),act('rosa','smile',1500),act('elis','lulu-calm',2300),sound('cup',2700),cue({type:'fade',opacity:1,duration:2400},4000),cue({type:'bgm',level:.3},4300)];}
   return [beat];
  })
 };

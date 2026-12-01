@@ -784,7 +784,7 @@
     "mirrored": false
   },
   {
-    "character": "celia",
+    "character": "rosa",
     "direction": "up",
     "frames": [
       4,
@@ -803,7 +803,7 @@
     "frameMs": 110,
     "sources": [
       {
-        "file": "assets\\s01-motion-v15\\celia-source.png",
+        "file": "assets\\s01-motion-v15\\rosa-source.png",
         "size": [
           1448,
           1086
@@ -812,7 +812,7 @@
         "sha256": "51aa9a01d6753de847185ee84ec46f0b53559435f247375d74aa5ef1148ae774"
       },
       {
-        "file": "assets\\s01-motion-v15\\celia.webp",
+        "file": "assets\\s01-motion-v15\\rosa.webp",
         "size": [
           1536,
           768
@@ -821,7 +821,7 @@
         "sha256": "465b0263b28752c7208eca57b94aa8f937ad578d35967231496dfe797c2a7c3a"
       },
       {
-        "file": "assets\\s01-party-walk-v1\\celia-rendered.png",
+        "file": "assets\\s01-party-walk-v1\\rosa-rendered.png",
         "size": [
           3072,
           1536
@@ -833,7 +833,7 @@
     "mirrored": false
   },
   {
-    "character": "celia",
+    "character": "rosa",
     "direction": "down",
     "frames": [
       0,
@@ -852,7 +852,7 @@
     "frameMs": 110,
     "sources": [
       {
-        "file": "assets\\s01-motion-v15\\celia-left-source.png",
+        "file": "assets\\s01-motion-v15\\rosa-left-source.png",
         "size": [
           1448,
           1086
@@ -861,7 +861,7 @@
         "sha256": "536fa6cd3928e30f66c01cc4d8abe1039b14ff670e5bf79999273a5cf26546db"
       },
       {
-        "file": "assets\\s01-motion-v15\\celia-left.webp",
+        "file": "assets\\s01-motion-v15\\rosa-left.webp",
         "size": [
           1536,
           768
@@ -870,7 +870,7 @@
         "sha256": "b643e848611de75c35f7adf76b64701b22fc1f8c4b9d5cbc572ffa919771fe54"
       },
       {
-        "file": "assets\\s01-party-walk-v1\\celia-left-rendered.png",
+        "file": "assets\\s01-party-walk-v1\\rosa-left-rendered.png",
         "size": [
           3072,
           1536
@@ -882,7 +882,7 @@
     "mirrored": false
   },
   {
-    "character": "celia",
+    "character": "rosa",
     "direction": "left",
     "frames": [
       4,
@@ -901,7 +901,7 @@
     "frameMs": 110,
     "sources": [
       {
-        "file": "assets\\s01-motion-v15\\celia-left-source.png",
+        "file": "assets\\s01-motion-v15\\rosa-left-source.png",
         "size": [
           1448,
           1086
@@ -910,7 +910,7 @@
         "sha256": "536fa6cd3928e30f66c01cc4d8abe1039b14ff670e5bf79999273a5cf26546db"
       },
       {
-        "file": "assets\\s01-motion-v15\\celia-left.webp",
+        "file": "assets\\s01-motion-v15\\rosa-left.webp",
         "size": [
           1536,
           768
@@ -919,7 +919,7 @@
         "sha256": "b643e848611de75c35f7adf76b64701b22fc1f8c4b9d5cbc572ffa919771fe54"
       },
       {
-        "file": "assets\\s01-party-walk-v1\\celia-left-rendered.png",
+        "file": "assets\\s01-party-walk-v1\\rosa-left-rendered.png",
         "size": [
           3072,
           1536
@@ -931,7 +931,7 @@
     "mirrored": false
   },
   {
-    "character": "celia",
+    "character": "rosa",
     "direction": "right",
     "frames": [
       0,
@@ -950,7 +950,7 @@
     "frameMs": 110,
     "sources": [
       {
-        "file": "assets\\s01-motion-v15\\celia-source.png",
+        "file": "assets\\s01-motion-v15\\rosa-source.png",
         "size": [
           1448,
           1086
@@ -959,7 +959,7 @@
         "sha256": "51aa9a01d6753de847185ee84ec46f0b53559435f247375d74aa5ef1148ae774"
       },
       {
-        "file": "assets\\s01-motion-v15\\celia.webp",
+        "file": "assets\\s01-motion-v15\\rosa.webp",
         "size": [
           1536,
           768
@@ -968,7 +968,7 @@
         "sha256": "465b0263b28752c7208eca57b94aa8f937ad578d35967231496dfe797c2a7c3a"
       },
       {
-        "file": "assets\\s01-party-walk-v1\\celia-rendered.png",
+        "file": "assets\\s01-party-walk-v1\\rosa-rendered.png",
         "size": [
           3072,
           1536

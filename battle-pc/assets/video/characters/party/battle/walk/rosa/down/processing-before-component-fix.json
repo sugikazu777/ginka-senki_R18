@@ -1,0 +1,26 @@
+{
+  "character": "rosa",
+  "direction": "down",
+  "jobId": "job_40d2beee65d641f2",
+  "rawFrames": 144,
+  "fps": 24.0,
+  "loopStart": 2.2083333333333335,
+  "loopDuration": 1.0,
+  "frames": 24,
+  "seamMSE": 0.0024197561735069847,
+  "halfCycleMotionMSE": 0.01895293802263552,
+  "scale": 0.5555555555555556,
+  "rawPositionRange": [
+    146,
+    20,
+    48,
+    122
+  ],
+  "runtimeAnchor": [
+    384,
+    460
+  ],
+  "alphaMethod": "adaptive black/green/magenta key; internal black gaps; edge despill",
+  "translationStabilized": true,
+  "visualAdoption": "pending review"
+}

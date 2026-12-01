@@ -26,21 +26,21 @@
     "jobId": "job_5f31f18fdb7e41a0",
     "index": 1
   },
-  "celia-before": {
-    "file": "celia-before.wav",
+  "rosa-before": {
+    "file": "rosa-before.wav",
     "durationMs": 3910,
     "voiceId": "vo_8f9caec4035e4a81",
     "text": "そうしましょう。……でも、その前に",
-    "character": "celia",
+    "character": "rosa",
     "jobId": "job_ec9238937b224fba",
     "index": 0
   },
-  "celia-soup": {
-    "file": "celia-soup.wav",
+  "rosa-soup": {
+    "file": "rosa-soup.wav",
     "durationMs": 3010,
     "voiceId": "vo_8f9caec4035e4a81",
     "text": "隊長、スープが冷めてしまうわ",
-    "character": "celia",
+    "character": "rosa",
     "jobId": "job_ec9238937b224fba",
     "index": 1
   },

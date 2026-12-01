@@ -6,7 +6,7 @@ try{
  await page.goto('http://127.0.0.1:4192/stage01.html?debug=1');await page.waitForFunction(()=>window.s01Debug);
  for(const size of [{width:1672,height:941},{width:1280,height:720},{width:1920,height:1080}]){
   await page.setViewportSize(size);
-  for(const id of ['lilia','fiona','mina','serena','elis','celia']){
+  for(const id of ['lilia','fiona','mina','serena','elis','rosa']){
    await page.locator(`[data-unit="${id}"]`).click();
    const rects=await page.locator('#commands,#cancel,#cards,#details .detail-copy').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().toJSON()));
    for(const r of rects)assert.ok(r.x>=0&&r.y>=0&&r.right<=size.width+.1&&r.bottom<=size.height+.1,`${id} ${JSON.stringify(r)}`);

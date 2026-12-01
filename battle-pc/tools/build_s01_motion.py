@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'assets/images/collections/tactical-battle/motion-v1'
 EVIDENCE=ROOT/'evidence/s01-motion-v1'
 SOURCE=Path(r'C:\Users\kazun\.codex\generated_images\01a1e404-8aad-77d1-add2-a2fbcc9f5a52')
-ids={'lilia':'f44fbd97-97a9-4f14-981d-8312f5542368','fiona':'cb067f6d-4d2f-46d0-b584-4caf0f940441','mina':'b61b1252-46bd-44b6-a994-55fac05802f3','serena':'c2d3a185-df2c-4a6a-acc8-a0bd9bce297c','elis':'c84614de-5cf8-416c-9991-6745a5dcd6ad','celia':'ac488223-3816-4425-84ba-3ef788809001'}
+ids={'lilia':'f44fbd97-97a9-4f14-981d-8312f5542368','fiona':'cb067f6d-4d2f-46d0-b584-4caf0f940441','mina':'b61b1252-46bd-44b6-a994-55fac05802f3','serena':'c2d3a185-df2c-4a6a-acc8-a0bd9bce297c','elis':'c84614de-5cf8-416c-9991-6745a5dcd6ad','rosa':'ac488223-3816-4425-84ba-3ef788809001'}
 manifest={'cellSize':[384,256],'anchor':[.5,.8984375],'rows':['walk-front','walk-back','attack'],'assets':[]}
 contact=Image.new('RGB',(2304,1536),'#50684f')
 for n,(name,fileid) in enumerate(ids.items()):

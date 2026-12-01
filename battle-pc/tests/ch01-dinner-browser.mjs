@@ -7,10 +7,10 @@ try{
  await page.goto('http://127.0.0.1:4191/chapter01.html');await page.locator('#dinner-begin').click();await page.waitForSelector('.spatial-root[data-beat]');await page.locator('[data-spatial=instant]').click();const beats=[],texts=[];
  for(let i=0;i<13;i++){
   const id=await page.locator('.spatial-root').getAttribute('data-beat');beats.push(id);await page.waitForTimeout(id==='homecoming'?2100:1500);
-  for(const id of ['fiona','mina','lilia','serena','elis','celia'])assert.equal(await page.locator(`[data-actor=${id}]`).getAttribute('data-posture'),'sit');
+  for(const id of ['fiona','mina','lilia','serena','elis','rosa'])assert.equal(await page.locator(`[data-actor=${id}]`).getAttribute('data-posture'),'sit');
   if(id==='elis-lulu')assert.equal(await page.locator('[data-actor=elis]').getAttribute('data-performance'),'lulu-lift');
   texts.push(await page.locator('.spatial-dialogue span').textContent());await audit();await page.screenshot({path:`${out}/${id}.png`});
-  if(['gift','mina-tease','elis-lulu','serena-concern','celia-soup'].includes(id)){for(const [width,height] of [[1280,720],[1920,910],[2560,1080]]){await page.setViewportSize({width,height});await page.waitForTimeout(120);await audit()}await page.setViewportSize({width:1600,height:900})}
+  if(['gift','mina-tease','elis-lulu','serena-concern','rosa-soup'].includes(id)){for(const [width,height] of [[1280,720],[1920,910],[2560,1080]]){await page.setViewportSize({width,height});await page.waitForTimeout(120);await audit()}await page.setViewportSize({width:1600,height:900})}
   if(id==='serena-concern'){await page.locator('[data-spatial=log]').click();assert.ok((await page.locator('.spatial-log').textContent()).includes('森の魔力'));await page.locator('[data-spatial=log-close]').click()}
   if(id==='home'){await page.waitForTimeout(1900);await page.locator('[data-spatial=log]').click();const opacity=await page.locator('.spatial-fade').evaluate(e=>e.style.opacity);await page.waitForTimeout(300);assert.equal(await page.locator('.spatial-fade').evaluate(e=>e.style.opacity),opacity);await page.locator('[data-spatial=log-close]').click()}
   await next();

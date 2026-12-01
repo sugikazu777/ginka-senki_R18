@@ -22,9 +22,9 @@
       "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-c944190d-262c-47e6-a391-3a41dd966298.png"
     },
     {
-      "file": "celia.png",
-      "reference": "assets/images/collections/silver-fawn-inn/spatial-v1/celia-plain-v4.png",
-      "prompt": "Production game sprite atlas,1536x1024,exactly 3x2 equal 512-square cells. Six full-body same adult woman SEATED on same wooden dining chair with cream cushion, full boots and chair legs baseline98%,head near5%,consistent chair and body size/position allcells,transparent alpha allbackground. Match supplied character identity, face,hair ornaments, colors. Gentle painterly fantasy art matching existing game. No labels,table,backdrop,armor,weapons. Keep asymmetrical ornaments not mirrored. Casual cream blouse and single-layer embroidered mini skirt at canonical length; no layered skirts. Evening warm light, no extreme color cast. Celia exact reddish-brown braided long hair,white flower and red ribbon,burgundy skirt and cream blouse same as reference. FacingLEFT allsix. Top0 holding bowl and spoon quietly eating. Top1 lowers spoon, softly smiling at friend. Top2 composed listening serious,bowl low. Bottom3 gently teasing smile while glancing down-left toward friend's hands,holds own bowl. Bottom4 warmly laughing understated,bowl low. Bottom5 holding wooden cup at waist observing friends fondly.",
+      "file": "rosa.png",
+      "reference": "assets/images/collections/silver-fawn-inn/spatial-v1/rosa-plain-v4.png",
+      "prompt": "Production game sprite atlas,1536x1024,exactly 3x2 equal 512-square cells. Six full-body same adult woman SEATED on same wooden dining chair with cream cushion, full boots and chair legs baseline98%,head near5%,consistent chair and body size/position allcells,transparent alpha allbackground. Match supplied character identity, face,hair ornaments, colors. Gentle painterly fantasy art matching existing game. No labels,table,backdrop,armor,weapons. Keep asymmetrical ornaments not mirrored. Casual cream blouse and single-layer embroidered mini skirt at canonical length; no layered skirts. Evening warm light, no extreme color cast. Rosa exact reddish-brown braided long hair,white flower and red ribbon,burgundy skirt and cream blouse same as reference. FacingLEFT allsix. Top0 holding bowl and spoon quietly eating. Top1 lowers spoon, softly smiling at friend. Top2 composed listening serious,bowl low. Bottom3 gently teasing smile while glancing down-left toward friend's hands,holds own bowl. Bottom4 warmly laughing understated,bowl low. Bottom5 holding wooden cup at waist observing friends fondly.",
       "source": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-37392e3b-a5e2-468a-b8f0-039670d47561.png"
     },
     {
@@ -46,7 +46,7 @@
   ],
   "transparentCorrection": [
     "elis.png",
-    "celia.png"
+    "rosa.png"
   ],
   "reusedDirectly": [
     "inn-dining-common-v1/fiona-seated.png",

@@ -1167,8 +1167,8 @@
       "sha256": "f06c4e01272e28d935d94fe278746a067109bcff92da92add5211dae975609ba"
     },
     {
-      "id": "celia-0",
-      "file": "celia-0.png",
+      "id": "rosa-0",
+      "file": "rosa-0.png",
       "nativePanel": [
         768,
         1024
@@ -1193,8 +1193,8 @@
       "sha256": "c4dd0e3b25b52ea224a99c788fc2d2ca618a48e179d36a66e8e49c30f273450f"
     },
     {
-      "id": "celia-1",
-      "file": "celia-1.png",
+      "id": "rosa-1",
+      "file": "rosa-1.png",
       "nativePanel": [
         768,
         1024
@@ -1235,8 +1235,8 @@
       "sha256": "fa20d484b0dc5a783ec293310585e52b899b9ec8b434c716bc4dfdb0acf6f689"
     },
     {
-      "id": "celia-2",
-      "file": "celia-2.png",
+      "id": "rosa-2",
+      "file": "rosa-2.png",
       "nativePanel": [
         768,
         1024
@@ -1277,8 +1277,8 @@
       "sha256": "8b829d47f688b72eeddca31767a011b332d339811b70d44c9460a4ff678a6adb"
     },
     {
-      "id": "celia-3",
-      "file": "celia-3.png",
+      "id": "rosa-3",
+      "file": "rosa-3.png",
       "nativePanel": [
         768,
         1024
@@ -1319,8 +1319,8 @@
       "sha256": "6ce72bbe0c546772d6ff871a5ff4da08f669aa01ae09ec4d3012846f307f8282"
     },
     {
-      "id": "celia-4",
-      "file": "celia-4.png",
+      "id": "rosa-4",
+      "file": "rosa-4.png",
       "nativePanel": [
         768,
         1024
@@ -1361,8 +1361,8 @@
       "sha256": "31a2361f3065dc67256f71c7e70dba070e65498e8fd3d847c0f7fbb8add0bf15"
     },
     {
-      "id": "celia-5",
-      "file": "celia-5.png",
+      "id": "rosa-5",
+      "file": "rosa-5.png",
       "nativePanel": [
         768,
         1024
