@@ -117,6 +117,21 @@ node --import tsx tools/balance/rerun-verify.ts --documented lab-aiAB__campaign_
 | `original-bytes` | 原本の記録(元の試行データ)と、バイト単位で一致(Phase 2) |
 | `document-aggregates` | 元の試行データは無い。既存の文書の集計値と一致(Phase 3)。`reproduces` は `null`、`regenerates` に条件の ID |
 
+## 味方の自動プレイAI: AI-B 育成版(`ai/ai_b_growth.cjs`)
+
+AI-B(SLG LAB v0.2.0-aiB の `tools/ai/ai_b.js`)は、経験値や育成を考えずに手を選ぶ。人間は、レベルの遅れている味方にとどめを譲るなど、成長の格差を是正する方向で動くことが多い。その打ち方に近づけた別の AI。**検証専用で、製品の敵 AI とは別物。**
+
+- AI-B の原本は `tools/lab/reference/lab-v0.2.0-aiB/` に複製してあり、書き換えない(`SHA256SUMS.txt` で照合)。育成版は、原本を読み込んで決まった3か所に差分を当ててから動かす。
+- 足す項: `growth ×(その行動で得る経験値の期待値 ÷ 100)×(味方の平均レベル − その味方のレベル)`。レベルの遅れは −3〜+3 に丸める。遅れている味方は加点、進んでいる味方は減点。
+- `growth = 0` なら AI-B と完全に同じ(テストで確認)。育成をどれだけ優先するかの正解は分からないので、弱・中・強(10 / 20 / 40)で動かして幅として見る。
+- 入っていないもの: 複数人の手の組み立て、2手以上先の読み、わざと弱い攻撃で削ってとどめを譲ること。
+
+```
+GINKA_AI_GROWTH=20 npm run lab:sim -- --config src/engine/data/lab/ginka_patch_v5_challenge.json --ai tools/balance/ai/ai_b_growth.cjs --n 20 --seed 1
+```
+
+AI が違う結果どうしは、同じ表で比べない(実行の記録に AI と growth の値を残す)。
+
 ## 方針
 
 - **推測で埋めない。** エンジン・設定・AI・シードは、記録と同梱の文書に書かれていることだけを書く。分からない項目は `null` か「不明」にして、理由を書く。
