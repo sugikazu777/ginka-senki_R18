@@ -1,0 +1,11 @@
+/** Visual keys are LAB class/boss IDs. Instance UIDs and combat data stay in the engine. */
+const roster = {
+  bandit: ['荒狼', 138], soldier: ['黒狼', 148], merc: ['迅狼', 142],
+  archer: ['飛鷹', 128], mage: ['妖狼', 140], armor: ['大熊', 150],
+  garda: ['赤牙の荒狼', 164], vera: ['銀爪の迅狼', 160],
+  morgana: ['月影の妖狼', 156], ingrid: ['白傷の大熊', 168], helga: ['魔狼', 172],
+} as const;
+
+export const enemyIdleArt = new Map(Object.entries(roster).map(([id, [name, width]]) => [
+  id, {name, width, url: new URL(`../../assets/images/collections/tactical-battle/enemies-v1/unit-${id}.webp`, import.meta.url).href},
+]));
