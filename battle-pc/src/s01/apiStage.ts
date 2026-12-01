@@ -7,7 +7,7 @@
  *     画面に見せる盤面の写し(units / round / phase)だけ。
  *   - 敵フェイズは戦闘APIが一度に最後まで進める。画面は1体ずつ演出するので、返ってきた出来事を
  *     画面の進行(planStep → 移動 → resolveEnemyAttack → finishEnemy)に合わせて順に写しへ反映する。
- *   - 迎撃(セリアの銀薔薇の先読み)は、戦闘APIが問い合わせを出した所で敵フェイズが止まる。画面が使うかどうかを
+ *   - 迎撃(ローザの銀薔薇の先読み)は、戦闘APIが問い合わせを出した所で敵フェイズが止まる。画面が使うかどうかを
  *     決めたら(canIntercept → resolveEnemyAttack)、その答えを戦闘APIへ渡し、続きの出来事を受け取る。
  *   - 保存データの形は旧実装と同じ(ginka.ep01.v1 の battle。src/ep01/progress.ts の CombatSave)。
  *
@@ -94,7 +94,7 @@ export class ApiStage extends StageOne {
       else if (e.type === 'intercepted') this.say(`銀薔薇の先読み：${this.name(e.target)}への攻撃を阻止。${this.name(e.attacker)}に「隙」。`);
       else if (e.type === 'unitArrived') this.say(`${this.name(e.unit)}が合流・出現${e.side === 'enemy' ? '（今ラウンドは攻撃しません）' : ''}`);
       else if (e.type === 'phaseStarted' && e.side === 'enemy') this.say('敵フェイズ');
-      else if (e.type === 'phaseStarted') this.say(`R${e.round} 味方フェイズ${this.firstMeeting ? '' : e.round === 2 ? '：回復と魔法が使用可能。' : e.round === 3 ? '：セリアの隣接味方を一度だけ迎撃で守れます。' : ''}`);
+      else if (e.type === 'phaseStarted') this.say(`R${e.round} 味方フェイズ${this.firstMeeting ? '' : e.round === 2 ? '：回復と魔法が使用可能。' : e.round === 3 ? '：ローザの隣接味方を一度だけ迎撃で守れます。' : ''}`);
     }
   }
 

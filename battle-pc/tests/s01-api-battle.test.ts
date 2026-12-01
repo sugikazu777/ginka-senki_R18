@@ -91,10 +91,10 @@ function play(seed: number, style: 'random' | 'fight' | 'escort', stats: Stats) 
         const doIt = () => {
           both('select', (b) => b.select(id));
           const u = old.selected!, foes = old.living('enemy'), skill = u.skill === 'magic' || u.skill === 'heal';
-          // 護衛の回: セリアはリリアの隣へ動いて待機し、ほかの味方は半分の確率で待機する(リリアが狙われ、迎撃の問い合わせが出る)
+          // 護衛の回: ローザはリリアの隣へ動いて待機し、ほかの味方は半分の確率で待機する(リリアが狙われ、迎撃の問い合わせが出る)
           if (style === 'escort' && u.skill !== 'heal') {
             const lilia = old.units[0];
-            if (u.id === 'celia') {
+            if (u.id === 'rosa') {
               const next = [...old.range(u).values()].map((p) => p.at(-1)!).filter((c) => Math.abs(c.x - lilia.x) + Math.abs(c.y - lilia.y) === 1);
               if (next.length && Math.abs(u.x - lilia.x) + Math.abs(u.y - lilia.y) !== 1) both('previewMove', (b) => b.previewMove({ ...next[0] }));
               assert.ok(both('wait', (b) => b.wait())); return;
@@ -162,13 +162,13 @@ test('S01 6人戦: 初期状態は現行の値のまま(味方6人・魔狼6体�
   assert.deepEqual(json(b.map), json(o.map));
   assert.deepEqual(b.log, o.log);
   assert.deepEqual(b.units.map((u) => [u.id, u.joinRound, u.joined]), [
-    ['lilia', 1, true], ['fiona', 1, true], ['mina', 1, true], ['serena', 2, false], ['elis', 2, false], ['celia', 3, false],
+    ['lilia', 1, true], ['fiona', 1, true], ['mina', 1, true], ['serena', 2, false], ['elis', 2, false], ['rosa', 3, false],
     ['w1', 1, true], ['w2', 1, true], ['w3', 1, true], ['w4', 2, false], ['w5', 2, false], ['w6', 3, false],
   ]);
   assert.equal(b.skillUses.silverRoseForesight, 1);
 });
 
-test('S01 6人戦: 合流は R2 にセレナ・エリス・魔狼2体、R3 にセリア・強敵。迎撃は一度だけ使え、攻撃を止めて敵に隙を付ける', () => {
+test('S01 6人戦: 合流は R2 にセレナ・エリス・魔狼2体、R3 にローザ・強敵。迎撃は一度だけ使え、攻撃を止めて敵に隙を付ける', () => {
   const b = newApi(), refs = new Map<string, Unit>(b.units.map((u) => [u.id, u]));
   const pass = () => { const tr: string[] = []; uiEnemyPhase(b, tr, () => true); return tr; };
   pass();
@@ -179,9 +179,9 @@ test('S01 6人戦: 合流は R2 にセレナ・エリス・魔狼2体、R3 に�
   const r2 = pass();
   assert.ok(r2.includes('w4:出現直後') && r2.includes('w5:出現直後'));
   assert.equal(b.round, 3);
-  assert.ok(b.units.find((u) => u.id === 'celia')!.joined && b.units.find((u) => u.id === 'w6')!.joined);
-  assert.equal(b.log.at(-1), 'R3 味方フェイズ：セリアの隣接味方を一度だけ迎撃で守れます。');
-  // 迎撃の問い合わせが出るまで進める(セリアの隣の味方が近接攻撃される場面)
+  assert.ok(b.units.find((u) => u.id === 'rosa')!.joined && b.units.find((u) => u.id === 'w6')!.joined);
+  assert.equal(b.log.at(-1), 'R3 味方フェイズ：ローザの隣接味方を一度だけ迎撃で守れます。');
+  // 迎撃の問い合わせが出るまで進める(ローザの隣の味方が近接攻撃される場面)
   let seen: string[] = [];
   for (let i = 0; i < 12 && b.phase === 'ally' && !seen.some((l) => l.startsWith('迎撃の問い合わせ:true')); i++) seen = pass();
   const at = seen.findIndex((l) => l === '迎撃の問い合わせ:true 使う');

@@ -22,7 +22,7 @@ function make(name: string, style: 'fight' | 'escort' | 'passive', useRose: bool
       const u = b.selected!, foes = b.living('enemy'), skill = u.skill === 'magic' || u.skill === 'heal';
       let target: string | null = null;
       const lilia = b.units[0];
-      if (style === 'escort' && u.id === 'celia') {
+      if (style === 'escort' && u.id === 'rosa') {
         const next = [...b.range(u).values()].map((p) => p.at(-1)!).filter((c) => Math.abs(c.x - lilia.x) + Math.abs(c.y - lilia.y) === 1);
         if (next.length && Math.abs(u.x - lilia.x) + Math.abs(u.y - lilia.y) !== 1) b.previewMove({ ...next[0] });
       } else if (style === 'fight' || (style === 'escort' && u.id !== 'lilia' && u.skill === 'heal')) {
@@ -56,6 +56,6 @@ function make(name: string, style: 'fight' | 'escort' | 'passive', useRose: bool
   return { name, outcome: b.phase, rounds: b.round, rose: b.skillUses.silverRoseForesight, intercepts, units, steps };
 }
 
-const routes = [make('全員で攻める', 'fight', true), make('セリアがリリアを護衛し、迎撃を使う', 'escort', true), make('セリアがリリアを護衛し、迎撃を温存する', 'escort', false), make('何もしない', 'passive', true)];
+const routes = [make('全員で攻める', 'fight', true), make('ローザがリリアを護衛し、迎撃を使う', 'escort', true), make('ローザがリリアを護衛し、迎撃を温存する', 'escort', false), make('何もしない', 'passive', true)];
 for (const r of routes) console.log(r.name, r.outcome, 'R' + r.rounds, '迎撃の問い合わせ', JSON.stringify(r.intercepts), '残り', r.rose, r.steps.length + ' 手');
 writeFileSync(new URL('../../tests/s01-routes.json', import.meta.url), '[\n' + routes.map((r) => '  ' + JSON.stringify(r)).join(',\n') + '\n]\n');

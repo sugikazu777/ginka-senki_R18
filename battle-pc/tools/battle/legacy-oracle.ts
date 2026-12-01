@@ -154,7 +154,7 @@ export function legacyLog(kind: LegacyKind, events: BattleEvent[], view: BattleV
       case 'phaseStarted':
         if (e.side === 'enemy') out.push('敵フェイズ');
         else if (kind === 'ep02') out.push('第' + e.round + 'ターン・味方フェイズ');
-        else out.push(`R${e.round} 味方フェイズ${kind === 'ep01' ? '' : e.round === 2 ? '：回復と魔法が使用可能。' : e.round === 3 ? '：セリアの隣接味方を一度だけ迎撃で守れます。' : ''}`);
+        else out.push(`R${e.round} 味方フェイズ${kind === 'ep01' ? '' : e.round === 2 ? '：回復と魔法が使用可能。' : e.round === 3 ? '：ローザの隣接味方を一度だけ迎撃で守れます。' : ''}`);
         break;
       default: break;
     }
