@@ -1,7 +1,7 @@
 import {chromium} from '@playwright/test';
 import fs from 'node:fs';
 const b=await chromium.launch();
-for(const [name,scene,beat] of [['cup','breakfast','closing'],['entry','breakfast','celia-entry'],['cloth','breakfast','bread'],['lulu','dinner','elis-lulu'],['ambient','breakfast','morning']]){
+for(const [name,scene,beat] of [['cup','breakfast','closing'],['entry','breakfast','rosa-entry'],['cloth','breakfast','bread'],['lulu','dinner','elis-lulu'],['ambient','breakfast','morning']]){
  const dir=`assets/audio/sfx/inn/inn-foley-v1/${name}`;fs.mkdirSync(dir,{recursive:true});
  const c=await b.newContext({viewport:{width:1280,height:720},recordVideo:{dir,size:{width:1280,height:720}}}),p=await c.newPage();
  await p.goto('http://127.0.0.1:4191/chapter01.html');

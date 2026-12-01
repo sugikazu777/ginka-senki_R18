@@ -432,16 +432,16 @@
     "frameMs": 110
   },
   {
-    "character": "celia",
+    "character": "rosa",
     "direction": "up",
-    "folder": "assets\\s01-party-walk-v1\\celia\\up",
+    "folder": "assets\\s01-party-walk-v1\\rosa\\up",
     "seed": 2026112016,
     "background": [
       0,
       255,
       0
     ],
-    "atlas": "celia",
+    "atlas": "rosa",
     "frames": [
       4,
       5,
@@ -459,16 +459,16 @@
     "frameMs": 110
   },
   {
-    "character": "celia",
+    "character": "rosa",
     "direction": "down",
-    "folder": "assets\\s01-party-walk-v1\\celia\\down",
+    "folder": "assets\\s01-party-walk-v1\\rosa\\down",
     "seed": 2026112017,
     "background": [
       0,
       255,
       0
     ],
-    "atlas": "celia-left",
+    "atlas": "rosa-left",
     "frames": [
       0,
       1,
@@ -486,16 +486,16 @@
     "frameMs": 110
   },
   {
-    "character": "celia",
+    "character": "rosa",
     "direction": "left",
-    "folder": "assets\\s01-party-walk-v1\\celia\\left",
+    "folder": "assets\\s01-party-walk-v1\\rosa\\left",
     "seed": 2026112018,
     "background": [
       0,
       255,
       0
     ],
-    "atlas": "celia-left",
+    "atlas": "rosa-left",
     "frames": [
       4,
       5,
@@ -513,16 +513,16 @@
     "frameMs": 110
   },
   {
-    "character": "celia",
+    "character": "rosa",
     "direction": "right",
-    "folder": "assets\\s01-party-walk-v1\\celia\\right",
+    "folder": "assets\\s01-party-walk-v1\\rosa\\right",
     "seed": 2026112019,
     "background": [
       0,
       255,
       0
     ],
-    "atlas": "celia",
+    "atlas": "rosa",
     "frames": [
       0,
       1,

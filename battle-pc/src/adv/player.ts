@@ -60,7 +60,7 @@ export class AdvPlayer {
    if(!this.nextId||this.nextId==='battle'){this.complete(this.nextId==='battle');return}
    const n=nodes.get(this.nextId);if(!n)throw new Error(`Missing story node ${this.nextId}`);this.nextId=n.next;this.current=n;this.root.dataset.node=n.id;this.root.dataset.scene=n.scene||'';
    if(n.scene&&n.scene!==this.scene){this.scene=n.scene;this.shown.clear();
-    if(n.id===this.options.entry&&n.kind!=='scene')for(const id of story.sections[n.scene as keyof typeof story.sections]){if(id===n.id)break;const prior=nodes.get(id)!;if(prior.kind==='speaker'&&prior.speaker&&portrait(prior.speaker,prior.expression,prior.scene)){this.shown.set(prior.speaker,{expression:prior.expression,scene:prior.scene});if(this.shown.size>3)this.shown.delete(this.shown.keys().next().value!)}if(prior.raw.includes('セリアはリリアの返答を待たず'))this.shown.delete('celia');if(prior.raw.startsWith('セリアは街道側'))for(const actor of ['celia','serena','elis'])this.shown.delete(actor)}
+    if(n.id===this.options.entry&&n.kind!=='scene')for(const id of story.sections[n.scene as keyof typeof story.sections]){if(id===n.id)break;const prior=nodes.get(id)!;if(prior.kind==='speaker'&&prior.speaker&&portrait(prior.speaker,prior.expression,prior.scene)){this.shown.set(prior.speaker,{expression:prior.expression,scene:prior.scene});if(this.shown.size>3)this.shown.delete(this.shown.keys().next().value!)}if(prior.raw.includes('ローザはリリアの返答を待たず'))this.shown.delete('rosa');if(prior.raw.startsWith('ローザは街道側'))for(const actor of ['rosa','serena','elis'])this.shown.delete(actor)}
     this.drawCast();this.el('.adv-scene').textContent=titles[n.scene];this.el('.adv-scene-title').textContent=titles[n.scene];this.animate('.adv-scene-title','adv-title-reveal')}
    if(n.bg&&n.bg!==this.bg){this.bg=n.bg;const bg=this.el<HTMLImageElement>('.adv-background');bg.src=asset(`bg-${n.bg}.webp`);bg.alt=locations[n.bg];this.el('.adv-location').textContent=locations[n.bg];this.animate('.adv-background','adv-fade')}
    this.audio.music(n.bgm);this.audio.se(n.effect==='flash'||n.kind==='transition'?null:n.se);
@@ -69,8 +69,8 @@ export class AdvPlayer {
     this.shown.set(n.speaker,{expression:n.expression,scene:n.scene});if(this.shown.size>3)this.shown.delete(this.shown.keys().next().value!);this.drawCast(n.speaker,n.effect||'enter');
    }
    // Departure is a story event, not inferred from screen coordinates.
-   if(n.kind==='direction'&&n.raw.includes('セリアはリリアの返答を待たず')){this.shown.delete('celia');this.drawCast()}
-   if(n.kind==='narration'&&n.raw.startsWith('セリアは街道側')){for(const id of ['celia','serena','elis'])this.shown.delete(id);this.drawCast()}
+   if(n.kind==='direction'&&n.raw.includes('ローザはリリアの返答を待たず')){this.shown.delete('rosa');this.drawCast()}
+   if(n.kind==='narration'&&n.raw.startsWith('ローザは街道側')){for(const id of ['rosa','serena','elis'])this.shown.delete(id);this.drawCast()}
    if(n.kind==='transition')continue;
    if(n.kind==='choice'){
     this.remember(n);    this.stopSkip();this.finishTyping();this.el('.adv-dialogue').hidden=true;this.el('.story-prior').hidden=true;const box=this.el('.adv-choices');box.replaceChildren();box.hidden=false;

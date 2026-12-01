@@ -7,7 +7,7 @@
 - ミーナ：口を開いた明るい笑顔。
 - セレナ：控えめな口元。髪色・紫の瞳・星の衣装は正式設定を維持。
 - エリス：首の傾きと優しい表情。
-- セリア：落ち着いた微笑みと顔の角度。
+- ローザ：落ち着いた微笑みと顔の角度。
 
 制作は組み込み imagegen。プロンプト全文は `battle-pc/assets/images/collections/tactical-battle/portraits-v4/PROMPTS.md`。透過PNG6枚・メタデータは同フォルダー。以前の画像は保持。
 

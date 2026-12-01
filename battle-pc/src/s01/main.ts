@@ -84,7 +84,7 @@ function render(){
  else if(selectedTile){const t=battle.tile(selectedTile)!;$('details').innerHTML=`<small>TERRAIN / 論理マップ</small><h2>${{grass:'草地',road:'農道',wheat:'麦畑',forest:'森林',barn:'納屋'}[t.kind]}</h2><p>座標 (${t.x}, ${t.y}) / 高さ ${t.h}</p><p>${t.walk?'進入可能':'進入不可'}</p><small>高さは視覚表現のみ。戦闘補正なし。</small>`}
  else if(ep02)$('details').innerHTML='<small>STAGE 2 / FIELD NOTES</small><h2>倒木の窪みを守る</h2><p>エリスは隣の傷ついた味方に一度だけ薬草手当てができます。</p>';
  else if(ep01)$('details').innerHTML='<h2>東の畑の狼</h2><p>リリアは前へ。ミーナは3マス先から援護できます。</p>';
- else $('details').innerHTML='<small>STAGE 1 / FIELD NOTES</small><h2>東の畑を守る</h2><p>味方を好きな順で選択してください。</p><p>R2：セレナ・エリス / 魔狼2体<br>R3：セリア / 強敵1体</p>';
+ else $('details').innerHTML='<small>STAGE 1 / FIELD NOTES</small><h2>東の畑を守る</h2><p>味方を好きな順で選択してください。</p><p>R2：セレナ・エリス / 魔狼2体<br>R3：ローザ / 強敵1体</p>';
  const can=!busy&&!paused&&battle.canAct(u);
  for(const id of ['move','attack','skill','wait'])$(id).classList.toggle('active',battle.activeCommand===id);
  $<HTMLButtonElement>('move').disabled=!can||!!battle.pendingMove;
@@ -215,7 +215,7 @@ function unit(u:Unit,fromMap=false){
  void select(u.id);
 }
 function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battle.canAct(a)||busy||paused)return;preview=undefined;
- if(mode==='skill'){if(a.skill==='rose'){notify(`銀薔薇の先読み：残り${battle.skillUses.silverRoseForesight}回。敵の近接攻撃時、セリアに隣接する味方を守ります。`);return}notify(ep02&&a.skill==='heal'?'薬草手当て：上下左右に隣接・HP8回復・一戦に一度。':a.skill==='heal'?'癒しの祈り（仮）：射程3・HP12回復・行動を消費。傷ついた味方を選択。':'蒼星の光（仮）：魔防を参照する魔法攻撃・行動を消費。敵を選択。')}
+ if(mode==='skill'){if(a.skill==='rose'){notify(`銀薔薇の先読み：残り${battle.skillUses.silverRoseForesight}回。敵の近接攻撃時、ローザに隣接する味方を守ります。`);return}notify(ep02&&a.skill==='heal'?'薬草手当て：上下左右に隣接・HP8回復・一戦に一度。':a.skill==='heal'?'癒しの祈り（仮）：射程3・HP12回復・行動を消費。傷ついた味方を選択。':'蒼星の光（仮）：魔防を参照する魔法攻撃・行動を消費。敵を選択。')}
  battle.activeCommand=mode;render();}
  async function execute(){
   const target=preview,actor=battle.selected;if(busy||paused||!target||!actor||!battle.canAct(actor))return;
@@ -237,7 +237,7 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
  }
  function confirm(title:string,text:string,yes:()=>void,label='実行'){$('confirm-yes').textContent=label;$('confirm-title').textContent=title;$('confirm-text').textContent=text;const d=$<HTMLDialogElement>('confirm');$('confirm-yes').onclick=()=>{d.close();yes()};$('confirm-no').onclick=()=>d.close();d.showModal()}
  async function phaseBanner(text:string){$('banner').textContent=text;$('banner').hidden=false;await wait(700);$('banner').hidden=true}
- function interception(e:Unit,t:Unit){return new Promise<boolean>(resolve=>{const d=$<HTMLDialogElement>('intercept');$('intercept-text').textContent=`${e.name}が、セリアに隣接する${t.name}を近接攻撃します。発動すると攻撃を阻止し、敵に「隙」を付与します。`;
+ function interception(e:Unit,t:Unit){return new Promise<boolean>(resolve=>{const d=$<HTMLDialogElement>('intercept');$('intercept-text').textContent=`${e.name}が、ローザに隣接する${t.name}を近接攻撃します。発動すると攻撃を阻止し、敵に「隙」を付与します。`;
   const done=(v:boolean)=>{d.close();resolve(v)};$('rose-use').onclick=()=>done(true);$('rose-save').onclick=()=>done(false);d.oncancel=event=>{event.preventDefault();done(false)};d.showModal();})}
  function finishIfAllActed(){
   if(battle.phase!=='ally'||battle.available.length||phaseTimer!==undefined)return;
@@ -275,7 +275,7 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
  if(drawer==='menu')d.innerHTML=`<h2>戦闘メニュー</h2><p>${paused?'中断中です。':'この戦闘は試作版です。'}</p><button id="pause">${paused?'再開':'中断'}</button><button id="title">タイトルへ</button><p><a href="./index.html">旧B01「風紡ぐ橋」</a></p>${close}`;
  if(drawer==='intel'&&ep01)d.innerHTML=`<h2>東の畑の狼</h2><p>勝利：狼3体を撃退<br>敗北：リリアが戦闘不能</p><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲</label>${close}`;
  if(drawer==='intel'&&ep02)d.innerHTML=`<h2>倒木の窪み・防衛戦</h2><p>4ターン守るか、野狼2頭を退ければ勝利。窪みへの侵入または味方の戦闘不能で敗北。</p><p>薬草手当て　残り ${hollowGame.herbs} 回</p><label><input id="diagnostic" type="checkbox" ${view.diagnostic?'checked':''}> 地形座標・高さ</label><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲</label>${close}`;
- if(drawer==='intel'&&!ep01&&!ep02)d.innerHTML=`<h2>戦場情報</h2><p>勝利：全魔狼6体の撃退<br>敗北：リリアが戦闘不能</p><p>敵残数 ${battle.living('enemy').length} / 未出現 ${battle.units.filter(u=>u.team==='enemy'&&!u.joined).length}<br>R2：セレナ・エリス、W4・W5<br>R3：セリア、W6<br>増援は出現ラウンドに攻撃しません。</p><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲（移動＋攻撃の予測）</label><p>敵AIの確定行動を示す表示ではありません。</p><small>最近の記録</small><ul>${battle.log.slice(-4).map(s=>`<li>${s}</li>`).join('')}</ul>${close}`;
+ if(drawer==='intel'&&!ep01&&!ep02)d.innerHTML=`<h2>戦場情報</h2><p>勝利：全魔狼6体の撃退<br>敗北：リリアが戦闘不能</p><p>敵残数 ${battle.living('enemy').length} / 未出現 ${battle.units.filter(u=>u.team==='enemy'&&!u.joined).length}<br>R2：セレナ・エリス、W4・W5<br>R3：ローザ、W6<br>増援は出現ラウンドに攻撃しません。</p><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲（移動＋攻撃の予測）</label><p>敵AIの確定行動を示す表示ではありません。</p><small>最近の記録</small><ul>${battle.log.slice(-4).map(s=>`<li>${s}</li>`).join('')}</ul>${close}`;
  if(drawer==='units')d.innerHTML=`<h2>ユニット一覧</h2>${battle.units.filter(u=>u.team==='ally').map(u=>`<p>${u.name}　HP ${u.hp}/${u.maxHp}<br>${status(u)}</p>`).join('')}${ep02?'<h3>保護対象</h3>'+protectedUnits.map(u=>'<p>'+u.name+'</p>').join(''):''}${close}`;
  if(drawer==='settings')d.innerHTML=`<h2>設定</h2><label>BGM音量 <input id="bgm-volume" aria-label="BGM音量" type="range" min="0" max="1" step=".05" value="${bgm.volume}"></label><small>味方：銀花、風に立つ<br>敵：草影の足音</small><label>効果音量 <input id="volume" aria-label="効果音量" type="range" min="0" max="1" step=".05" value="${volume}"></label><label>戦闘速度 <select id="speed"><option value="1" ${speed===1?'selected':''}>標準</option><option value="2" ${speed===2?'selected':''}>2倍</option><option value="3" ${speed===3?'selected':''}>3倍</option></select></label><label><input id="grid" type="checkbox" ${view.grid?'checked':''}> グリッド表示</label><label>HPバー・職業アイコン <select id="badge-mode"><option value="gentle">控えめに拡大（最大150%）</option><option value="fixed">等倍に固定</option><option value="map">マップに合わせる</option></select></label>${close}`;
  $('close-drawer').onclick=()=>{drawer='';d.hidden=true};

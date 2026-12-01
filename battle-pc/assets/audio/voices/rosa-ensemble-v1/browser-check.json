@@ -1,0 +1,20 @@
+[
+  {
+    "mode": "mid",
+    "played": [
+      "../lilia-a-reference.wav",
+      "../fiona-b2-reference-meal.wav",
+      "../mina-d3-reference.wav",
+      "../rosa-b-mid-v1/00.wav"
+    ]
+  },
+  {
+    "mode": "bc",
+    "played": [
+      "../lilia-a-reference.wav",
+      "../fiona-b2-reference-meal.wav",
+      "../mina-d3-reference.wav",
+      "../rosa-casting-bc-v1/00.wav"
+    ]
+  }
+]

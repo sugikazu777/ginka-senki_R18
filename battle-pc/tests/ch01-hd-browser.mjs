@@ -1,6 +1,6 @@
 import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';import fs from 'node:fs';
-const out='evidence/ch01-adv-hd-v2';const manifest=JSON.parse(fs.readFileSync('assets/images/collections/chapter-finale/portraits-hd/manifest.json','utf8'));const actors=['lilia','fiona','mina','serena','elis','celia'];const errors=[];const rows=[];
+const out='evidence/ch01-adv-hd-v2';const manifest=JSON.parse(fs.readFileSync('assets/images/collections/chapter-finale/portraits-hd/manifest.json','utf8'));const actors=['lilia','fiona','mina','serena','elis','rosa'];const errors=[];const rows=[];
 const browser=await chromium.launch();const page=await browser.newPage({viewport:{width:1672,height:941}});page.on('pageerror',e=>errors.push(e.message));
 try{
  await page.goto('http://127.0.0.1:4191/chapter01.html');await page.locator('#begin').click();await page.locator('[data-action=speed]').click();

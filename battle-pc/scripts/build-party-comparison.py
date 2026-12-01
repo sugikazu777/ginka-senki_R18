@@ -1,7 +1,7 @@
 from pathlib import Path
 import json,subprocess,imageio_ffmpeg
 root=Path('evidence/s01-party-walk-v1');root.mkdir(exist_ok=True);ff=imageio_ffmpeg.get_ffmpeg_exe()
-for name in ['fiona','mina','serena','elis','celia']:
+for name in ['fiona','mina','serena','elis','rosa']:
  d=root/name
  if not (d/'video-check.json').exists() or (d/'comparison.mp4').exists():continue
  starts={m:max(0,next(x['at'] for x in json.loads((d/f'{m}-check.json').read_text(encoding='utf8'))['samples'] if x['busy'])/1000-.25) for m in ['sprite','video']}

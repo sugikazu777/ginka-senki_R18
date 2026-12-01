@@ -1079,7 +1079,7 @@
       "alphaCutoff": 180
     },
     {
-      "id": "celia",
+      "id": "rosa",
       "sourceSha256": "f6fe803a8d4f1e930eaf9c558ddecfadab4e06907ce006cc18114d42240cfbbb",
       "scale": 0.6084142394822006,
       "frames": [
@@ -1288,7 +1288,7 @@
           ]
         }
       ],
-      "output": "celia.webp",
+      "output": "rosa.webp",
       "alphaCutoff": 180
     }
   ]

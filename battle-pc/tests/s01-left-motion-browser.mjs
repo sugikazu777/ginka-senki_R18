@@ -10,7 +10,7 @@ const idle=()=>page.waitForFunction(()=>window.s01MotionLab&&!window.s01MotionLa
 const results=[];
 try{
  await page.goto('http://127.0.0.1:4191/motion-lab.html');await idle();
- for(const id of ['lilia','fiona','mina','serena','elis','celia']){
+ for(const id of ['lilia','fiona','mina','serena','elis','rosa']){
   await page.selectOption('#character',id);
   await page.click('#walk');await idle();
   const walk=await page.evaluate(()=>window.s01MotionLab.samples());

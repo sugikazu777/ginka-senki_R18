@@ -44,13 +44,13 @@
       }
     },
     {
-      "file": "celia-plain-v4.png",
+      "file": "rosa-plain-v4.png",
       "bytes": 1769620,
       "sha256": "edb46dba13de5f2fe735f01b95ce5f90742cfed60ddc17179a805331c8108bf6",
       "source": {
         "editTarget": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e701-dc33-7ce3-a481-66d457c81431\\exec-99dac656-ba05-4f49-bfad-3b3d54846c04.png",
-        "originalAtlas": "celia.png",
-        "canonical": "docs/s01-reference/characters/celia.png"
+        "originalAtlas": "rosa.png",
+        "canonical": "docs/s01-reference/characters/rosa.png"
       }
     }
   ],

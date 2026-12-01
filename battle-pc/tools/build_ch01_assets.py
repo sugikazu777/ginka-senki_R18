@@ -17,7 +17,7 @@ images={
  'mina':'cefac99e-4bec-40cf-8aab-25f9c1fab661',
  'serena':'de70a3ba-8944-4ba2-81ce-bf761d9b1947',
  'elis':'24b38a38-a392-4eba-ba32-cd0f565bd0fb',
- 'celia':'e0e90274-0d7e-4001-b3d8-631abc58febd'}
+ 'rosa':'e0e90274-0d7e-4001-b3d8-631abc58febd'}
 manifest=[]
 for name,id in images.items():
  source=SRC/f'exec-{id}.png';im=Image.open(source).convert('RGBA')
@@ -39,7 +39,7 @@ for name,id in images.items():
    boxes.append((cell,box))
   # Preserve common framing across expressions, don't resize each face independently.
   top=min(b[1] for _,b in boxes);bottom=max(b[3] for _,b in boxes)
-  bottom=round(top+(bottom-top)*(.69 if name in ['lilia','fiona','celia'] else .85))
+  bottom=round(top+(bottom-top)*(.69 if name in ['lilia','fiona','rosa'] else .85))
   common_width=max(b[2]-b[0] for _,b in boxes)+16
   for i,(cell,box) in enumerate(boxes):
    center=(box[0]+box[2])/2;left=round(center-common_width/2)

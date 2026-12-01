@@ -28,9 +28,9 @@ try{
  await page.locator('[data-panel=settings]').click();await page.locator('#speed').selectOption('3');await page.locator('#close-drawer').click();
  for(const round of [2,3]){
   await page.locator('#end').click();if(await page.locator('#confirm').isVisible())await page.locator('#confirm-yes').click();await page.waitForSelector(`.adv-root[data-scene=round${round}]`,{timeout:30000});assert.equal((await state()).round,round);assert.equal((await state()).busy,true);assert.ok(await page.locator('#end').isDisabled());await page.locator('[data-action=speed]').click();await screenshot(`07-round${round}-arrival`);
-  while(await page.locator('.adv-root').count()){const n=await readCurrent();if(n.speaker==='celia'&&!captures.has('celia-arrival')){captures.add('celia-arrival');await screenshot('09-celia-arrival')}await page.locator('.adv-next').click()}
+  while(await page.locator('.adv-root').count()){const n=await readCurrent();if(n.speaker==='rosa'&&!captures.has('rosa-arrival')){captures.add('rosa-arrival');await screenshot('09-rosa-arrival')}await page.locator('.adv-next').click()}
   await page.waitForFunction(()=>!window.s01Debug.snapshot().busy);const s=await state();assert.equal(s.units.filter(u=>u.team==='ally'&&u.joined).length,round===2?5:6);
-  for(const id of round===2?['serena','elis']:['celia']){await page.locator(`[data-unit=${id}]`).click();assert.equal((await state()).selected,id);assert.ok(await page.locator('#move').isEnabled());assert.ok(!(await state()).units.find(u=>u.id===id).acted)}
+  for(const id of round===2?['serena','elis']:['rosa']){await page.locator(`[data-unit=${id}]`).click();assert.equal((await state()).selected,id);assert.ok(await page.locator('#move').isEnabled());assert.ok(!(await state()).units.find(u=>u.id===id).acted)}
   await page.screenshot({path:`${out}/08-round${round}-playable.png`});
  }
  const expected=story.nodes.filter(n=>['dialogue','narration'].includes(n.kind)).map(n=>n.id);assert.deepEqual([...new Set(seen)].sort(),expected.sort());

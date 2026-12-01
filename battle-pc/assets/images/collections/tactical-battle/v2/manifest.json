@@ -88,8 +88,8 @@
       ]
     },
     {
-      "name": "portrait-celia",
-      "source": "docs/s01-reference/characters/celia.png",
+      "name": "portrait-rosa",
+      "source": "docs/s01-reference/characters/rosa.png",
       "sourceSha256": "2353c2063ac7ed26417ca406060e801d4e82759475411846c8bc696e36532f1f",
       "method": "sheet-crop-no-upscale",
       "rect": [
@@ -98,7 +98,7 @@
         494,
         458
       ],
-      "output": "portrait-celia.webp",
+      "output": "portrait-rosa.webp",
       "size": [
         310,
         458
@@ -205,8 +205,8 @@
       "referenceSha256": "e6452faac9b297331052ee517a019df196de64e30024da171e55739a70736077"
     },
     {
-      "name": "unit-celia",
-      "source": "battle-pc/assets/images/collections/tactical-battle/v2/unit-celia-source.png",
+      "name": "unit-rosa",
+      "source": "battle-pc/assets/images/collections/tactical-battle/v2/unit-rosa-source.png",
       "sourceSha256": "950b3be2334a5e9e14049692912181822a7f508af45e7f240523a6832c4c09c4",
       "method": "imagegen-reference-remake-alpha-trim",
       "alphaCutoff": 12,
@@ -216,12 +216,12 @@
         958,
         1484
       ],
-      "output": "unit-celia.webp",
+      "output": "unit-rosa.webp",
       "size": [
         485,
         800
       ],
-      "reference": "docs/s01-reference/characters/celia.png",
+      "reference": "docs/s01-reference/characters/rosa.png",
       "referenceSha256": "2353c2063ac7ed26417ca406060e801d4e82759475411846c8bc696e36532f1f"
     },
     {

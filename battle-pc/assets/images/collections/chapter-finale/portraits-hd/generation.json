@@ -50,14 +50,14 @@
     "source": "sources/elis-01.png"
   },
   {
-    "id": "celia",
+    "id": "rosa",
     "pair": "01",
     "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-2dff735e-ba2d-49d9-9a47-2f08c60efe52.png",
     "slots": [
       0,
       1
     ],
-    "source": "sources/celia-01.png"
+    "source": "sources/rosa-01.png"
   },
   {
     "id": "lilia",
@@ -140,24 +140,24 @@
     "source": "sources/serena-45.png"
   },
   {
-    "id": "celia",
+    "id": "rosa",
     "pair": "23",
     "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-4b9d4eac-3467-45a4-852b-2001e00c547c.png",
     "slots": [
       2,
       3
     ],
-    "source": "sources/celia-23.png"
+    "source": "sources/rosa-23.png"
   },
   {
-    "id": "celia",
+    "id": "rosa",
     "pair": "45",
     "path": "C:\\Users\\kazun\\.codex\\generated_images\\01a1e404-8aad-77d1-add2-a2fbcc9f5a52\\exec-ca45ea9f-d2b9-43ff-a7b9-8d0bb3689bcd.png",
     "slots": [
       4,
       5
     ],
-    "source": "sources/celia-45.png"
+    "source": "sources/rosa-45.png"
   },
   {
     "id": "elis",

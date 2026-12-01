@@ -5,7 +5,7 @@ export const portraits:Record<string,string>={
  mina:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-mina.png',import.meta.url).href,
  serena:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-serena.png',import.meta.url).href,
  elis:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-elis.png',import.meta.url).href,
- celia:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-celia-e.png',import.meta.url).href,
+ rosa:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-rosa-e.png',import.meta.url).href,
 };
 export const unitImages:Record<string,string>={
  lilia:new URL('../../assets/images/collections/tactical-battle/v2/unit-lilia.webp',import.meta.url).href,
@@ -13,7 +13,7 @@ export const unitImages:Record<string,string>={
  mina:new URL('../../assets/images/collections/tactical-battle/v2/unit-mina.webp',import.meta.url).href,
  serena:new URL('../../assets/images/collections/tactical-battle/v2/unit-serena.webp',import.meta.url).href,
  elis:new URL('../../assets/images/collections/tactical-battle/v2/unit-elis.webp',import.meta.url).href,
- celia:new URL('../../assets/images/collections/tactical-battle/v2/unit-celia.webp',import.meta.url).href,
+ rosa:new URL('../../assets/images/collections/tactical-battle/v2/unit-rosa.webp',import.meta.url).href,
  wolf:new URL('../../assets/images/collections/tactical-battle/wolf-v17/wolf.webp',import.meta.url).href,
 };
 export const propImages:Record<string,string>={
@@ -31,7 +31,7 @@ export const emblems:Record<string,string>={
  mina:new URL('../../assets/images/collections/tactical-battle/v2/icon-bow.svg',import.meta.url).href,
  serena:new URL('../../assets/images/collections/tactical-battle/v2/icon-staff.svg',import.meta.url).href,
  elis:new URL('../../assets/images/collections/tactical-battle/v2/icon-heal.svg',import.meta.url).href,
- celia:new URL('../../assets/images/collections/tactical-battle/v2/icon-sword.svg',import.meta.url).href,
+ rosa:new URL('../../assets/images/collections/tactical-battle/v2/icon-sword.svg',import.meta.url).href,
 };
 export const commandIcons:Record<string,string>={
  move:new URL('../../assets/images/collections/tactical-battle/v2/icon-move.svg',import.meta.url).href,
@@ -44,13 +44,13 @@ export const fieldImage=new URL('../../assets/images/collections/tactical-battle
 export const feet:Record<string,{x:number;y:number;height:number}>={
  lilia:{x:.53,y:.985,height:120},fiona:{x:.60,y:.985,height:123},
  mina:{x:.51,y:.985,height:123},serena:{x:.51,y:.985,height:124},
- elis:{x:.53,y:.985,height:120},celia:{x:.52,y:.985,height:122},
+ elis:{x:.53,y:.985,height:120},rosa:{x:.52,y:.985,height:122},
  wolf:{x:.43,y:.94,height:82},
 };
-export const characterRoles:Record<string,string>={lilia:'白銀騎士団長',fiona:'盾の乙女',mina:'翠風弓士',serena:'蒼星魔導士',elis:'回復要員',celia:'銀花の騎士団 副隊長'};
+export const characterRoles:Record<string,string>={lilia:'白銀騎士団長',fiona:'盾の乙女',mina:'翠風弓士',serena:'蒼星魔導士',elis:'回復要員',rosa:'銀花の騎士団 副隊長'};
 
 export const iconAtlas=new URL('../../assets/images/collections/tactical-battle/generated-v10/icons.png',import.meta.url).href;
-export const roleIcons:Record<string,number>={lilia:4,fiona:5,mina:6,serena:7,elis:8,celia:4,wolf:15};
+export const roleIcons:Record<string,number>={lilia:4,fiona:5,mina:6,serena:7,elis:8,rosa:4,wolf:15};
 // Visible alpha-bound centers in each atlas cell (alpha > 50); ignore transparent padding.
 // Used only by the map HP badges; keep the artwork's existing scale and aspect ratio.
 export const badgeIconAnchors:Record<number,[number,number]>={4:[.5949,.5199],5:[.5311,.5072],6:[.4577,.504],7:[.4195,.4928],8:[.5949,.437],15:[.4131,.3828]};

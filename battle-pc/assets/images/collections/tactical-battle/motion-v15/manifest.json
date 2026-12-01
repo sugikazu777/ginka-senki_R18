@@ -1715,7 +1715,7 @@
       ]
     },
     {
-      "id": "celia",
+      "id": "rosa",
       "sourceSha256": "51aa9a01d6753de847185ee84ec46f0b53559435f247375d74aa5ef1148ae774",
       "referenceSha256": "2353c2063ac7ed26417ca406060e801d4e82759475411846c8bc696e36532f1f",
       "scale": 0.5722983257229832,
@@ -2354,7 +2354,7 @@
       ]
     },
     {
-      "id": "celia-left",
+      "id": "rosa-left",
       "sourceSha256": "536fa6cd3928e30f66c01cc4d8abe1039b14ff670e5bf79999273a5cf26546db",
       "referenceSha256": "2353c2063ac7ed26417ca406060e801d4e82759475411846c8bc696e36532f1f",
       "scale": 0.5688350983358548,

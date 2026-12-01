@@ -8,11 +8,11 @@ try{
  assert.equal(await page.locator('.spatial-root').getAttribute('data-music'),'homecoming');
  for(let i=0;i<14;i++){
   const id=await page.locator('.spatial-root').getAttribute('data-beat');beats.push(id);await page.waitForTimeout(id==='homecoming'?2100:1500);
-  for(const id of ['fiona','mina','lilia','serena','elis','celia'])assert.equal(await page.locator(`[data-actor=${id}]`).getAttribute('data-posture'),'sit');
+  for(const id of ['fiona','mina','lilia','serena','elis','rosa'])assert.equal(await page.locator(`[data-actor=${id}]`).getAttribute('data-posture'),'sit');
   if(id==='elis-lulu')assert.equal(await page.locator('[data-actor=elis]').getAttribute('data-performance'),'lulu-lift');
   if(id==='lilia-relief'){assert.ok(await page.locator('.spatial-dialogue').isHidden());await page.locator('[data-spatial=log]').click();const z=await page.locator('.spatial-world').getAttribute('data-zoom');await page.waitForTimeout(350);assert.equal(await page.locator('.spatial-world').getAttribute('data-zoom'),z);await page.locator('[data-spatial=log-close]').click();await page.waitForTimeout(1100);assert.equal(await page.locator('[data-actor=lilia]').getAttribute('data-performance'),'relief');await page.screenshot({path:`${out}/relief-close.png`});await page.waitForTimeout(1200);assert.equal(await page.locator('[data-actor=lilia]').getAttribute('data-performance'),'share');}
   texts.push(await page.locator('.spatial-dialogue span').textContent());await audit();await page.screenshot({path:`${out}/${id}.png`});
-  if(['gift','mina-tease','elis-lulu','serena-concern','celia-soup'].includes(id)){for(const [width,height] of [[1280,720],[1920,910],[2560,1080]]){await page.setViewportSize({width,height});await page.waitForTimeout(120);await audit()}await page.setViewportSize({width:1600,height:900})}
+  if(['gift','mina-tease','elis-lulu','serena-concern','rosa-soup'].includes(id)){for(const [width,height] of [[1280,720],[1920,910],[2560,1080]]){await page.setViewportSize({width,height});await page.waitForTimeout(120);await audit()}await page.setViewportSize({width:1600,height:900})}
   if(id==='serena-concern'){await page.locator('[data-spatial=log]').click();assert.ok((await page.locator('.spatial-log').textContent()).includes('森の魔力'));await page.locator('[data-spatial=log-close]').click()}
   if(id==='home'){await page.waitForTimeout(2900);await page.locator('[data-spatial=log]').click();const opacity=await page.locator('.spatial-fade').evaluate(e=>e.style.opacity);await page.waitForTimeout(300);assert.equal(await page.locator('.spatial-fade').evaluate(e=>e.style.opacity),opacity);await page.locator('[data-spatial=log-close]').click()}
   await next();
