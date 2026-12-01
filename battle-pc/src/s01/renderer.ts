@@ -1,3 +1,4 @@
+import {enemyIdleArt} from './enemyArt';
 import {standingHeightRatio} from '../characterHeight';
 import {AttackVideo} from './attackVideo';
 import {WalkVideo,type WalkDirection} from './walkVideo';
@@ -14,6 +15,7 @@ import {CELL_X,CELL_Y,screen,groundPoint} from './projection';
 export {CELL_X,CELL_Y,screen} from './projection';
 export type FieldArt = {background:string; wolf:string; creatures:Record<string,string>; den:Pos; protectedUnits:readonly (Pos & {id:string;name:string;width:number})[]};
 export class Battlefield {
+ private readonly reviewEnemyId = new URLSearchParams(location.search).get('enemy-idle');
  constructor(private fieldArt?:FieldArt){}
  walkVideo=new WalkVideo();attackVideo=new AttackVideo();private walkingId:string|null=null;private attackingId:string|null=null;private attackProgress=0;
  viewportWidth=1672;private ready=false;
@@ -174,7 +176,7 @@ export class Battlefield {
   canvas.addEventListener('pointercancel',release);
   canvas.addEventListener('lostpointercapture',release);
   canvas.addEventListener('pointerleave',()=>{if(this.canTarget()&&this.focusId){this.focusId=null;canvas.style.cursor='';this.draw(this.battle!)}});
-  const entries=Object.entries({...unitImages,...propImages,...this.fieldArt?.creatures,...(this.fieldArt?{wolf:this.fieldArt.wolf}:{}),...Object.fromEntries(Object.entries(emblems).map(([id,url])=>['icon-'+id,url]))});
+  const entries=Object.entries({...unitImages,...Object.fromEntries(Array.from(enemyIdleArt, ([id, art]) => [id, art.url])),...propImages,...this.fieldArt?.creatures,...(this.fieldArt?{wolf:this.fieldArt.wolf}:{}),...Object.fromEntries(Object.entries(emblems).map(([id,url])=>['icon-'+id,url]))});
   const atlases={
    'lilia.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/lilia.webp',import.meta.url).href,
    'fiona.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/fiona.webp',import.meta.url).href,
@@ -354,7 +356,19 @@ export class Battlefield {
     const image=new Sprite(animated[8]);image.anchor.set(.5,230/256);
     image.scale.set(208/512 * standingHeightRatio(id));sprite=image;
    }else{
-    const image=new Sprite(this.textures[id]);image.anchor.set(meta.x,meta.y);image.height=u.team==='ally'?120*standingHeightRatio(id):meta.height*(u.id==='w6'?1.15:1);image.scale.x=image.scale.y;sprite=image;
+    const enemyId = this.reviewEnemyId ?? u.id.split('#')[0];
+    const enemyArt = u.team==='enemy' ? enemyIdleArt.get(enemyId) : undefined;
+    const image = new Sprite(this.textures[enemyArt ? enemyId : id]);
+    if (enemyArt) {
+     image.anchor.set(.5,1);
+     image.width=enemyArt.width;
+     image.scale.y=image.scale.x;
+    } else {
+     image.anchor.set(meta.x,meta.y);
+     image.height=u.team==='ally'?120*standingHeightRatio(id):meta.height*(u.id==='w6'?1.15:1);
+     image.scale.x=image.scale.y;
+    }
+    sprite=image;
    }
    if(u.acted){sprite.tint=0x99a6ac;sprite.alpha=.75}
    // A selected figure remains visible when another unit stands in front of it.
