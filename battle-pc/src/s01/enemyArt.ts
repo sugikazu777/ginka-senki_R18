@@ -1,3 +1,8 @@
+// Chapter 1 save files identify individual wolves by w1/w2/w3.
+export const eastFarmEnemies: Readonly<Record<string, {art: string; boss?: boolean}>> = {
+  w1: {art: 'bandit'}, w2: {art: 'bandit'}, w3: {art: 'garda', boss: true},
+};
+
 /** Visual keys are LAB class/boss IDs. Instance UIDs and combat data stay in the engine. */
 const roster = {
   bandit: ['荒狼', 138], soldier: ['黒狼', 148], merc: ['迅狼', 142],
