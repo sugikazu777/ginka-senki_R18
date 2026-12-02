@@ -43,6 +43,14 @@ async function play(stage: number) {
   }
   let f = await field();
   await f.locator('#party button').first().waitFor();
+  const panel = f.locator('#intel-panel');
+  await f.getByRole('button', { name: '戦場情報' }).click();
+  await panel.getByText('敵残数', {exact: false}).waitFor();
+  await panel.getByRole('button', {name:'閉じる'}).click();
+  await f.getByRole('button', {name:'ユニット一覧'}).click();
+  assert.equal(await panel.locator('.unit-row').count(), stage ? 10 : 7);
+  await panel.getByRole('button', {name:'閉じる'}).click();
+  let checkedForecast = false;
   if (!stage) {
     await p.emulateMedia({ reducedMotion: 'no-preference' });
     const initial = await save();
@@ -115,6 +123,14 @@ async function play(stage: number) {
       await f.locator('#party button').filter({ hasText: m.actor }).click();
       if (m.to) await f.locator('[data-cell="' + m.to + '"]').click();
       if (m.target) await f.locator('[data-cell="' + m.target + '"]').click();
+      if (m.label === '攻撃' && !checkedForecast) {
+        await f.locator('#notice').getByText(/必殺/).waitFor();
+        for (const selector of ['#details', '#party', '#notice', '#commands']) {
+          assert.ok(await f.locator(selector).evaluate(n => n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1), selector);
+        }
+        await p.screenshot({path: join(tmpdir(), 'ginka-hud-forecast-' + (stage + 1) + '.png')});
+        checkedForecast = true;
+      }
       await f.locator('#commands button').filter({ hasText: m.label }).click();
       // The healing event can replace the embedded board after the button click.
       await f

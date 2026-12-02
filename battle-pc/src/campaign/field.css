@@ -19,26 +19,6 @@ body {
   background-size: cover;
   isolation: isolate;
 }
-header,
-footer {
-  background: linear-gradient(110deg, #142334f7, #1c2b36ed);
-  border-block: 1px solid #ba9960;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 9px 24px;
-  gap: 20px;
-}
-header {
-  height: 60px;
-}
-h1 {
-  font-size: 27px;
-  margin: 0;
-}
-header strong {
-  color: #f0d699;
-}
 #board {
   position: relative;
   height: 548px;
@@ -137,42 +117,6 @@ header strong {
 .piece.boss b {
   background: #765126;
 }
-footer {
-  align-items: flex-start;
-  height: 152px;
-}
-footer section {
-  flex: 1;
-}
-footer p {
-  margin: 0 0 6px;
-  min-height: 25px;
-}
-button:not(.cell) {
-  font: inherit;
-}
-footer button {
-  padding: 4px 13px;
-  margin: 0 5px 5px 0;
-  border: 1px solid #a98a54;
-  border-radius: 4px;
-  background: #283e50;
-  color: #ffefd2;
-  cursor: pointer;
-}
-footer button[aria-pressed='true'] {
-  outline: 2px solid #f9dca6;
-}
-#details {
-  font-size: 15px;
-}
-#notice {
-  font-size: 16px;
-}
-#field .levelup {
-  z-index: 200;
-}
-
 .piece[hidden] {
   display: none;
 }
@@ -187,19 +131,6 @@ footer button[aria-pressed='true'] {
 .cell.targetable {
   --tile: #aa474bbd;
 }
-#details {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  white-space: pre-line;
-}
-#details img {
-  width: 60px;
-  height: 68px;
-  object-fit: cover;
-  border: 1px solid #af9366;
-}
-
 .piece canvas { display: none; }
 .piece.walking img { visibility: hidden; }
 .piece.walking canvas {
@@ -213,17 +144,66 @@ footer button[aria-pressed='true'] {
   pointer-events: none;
 }
 
-header small { display: block; font-size: 13px; color: #ddcda8; }
-.phase { text-align: center; }
-#party { display: flex; margin-bottom: 4px; }
-#party button {
-  display: grid;
-  grid-template-columns: 32px auto;
-  grid-template-rows: auto 7px;
-  align-items: center;
-  gap: 1px 7px;
-  padding: 3px 8px 4px 3px;
+
+/* The same navy glass, inset gold rule and portrait treatment as the S01 HUD. */
+.glass {
+  background: linear-gradient(125deg,#243651f5,#17283bef);
+  color: #eff6ff;
+  border: 1px solid #d7bf86;
+  border-radius: 9px;
+  box-shadow: 0 5px 18px #07132566,inset 0 0 0 3px #a9986b22;
 }
-#party button img { width: 32px; height: 34px; object-fit: cover; grid-row: span 2; }
-#party button meter { width: 100%; height: 7px; }
-#party button:disabled { cursor: default; }
+header, footer, dialog { font-family: 'Yu Gothic UI', Meiryo, sans-serif; }
+header, footer { display: grid; gap: 8px; padding: 4px 10px; }
+header { height: 60px; grid-template-columns: 1fr 200px 285px auto; }
+header > *, footer > * { min-width: 0; }
+header > .glass { display: grid; align-content: center; padding: 1px 14px; }
+header small, #details small { color: #e0c995; font-size: 12px; }
+header h1, footer h2, dialog h2 {
+  font-family: 'Yu Mincho', serif; color: #fff1d2; margin: 0;
+}
+header h1 { font-size: 24px; }
+header .phase { text-align: center; }
+header nav.glass { display: flex; gap: 6px; align-items: center; padding: 5px; }
+.glass button {
+  cursor: pointer; color: inherit; background: linear-gradient(#324c69,#1e3049);
+  font: inherit; border: 1px solid #bda877; border-radius: 6px; padding: 5px 10px;
+}
+.glass button:hover:not(:disabled), .glass button:focus-visible, .glass button[aria-pressed=true] {
+  outline: 2px solid #ffdb90; outline-offset: -2px;
+}
+.art-icon { display:inline-block; width:24px; height:24px; vertical-align:middle;
+  background-image:var(--hud-icons); background-size:var(--is); background-position:var(--ix) var(--iy); }
+header button .art-icon { margin-right:4px; }
+footer { height: 152px; grid-template-columns: 410px 330px minmax(0,1fr); }
+footer > section { padding: 8px 12px; }
+#details { display:flex; align-items:center; gap:10px; }
+#details img { width:86px; height:115px; object-fit:cover; border-radius:5px; }
+#details .enemy-portrait { object-fit:contain; }
+#details h2 { font-size:22px; }
+#details p { margin:0; font-size:13px; }
+#details dl { display:grid; grid-template-columns:repeat(4, auto auto); gap:2px 5px;
+  border-top:1px solid #ad98614f; padding-top:5px; margin:4px 0 0; font-size:13px; }
+#details dt { color:#dccaa5; }
+#details dd { margin:0 6px 0 0; font-weight:bold; font-variant-numeric:tabular-nums; }
+.roster h2 { font-size:15px; margin-bottom:4px; }
+#party { display:flex; gap:6px; }
+#party button { display:grid; position:relative; width:94px; text-align:center;
+  grid-template-rows:52px 19px 6px 16px; padding:2px 5px 3px; overflow:hidden; }
+#party img { width:100%; height:52px; object-fit:cover; object-position:center 28%; border-radius:4px; }
+#party b { font-size:14px; }
+#party small { font-size:11px; }
+#party meter { width:100%; height:7px; }
+#party .role { position:absolute; right:1px; top:31px; }
+#party .acted img { filter:grayscale(.75); }
+#party button:disabled { cursor:default; }
+.actions { display:flex; flex-direction:column; gap:5px; }
+#notice { margin:0; font-size:15px; line-height:1.4; flex:none; max-height:45px; overflow:auto; white-space:pre-line; }
+#commands { display:flex; flex-wrap:wrap; gap:5px; align-content:start; overflow:auto; }
+#commands button { font-size:15px; }
+#intel-panel { width:min(460px,90vw); max-height:80vh; padding:20px; }
+#intel-panel::backdrop {background:#07132588;}
+#intel-panel h2 {font-size:22px;}
+#intel-panel h3 {font-size:15px;color:#e0c995;margin:12px 0 3px;}
+#intel-panel form {text-align:right;margin-top:12px;}
+.unit-row {display:grid;grid-template-columns:1fr 60px 100px;border-bottom:1px solid #a9986b44;padding:4px 0;}

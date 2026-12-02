@@ -8,21 +8,23 @@
   <body>
     <main id="field">
       <header>
-        <h1></h1>
-        <div class="phase"><strong id="round"></strong><small id="remaining"></small></div>
-        <div><span id="objective"></span><small id="defeat"></small></div>
+        <h1 class="glass"></h1>
+        <div class="glass phase"><strong id="round"></strong><small id="remaining"></small></div>
+        <div class="glass"><span id="objective"></span><small id="defeat"></small></div>
+        <nav class="glass" aria-label="戦場メニュー">
+          <button id="intel">戦場情報</button><button id="units">ユニット一覧</button>
+        </nav>
       </header>
       <section id="board" aria-label="戦術マップ"></section>
       <footer>
-        <section>
-          <div id="party"></div>
-          <div id="details"></div>
-        </section>
-        <section>
-          <p id="notice" role="status"></p>
-          <div id="commands"></div>
-        </section>
+        <section id="details" class="glass" aria-label="ユニット詳細"></section>
+        <section class="glass roster"><h2>銀花の仲間たち</h2><div id="party"></div></section>
+        <section class="glass actions"><p id="notice" role="status"></p><div id="commands"></div></section>
       </footer>
+      <dialog id="intel-panel" class="glass" aria-labelledby="panel-title">
+        <h2 id="panel-title"></h2><div id="panel-content"></div>
+        <form method="dialog"><button>閉じる</button></form>
+      </dialog>
     </main>
     <script type="module" src="./src/campaign/field.ts"></script>
   </body>

@@ -11,7 +11,7 @@ import {
 import { CampaignStore } from './store';
 import { load as loadOne, store as storeOne } from '../ep01/progress';
 import { load as loadTwo, store as storeTwo } from '../ep02/progress';
-import { fieldImage, propImages, portraits, unitImages } from '../s01/art';
+import { fieldImage, propImages, portraits, unitImages, characterRoles, iconMarkup, iconAtlas, roleIcons } from '../s01/art';
 import { enemyIdleArt } from '../s01/enemyArt';
 import { WalkVideo } from '../s01/walkVideo';
 import { walkPose, walkStepMs, STEP_MS, timeline } from '../s01/motion';
@@ -79,6 +79,39 @@ function play() {
   el('notice').textContent = '味方を選び、移動先と行動を選択してください。';
   root.addEventListener('pointerdown', () => bgm.unlock(), { once: true });
   addEventListener('pagehide', () => bgm.dispose());
+  const panel = el('intel-panel') as HTMLDialogElement;
+  root.style.setProperty('--hud-icons', 'url("' + iconAtlas + '")');
+  function textElement(tag: string, text: string) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  }
+  function openPanel(listUnits: boolean) {
+    if (busy || panel.open) return;
+    const s = battle.raw(), content = el('panel-content');
+    el('panel-title').textContent = listUnits ? 'ユニット一覧' : '戦場情報';
+    content.replaceChildren();
+    if (listUnits) {
+      for (const team of ['player','enemy'] as const) {
+        content.append(textElement('h3', team === 'player' ? '味方' : '敵'));
+        for (const u of s.units.filter(u => u.team === team && u.alive)) {
+          const row = document.createElement('div');
+          row.className = 'unit-row';
+          row.append(textElement('b', names(u)), textElement('span', 'Lv.' + u.lv),
+            textElement('span', 'HP ' + u.hp + ' / ' + u.maxhp));
+          content.append(row);
+        }
+      }
+    } else {
+      content.append(...['objective','defeat','round','remaining'].map(id => textElement('p', el(id).textContent ?? '')));
+      content.append(textElement('p', '敵残数　' + s.units.filter(u => u.team === 'enemy' && u.alive).length));
+    }
+    panel.showModal();
+  }
+  el('intel').onclick = () => openPanel(false);
+  el('units').onclick = () => openPanel(true);
+  el('intel').insertAdjacentHTML('afterbegin', iconMarkup(1));
+  el('units').insertAdjacentHTML('afterbegin', iconMarkup(2));
   function save() {
     progress.labSnapshot = battle.snapshot();
     if (one) storeOne(one);
@@ -187,7 +220,7 @@ function play() {
     render();
   }
   root.addEventListener('contextmenu', event => {event.preventDefault(); cancel();});
-  addEventListener('keydown', event => {if (event.key === 'Escape') cancel();});
+  addEventListener('keydown', event => {if (event.key === 'Escape' && !panel.open) cancel();});
   const terrainMark: Record<string, string> = {
     forest: '林',
     mountain: '山',
@@ -286,7 +319,7 @@ function play() {
       if (u.team === 'player') {
         const card = button(
           el('party'),
-          names(u) + ' Lv.' + u.lv + (u.acted ? ' ✓' : ''),
+          names(u),
           () => select(u),
         );
         card.setAttribute('aria-pressed', String(actor === u));
@@ -298,30 +331,32 @@ function play() {
         hp.max = u.maxhp;
         hp.value = u.hp;
         hp.setAttribute('aria-label', names(u) + ' HP ' + u.hp + '/' + u.maxhp);
-        card.prepend(portrait);
-        card.append(hp);
+        card.replaceChildren(portrait, textElement('b', names(u)), hp,
+          textElement('small', u.acted ? '行動済み' : 'Lv.' + u.lv + '　' + u.hp + '/' + u.maxhp));
+        card.insertAdjacentHTML('beforeend', iconMarkup(roleIcons[gameId(u.id)], 'role'));
+        card.classList.toggle('acted', !!u.acted);
       }
     }
-    const u = inspected ?? actor;
+    const u = inspected ?? actor ?? s.units.find(unit => unit.team === 'player' && unit.alive);
     const details = el('details');
     details.replaceChildren();
     if (u) {
-      if (u.team === 'player') {
-        const img = document.createElement('img');
-        img.src = portraits[gameId(u.id)];
-        img.alt = '';
-        details.append(img);
+      const ally = u.team === 'player', id = gameId(u.id);
+      const img = new Image();
+      img.src = ally ? portraits[id] : enemyIdleArt.get(u.id)?.url ?? '';
+      img.alt = '';
+      img.className = ally ? 'ally-portrait' : 'enemy-portrait';
+      const body = document.createElement('div');
+      const role = ally ? characterRoles[id] : u.boss ? '頭目' : '通常敵';
+      body.append(textElement('small', (ally ? 'ALLY' : 'ENEMY') + ' / ' + role),
+        textElement('h2', names(u)), textElement('p', 'Lv.' + u.lv + '　 HP ' + u.hp + '/' + u.maxhp
+          + (ally ? '　 EXP ' + u.exp + '/100' : '　' + ({guard:'守備',charge:'突撃',boss:'頭目'}[u.ai!] ?? ''))));
+      const stats = document.createElement('dl');
+      for (const [label, value] of Object.entries({攻撃:campaignEngine.core.atkBase(u), 技:u.skl, 速さ:u.spd, 守備:u.def, 魔防:u.res, 移動:u.mov, 射程:u.weapon.rmin === u.weapon.rmax ? u.weapon.rmin : u.weapon.rmin + '～' + u.weapon.rmax})) {
+        stats.append(textElement('dt', label), textElement('dd', String(value)));
       }
-      const behavior = u.ai
-        ? { guard: '守備', charge: '突撃', boss: '頭目' }[u.ai]
-        : '';
-      const hp = `HP ${u.hp}/${u.maxhp}`;
-      const exp = u.team === 'player' ? `　EXP ${u.exp}/100` : '';
-      const description = document.createElement('span');
-      description.textContent = `${names(u)}　Lv.${u.lv}${exp}　${hp}
-攻撃 ${campaignEngine.core.atkBase(u)}　技 ${u.skl}　速さ ${u.spd}　守備 ${u.def}　魔防 ${u.res}　移動 ${u.mov}
-射程 ${u.weapon.rmin}～${u.weapon.rmax}　${behavior}`;
-      details.append(description);
+      body.append(stats);
+      details.append(img, body);
     }
     if (s.result) {
       const won = s.result === 'win';
@@ -360,7 +395,7 @@ function play() {
         if (type === 'attack' && target && destination) {
           const f = campaignEngine.core.forecast(s, actor, target, destination.x, destination.y);
           const line = (a: typeof f.a) => a.dmg + 'ダメージ' + (a.double ? ' ×2' : '') + '　命中 ' + a.hit + '%　必殺 ' + a.crit + '%';
-          el('notice').textContent = '攻撃　' + line(f.a) + ' ／ ' + (f.d ? '反撃　' + line(f.d) : '反撃なし');
+          el('notice').textContent = '攻撃　' + line(f.a) + '\n' + (f.d ? '反撃　' + line(f.d) : '反撃なし');
         }
         const label = {
           attack: '攻撃',
