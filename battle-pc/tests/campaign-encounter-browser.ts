@@ -119,6 +119,7 @@ async function play(stage: number) {
     assert.equal(await f.getByRole('meter',{name:'エリス EXP'}).getAttribute('max'), '100');
     await f.locator('#board').click({button:'right',position:{x:600,y:200}});
   }
+  await f.locator('#zoom-reset').click();
   const cellBox = await f.locator('.cell').first().boundingBox();
   assert.ok(cellBox && Math.abs(cellBox.height/cellBox.width - Math.sin(Math.PI/4)) < .001);
   if (!stage) {
@@ -131,7 +132,8 @@ async function play(stage: number) {
   assert.equal(await f.locator('#board-view').inputValue(), 'wide130');
   await f.locator('#zoom-in').click();
   const enlarged = await f.locator('.cell').first().boundingBox();
-  assert.ok(enlarged && Math.abs(enlarged.width/cellBox.width - 1.1) < .001);
+  assert.ok(enlarged && Math.abs(enlarged.width/cellBox.width - 1.1) < .001,
+    `zoom 100→110%: cell width ${cellBox.width}→${enlarged?.width}`);
   await f.locator('#zoom-reset').click();
   await f.locator('#board-view').selectOption('original');
   const flat = await f.locator('.cell').first().boundingBox();
