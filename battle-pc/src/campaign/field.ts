@@ -84,8 +84,8 @@ async function play() {
     commands = el('commands');
   const names = (u: Unit) => actorName(u, enemyIdleArt.get(u.id)?.name);
   const at = (p: Pos) => ({
-    x: (p.x - p.y - (battle.raw().w - battle.raw().h) / 2) * CELL_X,
-    y: ((battle.raw().w + battle.raw().h - 2) / 2 - p.x - p.y) * CELL_Y,
+    x: (p.x + p.y - (battle.raw().w + battle.raw().h - 2) / 2) * CELL_X,
+    y: (p.y - p.x + (battle.raw().w - battle.raw().h) / 2) * CELL_Y,
   });
   const title = stage === 0 ? '東の畑' : '倒木の窪み';
   root.querySelector('h1')!.textContent = '第' + (stage + 1) + '話　' + title;
@@ -197,15 +197,17 @@ async function play() {
           node.style.left = screen.x + 'px';
           node.style.top = screen.y + 'px';
           node.style.zIndex = String(2000 + Math.round(screen.y));
-          // The campaign view projects increasing grid depth toward the top of the screen.
-          const direction = pose.frame < 4 ? (pose.left ? 'left' : 'up') : (pose.left ? 'down' : 'right');
+          const edge = Math.min(Math.floor(progress * steps), steps - 1);
+          const from = at(path[edge]), to = at(path[edge + 1]);
+          const left = to.x < from.x, back = to.y < from.y;
+          const direction = back ? (left ? 'left' : 'up') : (left ? 'down' : 'right');
           if (walking.frame(direction, 1, id)) {
             if (walking.surface.parentElement !== node) node.prepend(walking.surface);
             node.classList.add('walking');
           } else {
             node.classList.remove('walking');
-            const atlas = motionAtlases[(id + (pose.left ? '-left' : '') + '.webp') as keyof typeof motionAtlases];
-            const frame = (pose.frame + 4) % 8;
+            const atlas = motionAtlases[(id + (left ? '-left' : '') + '.webp') as keyof typeof motionAtlases];
+            const frame = pose.frame % 4 + (back ? 4 : 0);
             const image = node.querySelector<HTMLElement>('.map-figure')!;
             image.style.backgroundImage = 'url("' + atlas + '")';
             image.style.backgroundPosition = (frame%4)*100/3 + '% ' + Math.floor(frame/4)*50 + '%';

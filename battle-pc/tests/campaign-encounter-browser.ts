@@ -51,12 +51,19 @@ async function play(stage: number) {
   const initial: ReturnType<typeof engine.core.createBattle> = lab.core.createBattle(stage, lab.core.standardRoster(stage), 307);
   const enemies = initial.units.filter(u => u.team === 'enemy');
   assert.equal(await f.locator('.piece.enemy').count(), enemies.length);
+  const origin = await f.locator('[data-cell="0,0"]').boundingBox();
+  assert.ok(origin);
   for (const enemy of enemies) {
     const coords = enemy.x + ',' + enemy.y;
     const piece = f.locator('.piece.enemy[data-unit="' + enemy.uid + '"]');
     assert.equal(await piece.getAttribute('data-enemy-cell'), coords, enemy.uid);
     const anchor = (n: HTMLElement | SVGElement) => [n.style.left, n.style.top];
     assert.deepEqual(await piece.evaluate(anchor), await f.locator('[data-cell="' + coords + '"]').evaluate(anchor), enemy.uid);
+    // LAB ui.js iso(): +x goes upper-right, +y goes lower-right.
+    const tile = await f.locator('[data-cell="' + coords + '"]').boundingBox();
+    assert.ok(tile);
+    assert.ok(Math.abs(tile.x - origin.x - (enemy.x + enemy.y) * origin.width / 2) < 1, enemy.uid);
+    assert.ok(Math.abs(tile.y - origin.y - (enemy.y - enemy.x) * origin.height / 2) < 1, enemy.uid);
   }
   const title = f.locator('#details small').first();
   assert.equal(await title.innerText(), '白銀騎士団ベルナ駐屯部隊 隊長');
