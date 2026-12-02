@@ -78,8 +78,8 @@ export function openEncounter(
   snapshot?: Snapshot,
   seed = crypto.getRandomValues(new Uint32Array(1))[0],
   rules: CampaignRules = defaultRules,
+  engine = engineFor(rules),
 ) {
-  const engine = engineFor(rules);
   if (snapshot) {
     if (snapshot.battleId !== encounters[stage])
       throw new Error('この話の戦闘記録ではありません');
