@@ -1,3 +1,4 @@
+import {usesLab} from '../campaign/encounter';
 import '../adv/style.css';
 import './style.css';
 import { SpatialPlayer } from '../adv/spatial/player';
@@ -141,14 +142,14 @@ function board() {
   const frame=document.createElement('iframe');
   frame.title='倒木の窪み・防衛戦';
   // 比較用: 親ページに ?battle=old を付けると、戦闘画面も旧実装で動かす
-  frame.src=(state.rules==='v5-B'?'./campaign-battle.html':'./stage01.html')+'?story=ep02'+(new URLSearchParams(location.search).get('battle')==='old'?'&battle=old':'');
+  frame.src=(usesLab(state.rules)?'./campaign-battle.html':'./stage01.html')+'?story=ep02'+(new URLSearchParams(location.search).get('battle')==='old'?'&battle=old':'');
   host.replaceChildren(frame);
   frame.focus({preventScroll:true});
 }
 window.addEventListener('message', e=>{
   if(e.origin!==location.origin||e.source!==host.querySelector('iframe')?.contentWindow||state.mode!=='battle')return;
   const saved=load();
-  if(saved?.rules==='v5-B'){
+  if(usesLab(saved?.rules)){
     state=saved;
     if(e.data==='ep02:withdrawal' && saved.labGrowth)event('withdrawal');
     if(e.data==='ep02:treatment' && saved.ch2_battle_healed)event('treatment');
@@ -163,7 +164,7 @@ window.addEventListener('message', e=>{
 });
 document.querySelector<HTMLButtonElement>('#begin')!.onclick = () => {
   state = initial();
-  if(!new URLSearchParams(location.search).has('battle'))state.rules='v5-B';
+  if(!new URLSearchParams(location.search).has('battle'))state.rules='ginka_v6';
   game = new HollowBattle();
   save();
   showStory();
@@ -172,7 +173,7 @@ const battleBegin = document.querySelector<HTMLButtonElement>('#battle-begin')!;
 battleBegin.onclick = () => {
   if (load() && !window.confirm('現在の第2話のセーブを更新し、防衛戦の最初からはじめますか？')) return;
   state = initial();
-  if(!new URLSearchParams(location.search).has('battle'))state.rules='v5-B';
+  if(!new URLSearchParams(location.search).has('battle'))state.rules='ginka_v6';
   state.scene = 4;
   startBattle(true);
 };

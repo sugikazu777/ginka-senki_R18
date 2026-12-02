@@ -1,7 +1,8 @@
+import {usesLab} from './encounter';
 import './field.css';
 import {
   actorName,
-  campaignEngine,
+  engineFor,
   gameId,
   openEncounter,
   victoryGrowth,
@@ -10,7 +11,7 @@ import {
 import { CampaignStore } from './store';
 import { load as loadOne, store as storeOne } from '../ep01/progress';
 import { load as loadTwo, store as storeTwo } from '../ep02/progress';
-import { fieldImage, portraits, unitImages } from '../s01/art';
+import { fieldImage, propImages, portraits, unitImages } from '../s01/art';
 import { enemyIdleArt } from '../s01/enemyArt';
 import { StageBgm } from '../s01/bgm';
 import { playLevelUp } from '../s01/levelUp';
@@ -40,14 +41,16 @@ function fit() {
 }
 fit();
 addEventListener('resize', fit);
-if (state?.rules === 'v5-B' && (one?.scene === 7 || two?.mode === 'battle'))
+if (usesLab(state?.rules) && (one?.scene === 7 || two?.mode === 'battle'))
   play();
 else location.replace('./' + chapter);
 
 function play() {
   const progress = state!;
+  const rules = progress.rules!;
+  const campaignEngine = engineFor(rules);
   const campaign = new CampaignStore(localStorage).load().state;
-  let battle = openEncounter(stage, campaign, progress.labSnapshot);
+  let battle = openEncounter(stage, campaign, progress.labSnapshot, undefined, rules);
   let actor: Unit | undefined,
     inspected: Unit | undefined,
     destination: Pos | undefined,
@@ -178,6 +181,16 @@ function play() {
           if (!busy && !s.result) clickCell({ x, y });
         };
         board.append(cell);
+        const prop = tile.id === 'forest' ? propImages.tree : tile.id === 'house' ? propImages.barn : undefined;
+        if (prop && !u) {
+          const scenery = document.createElement('img');
+          scenery.className = 'terrain-prop';
+          scenery.alt = '';
+          scenery.src = prop;
+          scenery.style.left = p.x + 'px';
+          scenery.style.top = p.y + 'px';
+          board.append(scenery);
+        }
       }
     for (const u of s.units.filter((unit) => unit.alive)) {
       const p = at(u),
@@ -236,8 +249,8 @@ function play() {
       const exp = u.team === 'player' ? `　EXP ${u.exp}/100` : '';
       const description = document.createElement('span');
       description.textContent = `${names(u)}　Lv.${u.lv}${exp}　${hp}
-力 ${u.pow}　技 ${u.skl}　速さ ${u.spd}　守備 ${u.def}　魔防 ${u.res}　移動 ${u.mov}
-${u.weapon.name}（射程 ${u.weapon.rmin}～${u.weapon.rmax}）　${behavior}`;
+攻撃 ${campaignEngine.core.atkBase(u)}　技 ${u.skl}　速さ ${u.spd}　守備 ${u.def}　魔防 ${u.res}　移動 ${u.mov}
+射程 ${u.weapon.rmin}～${u.weapon.rmax}　${behavior}`;
       details.append(description);
     }
     if (s.result) {
@@ -406,7 +419,7 @@ ${u.weapon.name}（射程 ${u.weapon.rmin}～${u.weapon.rmax}）　${behavior}`;
     }
   }
   function retry() {
-    battle = openEncounter(stage, campaign);
+    battle = openEncounter(stage, campaign, undefined, undefined, rules);
     actor = inspected = target = destination = undefined;
     if (two) two.ch2_battle_healed = false;
     save();

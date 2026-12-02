@@ -99,6 +99,15 @@ header strong {
   pointer-events: none;
   display: block;
 }
+.terrain-prop {
+  position: absolute;
+  width: 38px;
+  height: 32px;
+  object-fit: contain;
+  transform: translate(-50%, -85%);
+  pointer-events: none;
+  z-index: 1;
+}
 .piece img {
   position: absolute;
   inset: 0;

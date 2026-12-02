@@ -1,4 +1,4 @@
-/** Runs the two v5-B encounters through real UI inputs with an isolated browser save. */
+/** Runs the two ginka_v6 encounters through real UI inputs with an isolated browser save. */
 import { chromium, type Frame, type Page } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -53,7 +53,7 @@ async function play(stage: number) {
     }
     if (!round)
       await p.screenshot({
-        path: join(tmpdir(), 'ginka-v5B-field-' + (stage + 1) + '.png'),
+        path: join(tmpdir(), 'ginka-v6-field-' + (stage + 1) + '.png'),
       });
     const pieces = f.locator('.piece img');
     assert.ok(
@@ -152,13 +152,35 @@ async function play(stage: number) {
 }
 try {
   await p.goto(base + '/chapter01.html');
-  await p.click('#episode-battle');
+  await p.click('#episode-begin');
+  for (const scene of [1, 2, 3, 4]) {
+    await p.locator('.ep-scene-' + scene + ' [data-spatial=skip]').click();
+  }
   await play(0);
   const first = await p.evaluate(
     () => JSON.parse(localStorage.getItem('ginka.ep01.v1')!).labGrowth,
   );
-  await p.goto(base + '/chapter02.html');
-  await p.click('#battle-begin');
+  for (const scene of [5, 6, 8, 9, 10, 11, 12]) {
+    await p.locator('.ep-scene-' + scene + ' [data-spatial=skip]').click();
+    if (scene === 9) {
+      const wagon = p.locator('[data-beat="inn-a07"]');
+      await wagon.waitFor();
+      const still = wagon.locator('[data-layer="a07"]');
+      for (let i = 0; i < 30 && !await still.isVisible(); i++) {
+        await wagon.click({position: {x: 60, y: 240}});
+        await p.waitForTimeout(100);
+      }
+      await still.waitFor();
+      await wagon.click({position: {x: 60, y: 240}});
+    }
+  }
+  await p.getByRole('button', {name: '今日は休む'}).click();
+  await p.locator('#episode-clear').getByRole('link', {name: /^第2話へ/}).click();
+  await p.click('#begin');
+  for (const scene of [1, 2, 3, 4]) {
+    await p.locator('.scene-' + scene + ' [data-spatial=skip]').click();
+  }
+  await p.locator('[data-beat="ep02-467"] [data-spatial=skip]').click();
   await p
     .frameLocator('#defense iframe')
     .locator('#party button')
@@ -190,6 +212,10 @@ try {
     );
   }
   await play(1);
+  for (const scene of [5, 6]) {
+    await p.locator('.scene-' + scene + ' [data-spatial=skip]').click();
+  }
+  await p.locator('#complete').waitFor();
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

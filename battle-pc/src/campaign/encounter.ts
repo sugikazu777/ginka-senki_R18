@@ -9,13 +9,18 @@ import type {
   CampaignState,
   GrowthRecord,
 } from '../engine/campaign-state/state';
-import config from '../engine/data/lab/ginka_patch_v5_challenge.json';
+import config from '../../../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v6.json';
+import previousConfig from '../engine/data/lab/ginka_patch_v5_challenge.json';
+export type CampaignRules = 'ginka_v6' | 'v5-B';
+export const usesLab = (value: unknown): value is CampaignRules => value === 'ginka_v6' || value === 'v5-B';
+export const engineFor = (rules: CampaignRules) => rules === 'v5-B' ? previousEngine : campaignEngine;
+const previousEngine = createEngine(previousConfig);
 
 export const campaignEngine = createEngine(config);
 export const encounters = ['ep01-east-farm', 'ep02-hollow'] as const;
 export type Episode = 0 | 1;
 export type BattleProgress = {
-  rules?: 'v5-B';
+  rules?: CampaignRules;
   labSnapshot?: Snapshot;
   labRounds?: number;
   labGrowth?: Record<string, GrowthRecord>;
@@ -24,10 +29,10 @@ export function gameId(id: string) {
   return id === 'celia' ? 'rosa' : id === 'eris' ? 'elis' : id;
 }
 
-export const labCharacters = Object.fromEntries(
-  campaignEngine.data.CHAR_ORDER.map((id) => {
-    const u = campaignEngine.core.newRosterEntry(id);
-    const c = campaignEngine.data.CHARS[id];
+const charactersFor = (engine: typeof campaignEngine) => Object.fromEntries(
+  engine.data.CHAR_ORDER.map((id) => {
+    const u = engine.core.newRosterEntry(id);
+    const c = engine.data.CHARS[id];
     return [
       gameId(id),
       {
@@ -48,20 +53,25 @@ export const labCharacters = Object.fromEntries(
   }),
 );
 
+export const labCharacters = charactersFor(campaignEngine);
+export const previousCharacters = charactersFor(previousEngine);
+
 export function openEncounter(
   stage: Episode,
   campaign: CampaignState,
   snapshot?: Snapshot,
   seed = crypto.getRandomValues(new Uint32Array(1))[0],
+  rules: CampaignRules = 'ginka_v6',
 ) {
+  const engine = engineFor(rules);
   if (snapshot) {
     if (snapshot.battleId !== encounters[stage])
       throw new Error('この話の戦闘記録ではありません');
-    return restoreLabBattle(campaignEngine, snapshot);
+    return restoreLabBattle(engine, snapshot);
   }
-  const core = campaignEngine.core;
-  const roster = campaignEngine.data.CHAR_ORDER.filter(
-    (id) => campaignEngine.data.CHARS[id].joinStage <= stage + 1,
+  const core = engine.core;
+  const roster = engine.data.CHAR_ORDER.filter(
+    (id) => engine.data.CHARS[id].joinStage <= stage + 1,
   ).map((id) => {
     const fresh = core.newRosterEntry(id);
     if (stage === 0) return fresh;
@@ -78,7 +88,9 @@ export function openEncounter(
     if (prior.stats.skill !== undefined)
       Object.assign(r, {
         maxhp: prior.stats.maxHp,
-        pow: prior.stats.atk,
+        // Fixed growth determines power from level. This also converts a v5-B
+        // victory whose saved power excludes the integrated weapon might.
+        pow: r.pow,
         skl: prior.stats.skill,
         spd: prior.stats.speed,
         def: prior.stats.def,
@@ -86,7 +98,7 @@ export function openEncounter(
       });
     return r;
   });
-  return createLabBattle(campaignEngine, {
+  return createLabBattle(engine, {
     stage,
     roster,
     seed,

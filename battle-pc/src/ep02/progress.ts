@@ -1,3 +1,4 @@
+import {usesLab} from '../campaign/encounter';
 import {CampaignStore} from '../campaign/store';
 import type { HollowBattle } from './battle';
 import type { Segment } from './script';
@@ -34,7 +35,7 @@ export function load(): Progress | null {
 }
 export function store(v: Progress) {
   localStorage.setItem(saveKey, JSON.stringify(v));
-  if(v.rules==='v5-B'){
+  if(usesLab(v.rules)){
     const campaign=new CampaignStore(localStorage);
     const loaded=campaign.load();
     if(loaded.imported.length)campaign.save(loaded.state);

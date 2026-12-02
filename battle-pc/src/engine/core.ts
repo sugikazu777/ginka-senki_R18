@@ -31,6 +31,9 @@ export type Core = ReturnType<typeof createCore>;
 export function createCore(S: GameData) {
   const R = () => S.CFG.rules, X = () => S.CFG.exp;
 
+  const milestone = () => R().weaponMight === 'milestone';
+  const bonusAt = (c: {powBonus?: number[]}, tier: number) => milestone() ? c.powBonus?.[tier] ?? 0 : 0;
+  const atkBase = (u: Unit) => u.pow + (milestone() ? u.bonus ?? 0 : u.weapon.mt);
   const tierFor = (stageIdx: number): number => (R().autoWeapon ? Math.min(2, Math.floor(stageIdx / 2)) : 0);
 
   // 固定成長: base は baseLv 時点の値。Lv L での累積上昇量 = floor(成長率% × (L − baseLv) / 100)
@@ -68,7 +71,7 @@ export function createCore(S: GameData) {
     return {
       uid: r.id, id: r.id, team: 'player', name: c.name, cls: c.cls, sprite: c.asset, portrait: c.asset,
       lv: r.lv, exp: r.exp, maxhp: r.maxhp, hp: r.maxhp, pow: r.pow, skl: r.skl, spd: r.spd, def: r.def, res: r.res,
-      mov: c.mov, weapon: c.weapons[tier], skill: c.skill, passive: c.passive || null, armor: !!c.armor, lord: !!c.lord, zoc: !!c.zoc,
+      mov: c.mov, weapon: c.weapons[tier], ...(milestone() && {bonus: bonusAt(c,tier)}), skill: c.skill, passive: c.passive || null, armor: !!c.armor, lord: !!c.lord, zoc: !!c.zoc,
       potions: R().potionCount[stageIdx], x: pos[0], y: pos[1], acted: false, alive: true,
     };
   }
@@ -85,7 +88,7 @@ export function createCore(S: GameData) {
       return {
         uid, id: cid, team: 'enemy', name: b.name, cls: b.cls, sprite: cid, portrait: cid, boss: true,
         lv: b.lv, exp: 0, maxhp: s[0], hp: s[0], pow: s[1], skl: s[2], spd: s[3], def: s[4], res: s[5],
-        mov: b.mov, weapon: enemyWeapon(b.weapon), armor: !!b.armor, ai: aiName, x, y, acted: false, alive: true,
+        mov: b.mov, weapon: enemyWeapon(b.weapon), ...(milestone() && {bonus: 0}), armor: !!b.armor, ai: aiName, x, y, acted: false, alive: true,
       };
     }
     const c = S.ENEMY_CLASSES[cid];
@@ -93,7 +96,7 @@ export function createCore(S: GameData) {
     return {
       uid, id: cid, team: 'enemy', name: c.name, cls: c.name, sprite: c.sprite, portrait: null,
       lv, exp: 0, maxhp: st6[0], hp: st6[0], pow: st6[1], skl: st6[2], spd: st6[3], def: st6[4], res: st6[5],
-      mov: c.mov, weapon: enemyWeapon(c.weapons[stageIdx >= 2 ? 1 : 0]), armor: !!c.armor, ai: aiName, x, y, acted: false, alive: true,
+      mov: c.mov, weapon: enemyWeapon(c.weapons[stageIdx >= 2 ? 1 : 0]), ...(milestone() && {bonus: bonusAt(c,stageIdx >= 2 ? 1 : 0)}), armor: !!c.armor, ai: aiName, x, y, acted: false, alive: true,
     };
   }
 
@@ -126,7 +129,10 @@ export function createCore(S: GameData) {
       if (pos) st.units.push(playerUnit(r, tier, pos, stageIdx));
     }
     stage.enemies.forEach((e) => st.units.push(enemyUnit(st, e, stageIdx)));
-    if (stageIdx > 0 && tier !== tierFor(stageIdx - 1)) for (const u of alive(st, 'player')) st.log.push({ type: 'weapon', t: 1, unit: u.uid, weapon: u.weapon.name });
+    if (stageIdx > 0 && tier !== tierFor(stageIdx - 1)) for (const u of alive(st, 'player')) {
+      if (!milestone()) st.log.push({ type: 'weapon', t: 1, unit: u.uid, weapon: u.weapon.name });
+      else if (u.bonus !== bonusAt(S.CHARS[u.id], tierFor(stageIdx-1))) st.log.push({ type: 'milestone', t: 1, unit: u.uid, bonus: u.bonus! });
+    }
     st.log.push({ type: 'turn', t: 1, alive: alive(st, 'player').map((u) => u.uid) });
     return st;
   }
@@ -209,17 +215,17 @@ export function createCore(S: GameData) {
     const tri = r.triangle ? triangle(w.type, d.weapon.type) : 0;
     const tt = terrain(st, d.x, d.y);
     const focus = passive(a, 'focus'), snipe = passive(a, 'snipe'), keen = passive(a, 'crit');
-    const atk = a.pow + w.mt + tri + (focus && initiating ? focus.value! : 0);
+    const atk = atkBase(a) + tri + (focus && initiating ? focus.value! : 0);
     const mit = (w.magic ? d.res : d.def) + tt.def;
     const dmg = Math.max(0, atk - mit);
     let hit = w.hit + a.skl * 2 + tri * 15 + aura(st, a, ax, ay) + (snipe && initiating ? snipe.value! : 0);
-    hit -= d.spd * 2 + tt.avo + aura(st, d, d.x, d.y);
+    hit -= d.spd * 2 + tt.avo + aura(st, d, d.x, d.y) + (passive(d,'evade')?.value ?? 0);
     hit = clamp(Math.round(hit), 0, 100);
     if (aP && r.playerSureHit) hit = 100;                        // 味方必中
     if (!aP && d.team === 'player' && !r.playerEvade) hit = 100; // 味方回避なし
     // 必殺ダメージ: after=(攻撃−防御)×倍率 / before=攻撃×倍率−防御
     const critDmg = r.critOrder === 'before' ? Math.max(0, Math.round(atk * r.critMult) - mit) : Math.round(dmg * r.critMult);
-    let crit = w.crit + Math.floor(a.skl / 2) + (keen ? keen.value! : 0) - Math.floor(d.skl / 2);
+    let crit = w.crit + Math.floor(a.skl / 2) + (keen ? keen.value! : 0) - Math.floor(d.skl / 2) + (initiating ? passive(a,'snipeCrit')?.value ?? 0 : 0);
     crit = critDmg > 0 && (aP ? r.playerCrit : r.enemyCrit) ? clamp(crit, 0, 100) : 0;
     const mayDouble = r.doubleMode !== 'none' && (r.doubleMode === 'both' || initiating) && (aP ? r.playerDouble : r.enemyDouble);
     return { dmg, critDmg, hit, crit, double: mayDouble && a.spd - d.spd >= r.doubleSpd, tri };
@@ -312,7 +318,7 @@ export function createCore(S: GameData) {
     return { forecast: f, events, exp };
   }
 
-  const healAmount = (h: Unit): number => h.pow + 10 + h.weapon.mt;
+  const healAmount = (h: Unit): number => atkBase(h) + 10;
   // (x,y) に立った杖持ち h が回復できる相手。rules.selfHeal が ON なら HP が減っている自分自身も含む。
   // 手動操作と自動シミュレーションで共通
   function healTargets(st: BattleState, h: Unit, x?: number, y?: number): Unit[] {
@@ -460,7 +466,7 @@ export function createCore(S: GameData) {
   }
 
   return {
-    key, dist, makeRng, tierFor, fixedBonus, statsAt, newRosterEntry, joinRoster, standardRoster,
+    key, dist, makeRng, tierFor, atkBase, fixedBonus, statsAt, newRosterEntry, joinRoster, standardRoster,
     terrain, unitAt, alive, lord, createBattle, zocTiles, reachable, canStop, pathTo, inRange, rangeTiles, triangle,
     forecast, expFor, addExp, resolveCombat, healAmount, healTargets, doHeal, usePotion, endAction, finish,
     startPhase, spawnReinforcements, pendingReinforce, outcome, canSeize, loseText, objectiveText,
