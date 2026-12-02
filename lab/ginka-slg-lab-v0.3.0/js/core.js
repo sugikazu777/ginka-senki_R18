@@ -18,6 +18,16 @@
 
   C.tierFor = (stageIdx) => (R().autoWeapon ? Math.min(2, Math.floor(stageIdx / 2)) : 0);
 
+  // v0.3.0 武器威力の扱い(rules.weaponMight)
+  //   equip     … 武器の威力を攻撃に足す(v0.2.0 までと同じ)
+  //   milestone … 武器の威力は使わない。代わりに、話の節目で攻撃力に加算する(powBonus)。
+  //               加算は戦闘開始時に話数から求めて u.bonus に持つ。ロスター(保存する能力値)には入れないので、
+  //               章の再開・やり直し・再プレイで二重に足されることはない。
+  C.milestone = () => R().weaponMight === 'milestone';
+  const bonusAt = (c, i) => (C.milestone() && Array.isArray(c.powBonus) ? c.powBonus[i] || 0 : 0);
+  // 攻撃・回復の計算に使う攻撃力(武器の威力、または節目の加算を含む)
+  C.atkBase = (u) => (C.milestone() ? u.pow + (u.bonus || 0) : u.pow + u.weapon.mt);
+
   // 固定成長: base は baseLv 時点の値。Lv L での累積上昇量 = floor(成長率% × (L − baseLv) / 100)
   C.fixedBonus = (c, i, lv) => Math.floor((c.grow[i] * Math.max(0, lv - c.baseLv)) / 100);
   C.statsAt = (id, lv) => { const c = S.CHARS[id]; return c.base.map((b, i) => b + C.fixedBonus(c, i, lv)); };
@@ -53,7 +63,7 @@
     return {
       uid: r.id, id: r.id, team: 'player', name: c.name, cls: c.cls, sprite: c.asset, portrait: c.asset,
       lv: r.lv, exp: r.exp, maxhp: r.maxhp, hp: r.maxhp, pow: r.pow, skl: r.skl, spd: r.spd, def: r.def, res: r.res,
-      mov: c.mov, weapon: c.weapons[tier], skill: c.skill, passive: c.passive || null, armor: !!c.armor, lord: !!c.lord, zoc: !!c.zoc,
+      mov: c.mov, weapon: c.weapons[tier], bonus: bonusAt(c, tier), skill: c.skill, passive: c.passive || null, armor: !!c.armor, lord: !!c.lord, zoc: !!c.zoc,
       potions: R().potionCount[stageIdx], x: pos[0], y: pos[1], acted: false, alive: true,
     };
   }
@@ -70,7 +80,7 @@
       return {
         uid, id: cid, team: 'enemy', name: b.name, cls: b.cls, sprite: cid, portrait: cid, boss: true,
         lv: b.lv, exp: 0, maxhp: s[0], hp: s[0], pow: s[1], skl: s[2], spd: s[3], def: s[4], res: s[5],
-        mov: b.mov, weapon: enemyWeapon(b.weapon), armor: !!b.armor, ai: aiName, x, y, acted: false, alive: true,
+        mov: b.mov, weapon: enemyWeapon(b.weapon), bonus: 0, armor: !!b.armor, ai: aiName, x, y, acted: false, alive: true,
       };
     }
     const c = S.ENEMY_CLASSES[cid];
@@ -78,7 +88,7 @@
     return {
       uid, id: cid, team: 'enemy', name: c.name, cls: c.name, sprite: c.sprite, portrait: null,
       lv, exp: 0, maxhp: st6[0], hp: st6[0], pow: st6[1], skl: st6[2], spd: st6[3], def: st6[4], res: st6[5],
-      mov: c.mov, weapon: enemyWeapon(c.weapons[stageIdx >= 2 ? 1 : 0]), armor: !!c.armor, ai: aiName, x, y, acted: false, alive: true,
+      mov: c.mov, weapon: enemyWeapon(c.weapons[stageIdx >= 2 ? 1 : 0]), bonus: bonusAt(c, stageIdx >= 2 ? 1 : 0), armor: !!c.armor, ai: aiName, x, y, acted: false, alive: true,
     };
   }
 
@@ -111,7 +121,11 @@
       if (pos) st.units.push(playerUnit(r, tier, pos, stageIdx));
     }
     stage.enemies.forEach((e) => st.units.push(enemyUnit(st, e, stageIdx)));
-    if (stageIdx > 0 && tier !== C.tierFor(stageIdx - 1)) for (const u of C.alive(st, 'player')) st.log.push({ type: 'weapon', t: 1, unit: u.uid, weapon: u.weapon.name });
+    if (stageIdx > 0 && tier !== C.tierFor(stageIdx - 1)) {
+      // 節目の話: equip は武器の更新、milestone は攻撃力の加算を記録する
+      if (C.milestone()) { for (const u of C.alive(st, 'player')) if (u.bonus !== bonusAt(S.CHARS[u.id], C.tierFor(stageIdx - 1))) st.log.push({ type: 'milestone', t: 1, unit: u.uid, bonus: u.bonus }); }
+      else for (const u of C.alive(st, 'player')) st.log.push({ type: 'weapon', t: 1, unit: u.uid, weapon: u.weapon.name });
+    }
     st.log.push({ type: 'turn', t: 1, alive: C.alive(st, 'player').map((u) => u.uid) });
     return st;
   };
@@ -198,17 +212,18 @@
     const tri = r.triangle ? triangle(w.type, d.weapon.type) : 0;
     const tt = C.terrain(st, d.x, d.y);
     const focus = passive(a, 'focus'), snipe = passive(a, 'snipe'), keen = passive(a, 'crit');
-    const atk = a.pow + w.mt + tri + (focus && initiating ? focus.value : 0);
+    const snipeCrit = passive(a, 'snipeCrit'), evade = passive(d, 'evade'); // v0.3.0
+    const atk = C.atkBase(a) + tri + (focus && initiating ? focus.value : 0);
     const mit = (w.magic ? d.res : d.def) + tt.def;
     const dmg = Math.max(0, atk - mit);
     let hit = w.hit + a.skl * 2 + tri * 15 + aura(st, a, ax, ay) + (snipe && initiating ? snipe.value : 0);
-    hit -= d.spd * 2 + tt.avo + aura(st, d, d.x, d.y);
+    hit -= d.spd * 2 + tt.avo + aura(st, d, d.x, d.y) + (evade ? evade.value : 0);
     hit = clamp(Math.round(hit), 0, 100);
     if (aP && r.playerSureHit) hit = 100;                        // 味方必中
     if (!aP && d.team === 'player' && !r.playerEvade) hit = 100; // 味方回避なし
     // 必殺ダメージ: after=(攻撃−防御)×倍率 / before=攻撃×倍率−防御
     const critDmg = r.critOrder === 'before' ? Math.max(0, Math.round(atk * r.critMult) - mit) : Math.round(dmg * r.critMult);
-    let crit = w.crit + Math.floor(a.skl / 2) + (keen ? keen.value : 0) - Math.floor(d.skl / 2);
+    let crit = w.crit + Math.floor(a.skl / 2) + (keen ? keen.value : 0) - Math.floor(d.skl / 2) + (snipeCrit && initiating ? snipeCrit.value : 0);
     crit = critDmg > 0 && (aP ? r.playerCrit : r.enemyCrit) ? clamp(crit, 0, 100) : 0;
     const mayDouble = r.doubleMode !== 'none' && (r.doubleMode === 'both' || initiating) && (aP ? r.playerDouble : r.enemyDouble);
     return { dmg, critDmg, hit, crit, double: mayDouble && a.spd - d.spd >= r.doubleSpd, tri };
@@ -302,7 +317,7 @@
     return { forecast: f, events, exp };
   };
 
-  C.healAmount = (h) => h.pow + 10 + h.weapon.mt;
+  C.healAmount = (h) => C.atkBase(h) + 10;
   // (x,y) に立った杖持ち h が回復できる相手。rules.selfHeal が ON なら HP が減っている自分自身も含む。
   // 手動操作と自動シミュレーションで共通
   C.healTargets = function (st, h, x, y) {

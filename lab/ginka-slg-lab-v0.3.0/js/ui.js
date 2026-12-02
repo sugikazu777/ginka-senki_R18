@@ -269,8 +269,10 @@
     const c = isP ? S.CHARS[u.id] : null;
     const rg = (a, b) => (a === b ? a : `${a}-${b}`);
     const range = rg(w.rmin, w.rmax) + (w.type !== 'staff' && (w.crmin !== w.rmin || w.crmax !== w.rmax) ? `(反撃 ${rg(w.crmin, w.crmax)})` : '');
-    const wtxt = w.type === 'staff' ? `回復 ${C.healAmount(u)}・射程 ${range}` : `威力 ${w.mt}・命中 ${w.hit}・必殺 ${w.crit}・射程 ${range}`;
-    const st6 = [[w.magic ? '魔力' : '力', u.pow], ['技', u.skl], ['速さ', u.spd], ['守備', u.def], ['魔防', u.res], ['移動', u.mov]];
+    const ms = C.milestone(); // v0.3.0: 武器の威力を使わない設定では、武器名と威力を出さず、攻撃力に節目の加算を含めて見せる
+    const wtxt = w.type === 'staff' ? `回復 ${C.healAmount(u)}・射程 ${range}` : ms ? `命中 ${w.hit}・必殺 ${w.crit}・射程 ${range}` : `威力 ${w.mt}・命中 ${w.hit}・必殺 ${w.crit}・射程 ${range}`;
+    const wname = ms ? S.WEAPON_TYPE_NAME[w.type] : w.name;
+    const st6 = [[w.magic ? '魔力' : '力', ms ? u.pow + (u.bonus || 0) : u.pow], ['技', u.skl], ['速さ', u.spd], ['守備', u.def], ['魔防', u.res], ['移動', u.mov]];
     const R = S.CFG.rules;
     const extra = u.zoc && R.fionaZoc ? 'ZOC(隣接の敵は移動終了)' : isP && w.type === 'staff' && R.selfHeal ? '自己回復可' : '';
     const skillLine = [c && c.skill ? `${c.skillName}:${c.skillDesc}` : '', extra].filter(Boolean).join(' ◆ ');
@@ -281,7 +283,7 @@
         <div class="ucls"><span>${u.cls}${isP ? `　傷薬×${u.potions}` : '　敵軍'}</span><span>Lv. <b>${u.lv}</b>${isP ? `<small>EXP ${u.exp}</small>` : ''}</span></div>
         <div class="uhp"><span>HP</span><b>${u.hp}</b> / ${u.maxhp}</div><div class="bar"><i style="width:${(u.hp / u.maxhp) * 100}%"></i></div>
         <div class="stats">${st6.map(([k, v]) => `<span>${k}<b>${v}</b></span>`).join('')}</div>
-        <div class="wline">${S.WEAPON_ICON[w.type]} <b>${w.name}</b>　<span class="dim">${wtxt}</span></div>
+        <div class="wline">${S.WEAPON_ICON[w.type]} <b>${wname}</b>　<span class="dim">${wtxt}</span></div>
       </div>`;
   }
   function partyHudHtml() {
@@ -396,7 +398,8 @@
     const c = $(id); c.className = 'bcard';
     const img = c.querySelector('img'); img.src = faceSrc(u); img.className = u.portrait ? '' : 'sprite';
     c.querySelector('.bname').innerHTML = `${u.name}<small>${u.cls} Lv${u.lv}</small>`;
-    c.querySelector('.bstats').innerHTML = s ? `${S.WEAPON_ICON[u.weapon.type]} ${u.weapon.name}　威力 <b>${s.dmg}${s.double ? '×2' : ''}</b>　命中 <b>${s.hit}</b>　必殺 <b>${s.crit}</b>` : `${S.WEAPON_ICON[u.weapon.type]} ${u.weapon.name}　<span class="dim">反撃不可</span>`;
+    const bw = C.milestone() ? S.WEAPON_TYPE_NAME[u.weapon.type] : u.weapon.name;
+    c.querySelector('.bstats').innerHTML = s ? `${S.WEAPON_ICON[u.weapon.type]} ${bw}　威力 <b>${s.dmg}${s.double ? '×2' : ''}</b>　命中 <b>${s.hit}</b>　必殺 <b>${s.crit}</b>` : `${S.WEAPON_ICON[u.weapon.type]} ${bw}　<span class="dim">反撃不可</span>`;
     setCardHp(id, hp, u.maxhp);
   }
   function setCardHp(id, hp, max) { const c = $(id); c.querySelector('.hpbar i').style.width = (hp / max) * 100 + '%'; c.querySelector('.hptext').textContent = `HP ${hp} / ${max}`; }
@@ -480,7 +483,7 @@
     $('forecast').innerHTML = `<table><tr><th class="p">${u.name} ${tri}</th><th></th><th class="e">${e.name}</th></tr>
       ${row('HP', u.hp, e.hp)}${row('威力', f.a.dmg + (f.a.double ? ' ×2' : ''), d ? d.dmg + (d.double ? ' ×2' : '') : '—')}
       ${row('命中', f.a.hit + '%', d ? d.hit + '%' : '—')}${row('必殺', f.a.crit + '%', d ? d.crit + '%' : '—')}
-      ${row('武器', u.weapon.name, e.weapon.name)}</table>
+      ${C.milestone() ? '' : row('武器', u.weapon.name, e.weapon.name)}</table>
       <div class="btns"><button class="primary" id="fcGo">戦う</button><button id="fcNo">やめる</button></div>`;
     const fc = $('forecast'); fc.classList.remove('hidden');
     fc.style.top = ((center(e.x, e.y).y + center(u.x, u.y).y) / 2 - camY > 330 ? 62 : 368) + 'px';
@@ -647,7 +650,8 @@
 
   function partyHtml(sum) {
     const tier = C.tierFor(Math.min(stageIdx, S.STAGES.length - 1));
-    return `<div class="party">${roster.map((r) => { const c = S.CHARS[r.id], p = sum && sum.perChar[r.id]; return `<div class="pcard"><img src="assets/portraits/${c.asset}.webp"><b>${c.name}</b>${c.cls}　Lv ${r.lv}<div class="st">HP ${r.maxhp}　攻 ${r.pow}　技 ${r.skl}<br>速 ${r.spd}　守 ${r.def}　魔防 ${r.res}<br>${c.weapons[tier].name}${p ? `<br><span class="rs">撃破 ${p.kills}・与 ${p.dmgDealt}・被 ${p.dmgTaken}<br>EXP +${p.exp}${p.aliveEnd ? '' : '・戦闘不能'}</span>` : ''}</div></div>`; }).join('')}</div>`;
+    const pb = (c) => (C.milestone() && Array.isArray(c.powBonus) ? c.powBonus[tier] || 0 : 0); // v0.3.0: 話の節目の加算(この話での値)
+    return `<div class="party">${roster.map((r) => { const c = S.CHARS[r.id], p = sum && sum.perChar[r.id]; return `<div class="pcard"><img src="assets/portraits/${c.asset}.webp"><b>${c.name}</b>${c.cls}　Lv ${r.lv}<div class="st">HP ${r.maxhp}　攻 ${r.pow + pb(c)}　技 ${r.skl}<br>速 ${r.spd}　守 ${r.def}　魔防 ${r.res}<br>${C.milestone() ? (pb(c) ? `節目の加算 +${pb(c)}` : '') : c.weapons[tier].name}${p ? `<br><span class="rs">撃破 ${p.kills}・与 ${p.dmgDealt}・被 ${p.dmgTaken}<br>EXP +${p.exp}${p.aliveEnd ? '' : '・戦闘不能'}</span>` : ''}</div></div>`; }).join('')}</div>`;
   }
 
   // 結果画面。btns: [[ラベル, 処理, primary?], ...]。レビュー出力ボタンは常に付ける

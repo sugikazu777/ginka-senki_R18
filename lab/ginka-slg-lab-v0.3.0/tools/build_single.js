@@ -30,7 +30,7 @@ window.__A = (function () {
 })();`;
 
 let count = 0;
-const scripts = ['data', 'config', 'core', 'lab', 'labui', 'ui'].map((n) => {
+const scripts = ['data', 'config', 'preset_v6', 'core', 'lab', 'labui', 'ui'].map((n) => {
   let js = read(`js/${n}.js`);
   // `assets/<dir>/${式}.webp` → `${__A('<dir>/' + (式))}`
   js = js.replace(/assets\/(\w+)\/\$\{([^}]+)\}\.webp/g, (m, dir, expr) => { count++; return '${__A(\'' + dir + '/\' + (' + expr + '))}'; });

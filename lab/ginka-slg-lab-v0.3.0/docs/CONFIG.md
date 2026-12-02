@@ -93,6 +93,17 @@
 - ログには `heal` の `unit` と `tgt` が同じIDで残り、集計の `heals` `healAmount` に含まれます。
 - 対象の判定は `core.js` の `healTargets` で、手動プレイと自動シミュレーションで共通です(敵は杖を使いません)。
 
+### v0.3.0 で増えた項目
+
+| 項目 | 値 | 既定 |
+| --- | --- | --- |
+| `rules.weaponMight` | `equip` 武器の威力を使う / `milestone` 使わず、話の節目で攻撃力に加算 | equip |
+| `chars.<id>.powBonus` | 節目の加算。3個の整数 [第1〜2話, 第3〜4話, 第5〜6話]。`milestone` の時だけ使う | 無ければ 0 |
+| `enemyClasses.<id>.powBonus` | 敵の兵種の加算。2個の整数 [第1〜2話, 第3話から] | 無ければ 0 |
+| `passive.id` | `snipeCrit`(自分から攻撃した時、必殺 +value)/ `evade`(敵から攻撃された時、敵の命中 −value)を追加 | — |
+
+計算と経緯は [V030.md](V030.md)。`weaponMight` の無い設定JSON(v0.2.0 までのもの)は `equip` として読み込み、結果は変わりません。
+
 ### 旧JSONとの互換
 
 `fionaZoc` `selfHeal` が無い設定JSON(v0.1.0 で出力したもの)は、どちらも false として読み込みます。schema は 1 のままです。

@@ -14,7 +14,7 @@
     };
   };
   function unitInfo(u) {
-    return { uid: u.uid, name: u.name, cls: u.cls, lv: u.lv, hp: u.maxhp, pow: u.pow, skl: u.skl, spd: u.spd, def: u.def, res: u.res, mov: u.mov, weapon: u.weapon.name, range: [u.weapon.rmin, u.weapon.rmax], ai: u.ai };
+    return { uid: u.uid, name: u.name, cls: u.cls, lv: u.lv, hp: u.maxhp, pow: u.pow, skl: u.skl, spd: u.spd, def: u.def, res: u.res, mov: u.mov, weapon: u.weapon.name, range: [u.weapon.rmin, u.weapon.rmax], ai: u.ai, ...(S.core.milestone() ? { powBonus: u.bonus || 0 } : {}) };
   }
   L.rosterNow = function (st) {
     return st.units.filter((u) => u.team === 'player').map((u) => ({ id: u.id, lv: u.lv, exp: u.exp, maxhp: u.maxhp, pow: u.pow, skl: u.skl, spd: u.spd, def: u.def, res: u.res, hp: u.hp, alive: u.alive, potions: u.potions }));

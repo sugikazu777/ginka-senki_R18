@@ -3,9 +3,9 @@
 (function (G) {
   const S = G.SRPG;
   const K = (S.Config = {});
-  K.APP_VERSION = '0.2.0';
+  K.APP_VERSION = '0.3.0';
   K.SCHEMA = 1;
-  K.STORE_KEY = 'ginka_slg_lab_config_v1';
+  K.STORE_KEY = 'ginka_slg_lab_config_v030'; // v0.3.0: キャラクターIDが変わった(celia → rosa)ので、旧版の保存内容とは分ける
   const clone = (o) => JSON.parse(JSON.stringify(o));
   K.clone = clone;
 
@@ -35,6 +35,7 @@
     story: 'orig',           // ADV: orig=原版の会話を再生 / none=再生しない
     fionaZoc: false,         // フィオナ(chars の zoc: true のキャラ)の常時ZOC。項目が無い旧JSONは false
     selfHeal: false,         // 杖持ち(エリス)が自分自身を回復できる。項目が無い旧JSONは false
+    weaponMight: 'equip',    // v0.3.0 武器威力: equip=武器の威力を使う(従来) / milestone=使わず、話の節目で攻撃力に加算(powBonus)。項目が無い旧JSONは equip
   };
   K.DEFAULT_EXP = {
     killBase: 40, killLvCoef: 5, killMin: 12, killMax: 80, bossBonus: 30, // 撃破時
@@ -47,6 +48,7 @@
   const PASSIVE_DEFAULTS = {
     banner: { range: 2, value: 10 }, shield: { chance: 30, reduce: 50 }, prayer: { heal: 3 },
     snipe: { value: 15 }, crit: { value: 15 }, focus: { value: 3 },
+    snipeCrit: { value: 15 }, evade: { value: 15 }, // v0.3.0
   };
   K.passiveDesc = function (p) {
     if (!p) return '';
@@ -57,6 +59,8 @@
       case 'snipe': return `自分から攻撃した時、命中+${p.value}`;
       case 'crit': return `必殺率+${p.value}`;
       case 'focus': return `自分から攻撃した時、ダメージ+${p.value}`;
+      case 'snipeCrit': return `自分から攻撃した時、必殺+${p.value}`;
+      case 'evade': return `敵から攻撃された時、敵の命中−${p.value}`;
       default: return '';
     }
   };
@@ -163,6 +167,13 @@
   K.PRESETS = { orig_fable: presetOrig, ginka_base: presetGinka, ginka_patch_v1: presetGinkaPatch };
   K.PRESET_LABELS = { orig_fable: 'orig_fable — Fable版原本', ginka_base: 'ginka_base — 銀花戦記 基準版', ginka_patch_v1: 'ginka_patch_v1 — 検証候補', custom: 'custom — 自由編集' };
   K.preset = (name) => K.PRESETS[name]();
+  // v0.3.0: 設定(JSON と同じ形)を、そのままプリセットとして登録する(js/preset_v6.js が使う)
+  K.registerPreset = function (name, label, cfg, makeDefault) {
+    K.PRESETS[name] = () => { const o = Object.assign(clone(cfg), { preset: name }); delete o.basedOn; return o; }; // 組み込みのプリセットなので「〜を編集」とは表示しない
+    K.PRESET_LABELS[name] = label;
+    if (makeDefault) K.DEFAULT_PRESET = name;
+  };
+  K.DEFAULT_PRESET = 'ginka_base'; // 保存された設定が無い時に、画面が最初に使うプリセット
 
   // ---------- 検証 ----------
   const isInt = (v) => typeof v === 'number' && Number.isInteger(v);
@@ -188,6 +199,8 @@
     oneOf(r, 'doubleMode', ['both', 'active', 'none'], 'rules'); int(r, 'doubleSpd', 1, 99, 'rules');
     ['playerDouble', 'enemyDouble', 'playerSureHit', 'playerEvade', 'playerCrit', 'enemyCrit', 'triangle', 'autoWeapon', 'healPassive', 'shieldPassive', 'fionaZoc', 'selfHeal'].forEach((k) => bool(r, k, 'rules'));
     num(r, 'critMult', 1, 10, 'rules'); oneOf(r, 'critOrder', ['after', 'before'], 'rules');
+    oneOf(r, 'weaponMight', ['equip', 'milestone'], 'rules');
+    const bonusList = (obj, n, where) => { if (obj.powBonus === undefined) return; if (!Array.isArray(obj.powBonus) || obj.powBonus.length !== n || obj.powBonus.some((v) => !isInt(v) || v < 0 || v > 99)) E(`${where}.powBonus は 0〜99 の整数 ${n} 個(節目ごとの攻撃力の加算)`); };
     oneOf(r, 'growth', ['random', 'fixed'], 'rules'); oneOf(r, 'lose', ['lord', 'all'], 'rules'); oneOf(r, 'story', ['orig', 'none'], 'rules');
     int(r, 'potionHeal', 0, 99, 'rules');
     if (!Array.isArray(r.potionCount) || r.potionCount.length !== NSTAGE) E(`rules.potionCount は ${NSTAGE} 個の配列`);
@@ -221,6 +234,7 @@
           c[k].forEach((v, i) => { const hi = k === 'grow' ? 300 : i === 0 ? 999 : 99, lo = k === 'base' && i === 0 ? 1 : 0; if (!isInt(v) || v < lo || v > hi) E(`${w}.${k}[${i}](${S.STAT_NAMES[i]})は ${lo}〜${hi} の整数`); });
         }
         range(c.range, `${w}.range(能動射程)`); if (!c.counter && c.range) c.counter = c.range.slice(); range(c.counter, `${w}.counter(反撃射程)`);
+        bonusList(c, 3, w);
         if (!Array.isArray(c.weapons) || c.weapons.length !== 3) E(`${w}.weapons は3段階ぶんの配列`);
         else c.weapons.forEach((wp, i) => {
           const ww = `${w}.weapons[${i}]`;
@@ -248,6 +262,7 @@
       if (!S.BASE.ENEMY_CLASSES[id]) { E(`enemyClasses.${id}: 未知の兵種`); continue; }
       stat6(c.base, `enemyClasses.${id}.base`); stat6(c.grow, `enemyClasses.${id}.grow`); int(c, 'mov', 0, 15, `enemyClasses.${id}`);
       if (!Array.isArray(c.weapons) || c.weapons.length !== 2 || c.weapons.some((k) => !S.WEAPONS[k])) E(`enemyClasses.${id}.weapons は既存の武器ID 2個`);
+      bonusList(c, 2, `enemyClasses.${id}`);
     }
 
     // ステージ(地形・背景は原版固定。配置と条件だけ設定できる)
@@ -320,10 +335,10 @@
         if (v.ok) return K.PRESETS[v.cfg.preset] ? K.validate(K.preset(v.cfg.preset)).cfg : v.cfg;
       }
     } catch (e) { /* 壊れた保存データは無視 */ }
-    return K.preset('ginka_base');
+    return K.validate(K.preset(K.DEFAULT_PRESET)).cfg;
   };
   K.store = function (cfg) { try { G.localStorage.setItem(K.STORE_KEY, JSON.stringify(cfg)); return true; } catch (e) { return false; } };
 
   K.apply(K.preset('ginka_base'));
-  if (typeof module !== 'undefined') module.exports = K;
+  if (typeof module !== 'undefined') { module.exports = K; require('./preset_v6.js'); } // ブラウザでは index.html が preset_v6.js を読み込む
 })(typeof globalThis !== 'undefined' ? globalThis : window);

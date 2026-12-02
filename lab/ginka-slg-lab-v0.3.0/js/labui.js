@@ -104,10 +104,13 @@
   function tabChars() {
     return `<div class="lab-note">能力値は「基準レベル」時点の値です。加入時レベルが基準レベルより高いキャラには、その差のぶんの成長が固定成長式で加算されます。成長率・加入話・加入時レベル・パッシブは「JSON」タブで変更できます。</div>` + work.order.map((id) => {
       const c = work.chars[id], b = `chars.${id}`, p = c.passive;
+      if (work.rules.weaponMight === 'milestone' && !Array.isArray(c.powBonus)) c.powBonus = [0, 0, 0]; // 入力欄を出すため(保存されるのは値を変えた時)
       const ov = c.weapons.map((w, i) => (w.range || w.counter ? `${i + 1}段階目「${w.name}」は個別指定(能動 ${(w.range || c.range).join('-')}・反撃 ${(w.counter || c.counter).join('-')})` : '')).filter(Boolean);
       return `<div class="lab-sec"><h3>${esc(c.name)}<small>${esc(id)}・${esc(c.cls)}・第${c.joinStage}話加入 Lv${c.joinLv}(基準 Lv${c.baseLv})${c.lord ? '・主人公' : ''}</small></h3>
         <div class="lab-grid">${STAT.map((n, i) => num(`${b}.base.${i}`, i === 1 ? '攻撃基礎値' : n, i === 0 ? 1 : 0, i === 0 ? 999 : 99)).join('')}${num(`${b}.mov`, '移動力', 1, 15)}</div>
-        <div class="lab-grid">${c.weapons.map((w, i) => num(`${b}.weapons.${i}.mt`, `威力${i + 1} ${w.name}`, 0, 99)).join('')}</div>
+        <div class="lab-grid">${work.rules.weaponMight === 'milestone'
+    ? ['第1〜2話', '第3〜4話', '第5〜6話'].map((t, i) => num(`${b}.powBonus.${i}`, `節目の加算 ${t}`, 0, 99)).join('')
+    : c.weapons.map((w, i) => num(`${b}.weapons.${i}.mt`, `威力${i + 1} ${w.name}`, 0, 99)).join('')}</div>
         <div class="lab-grid">${num(`${b}.range.0`, '能動射程 最小', 1, 9)}${num(`${b}.range.1`, '能動射程 最大', 1, 9)}${num(`${b}.counter.0`, '反撃射程 最小', 1, 9)}${num(`${b}.counter.1`, '反撃射程 最大', 1, 9)}</div>
         <div class="lab-sub">${ov.length ? `※ ${esc(ov.join(' / '))}。上の射程を変更すると全段階に同じ値が入ります。<br>` : ''}成長率% [${c.grow.join(', ')}]${p ? `・パッシブ「${esc(p.name || p.id)}」${esc(K.passiveDesc(p))}` : ''}${c.weapons[0].type === 'staff' ? '・杖の「能動射程」は回復の届く距離' : ''}</div></div>`;
     }).join('');
@@ -124,7 +127,8 @@
     ['critOrder', '必殺計算順', '', [['after', '防御減算後 (攻撃−防御)×倍率'], ['before', '防御減算前 攻撃×倍率−防御']]],
     ['triangle', '三すくみ', '剣>斧>槍>剣。有利側は威力+1・命中+15', 'bool'],
     ['growth', '成長方式', '固定=成長率×レベル差の切り捨て(docs/CONFIG.md)', [['random', '原版ランダム'], ['fixed', '固定']]],
-    ['autoWeapon', '自動武器更新', '第3話・第5話で武器が1段階上がる。OFFなら1段階目のまま', 'bool'],
+    ['weaponMight', '武器の威力', '「攻撃力に統合」では武器の威力を使わず、キャラクターごとの「節目の加算」を第3話・第5話から攻撃力に足します(敵の兵種は第3話から)', [['equip', '武器の威力を使う(v0.2.0 まで)'], ['milestone', '攻撃力に統合(話の節目で加算)']]],
+    ['autoWeapon', '自動武器更新', '第3話・第5話で武器(攻撃力に統合の時は、命中・必殺・射程の型と節目の加算)が1段階上がる。OFFなら1段階目のまま', 'bool'],
     ['healPassive', '回復パッシブ', '自軍ターン開始時の隣接回復', 'bool'], ['shieldPassive', '盾パッシブ', '確率でダメージ軽減', 'bool'],
     ['fionaZoc', 'フィオナの常時ZOC', 'フィオナの上下左右4マスに入った敵はそこで移動終了(攻撃は可能)。ZOC内から動き始める敵は離脱できます', 'bool'],
     ['selfHeal', 'エリスの自己回復', 'HPが減っていれば杖で自分自身も回復できる(回復量・経験値・行動消費は通常の回復と同じ)', 'bool'],

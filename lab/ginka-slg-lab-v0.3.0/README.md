@@ -1,6 +1,10 @@
 # 銀花戦記 SLG LAB
 
-Fable版SRPG試作『リリウム・サーガ』を土台に、『銀花戦記』第一部の戦闘システムを試遊・検証するための独立したアプリです(v0.2.0 / 第1段階A+フィオナの常時ZOC・エリスの自己回復)。
+Fable版SRPG試作『リリウム・サーガ』を土台に、『銀花戦記』第一部の戦闘システムを試遊・検証するための独立したアプリです(v0.3.0)。
+
+**v0.3.0 の変更**: 武器の威力を攻撃力に統合(話の節目で加算)、ミーナとローザの固有スキルの変更、セリア → ローザの改名。
+新しい設定はプリセット `ginka_v6` で、画面を開くと最初に選ばれます。詳しくは [docs/V030.md](docs/V030.md)。
+v0.2.0 までの設定は、この版でも同じ結果になります(比較用なので、名前はセリアのままです)。
 
 バランス調整は、原則としてコードを触らず設定JSON(`presets/*.json` を元に編集 → 「設定 → JSON」で読込、または `node tools/sim.js --config`)だけで行えます。項目は [docs/CONFIG.md](docs/CONFIG.md) を参照してください。
 原版の描画・操作・演出はそのまま残し、キャラクター・加入順・戦闘ルールを設定で切り替えられるようにしています。
@@ -45,6 +49,7 @@ GitHub Pages なら、このフォルダをリポジトリにして Settings →
 | `orig_fable` | Fable版原本の加入順・能力値・ステージ・戦闘ルール。比較基準(原本との一致は `tools/check_orig_parity.js` で確認) |
 | `ginka_base` | 銀花戦記の六人・加入順・章別編成。戦闘ルールは原版のまま |
 | `ginka_patch_v1` | `ginka_base` + 味方必中・敵必殺なし・能動攻撃時のみ追撃。比較実験用(正式仕様ではない) |
+| `ginka_v6` | **現行の設定。** LAB v5-B を元に、武器の統合・固有スキルの変更・ローザへの改名を入れたもの。難易度は v5-B と同じ(正本は `configs/ginka_patch_v6.json`) |
 | `custom` | 上のいずれかを編集した状態。値を変えると自動で custom になる |
 
 同じ内容の JSON を `presets/` に置いています。
@@ -66,6 +71,8 @@ GitHub Pages なら、このフォルダをリポジトリにして Settings →
 | `tools/test.js` | 自動テスト `node tools/test.js ..` |
 | `tools/check_orig_parity.js` | `orig_fable` と原本の一致確認 |
 | `tools/dump_presets.js` | `presets/*.json` の再生成 |
+| `js/preset_v6.js` `configs/ginka_patch_v6.json` | v6 の設定。`tools/build_v6.js` が v5-B から作る |
+| `tools/check_v020_parity.js` | v0.2.0 までの設定が、この版でも同じ結果になることの確認 |
 
 ## ドキュメント
 

@@ -38,6 +38,7 @@
     blacklance: w('黒鉄の大槍', 'lance', 12, 85, 0, 1, 1),
     ruin: w('魔剣ルイン', 'sword', 11, 95, 5, 1, 2),
   };
+  S.WEAPON_TYPE_NAME = { sword: '剣', lance: '槍', axe: '斧', bow: '弓', magic: '魔法', staff: '杖' }; // v0.3.0: 武器名を出さない時の表示(攻撃の種類)
   S.WEAPON_ICON = { sword: '🗡️', lance: '🔱', axe: '🪓', bow: '🏹', magic: '🔥', staff: '✨' };
 
   // 味方キャラ: base=[HP,力/魔力,技,速さ,守備,魔防] grow=成長率%

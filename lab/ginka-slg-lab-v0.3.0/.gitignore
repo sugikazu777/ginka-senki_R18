@@ -1,3 +1,4 @@
 out/
 .claude/
 *.log
+dist/

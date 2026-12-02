@@ -325,7 +325,8 @@
     "potionHeal": 12,
     "story": "orig",
     "fionaZoc": false,
-    "selfHeal": false
+    "selfHeal": false,
+    "weaponMight": "equip"
   },
   "exp": {
     "killBase": 40,

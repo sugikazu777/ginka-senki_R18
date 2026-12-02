@@ -229,6 +229,70 @@ console.log('自動シミュレーションの味方AI(AI-A / AI-B)');
   ok(j.stages.every((s) => Object.values(s.chars).every((c) => c.defeatRate >= 0 && c.defeatRate <= 100)), '集計: キャラ別の戦闘不能率');
 }
 
+console.log('v0.3.0: 武器の統合(話の節目の加算)・固有スキル・ローザ');
+{
+  const fs = require('fs'), os = require('os');
+  const V5 = path.join(root, '..', '..', 'battle-pc', 'src', 'engine', 'data', 'lab', 'ginka_patch_v5_challenge.json');
+  const v5 = JSON.parse(fs.readFileSync(V5, 'utf8'));
+  const v6 = () => K.preset('ginka_v6');
+  ok(K.validate(v6()).ok && K.DEFAULT_PRESET === 'ginka_v6', 'ginka_v6 が検証を通り、画面の既定のプリセットになっている');
+  ok(JSON.stringify(JSON.parse(fs.readFileSync(path.join(root, 'configs', 'ginka_patch_v6.json'), 'utf8')).chars) === JSON.stringify(v6().chars), 'js/preset_v6.js は configs/ginka_patch_v6.json と同じ内容');
+  ok(!!v6().chars.rosa && !v6().chars.celia && v6().chars.rosa.name === 'ローザ' && !JSON.stringify(v6()).includes('セリア'), 'ginka_v6 のキャラクターはローザ(rosa)。セリア(celia)は残っていない');
+  ok(K.validate(K.preset('ginka_base')).cfg.rules.weaponMight === 'equip' && K.validate(v5).cfg.rules.weaponMight === 'equip', 'weaponMight の無い旧設定は equip(武器の威力を使う)として読む');
+  ok(!K.validate((() => { const c = v6(); c.rules.weaponMight = 'none'; return c; })()).ok && !K.validate((() => { const c = v6(); c.chars.lilia.powBonus = [0, 3]; return c; })()).ok && !K.validate((() => { const c = v6(); c.enemyClasses.merc.powBonus = [0, -1]; return c; })()).ok, 'weaponMight・powBonus の不正な値は拒否');
+
+  // 節目の加算: 話数から求め、ロスターには入れない
+  K.apply(v6());
+  const bonusAt = (stage, id) => unit(C.createBattle(stage, C.standardRoster(stage), 1), id).bonus;
+  ok([0, 1, 2, 3, 4, 5].map((i) => bonusAt(i, 'lilia')).join() === '0,0,3,3,7,7' && [1, 2, 4].map((i) => bonusAt(i, 'eris')).join() === '0,5,10', '味方の加算は第3話・第5話から(リリア 0/3/7、エリス 0/5/10)');
+  ok(bonusAt(1, 'merc') === 0 && bonusAt(2, 'merc') === 3 && bonusAt(5, 'merc') === 3 && bonusAt(5, 'helga') === 0, '敵の兵種の加算は第3話から +3。ボスには加算が無い(能力値に含めてある)');
+  {
+    const roster = C.standardRoster(2), before = JSON.stringify(roster);
+    const st = C.createBattle(2, roster, 1); C.syncRoster(st, roster);
+    const st2 = C.createBattle(2, roster, 1); C.syncRoster(st2, roster); // やり直し・再プレイ
+    const li = unit(st2, 'lilia'), e = unit(st2, 'soldier');
+    ok(JSON.stringify(roster) === before && li.pow === roster.find((r) => r.id === 'lilia').pow && li.bonus === 3, '加算はロスター(保存する能力値)に入らない。戦闘を作り直しても二重に足されない');
+    ok(C.atkBase(li) === li.pow + 3 && C.forecast(st2, li, e, e.x - 1, e.y).a.dmg === Math.max(0, li.pow + 3 - e.def - C.terrain(st2, e.x, e.y).def), 'ダメージは「攻撃力 + 節目の加算 − 守備」。武器の威力は使わない');
+    const er = unit(st2, 'eris'); ok(C.healAmount(er) === er.pow + 10 + 5, '回復量は「攻撃力 + 10 + 節目の加算」');
+    K.apply((() => { const c = v6(); c.rules.autoWeapon = false; return c; })());
+    ok(unit(C.createBattle(4, C.standardRoster(4), 1), 'lilia').bonus === 0, 'autoWeapon が OFF なら、型も加算も1段階目のまま');
+    K.apply(v6());
+  }
+
+  // 固有スキル
+  {
+    const st = C.createBattle(4, C.standardRoster(4), 1), mi = unit(st, 'mina'), ro = unit(st, 'rosa'), e = unit(st, 'soldier'), ar = unit(st, 'archer');
+    const base = (a, d) => Math.max(0, Math.min(100, a.weapon.crit + Math.floor(a.skl / 2) - Math.floor(d.skl / 2)));
+    const act = C.forecast(st, mi, ar, ar.x - 2, ar.y), cnt = C.forecast(st, ar, mi, mi.x - 2, mi.y);
+    ok(act.a.crit === Math.min(100, base(mi, ar) + 15) && cnt.d && cnt.d.crit === base(mi, ar), 'ミーナ「狙撃」: 自分から攻撃した時だけ必殺 +15(反撃には付かない)');
+    ok(S.CHARS.mina.skillDesc === '自分から攻撃した時、必殺+15' && S.CHARS.rosa.skillDesc === '敵から攻撃された時、敵の命中−15', '固有スキルの説明文');
+    const hitOn = (cfg) => { K.apply(cfg); const s = C.createBattle(4, C.standardRoster(4), 1), r = unit(s, 'rosa'), x = unit(s, 'soldier'); return [C.forecast(s, x, r, r.x - 1, r.y).a.hit, C.forecast(s, r, x, x.x - 1, x.y).d.hit]; };
+    const withSkill = hitOn(v6()), without = hitOn((() => { const c = v6(); delete c.chars.rosa.passive; return c; })());
+    ok(without[0] > 15 && withSkill[0] === without[0] - 15 && withSkill[1] === without[1] - 15, 'ローザ「見切り」: 敵の命中が 15 下がる(敵から攻撃された時も、敵の反撃の時も)', [withSkill, without]);
+    const liHit = (cfg) => { K.apply(cfg); const s = C.createBattle(4, C.standardRoster(4), 1), l = unit(s, 'lilia'), x = unit(s, 'soldier'); return C.forecast(s, x, l, l.x - 1, l.y).a.hit; };
+    ok(liHit(v6()) === liHit((() => { const c = v6(); delete c.chars.rosa.passive; return c; })()), 'ローザのスキルは、ほかの味方への命中には影響しない');
+    K.apply(v6()); void e; void ro;
+  }
+
+  // 節目の加算は、武器の威力(v5-B)と同じ結果になる: 固有スキルだけ v5-B に戻した v6 と、v5-B を、同じシードで通しで比べる
+  {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-v030-'));
+    const eq = v6(); eq.chars.mina.passive = v5.chars.mina.passive; eq.chars.rosa.passive = v5.chars.celia.passive;
+    fs.writeFileSync(path.join(tmp, 'eq.json'), JSON.stringify(eq));
+    const back = (s) => s.replace(/rosa/g, 'celia').replace(/ローザ/g, 'セリア');
+    for (const ai of ['A', 'B']) {
+      sim('--config', path.join(tmp, 'eq.json'), '--ai', ai, '--n', '12', '--seed', '5', '--out', path.join(tmp, 'eq' + ai));
+      sim('--config', V5, '--ai', ai, '--n', '12', '--seed', '5', '--out', path.join(tmp, 'v5' + ai));
+      const rd = (d, f) => fs.readFileSync(path.join(tmp, d + ai, f), 'utf8');
+      ok(rd('eq', 'trials.csv') === rd('v5', 'trials.csv') && back(rd('eq', 'chars.csv')) === rd('v5', 'chars.csv'), 'AI-' + ai + ': 節目の加算(名前はローザ)と v5-B(武器の威力、名前はセリア)で、通しの結果が1試行ずつ同じ');
+    }
+    sim('--preset', 'ginka_v6', '--ai', 'B', '--n', '12', '--seed', '5', '--out', path.join(tmp, 'v6B'));
+    ok(fs.readFileSync(path.join(tmp, 'v6B', 'trials.csv'), 'utf8') !== fs.readFileSync(path.join(tmp, 'v5B', 'trials.csv'), 'utf8'), '固有スキルを変えた ginka_v6 は、v5-B と結果が変わる(スキルが効いている)');
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  K.apply(K.preset('ginka_base'));
+}
+
 if (process.argv[2]) {
   console.log('原版との一致(orig_fable)');
   let out = ''; try { out = execFileSync(process.execPath, [path.join(__dirname, 'check_orig_parity.js'), process.argv[2]]).toString().trim(); } catch (e) { out = String(e.stdout || e.message).trim(); }
