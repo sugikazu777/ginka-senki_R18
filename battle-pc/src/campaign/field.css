@@ -220,3 +220,64 @@ footer > section { padding: 8px 12px; }
   background: var(--battle-scenery) center / cover no-repeat;
   pointer-events: none;
 }
+
+/* Use the East Fields HUD artwork at the campaign viewport scale. */
+.cell.enemy-threat { --tile: #a83447ac; }
+.cell.enemy-move { --tile: #c67b32bd; }
+.inspect-units .piece.enemy img, .inspect-units .piece.enemy b { pointer-events:auto; }
+footer {
+  position: absolute; inset: auto 6px 5px; height: 182px;
+  grid-template-columns: 420px minmax(0,1fr) 181px;
+  padding: 0; gap: 7px; pointer-events: none;
+}
+footer section { pointer-events: auto; min-height: 0; }
+footer section.glass {
+  border: 6px solid transparent; border-radius: 0;
+  border-image: url('../../assets/images/collections/tactical-battle/generated-v10/panel.png') 180 / 16px stretch;
+  background: linear-gradient(125deg,#26364a,#17273e);
+}
+#details { position:relative; padding:4px 7px 4px 0; gap:0; }
+#details img {
+  position:absolute; left:-6px; bottom:1px; width:222px; height:250px;
+  object-fit:contain; object-position:left bottom; pointer-events:none;
+}
+#details .enemy-portrait { height:160px; width:165px; object-position:center; }
+#details .ally-portrait { mask-image:linear-gradient(to right,#000 0 72%,transparent 91%); }
+#details > div { position:relative; margin-left:166px; flex:1; line-height:1.2; }
+#details h2::before {
+  content:''; display:inline-block; width:22px; height:25px; vertical-align:middle;
+  background:url('../../assets/images/collections/tactical-battle/generated-v12/lily-crest.png') center/125% no-repeat;
+}
+#details meter { display:block; width:100%; height:10px; margin:3px 0; }
+#details dl { grid-template-columns:auto 1fr auto 1fr; gap:1px 3px; padding:0; border:0; }
+#details dt, #details dd { background:#14253b; padding:0 3px; }
+#details dd { text-align:right; margin:0; }
+.roster { padding:2px; }
+#party { display:grid; height:100%; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; }
+#party button {
+  width:100%; min-width:0; height:100%; display:flex; flex-direction:column;
+  align-items:stretch; justify-content:flex-end; padding:0 2px 4px; background:#1c2d43;
+  border:3px solid transparent; border-radius:0;
+  border-image:url('../../assets/images/collections/tactical-battle/generated-v10/panel.png') 180 / 9px stretch;
+}
+#party button[aria-pressed=true] {
+  border-image-source:url('../../assets/images/collections/tactical-battle/selection-v21/selected-frame.png');
+  box-shadow:0 0 7px #8bd8ff; outline:none;
+}
+#party img { position:absolute; inset:0; width:100%; height:67%; object-position:50% 14%; }
+#party b, #party small, #party meter { position:relative; }
+#party b { background:#192c43ed; line-height:23px; padding-left:9px; }
+#party .role { top:auto; bottom:40px; left:0; right:auto; width:17px; height:17px; }
+.actions { align-self:end; max-height:282px; padding:4px 1px; }
+#commands { display:grid; grid-template-columns:1fr; gap:3px; }
+#commands button {
+  border:0; border-radius:0; padding:4px 8px; min-height:29px;
+  background:url('../../assets/images/collections/tactical-battle/generated-v10/command.png') center/101% 165% no-repeat;
+  color:#26344c; font:600 16px/1.2 'Yu Mincho',serif;
+}
+#commands button:disabled { opacity:.45; cursor:default; }
+#commands button .art-icon { width:17px; height:17px; margin-right:5px; filter:brightness(.45); }
+#notice {
+  position:absolute; right:188px; bottom:calc(100% + 5px); max-width:410px;
+  max-height:none; padding:4px 10px; font-size:13px; pointer-events:none;
+}

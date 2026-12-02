@@ -47,7 +47,7 @@ export const feet:Record<string,{x:number;y:number;height:number}>={
  elis:{x:.53,y:.985,height:120},rosa:{x:.52,y:.985,height:122},
  wolf:{x:.43,y:.94,height:82},
 };
-export const characterRoles:Record<string,string>={lilia:'白銀騎士団長',fiona:'盾の乙女',mina:'翠風弓士',serena:'蒼星魔導士',elis:'回復要員',rosa:'銀花の騎士団 副隊長'};
+export const characterRoles:Record<string,string>={lilia:'白銀騎士団ベルナ駐屯部隊 隊長',fiona:'盾の乙女',mina:'翠風弓士',serena:'蒼星魔導士',elis:'回復要員',rosa:'銀花の騎士団 副隊長'};
 
 export const iconAtlas=new URL('../../assets/images/collections/tactical-battle/generated-v10/icons.png',import.meta.url).href;
 export const roleIcons:Record<string,number>={lilia:4,fiona:5,mina:6,serena:7,elis:8,rosa:4,wolf:15};

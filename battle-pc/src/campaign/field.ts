@@ -120,6 +120,10 @@ function play() {
   function button(parent: HTMLElement, label: string, click: () => void) {
     const b = document.createElement('button');
     b.textContent = label;
+    if (parent === commands) {
+      const index = ({移動:9, 攻撃:10, 回復:11, 待機:12, 取消:9, フェーズ終了:0} as Record<string, number>)[label.split(' ')[0]];
+      if (index !== undefined) b.insertAdjacentHTML('afterbegin', iconMarkup(index));
+    }
     b.onclick = () => {
       if (!busy) click();
     };
@@ -140,6 +144,8 @@ function play() {
     if (actor === u)
       el('notice').textContent =
         names(u) + 'の移動先を選択。射程内の対象はそのまま選べます。';
+    else if (u.team === 'enemy')
+      el('notice').textContent = names(u) + '　赤：攻撃範囲' + (u.ai === 'boss' ? '（定位置）' : '　橙：移動範囲') + '。もう一度選ぶと閉じます。';
     render();
   }
   function displayedAt(p: Pos) {
@@ -179,7 +185,10 @@ function play() {
   board.title = '左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。';
   let pan = {x: 0, y: 0};
   let press: {id: number; button: number; x: number; y: number; start: Pos; cell?: string; dragging: boolean} | undefined;
-  const cellUnder = (e: PointerEvent) => document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-cell]')?.dataset.cell;
+  const cellUnder = (e: PointerEvent) => {
+    const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-cell], [data-enemy-cell]');
+    return hit?.dataset.enemyCell ?? hit?.dataset.cell;
+  };
   board.addEventListener('pointerdown', e => {
     if (press || !e.isPrimary || (e.button !== 0 && e.button !== 2)) return;
     press = {id:e.pointerId, button:e.button, x:e.clientX, y:e.clientY, start:pan, cell:cellUnder(e), dragging:false};
@@ -213,6 +222,10 @@ function play() {
   board.addEventListener('lostpointercapture',release);
   async function clickCell(p: Pos) {
     const u = displayedAt(p);
+    if (!actor && u?.team === 'enemy' && inspected === u) {
+      await cancel();
+      return;
+    }
     if (actor && u === actor) {
       if (positioned || window.confirm(names(actor) + 'はこのマスで待機しますか？'))
         await act({type:'wait',unit:actor.uid,to:destination});
@@ -224,6 +237,10 @@ function play() {
         if (target === u) { await act(action); return; }
         target = inspected = u;
         render();
+        return;
+      }
+      if (u.team === 'enemy' && (positioned || target)) {
+        el('notice').textContent = 'この敵は攻撃対象外です。別の敵を選ぶか、右クリックで戻れます。';
         return;
       }
     }
@@ -300,6 +317,11 @@ function play() {
     const reachable = new Set(
       actor && !positioned ? battle.reachable(actor.uid).map((p) => p.x + ',' + p.y) : [],
     );
+    const enemy = !actor && inspected?.team === 'enemy' ? inspected : undefined;
+    world.classList.toggle('inspect-units', !actor);
+    const threat = enemy && campaignEngine.core.threatTiles(s, enemy);
+    const movement = new Set(enemy && enemy.ai !== 'boss'
+      ? battle.reachable(enemy.uid).map(p => p.x + ',' + p.y) : []);
     for (let y = 0; y < s.h; y++)
       for (let x = 0; x < s.w; x++) {
         const tile = campaignEngine.core.terrain(s, x, y),
@@ -309,6 +331,8 @@ function play() {
         cell.className =
           'cell ' +
           tile.id +
+          (threat?.has(x + ',' + y) ? ' enemy-threat' : '') +
+          (movement.has(x + ',' + y) ? ' enemy-move' : '') +
           (reachable.has(x + ',' + y) ? ' reachable' : '') +
           (actor &&
           u &&
@@ -364,6 +388,7 @@ function play() {
         'px;z-index:' +
         Math.round(p.y);
       piece.dataset.unit = u.uid;
+      if (u.team === 'enemy') piece.dataset.enemyCell = u.x + ',' + u.y;
       const img = document.createElement('img');
       img.src = art?.url ?? unitImages[gameId(u.id)];
       img.alt = names(u);
@@ -398,8 +423,8 @@ function play() {
         hp.max = u.maxhp;
         hp.value = u.hp;
         hp.setAttribute('aria-label', names(u) + ' HP ' + u.hp + '/' + u.maxhp);
-        card.replaceChildren(portrait, textElement('b', names(u)), hp,
-          textElement('small', u.acted ? '行動済み' : 'Lv.' + u.lv + '　' + u.hp + '/' + u.maxhp));
+        card.replaceChildren(portrait, textElement('b', names(u)), textElement('small', 'HP ' + u.hp + ' / ' + u.maxhp), hp,
+          textElement('small', u.acted ? '行動済み' : 'Lv.' + u.lv + '　行動可能'));
         card.insertAdjacentHTML('beforeend', iconMarkup(roleIcons[gameId(u.id)], 'role'));
         card.classList.toggle('acted', !!u.acted);
       }
@@ -415,9 +440,14 @@ function play() {
       img.className = ally ? 'ally-portrait' : 'enemy-portrait';
       const body = document.createElement('div');
       const role = ally ? characterRoles[id] : u.boss ? '頭目' : '通常敵';
-      body.append(textElement('small', (ally ? 'ALLY' : 'ENEMY') + ' / ' + role),
+      body.append(textElement('small', (ally ? '' : 'ENEMY / ') + role),
         textElement('h2', names(u)), textElement('p', 'Lv.' + u.lv + '　 HP ' + u.hp + '/' + u.maxhp
           + (ally ? '　 EXP ' + u.exp + '/100' : '　' + ({guard:'守備',charge:'突撃',boss:'頭目'}[u.ai!] ?? ''))));
+      const gauge = document.createElement('meter');
+      gauge.max = u.maxhp;
+      gauge.value = u.hp;
+      gauge.setAttribute('aria-label', names(u) + ' HP');
+      body.append(gauge);
       const stats = document.createElement('dl');
       for (const [label, value] of Object.entries({攻撃:campaignEngine.core.atkBase(u), 技:u.skl, 速さ:u.spd, 守備:u.def, 魔防:u.res, 移動:u.mov, 射程:u.weapon.rmin === u.weapon.rmax ? u.weapon.rmin : u.weapon.rmin + '～' + u.weapon.rmax})) {
         stats.append(textElement('dt', label), textElement('dd', String(value)));
@@ -433,11 +463,17 @@ function play() {
       button(commands, won ? '物語へ進む' : '再挑戦', won ? finish : retry);
       return;
     }
+    const move = button(commands, '移動', () => {
+      if (actor) select(actor);
+    });
+    move.disabled = !actor || positioned;
     if (actor) {
-      if (!target && (positioned || actor.weapon.type === 'staff')) {
+      let hasAttackTarget = false;
+      if (!target) {
         const action = actor.weapon.type === 'staff' ? 'skill' : 'attack';
         for (const t of s.units) {
           if (!battle.check({type: action, unit: actor.uid, to: destination, target: t.uid}).ok) continue;
+          if (action === 'attack') hasAttackTarget = true;
           button(commands, (action === 'attack' ? '攻撃対象　' : '回復対象　') + names(t), () => {
             inspected = target = t;
             render();
@@ -457,7 +493,11 @@ function play() {
           to: destination,
           target: target?.uid,
         };
-        if (!battle.check(cmd).ok) continue;
+        if (!battle.check(cmd).ok) {
+          if (type === 'attack' && !target && !hasAttackTarget)
+            button(commands, '攻撃', () => {}).disabled = true;
+          continue;
+        }
         const pred = battle.predict(cmd);
         if (type === 'attack' && target && destination) {
           const f = campaignEngine.core.forecast(s, actor, target, destination.x, destination.y);
@@ -478,6 +518,9 @@ function play() {
         );
       }
       button(commands, '取消', cancel);
+    } else {
+      for (const label of ['攻撃','待機'])
+        button(commands, label, () => {}).disabled = true;
     }
     if (!positioned) button(commands, 'フェーズ終了', () => void act({ type: 'endPhase' }));
   }

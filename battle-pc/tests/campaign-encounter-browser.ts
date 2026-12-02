@@ -43,6 +43,9 @@ async function play(stage: number) {
   }
   let f = await field();
   await f.locator('#party button').first().waitFor();
+  const title = f.locator('#details small').first();
+  assert.equal(await title.innerText(), '白銀騎士団ベルナ駐屯部隊 隊長');
+  assert.equal(await title.evaluate(n => n.getClientRects().length), 1);
   const boss = await f.locator('.piece.boss').boundingBox();
   assert.ok(boss);
   for (const ally of await f.locator('.piece.player').all()) {
@@ -57,6 +60,18 @@ async function play(stage: number) {
   assert.equal(await panel.locator('.unit-row').count(), stage ? 10 : 7);
   await panel.getByRole('button', {name:'閉じる'}).click();
   let checkedForecast = false;
+  const snapshot = (await save()).labSnapshot;
+  const initialBattle = restoreLabBattle(engine, snapshot);
+  for (const boss of [false, true]) {
+    const enemy = initialBattle.raw().units.find(u => u.alive && u.team === 'enemy' && !!u.boss === boss)!;
+    const sprite = f.locator('[data-unit="' + enemy.uid + '"] img');
+    await sprite.click();
+    assert.equal(await f.locator('.enemy-threat').count(), engine.core.threatTiles(initialBattle.raw(), enemy).size);
+    assert.equal(await f.locator('.enemy-move').count(), enemy.ai === 'boss' ? 0 : initialBattle.reachable(enemy.uid).length);
+    await sprite.click();
+    assert.equal(await f.locator('.enemy-threat').count(), 0);
+    assert.deepEqual((await save()).labSnapshot, snapshot);
+  }
   if (!stage) {
     await p.emulateMedia({ reducedMotion: 'no-preference' });
     const initial = await save();
@@ -150,10 +165,11 @@ async function play(stage: number) {
       }
       if (m.label === '攻撃' && !checkedForecast) {
         await f.locator('#notice').getByText(/必殺/).waitFor();
-        for (const selector of ['#details', '#party', '#notice', '#commands']) {
-          assert.ok(await f.locator(selector).evaluate(n => n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1), selector);
-        }
         await p.screenshot({path: join(tmpdir(), 'ginka-hud-forecast-' + (stage + 1) + '.png')});
+        for (const selector of ['#details', '#party', '#notice', '#commands']) {
+          const size = await f.locator(selector).evaluate(n => [n.scrollWidth, n.clientWidth, n.scrollHeight, n.clientHeight]);
+          assert.ok(size[0] <= size[1] + 1 && size[2] <= size[3] + 1, selector + ' ' + size);
+        }
         checkedForecast = true;
         const cell = f.locator('[data-cell="' + m.target + '"]');
         await cell.click({button:'right'});
