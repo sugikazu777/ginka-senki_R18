@@ -55,6 +55,24 @@ test('milestone power and revised passives match the current LAB for all six all
   assert.equal(engine.data.CHARS.rosa.passive?.id, 'evade');
 });
 
+test('chapter two uses the LAB chapter roster for each ally without victory growth', () => {
+  const state = newCampaign(CAMPAIGNS.main, CHARACTERS);
+  const start = () => openEncounter(1, state, undefined, 307).raw().units
+    .filter(u => u.team === 'player')
+    .map(u => [u.id, u.lv, u.exp, u.maxhp, u.pow, u.skl, u.spd, u.def, u.res]);
+  const expected = [
+    ['lilia', 3, 0, 25, 12, 8, 9, 8, 3],
+    ['mina', 3, 0, 20, 12, 9, 8, 4, 2],
+    ['eris', 2, 50, 17, 5, 4, 6, 1, 7],
+  ];
+  assert.deepEqual(start(), expected);
+  const first = state.chapters.ep01.battles['ep01-east-farm'];
+  first.rewarded = true;
+  first.firstGrowth = { lilia: { level: 2, exp: 37,
+    stats: { maxHp: 25, atk: 11, skill: 8, speed: 8, def: 8, res: 3 } } };
+  assert.deepEqual(start(), [['lilia', 2, 37, 25, 11, 8, 8, 8, 3], ...expected.slice(1)]);
+});
+
 test('an in-progress v5-B preview resumes with its original power and rules', () => {
   const campaign = newCampaign(CAMPAIGNS.main, CHARACTERS);
   const old = openEncounter(0, campaign, undefined, 307, 'v5-B');
