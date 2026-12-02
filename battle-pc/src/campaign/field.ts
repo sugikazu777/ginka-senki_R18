@@ -587,11 +587,11 @@ async function play() {
       const role = ally ? characterRoles[id] : u.boss ? '頭目' : '通常敵';
       const unitName = names(u);
       const heading = textElement('h2', unitName);
-      heading.className = id === 'lilia' ? 'unit-name lilia-name' : 'unit-name';
+      heading.className = 'unit-name';
       heading.append(textElement('small', 'LV' + u.lv));
       body.append(textElement('small', (ally ? '' : 'ENEMY / ') + role),
         heading, textElement('p', ally
-          ? (u.acted ? '✓ 行動済み' : '◇ 行動可能')
+          ? (u.acted ? '✓ 行動済み' : '')
           : ({guard:'守備',charge:'突撃',boss:'頭目'}[u.ai!] ?? '')));
       const gauges = document.createElement('div');
       gauges.className = 'unit-gauges';
