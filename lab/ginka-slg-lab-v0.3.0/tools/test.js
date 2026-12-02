@@ -235,7 +235,7 @@ console.log('v0.3.0: 武器の統合(話の節目の加算)・固有スキル・
   const V5 = path.join(root, '..', '..', 'battle-pc', 'src', 'engine', 'data', 'lab', 'ginka_patch_v5_challenge.json');
   const v5 = JSON.parse(fs.readFileSync(V5, 'utf8'));
   const v6 = () => K.preset('ginka_v6');
-  ok(K.validate(v6()).ok && K.DEFAULT_PRESET === 'ginka_v6', 'ginka_v6 が検証を通り、画面の既定のプリセットになっている');
+  ok(K.validate(v6()).ok, 'ginka_v6 が検証を通る(v0.3.1 から、画面の既定は ginka_v7)');
   ok(JSON.stringify(JSON.parse(fs.readFileSync(path.join(root, 'configs', 'ginka_patch_v6.json'), 'utf8')).chars) === JSON.stringify(v6().chars), 'js/preset_v6.js は configs/ginka_patch_v6.json と同じ内容');
   ok(!!v6().chars.rosa && !v6().chars.celia && v6().chars.rosa.name === 'ローザ' && !JSON.stringify(v6()).includes('セリア'), 'ginka_v6 のキャラクターはローザ(rosa)。セリア(celia)は残っていない');
   ok(K.validate(K.preset('ginka_base')).cfg.rules.weaponMight === 'equip' && K.validate(v5).cfg.rules.weaponMight === 'equip', 'weaponMight の無い旧設定は equip(武器の威力を使う)として読む');
@@ -290,6 +290,47 @@ console.log('v0.3.0: 武器の統合(話の節目の加算)・固有スキル・
     ok(fs.readFileSync(path.join(tmp, 'v6B', 'trials.csv'), 'utf8') !== fs.readFileSync(path.join(tmp, 'v5B', 'trials.csv'), 'utf8'), '固有スキルを変えた ginka_v6 は、v5-B と結果が変わる(スキルが効いている)');
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+  K.apply(K.preset('ginka_base'));
+}
+
+console.log('v0.3.1: レベル別の能力値(levelStats)・ginka_v7');
+{
+  const fs = require('fs');
+  const v6 = () => K.preset('ginka_v6'), v7 = () => K.preset('ginka_v7');
+  const v6file = JSON.parse(fs.readFileSync(path.join(root, 'configs', 'ginka_patch_v6.json'), 'utf8'));
+  const v7file = JSON.parse(fs.readFileSync(path.join(root, 'configs', 'ginka_patch_v7.json'), 'utf8'));
+  ok(K.validate(v7()).ok && K.DEFAULT_PRESET === 'ginka_v7', 'ginka_v7 が検証を通り、画面の既定のプリセットになっている');
+  ok(JSON.stringify(v7file.chars) === JSON.stringify(v7().chars), 'js/preset_v7.js は configs/ginka_patch_v7.json と同じ内容');
+  {
+    const strip = (c) => { const o = JSON.parse(JSON.stringify(c)); for (const k of ['label', 'basedOn', 'derivedFrom', 'preset']) delete o[k]; delete o.chars.lilia.levelStats; delete o.chars.mina.levelStats; return JSON.stringify(o); };
+    ok(strip(v7file) === strip(v6file), 'ginka_v7 と ginka_v6 の違いは、リリア・ミーナの levelStats だけ');
+  }
+  const N = S.STAT_KEYS;
+  const table = { lilia: [[24, 11, 7, 8, 8, 3], [25, 11, 8, 8, 8, 3], [25, 12, 8, 9, 8, 3], [26, 12, 8, 9, 9, 3], [27, 13, 9, 10, 9, 4]],
+                  mina: [[19, 11, 8, 7, 4, 2], [20, 11, 8, 8, 4, 2], [20, 12, 9, 8, 4, 2], [21, 12, 9, 9, 4, 2], [21, 13, 10, 9, 5, 3]] };
+  K.apply(v7());
+  for (const id of ['lilia', 'mina']) ok([1, 2, 3, 4, 5].every((L) => JSON.stringify(C.statsAt(id, L)) === JSON.stringify(table[id][L - 1])), id + ' の Lv1〜5 の能力値が、採用した表どおり', [1, 2, 3, 4, 5].map((L) => C.statsAt(id, L)));
+  {
+    // 戦闘中のレベルアップ: 上昇量が表の差になり、Lv5 で表の値(= v6 と同じ値)に着く
+    const st = C.createBattle(0, C.standardRoster(0), 1), u = unit(st, 'mina');
+    const gains = [];
+    for (let i = 0; i < 4; i++) { const before = N.map((k) => u[k]); C.addExp(u, 100, st.rng, st); gains.push(N.map((k, j) => u[k] - before[j]).join('')); }
+    ok(u.lv === 5 && gains.join(' ') === '100100 011000 100100 011011' && N.every((k, i) => u[k] === table.mina[4][i]), 'ミーナ: Lv2〜5 のレベルアップで毎回何かが上がり、Lv5 で表の値になる', gains);
+  }
+  {
+    const empty = [];
+    for (const id of S.CHAR_ORDER) { const c = S.CHARS[id]; for (let L = c.joinLv + 1; L <= 20; L++) { const g = c.grow.map((_, i) => C.fixedBonus(c, i, L) - C.fixedBonus(c, i, L - 1)); if (!g.some(Boolean)) empty.push(id + ' Lv' + L); } }
+    ok(empty.length === 0, 'ginka_v7: 加入した後のレベルアップ(Lv20 まで)で、何も上がらないものが無い', empty);
+  }
+  {
+    const s6 = (() => { K.apply(v6()); return S.CHAR_ORDER.map((id) => [5, 8, 12, 20].map((L) => C.statsAt(id, L).join()).join('/')).join(' '); })();
+    const s7 = (() => { K.apply(v7()); return S.CHAR_ORDER.map((id) => [5, 8, 12, 20].map((L) => C.statsAt(id, L).join()).join('/')).join(' '); })();
+    ok(s6 === s7, 'Lv5 から先の能力値は、全員 v6 と同じ');
+    K.apply(v6());
+    ok([2, 4].map((L) => C.statsAt('mina', L).join()).join(' ') === '19,11,8,7,4,2 20,12,9,8,4,2', 'levelStats の無い ginka_v6 は、これまでどおり式で求める');
+  }
+  const bad = (edit) => !K.validate((() => { const c = v7(); edit(c); return c; })()).ok;
+  ok(bad((c) => { c.chars.mina.levelStats = { 1: [19, 11, 8, 7, 4, 2] }; }) && bad((c) => { c.chars.mina.levelStats = { 2: [20, 11, 8] }; }) && bad((c) => { c.chars.mina.levelStats = { 2: [0, 11, 8, 8, 4, 2] }; }) && bad((c) => { c.chars.mina.levelStats = { x: [20, 11, 8, 8, 4, 2] }; }) && bad((c) => { c.chars.mina.levelStats = [1]; }), 'levelStats の誤り(基準レベル以下・6個でない・HP 0・レベルが数でない・配列)を検証で止める');
   K.apply(K.preset('ginka_base'));
 }
 

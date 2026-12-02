@@ -58,7 +58,7 @@ const json = JSON.stringify(cfg, null, 2) + '\n';
 fs.writeFileSync(path.join(root, 'configs', 'ginka_patch_v6.json'), json);
 const js = `// v6 の設定(プリセット ginka_v6)。tools/build_v6.js が作る。手で書き換えない(正本は configs/ginka_patch_v6.json)。
 (function (G) {
-  G.SRPG.Config.registerPreset('ginka_v6', 'ginka_v6 — 武器の統合・固有スキルの変更(現行)', ${JSON.stringify(cfg)}, true);
+  G.SRPG.Config.registerPreset('ginka_v6', 'ginka_v6 — 武器の統合・固有スキルの変更', ${JSON.stringify(cfg)});
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 `;
 fs.writeFileSync(path.join(root, 'js', 'preset_v6.js'), js);

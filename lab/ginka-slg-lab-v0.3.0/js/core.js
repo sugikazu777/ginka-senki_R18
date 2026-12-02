@@ -29,7 +29,8 @@
   C.atkBase = (u) => (C.milestone() ? u.pow + (u.bonus || 0) : u.pow + u.weapon.mt);
 
   // 固定成長: base は baseLv 時点の値。Lv L での累積上昇量 = floor(成長率% × (L − baseLv) / 100)
-  C.fixedBonus = (c, i, lv) => Math.floor((c.grow[i] * Math.max(0, lv - c.baseLv)) / 100);
+  // v0.3.1: levelStats に Lv L の能力値があれば、式の代わりにその値を使う(レベルアップの上昇量も、この値との差になる)
+  C.fixedBonus = (c, i, lv) => { const t = c.levelStats && c.levelStats[lv]; return t ? t[i] - c.base[i] : Math.floor((c.grow[i] * Math.max(0, lv - c.baseLv)) / 100); };
   C.statsAt = (id, lv) => { const c = S.CHARS[id]; return c.base.map((b, i) => b + C.fixedBonus(c, i, lv)); };
   // 加入時(または任意レベル)のロスター項目。加入時レベルが基準レベルより高い分は固定成長式で一度だけ加算する
   C.newRosterEntry = function (id, lv, exp) {
