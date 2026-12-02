@@ -589,6 +589,15 @@ async function play() {
       const unitName = names(u);
       const heading = textElement('h2', unitName);
       heading.className = 'unit-name';
+      if (ally) {
+        heading.insertAdjacentHTML('afterbegin', iconMarkup(roleIcons[id], 'unit-type-icon'));
+      } else {
+        const icon = new Image();
+        icon.src = img.src;
+        icon.alt = '';
+        icon.className = 'unit-type-icon';
+        heading.prepend(icon);
+      }
       heading.append(textElement('small', 'LV' + u.lv));
       body.append(textElement('small', (ally ? '' : 'ENEMY / ') + role),
         heading, textElement('p', ally

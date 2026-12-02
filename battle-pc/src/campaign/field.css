@@ -229,6 +229,9 @@ header button .art-icon { margin-right:4px; }
 .unit-gauges > div { display:grid; grid-template-columns:82px 1fr; align-items:center; white-space:nowrap; }
 #battle-hud #details .unit-gauges meter { margin:0; }
 #battle-hud #details .unit-name { gap:5px; letter-spacing:1px; }
+#battle-hud #details .unit-name::before { content:none; }
+#battle-hud #details .unit-type-icon { width:32px; height:36px; flex:none; object-fit:contain; }
+#battle-hud #details .art-icon.unit-type-icon { height:32px; margin-block:2px; }
 #battle-hud #details:has(.enemy-portrait) .unit-name { font-size:18px; }
 #battle-hud #details .unit-name small { font:bold 20px Georgia,serif; }
 #battle-hud #details .detail-copy > p { min-height:18px; }
