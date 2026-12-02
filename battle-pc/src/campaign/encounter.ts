@@ -86,10 +86,8 @@ export function openEncounter(
     return restoreLabBattle(engine, snapshot);
   }
   const core = engine.core;
-  const roster = engine.data.CHAR_ORDER.filter(
-    (id) => engine.data.CHARS[id].joinStage <= stage + 1,
-  ).map((id) => {
-    const fresh = core.newRosterEntry(id);
+  const roster = core.standardRoster(stage).map((fresh) => {
+    const id = fresh.id;
     if (stage === 0) return fresh;
     // On chapter replays use the first chapter's victory, even if the roster has since advanced.
     const first = campaign.chapters.ep01;
