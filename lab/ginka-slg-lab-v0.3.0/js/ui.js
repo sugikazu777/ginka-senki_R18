@@ -1,0 +1,755 @@
+// 画面描画・入力・ゲーム進行
+(function () {
+  const S = window.SRPG, C = S.core, K = S.Config, L = S.lab;
+  // セーブは原版(lilium_saga_save_v1)・銀花戦記本体と別のキーにしている
+  const TILE = 56, W = S.MAP_W, H = S.MAP_H, SAVE_KEY = 'ginka_slg_lab_save_v1', REVIEW_KEY = 'ginka_slg_lab_reviews_v1';
+  const $ = (id) => document.getElementById(id);
+  const key = C.key;
+  const IMG = { portrait: {}, sprite: {}, tile: {}, bg: {}, obj: {}, field: {}, map: {} };
+  const canvas = $('map'), ctx = canvas.getContext('2d');
+
+  let roster = [], stageIdx = 0, st = null, mapCanvas = null;
+  let playMode = 'campaign', fixedSeed = null, lastReview = null, history = []; // playMode: campaign=通しプレイ / chapter=章別テスト
+  const storyOn = () => S.CFG.rules.story === 'orig';
+  let mode = 'title'; // idle | move | menu | target | heal | forecast
+  let sel = null, reach = null, moveSet = null, atkSet = null, origin = null, targets = [], pendingTarget = null;
+  let inspect = null, hover = null, dangerOn = false, dangerSet = null, busy = 0, fast = false, soundOn = true;
+  const floats = [];
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms * (fast ? 0.4 : 1)));
+
+  // ---------- 効果音 ----------
+  let actx = null;
+  function tone(freq, dur, type, vol, slideTo, delay) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = actx.currentTime + (delay || 0), o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'square'; o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) { /* 音が出せない環境は無視 */ }
+  }
+  const sfx = {
+    select: () => tone(660, 0.06, 'square', 0.03),
+    cancel: () => tone(300, 0.07, 'square', 0.03),
+    move: () => tone(220, 0.05, 'triangle', 0.04),
+    hit: () => tone(180, 0.16, 'sawtooth', 0.09, 60),
+    crit: () => { tone(900, 0.08, 'square', 0.06); tone(160, 0.3, 'sawtooth', 0.12, 40, 0.07); },
+    miss: () => tone(700, 0.12, 'sine', 0.04, 1200),
+    heal: () => { tone(660, 0.12, 'sine', 0.06); tone(990, 0.2, 'sine', 0.06, null, 0.1); },
+    level: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'square', 0.05, null, i * 0.11)),
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.25, 'triangle', 0.07, null, i * 0.14)),
+    lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.35, 'triangle', 0.07, null, i * 0.22)),
+    phase: () => tone(440, 0.2, 'triangle', 0.05, 660),
+  };
+
+  // ---------- 画像読み込み ----------
+  function loadImg(src) { return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+  async function preload() {
+    const jobs = [];
+    S.PORTRAITS.forEach((n) => jobs.push(loadImg(`assets/portraits/${n}.webp`).then((i) => { IMG.portrait[n] = i; })));
+    S.SPRITES.forEach((n) => jobs.push(loadImg(`assets/units/${n}.webp`).then((i) => { IMG.sprite[n] = i; })));
+    S.TILE_IMAGES.forEach((n) => jobs.push(loadImg(`assets/tiles/${n}.webp`).then((i) => { IMG.tile[n] = i; })));
+    S.BG_IMAGES.forEach((n) => jobs.push(loadImg(`assets/bg/${n}.webp`).then((i) => { IMG.bg[n] = i; })));
+    ['forest', 'mountain', 'house', 'fort', 'throne'].forEach((n) => jobs.push(loadImg(`assets/objects/${n}.webp`).then((i) => { IMG.obj[n] = i; })));
+    ['village', 'forest', 'fort', 'town', 'gate', 'castle'].forEach((n) => jobs.push(loadImg(`assets/maps/${n}.webp`).then((i) => { IMG.map[n] = i; })));
+    await Promise.all(jobs);
+  }
+  const bgUrl = (n) => `url(assets/bg/${n}.webp)`;
+  const faceSrc = (u) => (u.portrait ? `assets/portraits/${u.portrait}.webp` : `assets/units/${u.sprite}.webp`);
+
+  // ---------- マップ描画(斜め45度のクォータービュー) ----------
+  // CW×CH=画面、WW×WH=スクロールできるワールド全体。セルは横96×縦64(俯瞰寄りの3:2)
+  const CW = 1240, CH = 720, WW = 1728, WH = 1152, HW = 48, HH = 32, OX = 216, OY = 622, WALL_H = 36, BASE_H = 14;
+  let camX = 0, camY = 0, camTarget = null;
+  // タイル座標 → 画面座標。+x は右上、+y は右下へ進む(左下の自軍から右上の敵陣へ)
+  const iso = (x, y) => ({ x: OX + (x + y) * HW, y: OY + (y - x) * HH });
+  const center = (x, y) => iso(x + 0.5, y + 0.5);
+  const FALLBACK = { plain: '#5a9a3c', road: '#b98a55', forest: '#2f6b2a', mountain: '#7a6a58', water: '#2a62b8', bridge: '#7a4a28', wall: '#4a4a50', floor: '#a8a294', fort: '#8a8a80', house: '#c0603a', throne: '#8c2a3e' };
+  const UNIFORM = { plain: 4, road: 4, water: 4, floor: 4, bridge: 4, wall: 4 };
+  // 立体物として描く地形: under=下に敷く地面, w=表示幅, dy=足元の調整, fade=ユニットが乗ると半透明
+  const OBJECTS = {
+    forest: { under: 'plain', w: 101, dy: 0, fade: true }, mountain: { under: 'plain', w: 110, dy: 4, fade: true },
+    house: { under: 'plain', w: 96, dy: 2, fade: true }, fort: { under: 'plain', w: 104, dy: 5 }, throne: { under: 'floor', w: 77, dy: 0 },
+  };
+  const UNIT_H = 108; // マップ上のキャラの表示高さ
+  let statics = [];
+
+  function drawTex(c, id, x, y, dx, dy, dw, dh, hRatio) {
+    const img = IMG.tile[id];
+    if (!img) { c.fillStyle = FALLBACK[id]; c.fillRect(dx, dy, dw, dh); return; }
+    const n = UNIFORM[id];
+    if (!n) { c.drawImage(img, dx, dy, dw, dh); return; }
+    const s = img.width / n; let sx = (x % n) * s, sy = (y % n) * s;
+    if (id === 'wall') sy = (1 + (y % 2)) * s;
+    c.drawImage(img, sx, sy, s, s * (hRatio || 1), dx, dy, dw, dh);
+  }
+  const isId = (x, y, id) => x >= 0 && y >= 0 && x < W && y < H && C.terrain(st, x, y).id === id;
+
+  // 壁ブロック(上面+手前の2側面)を小さなキャンバスに描いておく
+  function makeBlock(x, y) {
+    const b = document.createElement('canvas'); b.width = HW * 2; b.height = HH * 2 + WALL_H;
+    const c = b.getContext('2d'); c.imageSmoothingQuality = 'high';
+    c.setTransform(HW / TILE, HH / TILE, 0, 1, 0, HH); // 左手前の面
+    drawTex(c, 'wall', x, y, 0, 0, TILE, WALL_H, WALL_H / TILE); c.fillStyle = 'rgba(8,8,24,.38)'; c.fillRect(0, 0, TILE, WALL_H);
+    c.setTransform(HW / TILE, -HH / TILE, 0, 1, HW, HH * 2); // 右手前の面
+    drawTex(c, 'wall', x + 1, y, 0, 0, TILE, WALL_H, WALL_H / TILE); c.fillStyle = 'rgba(8,8,24,.62)'; c.fillRect(0, 0, TILE, WALL_H);
+    c.setTransform(HW / TILE, -HH / TILE, HW / TILE, HH / TILE, 0, HH); // 上面
+    drawTex(c, 'wall', x, y, 0, 0, TILE, TILE);
+    c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(0, 0, TILE, TILE);
+    c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1.6; c.strokeRect(0.8, 0.8, TILE - 1.6, TILE - 1.6);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    return b;
+  }
+
+  function buildMap() {
+    mapCanvas = document.createElement('canvas'); mapCanvas.width = WW; mapCanvas.height = WH;
+    const c = mapCanvas.getContext('2d'); c.imageSmoothingQuality = 'high';
+    // 地形と背景が一体になった一枚絵(assets/maps)があればそれを敷き、進入できるマスにだけ枠線を引く
+    const painted = IMG.map[st.stage.bg];
+    if (painted) {
+      statics = [];
+      c.drawImage(painted, 0, 0, WW, WH);
+      const v = c.createRadialGradient(WW / 2, WH / 2, 420, WW / 2, WH / 2, 1050); v.addColorStop(0, 'rgba(5,6,18,0)'); v.addColorStop(1, 'rgba(5,6,18,.45)'); c.fillStyle = v; c.fillRect(0, 0, WW, WH);
+      c.setTransform(HW / TILE, -HH / TILE, HW / TILE, HH / TILE, OX, OY);
+      for (const [col, lw] of [['rgba(10,14,30,.28)', 3.2], ['rgba(255,255,255,.42)', 1.2]]) {
+        c.strokeStyle = col; c.lineWidth = lw;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (C.terrain(st, x, y).cost < 99) c.strokeRect(x * TILE, y * TILE, TILE, TILE);
+      }
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      return;
+    }
+    // 背景
+    c.fillStyle = '#10131f'; c.fillRect(0, 0, WW, WH);
+    const field = IMG.field[st.stage.bg], bg = field || IMG.bg[st.stage.bg];
+    if (bg) {
+      const k = Math.max(WW / bg.width, WH / bg.height); c.drawImage(bg, (WW - bg.width * k) / 2, (WH - bg.height * k) / 2, bg.width * k, bg.height * k);
+      c.fillStyle = field ? 'rgba(8,10,26,.22)' : 'rgba(8,10,26,.72)'; c.fillRect(0, 0, WW, WH);
+      const v = c.createRadialGradient(WW / 2, WH / 2, 260, WW / 2, WH / 2, 760); v.addColorStop(0, 'rgba(5,6,18,0)'); v.addColorStop(1, 'rgba(5,6,18,.6)'); c.fillStyle = v; c.fillRect(0, 0, WW, WH);
+    }
+    { const a = iso(0, 0), b = iso(W, 0), d = iso(W, H), e = iso(0, H); c.save(); c.shadowColor = 'rgba(0,0,0,.75)'; c.shadowBlur = 34; c.shadowOffsetY = 18; c.fillStyle = '#1a1410'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.lineTo(d.x, d.y); c.lineTo(e.x, e.y + BASE_H); c.closePath(); c.fill(); c.restore(); }
+    // 土台の側面
+    const pL = iso(0, 0), pB = iso(0, H), pR = iso(W, H);
+    const face = (a, b, col1, col2) => { const g = c.createLinearGradient(0, Math.min(a.y, b.y), 0, Math.max(a.y, b.y) + BASE_H); g.addColorStop(0, col1); g.addColorStop(1, col2); c.fillStyle = g; c.beginPath(); c.moveTo(a.x, a.y - 1); c.lineTo(b.x, b.y - 1); c.lineTo(b.x, b.y + BASE_H); c.lineTo(a.x, a.y + BASE_H); c.closePath(); c.fill(); };
+    face(pL, pB, '#5b4330', '#3a2a1e'); face(pB, pR, '#3d2c20', '#261a12');
+    // 地面(タイル空間のまま描いて、変換行列でひし形に倒す)
+    c.setTransform(HW / TILE, -HH / TILE, HW / TILE, HH / TILE, OX, OY);
+    statics = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const t = C.terrain(st, x, y), dx = x * TILE, dy = y * TILE, o = OBJECTS[t.id], sz = TILE + 0.6;
+      if (t.id === 'wall') { c.fillStyle = '#2a2a33'; c.fillRect(dx, dy, sz, sz); statics.push({ depth: y - x, x, y, block: makeBlock(x, y) }); continue; }
+      if (o && IMG.obj[t.id]) { drawTex(c, o.under, x, y, dx, dy, sz, sz); statics.push({ depth: y - x, x, y, obj: o, img: IMG.obj[t.id] }); }
+      else drawTex(c, t.id, x, y, dx, dy, sz, sz);
+    }
+    // 水辺の段差・壁の影・グリッド
+    const shade = (x, y, dir, len, a) => {
+      const g = dir === 'x' ? c.createLinearGradient((x + 1) * TILE, 0, (x + 1) * TILE - len, 0) : c.createLinearGradient(0, y * TILE, 0, y * TILE + len);
+      g.addColorStop(0, `rgba(0,0,20,${a})`); g.addColorStop(1, 'rgba(0,0,20,0)'); c.fillStyle = g;
+      if (dir === 'x') c.fillRect((x + 1) * TILE - len, y * TILE, len, TILE); else c.fillRect(x * TILE, y * TILE, TILE, len);
+    };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const id = C.terrain(st, x, y).id;
+      if (id === 'wall') continue;
+      if (id === 'water') { if (x < W - 1 && !isId(x + 1, y, 'water') && !isId(x + 1, y, 'bridge')) shade(x, y, 'x', 16, 0.6); if (y > 0 && !isId(x, y - 1, 'water') && !isId(x, y - 1, 'bridge')) shade(x, y, 'y', 16, 0.6); }
+      if (isId(x, y - 1, 'wall')) shade(x, y, 'y', 22, 0.5);
+      if (isId(x + 1, y, 'wall')) shade(x, y, 'x', 14, 0.35);
+    }
+    c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 1.3;
+    for (let x = 0; x <= W; x++) { c.beginPath(); c.moveTo(x * TILE, 0); c.lineTo(x * TILE, H * TILE); c.stroke(); }
+    for (let y = 0; y <= H; y++) { c.beginPath(); c.moveTo(0, y * TILE); c.lineTo(W * TILE, y * TILE); c.stroke(); }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  const clampCam = (x, y) => ({ x: Math.max(0, Math.min(WW - CW, x)), y: Math.max(0, Math.min(WH - CH, y)) });
+  function setCam(x, y) { const c = clampCam(x, y); camX = c.x; camY = c.y; camTarget = null; }
+  // マスが画面の見やすい範囲から外れていれば、そこへカメラを寄せる。動かしたら true
+  function focusTile(x, y, force, snap) {
+    const p = center(x, y), sx = p.x - camX, sy = p.y - camY;
+    if (!force && sx > 170 && sx < CW - 170 && sy > 170 && sy < 500) return false;
+    const c = clampCam(p.x - CW / 2, p.y - 330);
+    if (snap) { camX = c.x; camY = c.y; camTarget = null; } else camTarget = c;
+    return true;
+  }
+
+  function diamond(x, y, inset) {
+    const p = center(x, y), k = 1 - (inset || 0) / HW;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y - HH * k); ctx.lineTo(p.x + HW * k, p.y); ctx.lineTo(p.x, p.y + HH * k); ctx.lineTo(p.x - HW * k, p.y); ctx.closePath();
+  }
+  function fillSet(set, color, border) {
+    if (!set) return;
+    ctx.fillStyle = color; if (border) { ctx.strokeStyle = border; ctx.lineWidth = 1.5; }
+    for (const k of set) { const [x, y] = k.split(',').map(Number); diamond(x, y, 2); ctx.fill(); if (border) ctx.stroke(); }
+  }
+
+  function drawUnit(u, now) {
+    const p = center(u.draw ? u.draw.x : u.x, u.draw ? u.draw.y : u.y), px = p.x, py = p.y;
+    const img = IMG.sprite[u.sprite];
+    const isP = u.team === 'player';
+    // 足元の陣営マーカー
+    ctx.fillStyle = isP ? 'rgba(60,140,255,.62)' : 'rgba(230,60,80,.62)';
+    ctx.beginPath(); ctx.ellipse(px, py + 3, 27, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2; ctx.stroke();
+    const bob = !u.acted && isP && st.phase === 'player' && !u.draw ? Math.sin(now / 260 + u.x) * 1.5 : 0;
+    ctx.save();
+    if (u.acted && st.phase === u.team) { ctx.filter = 'grayscale(1) brightness(.75)'; }
+    if (img) {
+      const h = UNIT_H, w = (img.width / img.height) * h;
+      ctx.drawImage(img, px - w / 2, py + 14 - h + bob, w, h); // 味方は右上向きの後ろ姿、敵は左下向き
+    } else {
+      ctx.fillStyle = isP ? '#4a8fe0' : '#c2475a'; ctx.beginPath(); ctx.arc(px, py - 16, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(u.name[0], px, py - 10);
+    }
+    ctx.restore();
+    // 頭上のHPバーと武器アイコン
+    const bw = 46, bx = px - bw / 2 + 9, by = py - UNIT_H + 2, r = u.hp / u.maxhp;
+    ctx.fillStyle = 'rgba(10,12,28,.85)'; ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, 8);
+    ctx.fillStyle = isP ? (r > 0.5 ? '#5fd35f' : r > 0.25 ? '#f0c040' : '#f05050') : '#e8475c'; ctx.fillRect(bx, by, bw * r, 5);
+    ctx.fillStyle = 'rgba(16,20,42,.95)'; ctx.beginPath(); ctx.arc(bx - 10, by + 2.5, 9.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = u.boss ? '#ffd84a' : isP ? '#bcd4ff' : '#ffb0bc'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(u.boss ? '♛' : S.WEAPON_ICON[u.weapon.type], bx - 10, by + 6.5);
+  }
+
+  function drawStatic(s) {
+    if (s.block) { const p = center(s.x, s.y); ctx.drawImage(s.block, p.x - HW, p.y - HH - WALL_H); return; }
+    const p = center(s.x, s.y), w = s.obj.w, h = (s.img.height / s.img.width) * w;
+    const occupied = s.obj.fade && st.units.some((u) => u.alive && Math.abs((u.draw ? u.draw.x : u.x) - s.x) < 0.6 && Math.abs((u.draw ? u.draw.y : u.y) - s.y) < 0.6);
+    if (occupied) ctx.globalAlpha = 0.45;
+    ctx.drawImage(s.img, p.x - w / 2, p.y + HH - 3 + s.obj.dy - h, w, h);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawCursors(alpha) {
+    ctx.globalAlpha = alpha;
+    if (hover) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; diamond(hover.x, hover.y, 3); ctx.stroke(); }
+    if (sel) { ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 3; diamond(sel.x, sel.y, 3); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+
+  function render(now) {
+    requestAnimationFrame(render);
+    if (!st || !mapCanvas) return;
+    ctx.imageSmoothingQuality = 'high';
+    if (camTarget) { camX += (camTarget.x - camX) * 0.2; camY += (camTarget.y - camY) * 0.2; if (Math.abs(camTarget.x - camX) + Math.abs(camTarget.y - camY) < 1) { camX = camTarget.x; camY = camTarget.y; camTarget = null; } }
+    ctx.setTransform(1, 0, 0, 1, -Math.round(camX), -Math.round(camY));
+    ctx.drawImage(mapCanvas, 0, 0);
+    fillSet(C.zocTiles(st, 'enemy'), 'rgba(150,90,255,.34)', 'rgba(225,205,255,.9)'); // フィオナのZOC
+    if (dangerOn && dangerSet) fillSet(dangerSet, 'rgba(255,40,90,.22)', 'rgba(255,80,120,.5)');
+    if (inspect) { fillSet(inspect.threat, 'rgba(255,70,70,.32)'); fillSet(inspect.move, 'rgba(255,170,60,.38)'); }
+    if (mode === 'move') { fillSet(atkSet, sel.weapon.type === 'staff' ? 'rgba(70,220,120,.32)' : 'rgba(255,70,70,.32)'); fillSet(moveSet, 'rgba(70,150,255,.45)', 'rgba(190,220,255,.65)'); }
+    if (mode === 'target' || mode === 'heal' || mode === 'forecast') {
+      const pulse = 0.45 + Math.sin(now / 180) * 0.15;
+      ctx.fillStyle = mode === 'heal' ? `rgba(70,220,120,${pulse})` : `rgba(255,60,60,${pulse})`;
+      for (const t of targets) { diamond(t.x, t.y, 2); ctx.fill(); }
+    }
+    drawCursors(1);
+    // 壁・立体物・ユニットを奥から手前の順に描く
+    const list = statics.slice();
+    for (const u of st.units) if (u.alive) list.push({ depth: (u.draw ? u.draw.y - u.draw.x : u.y - u.x) + 0.01, unit: u });
+    list.sort((a, b) => a.depth - b.depth);
+    for (const s of list) { if (s.unit) drawUnit(s.unit, now); else drawStatic(s); }
+    drawCursors(0.35); // 物陰でもカーソル位置が分かるように薄く重ねる
+    // 浮かぶ数字
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const f = floats[i], t = (now - f.t0) / 900;
+      if (t >= 1) { floats.splice(i, 1); continue; }
+      const p = center(f.x, f.y), fy = p.y - UNIT_H - 12 - t * 26;
+      ctx.globalAlpha = 1 - t * t; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center';
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.strokeText(f.text, p.x, fy);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, p.x, fy); ctx.globalAlpha = 1;
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  const float = (u, text, color) => floats.push({ x: u.x, y: u.y, text, color: color || '#7be07b', t0: performance.now() });
+
+  // ---------- サイドパネル ----------
+  function unitHtml(u) {
+    const w = u.weapon, isP = u.team === 'player';
+    const c = isP ? S.CHARS[u.id] : null;
+    const rg = (a, b) => (a === b ? a : `${a}-${b}`);
+    const range = rg(w.rmin, w.rmax) + (w.type !== 'staff' && (w.crmin !== w.rmin || w.crmax !== w.rmax) ? `(反撃 ${rg(w.crmin, w.crmax)})` : '');
+    const ms = C.milestone(); // v0.3.0: 武器の威力を使わない設定では、武器名と威力を出さず、攻撃力に節目の加算を含めて見せる
+    const wtxt = w.type === 'staff' ? `回復 ${C.healAmount(u)}・射程 ${range}` : ms ? `命中 ${w.hit}・必殺 ${w.crit}・射程 ${range}` : `威力 ${w.mt}・命中 ${w.hit}・必殺 ${w.crit}・射程 ${range}`;
+    const wname = ms ? S.WEAPON_TYPE_NAME[w.type] : w.name;
+    const st6 = [[w.magic ? '魔力' : '力', ms ? u.pow + (u.bonus || 0) : u.pow], ['技', u.skl], ['速さ', u.spd], ['守備', u.def], ['魔防', u.res], ['移動', u.mov]];
+    const R = S.CFG.rules;
+    const extra = u.zoc && R.fionaZoc ? 'ZOC(隣接の敵は移動終了)' : isP && w.type === 'staff' && R.selfHeal ? '自己回復可' : '';
+    const skillLine = [c && c.skill ? `${c.skillName}:${c.skillDesc}` : '', extra].filter(Boolean).join(' ◆ ');
+    return `${skillLine ? `<div class="uskill">◆ ${skillLine}</div>` : ''}
+      <img class="uface ${u.portrait ? '' : 'sprite'} ${isP ? '' : 'enemy'}" src="${faceSrc(u)}">
+      <div class="ubox ${isP ? '' : 'enemy'}">
+        <div class="uname"><i>${u.boss ? '♛' : '⚜'}</i>${u.name}</div>
+        <div class="ucls"><span>${u.cls}${isP ? `　傷薬×${u.potions}` : '　敵軍'}</span><span>Lv. <b>${u.lv}</b>${isP ? `<small>EXP ${u.exp}</small>` : ''}</span></div>
+        <div class="uhp"><span>HP</span><b>${u.hp}</b> / ${u.maxhp}</div><div class="bar"><i style="width:${(u.hp / u.maxhp) * 100}%"></i></div>
+        <div class="stats">${st6.map(([k, v]) => `<span>${k}<b>${v}</b></span>`).join('')}</div>
+        <div class="wline">${S.WEAPON_ICON[w.type]} <b>${wname}</b>　<span class="dim">${wtxt}</span></div>
+      </div>`;
+  }
+  function partyHudHtml() {
+    return st.units.filter((u) => u.team === 'player').map((u) =>
+      `<div class="pc ${u === sel ? 'sel' : ''} ${u.alive && u.acted && st.phase === 'player' ? 'acted' : ''} ${u.alive ? '' : 'out'}" data-uid="${u.uid}">
+        <img src="${faceSrc(u)}"><div class="pn"><i>${S.WEAPON_ICON[u.weapon.type]}</i>${u.name}</div>
+        <div class="ph">HP<b>${u.alive ? `${u.hp}/${u.maxhp}` : '撤退'}</b></div><div class="bar"><i style="width:${u.alive ? (u.hp / u.maxhp) * 100 : 0}%"></i></div></div>`).join('');
+  }
+  const HINTS = { idle: '味方ユニットを選択', move: '移動先を選択', menu: '行動を選択', target: '攻撃する相手を選択', heal: '回復する味方を選択', forecast: '戦闘予測を確認' };
+  let panelKey = '', partyKey = '';
+  function updatePanels() {
+    if (!st) return;
+    const hu = hover ? C.unitAt(st, hover.x, hover.y) : null;
+    const u = hu || sel || inspect?.unit || C.lord(st);
+    const k = u ? [u.uid, u.hp, u.exp, u.lv, u.potions, u.x, u.y].join('|') : '';
+    if (u && k !== panelKey) { $('unitPanel').innerHTML = unitHtml(u); panelKey = k; }
+    const pk = st.units.filter((p) => p.team === 'player').map((p) => [p.uid, p.hp, p.acted, p.alive, p === sel].join(':')).join('|') + st.phase;
+    if (pk !== partyKey) { $('partyBar').innerHTML = partyHudHtml(); partyKey = pk; }
+    const tp = $('terrainPanel');
+    if (hover) {
+      const t = C.terrain(st, hover.x, hover.y);
+      tp.innerHTML = `<b>${t.name}</b>　${t.cost >= 99 ? '進入不可' : `移動 ${t.cost}・守備 +${t.def}・回避 +${t.avo}${t.heal ? '・毎ターン回復' : ''}${t.noArmor ? '・重装不可' : ''}`}`;
+    }
+    tp.classList.toggle('hidden', !hover);
+    const pp = st.phase === 'player';
+    $('hudPhase').classList.toggle('enemy', !pp);
+    $('phaseText').textContent = pp ? '味方フェイズ' : '敵軍フェイズ';
+    $('turninfo').textContent = st.turn;
+    $('objective').textContent = C.objectiveText(st);
+    $('loseCond').textContent = C.loseText();
+    $('btnCancel').classList.toggle('hidden', !pp || !!busy || !(mode === 'move' || mode === 'target' || mode === 'heal'));
+    $('cmdHint').textContent = !pp || busy ? '……' : HINTS[mode] || '';
+    $('btnEnd').disabled = !pp || !!busy || !(mode === 'idle' || mode === 'move');
+  }
+  $('partyBar').addEventListener('click', (e) => {
+    const el = e.target.closest('.pc'); if (!el || !st || busy || st.phase !== 'player') return;
+    const u = st.units.find((p) => String(p.uid) === el.dataset.uid);
+    if (!u || !u.alive) return;
+    if (mode === 'idle' || mode === 'move') { hover = { x: u.x, y: u.y }; focusTile(u.x, u.y, true); if (u.acted || u === sel) { panelKey = ''; } else onTile(u.x, u.y); }
+  });
+
+  // ---------- 演出系 ----------
+  async function banner(text, cls, sub, ms) {
+    const b = $('banner'); b.className = cls || ''; b.innerHTML = text + (sub ? `<small>${sub}</small>` : '');
+    await sleep(ms || 1000); b.className = 'hidden';
+  }
+  let toastTimer = 0;
+  function toast(text) { const t = $('toast'); t.textContent = text; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2200); }
+
+  async function animateMove(u, path) {
+    if (!path || path.length < 2) return;
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i], t0 = performance.now(), dur = fast ? 45 : 85;
+      sfx.move();
+      await new Promise((res) => {
+        (function step() {
+          const t = Math.min(1, (performance.now() - t0) / dur);
+          u.draw = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+          if (t < 1) requestAnimationFrame(step); else res();
+        })();
+      });
+    }
+    const last = path[path.length - 1]; u.x = last.x; u.y = last.y; u.draw = null;
+  }
+
+  // 会話シーン
+  let dlgAdvance = null, dlgSkipped = false;
+  async function playScene(lines, bg, inBattle) {
+    if (!lines || !lines.length) return;
+    const d = $('dialogue'); d.classList.remove('hidden'); d.classList.toggle('inbattle', !!inBattle);
+    $('dlgBg').style.backgroundImage = bg ? `linear-gradient(#0003,#0008), ${bgUrl(bg)}` : 'none';
+    $('dlgSkip').classList.toggle('hidden', lines.length < 3);
+    dlgSkipped = false; busy++;
+    for (const [who, text] of lines) {
+      if (dlgSkipped) break;
+      const p = $('dlgPortrait'), n = $('dlgName'), tx = $('dlgText');
+      const isEnemy = who && !!S.BOSSES[who];
+      if (who && IMG.portrait[who]) { p.src = `assets/portraits/${who}.webp`; p.style.display = ''; p.classList.toggle('right', isEnemy); } else p.style.display = 'none';
+      n.style.display = who ? '' : 'none'; n.textContent = who ? S.SPEAKERS[who] || who : ''; n.classList.toggle('enemy', !!isEnemy);
+      tx.classList.toggle('narr', !who); tx.textContent = '';
+      let done = false, clicked = false;
+      const wait = new Promise((res) => { dlgAdvance = () => { if (!done) { done = true; tx.textContent = text; } else { clicked = true; res(); } }; });
+      (async () => { for (let i = 1; i <= text.length && !done; i++) { tx.textContent = text.slice(0, i); await new Promise((r) => setTimeout(r, 22)); } done = true; })();
+      await wait;
+      sfx.select();
+    }
+    dlgAdvance = null; d.classList.add('hidden'); busy--;
+  }
+  $('dlgBox').addEventListener('click', () => dlgAdvance && dlgAdvance());
+  $('dlgBg').addEventListener('click', () => dlgAdvance && dlgAdvance());
+  $('dlgPortrait').addEventListener('click', () => dlgAdvance && dlgAdvance());
+  $('dlgSkip').addEventListener('click', () => { dlgSkipped = true; if (dlgAdvance) { dlgAdvance(); dlgAdvance && dlgAdvance(); } });
+
+  // 経験値・レベルアップ表示
+  async function showExp(e) {
+    if (!e || e.unit.team !== 'player') return;
+    const box = $('expbox'); box.className = '';
+    const u = e.unit; let cur = e.before.exp;
+    const draw = (v) => { box.innerHTML = `<b>${u.name}</b>　EXP +${e.amt}<div class="bar exp" style="height:12px;margin-top:6px"><i style="width:${v}%"></i></div>`; };
+    draw(cur); await sleep(250);
+    const target = e.before.exp + e.amt;
+    draw(Math.min(100, target)); await sleep(550);
+    for (const up of e.ups) {
+      sfx.level(); box.className = 'lvup';
+      box.innerHTML = `<h3>LEVEL UP!</h3><div style="text-align:center;margin-bottom:8px"><b>${u.name}</b>　Lv ${up.lv - 1} → <b style="color:#ffe08a">Lv ${up.lv}</b></div><div class="gains">${S.STAT_NAMES.map((n, i) => `<span class="${up.gains[i] ? 'up' : 'dim'}">${n}<b>${up.gains[i] ? '+' + up.gains[i] : '-'}</b></span>`).join('')}</div>`;
+      await new Promise((res) => { const t = setTimeout(done, fast ? 1300 : 2200); function done() { clearTimeout(t); box.removeEventListener('click', done); res(); } box.addEventListener('click', done); });
+    }
+    box.className = 'hidden';
+  }
+
+  function setCard(id, u, hp, s) {
+    const c = $(id); c.className = 'bcard';
+    const img = c.querySelector('img'); img.src = faceSrc(u); img.className = u.portrait ? '' : 'sprite';
+    c.querySelector('.bname').innerHTML = `${u.name}<small>${u.cls} Lv${u.lv}</small>`;
+    const bw = C.milestone() ? S.WEAPON_TYPE_NAME[u.weapon.type] : u.weapon.name;
+    c.querySelector('.bstats').innerHTML = s ? `${S.WEAPON_ICON[u.weapon.type]} ${bw}　威力 <b>${s.dmg}${s.double ? '×2' : ''}</b>　命中 <b>${s.hit}</b>　必殺 <b>${s.crit}</b>` : `${S.WEAPON_ICON[u.weapon.type]} ${bw}　<span class="dim">反撃不可</span>`;
+    setCardHp(id, hp, u.maxhp);
+  }
+  function setCardHp(id, hp, max) { const c = $(id); c.querySelector('.hpbar i').style.width = (hp / max) * 100 + '%'; c.querySelector('.hptext').textContent = `HP ${hp} / ${max}`; }
+  function pop(id, text, cls) { const p = $(id).querySelector('.pop'); p.className = 'pop'; void p.offsetWidth; p.textContent = text; p.className = 'pop show ' + (cls || ''); }
+
+  // 戦闘実行(演出込み)
+  async function runCombat(a, d) {
+    busy++;
+    const boss = a.boss ? a : d.boss ? d : null;
+    if (boss && !boss.quoted && storyOn()) { boss.quoted = true; await playScene([[boss.id, S.BOSSES[boss.id].pre]], null, true); }
+    const hp0 = new Map([[a, a.hp], [d, d.hp]]);
+    const r = C.resolveCombat(st, a, d);
+    const L = a.team === 'enemy' ? a : d, R = L === a ? d : a;
+    const fOf = (u) => (u === a ? r.forecast.a : r.forecast.d);
+    $('battleBg').style.backgroundImage = bgUrl(st.stage.bg);
+    setCard('bL', L, hp0.get(L), fOf(L)); setCard('bR', R, hp0.get(R), fOf(R));
+    $('battle').classList.remove('hidden');
+    await sleep(450);
+    for (const ev of r.events) {
+      const as = ev.att === L ? 'bL' : 'bR', ts = ev.att === L ? 'bR' : 'bL';
+      $(as).classList.add(as === 'bL' ? 'lungeL' : 'lungeR');
+      await sleep(200);
+      if (ev.hit) {
+        if (ev.crit) { sfx.crit(); $('battle').classList.remove('flash'); void $('battle').offsetWidth; $('battle').classList.add('flash'); } else sfx.hit();
+        $(ts).classList.add('shake');
+        pop(ts, (ev.crit ? '必殺! ' : '') + (ev.shield ? '大盾 ' : '') + ev.dmg, ev.crit ? 'crit' : '');
+        setCardHp(ts, ev.tgtHp, ev.tgt.maxhp);
+      } else { sfx.miss(); pop(ts, 'MISS', 'miss'); }
+      await sleep(260); $(as).classList.remove('lungeL', 'lungeR');
+      await sleep(380); $(ts).classList.remove('shake');
+      if (ev.kill) { $(ts).classList.add('dead'); await sleep(450); }
+    }
+    await sleep(200);
+    await showExp(r.exp);
+    $('battle').classList.add('hidden'); $('battle').classList.remove('flash');
+    for (const u of [a, d]) {
+      if (u.alive) continue;
+      if (u.boss) { if (storyOn()) await playScene([[u.id, S.BOSSES[u.id].death]], null, true); }
+      else if (u.team === 'player' && !u.lord) toast(`${u.name}は撤退した……(次の話で復帰)`);
+    }
+    refreshDanger();
+    busy--;
+  }
+
+  // ---------- プレイヤー操作 ----------
+  function refreshDanger() { dangerSet = dangerOn && st ? C.dangerZone(st) : null; }
+  function clearSel() { sel = null; reach = moveSet = atkSet = null; origin = null; targets = []; pendingTarget = null; mode = 'idle'; hideMenu(); $('forecast').classList.add('hidden'); }
+  function hideMenu() { $('menu').classList.add('hidden'); }
+
+  function selectUnit(u) {
+    clearSel(); inspect = null; sel = u; mode = 'move'; sfx.select(); focusTile(u.x, u.y);
+    reach = C.reachable(st, u); moveSet = new Set(); atkSet = new Set();
+    for (const n of reach.values()) if (C.canStop(st, u, n.x, n.y)) moveSet.add(key(n.x, n.y));
+    for (const k of moveSet) { const [x, y] = k.split(',').map(Number); for (const t of C.rangeTiles(st, x, y, u.weapon)) { const tk = key(t.x, t.y); if (!moveSet.has(tk)) atkSet.add(tk); } }
+  }
+
+  function foesInRange(u) { return u.weapon.type === 'staff' ? [] : C.alive(st, 'enemy').filter((e) => C.inRange(u.weapon, C.dist(u.x, u.y, e.x, e.y))); }
+  function healable(u) { return C.healTargets(st, u); }
+
+  function openMenu(u) {
+    mode = 'menu'; targets = [];
+    const m = $('menu'); m.innerHTML = '';
+    const ICON = { 制圧: '♛', 攻撃: '⚔', 回復: '✚', 傷薬: '✿', 待機: '⌛', 戻る: '↩' };
+    const add = (label, fn, cls) => { const b = document.createElement('button'); b.innerHTML = `<i>${ICON[label.slice(0, 2)] || ''}</i>${label}`; if (cls) b.className = cls; b.onclick = (e) => { e.stopPropagation(); sfx.select(); fn(); }; m.appendChild(b); };
+    const foes = foesInRange(u), heals = healable(u);
+    if (C.canSeize(st, u)) add('制圧', async () => { hideMenu(); st.seized = true; u.acted = true; C.endAction(st, u, 'seize', movedFrom(u)); sel = null; mode = 'idle'; await checkEnd(); }, 'primary');
+    if (foes.length) add('攻撃', () => { hideMenu(); mode = 'target'; targets = foes; });
+    if (heals.length) add('回復', () => { hideMenu(); mode = 'heal'; targets = heals; });
+    if (u.potions > 0 && u.hp < u.maxhp) add(`傷薬 (${u.potions})`, async () => { hideMenu(); const amt = C.usePotion(st, u); sfx.heal(); float(u, '+' + amt); await finishAction(u, 'potion'); });
+    add('待機', () => finishAction(u, 'wait'));
+    add('戻る', cancel);
+    m.classList.remove('hidden');
+  }
+
+  function showForecast(u, e) {
+    mode = 'forecast'; pendingTarget = e;
+    const f = C.forecast(st, u, e);
+    const tri = f.a.tri > 0 ? '<span class="adv">▲有利</span>' : f.a.tri < 0 ? '<span class="dis">▼不利</span>' : '';
+    const row = (k, a, b) => `<tr><td>${a}</td><td class="k">${k}</td><td>${b}</td></tr>`;
+    const d = f.d;
+    $('forecast').innerHTML = `<table><tr><th class="p">${u.name} ${tri}</th><th></th><th class="e">${e.name}</th></tr>
+      ${row('HP', u.hp, e.hp)}${row('威力', f.a.dmg + (f.a.double ? ' ×2' : ''), d ? d.dmg + (d.double ? ' ×2' : '') : '—')}
+      ${row('命中', f.a.hit + '%', d ? d.hit + '%' : '—')}${row('必殺', f.a.crit + '%', d ? d.crit + '%' : '—')}
+      ${C.milestone() ? '' : row('武器', u.weapon.name, e.weapon.name)}</table>
+      <div class="btns"><button class="primary" id="fcGo">戦う</button><button id="fcNo">やめる</button></div>`;
+    const fc = $('forecast'); fc.classList.remove('hidden');
+    fc.style.top = ((center(e.x, e.y).y + center(u.x, u.y).y) / 2 - camY > 330 ? 62 : 368) + 'px';
+    $('fcGo').onclick = async (ev) => { ev.stopPropagation(); fc.classList.add('hidden'); mode = 'busy'; targets = []; await runCombat(u, e); await finishAction(u, 'attack'); };
+    $('fcNo').onclick = (ev) => { ev.stopPropagation(); cancel(); };
+  }
+
+  const movedFrom = (u) => !!origin && (origin.x !== u.x || origin.y !== u.y);
+  async function finishAction(u, kind) {
+    hideMenu(); $('forecast').classList.add('hidden');
+    C.endAction(st, u, kind, movedFrom(u));
+    if (u.alive) u.acted = true;
+    sel = null; reach = moveSet = atkSet = null; origin = null; targets = []; mode = 'idle';
+    refreshDanger();
+    if (await checkEnd()) return;
+    if (!C.alive(st, 'player').some((p) => !p.acted)) { await sleep(300); endPlayerPhase(); }
+  }
+
+  function cancel() {
+    if (busy) return;
+    sfx.cancel();
+    if (mode === 'forecast') { $('forecast').classList.add('hidden'); mode = 'target'; pendingTarget = null; }
+    else if (mode === 'target' || mode === 'heal') { openMenu(sel); }
+    else if (mode === 'menu') { hideMenu(); if (origin) { sel.x = origin.x; sel.y = origin.y; } const u = sel; selectUnit(u); }
+    else if (mode === 'move') clearSel();
+    else inspect = null;
+  }
+
+  async function onTile(x, y) {
+    if (busy || !st || st.phase !== 'player') return;
+    const u = C.unitAt(st, x, y);
+    if (mode === 'idle') {
+      if (u && u.team === 'player' && !u.acted) selectUnit(u);
+      else if (u && u.team === 'enemy') {
+        sfx.select();
+        if (inspect && inspect.unit === u) inspect = null;
+        else { const r = C.reachable(st, u), mv = new Set(); if (u.ai !== 'boss') for (const n of r.values()) if (C.canStop(st, u, n.x, n.y)) mv.add(key(n.x, n.y)); inspect = { unit: u, move: mv, threat: C.threatTiles(st, u) }; }
+      } else inspect = null;
+    } else if (mode === 'move') {
+      if (moveSet.has(key(x, y))) {
+        origin = { x: sel.x, y: sel.y };
+        const path = C.pathTo(reach, x, y);
+        mode = 'busy'; busy++; await animateMove(sel, path); busy--;
+        openMenu(sel);
+      } else if (u && u.team === 'player' && !u.acted && u !== sel) selectUnit(u);
+      else cancel();
+    } else if (mode === 'target') {
+      if (u && targets.includes(u)) { sfx.select(); showForecast(sel, u); }
+    } else if (mode === 'heal') {
+      if (u && targets.includes(u)) {
+        mode = 'busy'; targets = []; busy++;
+        const h = sel, r = C.doHeal(st, h, u); sfx.heal(); float(u, '+' + r.amt);
+        await sleep(500); await showExp(r.exp); busy--;
+        await finishAction(h, 'heal');
+      }
+    }
+  }
+
+  function tileFromEvent(e) {
+    const r = canvas.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * CW + camX, py = ((e.clientY - r.top) / r.height) * CH + camY;
+    const a = (px - OX) / HW, b = (py - OY) / HH, x = Math.floor((a - b) / 2), y = Math.floor((a + b) / 2);
+    const g = x >= 0 && y >= 0 && x < W && y < H ? { x, y } : null;
+    if (!st) return g;
+    // 地面のマスに意味があればそれを優先、なければキャラの体(上にはみ出た部分)をクリックしたとみなす
+    if (g && (C.unitAt(st, x, y) || (mode === 'move' && moveSet && moveSet.has(key(x, y))))) return g;
+    let best = null;
+    for (const u of st.units) { if (!u.alive) continue; const p = center(u.x, u.y); if (Math.abs(px - p.x) < 24 && py > p.y - UNIT_H + 12 && py < p.y + 16 && (!best || u.y - u.x > best.y - best.x)) best = u; }
+    return best ? { x: best.x, y: best.y } : g;
+  }
+  // マウスとタッチの両方を Pointer Events で受ける。タッチではホバーがないので、タップした位置をカーソルにする
+  const isTouch = (e) => e.pointerType === 'touch' || e.pointerType === 'pen';
+  canvas.addEventListener('pointermove', (e) => { if (!isTouch(e)) hover = tileFromEvent(e); });
+  canvas.addEventListener('pointerleave', (e) => { if (!isTouch(e)) hover = null; });
+  // ドラッグ(スワイプ)・ホイール・矢印キー(WASD)でマップをスクロール
+  let drag = null, dragged = false;
+  canvas.addEventListener('pointerdown', (e) => { if (e.button === 0 && e.isPrimary) { drag = { x: e.clientX, y: e.clientY, cx: camX, cy: camY }; dragged = false; } });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || !e.isPrimary) return;
+    const k = CW / canvas.getBoundingClientRect().width, dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!dragged && Math.hypot(dx, dy) < (isTouch(e) ? 12 : 6)) return; // 指のぶれをタップとして扱う
+    dragged = true; setCam(drag.cx - dx * k, drag.cy - dy * k);
+  });
+  window.addEventListener('pointerup', () => { drag = null; });
+  window.addEventListener('pointercancel', () => { drag = null; });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); setCam(camX + (e.shiftKey ? e.deltaY : e.deltaX), camY + (e.shiftKey ? 0 : e.deltaY)); }, { passive: false });
+  canvas.addEventListener('click', (e) => { if (dragged) { dragged = false; return; } const t = tileFromEvent(e); if (t) { hover = t; onTile(t.x, t.y); } });
+  $('game').addEventListener('contextmenu', (e) => { e.preventDefault(); if (st && mode !== 'title') cancel(); });
+  $('btnCancel').onclick = () => { if (st && mode !== 'title') cancel(); };
+  document.addEventListener('keydown', (e) => {
+    if (S.labOpen) return; // 設定画面で入力中はゲーム側のキー操作を止める
+    if (e.key === 'Escape') cancel();
+    const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] }[e.key];
+    if (mv && st && mode !== 'title' && !dlgAdvance) { const b = camTarget || { x: camX, y: camY }; camTarget = clampCam(b.x + mv[0] * 140, b.y + mv[1] * 110); }
+    if ((e.key === ' ' || e.key === 'Enter') && dlgAdvance) { e.preventDefault(); dlgAdvance(); }
+  });
+  $('btnEnd').onclick = () => { if (!busy && st && st.phase === 'player' && (mode === 'idle' || mode === 'move')) { clearSel(); inspect = null; endPlayerPhase(); } };
+  $('btnDanger').onclick = () => { dangerOn = !dangerOn; $('btnDanger').classList.toggle('on', dangerOn); refreshDanger(); };
+  $('btnHelp').onclick = () => { $('pausePanel').classList.add('hidden'); $('helpPanel').classList.toggle('hidden'); };
+  $('btnMenu').onclick = () => { $('helpPanel').classList.add('hidden'); $('pauseInfo').textContent = st ? `第${stageIdx + 1}話 / ${playMode === 'chapter' ? '章別テスト' : '通しプレイ'} / シード ${st.seed} / ${S.CFG.preset}` : ''; $('pausePanel').classList.toggle('hidden'); };
+  const idleNow = () => st && !busy && st.phase === 'player' && !ended;
+  $('pmRetry').onclick = () => { if (!idleNow()) return; $('pausePanel').classList.add('hidden'); startStage(true); };
+  $('pmTitle').onclick = () => { if (!idleNow()) return; $('pausePanel').classList.add('hidden'); clearSel(); inspect = null; st = null; showTitle(); };
+  $('pmReview').onclick = () => { if (st) S.labui.openExport('レビュー用データ(戦闘の途中経過)', (withLog) => L.review(st, withLog), `review_stage${stageIdx + 1}_partial`); };
+  $('pmClose').onclick = () => $('pausePanel').classList.add('hidden');
+  $('btnFast').onclick = () => { fast = !fast; $('btnFast').classList.toggle('on', fast); };
+  $('btnSound').onclick = () => { soundOn = !soundOn; $('btnSound').textContent = soundOn ? '音 ON' : '音 OFF'; };
+
+  // ---------- フェイズ進行 ----------
+  function applyHeals(heals) { if (heals.length) sfx.heal(); for (const h of heals) float(h.unit, '+' + h.amt); }
+
+  async function endPlayerPhase() {
+    if (busy) return;
+    busy++;
+    applyHeals(C.startPhase(st, 'enemy'));
+    sfx.phase(); await banner('ENEMY PHASE', 'enemy', '敵軍フェイズ');
+    for (const e of C.alive(st, 'enemy')) {
+      if (!e.alive) continue;
+      const p = C.planEnemy(st, e);
+      if ((p.path.length > 1 || p.target) && focusTile(e.x, e.y)) await sleep(280);
+      if (p.path.length > 1) { await animateMove(e, p.path); if (focusTile(e.x, e.y)) await sleep(200); }
+      if (p.target) { await sleep(120); await runCombat(e, p.target); }
+      e.acted = true;
+      if (await checkEnd()) { busy--; return; }
+      if (p.path.length > 1 || p.target) await sleep(80);
+    }
+    st.turn++;
+    const spawned = C.spawnReinforcements(st);
+    applyHeals(C.startPhase(st, 'player'));
+    refreshDanger();
+    if (await checkEnd()) { busy--; return; }
+    if (spawned.length) { await banner('敵増援!', 'enemy', `${spawned.length}体の敵が現れた`, 1100); }
+    { const l = C.lord(st); if (l) focusTile(l.x, l.y); }
+    sfx.phase(); await banner('PLAYER PHASE', 'player', `ターン ${st.turn}`);
+    busy--;
+  }
+
+  let ended = false;
+  async function checkEnd() {
+    if (ended) return true;
+    const o = C.outcome(st);
+    if (!o) return false;
+    ended = true; clearSel(); inspect = null; busy++;
+    C.finish(st, o); recordReview();
+    await sleep(400);
+    if (o === 'win') await stageClear(); else gameOver();
+    busy--;
+    return true;
+  }
+
+  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ stage: stageIdx, roster, preset: S.CFG.preset })); } catch (e) { /* 保存不可 */ } }
+  function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
+
+  // レビュー用データ: 終わった戦闘を直近12件まで覚えておく(通しプレイの記録をまとめて出力できる)
+  function loadHistory() { try { history = JSON.parse(localStorage.getItem(REVIEW_KEY) || '[]'); } catch (e) { history = []; } if (!Array.isArray(history)) history = []; }
+  function recordReview() {
+    lastReview = L.review(st);
+    history.push(lastReview); while (history.length > 12) history.shift();
+    for (;;) { try { localStorage.setItem(REVIEW_KEY, JSON.stringify(history)); break; } catch (e) { if (history.length <= 1) break; history.shift(); } }
+  }
+  const strip = (r, withLog) => { if (withLog !== false) return r; const o = Object.assign({}, r); delete o.log; return o; };
+  const exportLast = () => S.labui.openExport(`レビュー用データ(第${lastReview.stage}話)`, (withLog) => strip(lastReview, withLog), `review_stage${lastReview.stage}_${lastReview.result}_seed${lastReview.seed}`);
+  const exportHistory = () => S.labui.openExport(`レビュー用データ(記録済みの${history.length}戦闘)`, (withLog) => L.bundle(history.map((r) => strip(r, withLog))), 'review_bundle');
+
+  function partyHtml(sum) {
+    const tier = C.tierFor(Math.min(stageIdx, S.STAGES.length - 1));
+    const pb = (c) => (C.milestone() && Array.isArray(c.powBonus) ? c.powBonus[tier] || 0 : 0); // v0.3.0: 話の節目の加算(この話での値)
+    return `<div class="party">${roster.map((r) => { const c = S.CHARS[r.id], p = sum && sum.perChar[r.id]; return `<div class="pcard"><img src="assets/portraits/${c.asset}.webp"><b>${c.name}</b>${c.cls}　Lv ${r.lv}<div class="st">HP ${r.maxhp}　攻 ${r.pow + pb(c)}　技 ${r.skl}<br>速 ${r.spd}　守 ${r.def}　魔防 ${r.res}<br>${C.milestone() ? (pb(c) ? `節目の加算 +${pb(c)}` : '') : c.weapons[tier].name}${p ? `<br><span class="rs">撃破 ${p.kills}・与 ${p.dmgDealt}・被 ${p.dmgTaken}<br>EXP +${p.exp}${p.aliveEnd ? '' : '・戦闘不能'}</span>` : ''}</div></div>`; }).join('')}</div>`;
+  }
+
+  // 結果画面。btns: [[ラベル, 処理, primary?], ...]。レビュー出力ボタンは常に付ける
+  function showResult(h1, cls, text, body, btns) {
+    const r = $('result'); r.classList.remove('hidden');
+    r.innerHTML = `<h1 class="${cls || ''}">${h1}</h1><p>${text}</p>${body || ''}<div class="btns" id="rsBtns"></div><div class="btns sub"><button id="rsReview">レビュー用データ出力</button>${history.length > 1 ? `<button id="rsReviewAll">記録済み ${history.length} 戦闘をまとめて出力</button>` : ''}</div>`;
+    for (const [label, fn, primary] of btns) { const b = document.createElement('button'); b.textContent = label; if (primary) b.className = 'primary'; b.onclick = () => { r.classList.add('hidden'); fn(); }; $('rsBtns').appendChild(b); }
+    $('rsReview').onclick = exportLast;
+    if ($('rsReviewAll')) $('rsReviewAll').onclick = exportHistory;
+  }
+  const toTitle = () => { st = null; showTitle(); };
+
+  async function stageClear() {
+    sfx.win(); await banner('STAGE CLEAR', 'gold', `第${stageIdx + 1}話 ${st.stage.title}`, 1800);
+    C.syncRoster(st, roster);
+    const cleared = st.stage, last = stageIdx === S.STAGES.length - 1, sum = lastReview.summary, n = stageIdx + 1;
+    const info = `${st.turn}ターン・シード ${st.seed}・設定 ${S.CFG.preset}`;
+    if (storyOn()) await playScene(cleared.outro, cleared.bg);
+    if (playMode === 'chapter') { showResult(`第${n}話 クリア`, '', `章別テスト(標準ロスター)　${info}`, partyHtml(sum), [['もう一度', () => startStage(true), true], ['タイトルへ', toTitle]]); return; }
+    if (last) {
+      if (storyOn()) await playScene(S.ENDING, 'ending');
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* noop */ }
+      showResult('第一部 クリア', '', `全${S.STAGES.length}話を通しで攻略しました。　${info}`, partyHtml(sum), [['タイトルへ', toTitle, true]]); return;
+    }
+    stageIdx++; save();
+    showResult(`第${n}話 クリア`, '', `自動セーブしました。次は 第${stageIdx + 1}話「${S.STAGES[stageIdx].title}」　${info}`, partyHtml(sum), [['次の話へ', () => startStage(), true], ['タイトルへ', toTitle]]);
+  }
+
+  function gameOver() {
+    sfx.lose();
+    showResult('GAME OVER', 'lose', `${C.loseText()}　(第${stageIdx + 1}話・${st.turn}ターン・シード ${st.seed})`, '', [['この話をやり直す', () => startStage(true), true], ['タイトルへ', toTitle]]);
+  }
+
+  async function startStage(skipIntro) {
+    // 設定はここ(章の開始・やり直し)でだけ反映する。戦闘の途中でルールが変わることはない
+    K.apply(K.loadStored());
+    let joined = [];
+    roster = roster.filter((r) => S.CHARS[r.id]);
+    if (playMode === 'chapter') roster = C.standardRoster(stageIdx); else joined = C.joinRoster(roster, stageIdx);
+    const stage = S.STAGES[stageIdx];
+    $('title').classList.add('hidden'); $('result').classList.add('hidden'); $('pausePanel').classList.add('hidden');
+    ended = false; busy = 0; st = null; clearSel(); inspect = null; floats.length = 0;
+    $('stageNo').textContent = `STAGE ${stageIdx + 1}`; $('chapter').textContent = stage.title; partyKey = '';
+    busy++;
+    if (!skipIntro && storyOn()) await playScene(stage.intro, stage.bg);
+    st = C.createBattle(stageIdx, roster, fixedSeed === null ? undefined : fixedSeed); L.begin(st, roster, playMode);
+    buildMap(); { const l = C.lord(st); focusTile(l.x, l.y, true, true); } refreshDanger(); panelKey = '';
+    await banner(`第${stageIdx + 1}話　${stage.title}`, 'gold', `勝利条件:${C.objectiveText(st)}`, 1900);
+    if (!skipIntro && !storyOn() && stageIdx > 0 && joined.length) await banner(joined.map((id) => S.CHARS[id].name).join('・') + ' 加入', 'gold', `出撃 ${C.alive(st, 'player').length}人`, 1500);
+    sfx.phase(); await banner('PLAYER PHASE', 'player', 'ターン 1');
+    busy = 0; mode = 'idle';
+  }
+
+  function showTitle() {
+    mode = 'title'; $('title').classList.remove('hidden'); $('chapterSel').classList.add('hidden');
+    const cfg = K.loadStored(), sv = loadSave();
+    $('titleSub').textContent = `設定:${cfg.preset}${cfg.basedOn ? `(${cfg.basedOn} を編集)` : ''}　v${K.APP_VERSION}`;
+    ['btnNew', 'btnChapter', 'btnSettings'].forEach((id) => $(id).classList.remove('hidden')); $('loading').classList.add('hidden');
+    $('btnContinue').classList.toggle('hidden', !sv);
+    if (sv) $('btnContinue').textContent = `つづきから(第${sv.stage + 1}話)`;
+  }
+  $('btnNew').onclick = () => { sfx.select(); playMode = 'campaign'; fixedSeed = null; roster = []; stageIdx = 0; startStage(); };
+  $('btnContinue').onclick = () => { const sv = loadSave(); if (!sv) return; sfx.select(); playMode = 'campaign'; fixedSeed = null; roster = sv.roster; stageIdx = sv.stage; startStage(); };
+  $('btnSettings').onclick = () => { sfx.select(); S.labui.openSettings(); };
+  // 章別テスト: 任意の話を標準ロスターで開始する
+  $('btnChapter').onclick = () => {
+    sfx.select();
+    const cfg = K.apply(K.loadStored());
+    $('chapterList').innerHTML = S.STAGES.map((s, i) => { const r = C.standardRoster(i); return `<button data-i="${i}"><b>第${i + 1}話 ${s.title}</b><small>${r.map((x) => `${S.CHARS[x.id].name} Lv${x.lv}`).join('・')}</small></button>`; }).join('');
+    $('chapterNote').textContent = `設定 ${cfg.preset} の標準ロスターで開始します(既存メンバーは各話の stdLv、その話の加入者は加入時レベル)。`;
+    $('chapterSel').classList.remove('hidden');
+  };
+  $('chapterList').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = $('seedInput').value.trim();
+    fixedSeed = /^\d+$/.test(v) ? Number(v) % 4294967296 : null;
+    sfx.select(); playMode = 'chapter'; stageIdx = Number(b.dataset.i); roster = []; startStage();
+  });
+  $('chapterBack').onclick = () => $('chapterSel').classList.add('hidden');
+
+  function fit() {
+    const s = Math.min(window.innerWidth / 1240, window.innerHeight / 720), g = $('game');
+    // 指で操作する小さい画面では、主要なボタンを大きくする(css の body.touch)
+    document.body.classList.toggle('touch', s < 0.8 && window.matchMedia('(pointer: coarse)').matches);
+    g.style.transform = `scale(${s})`; g.style.left = (window.innerWidth - 1240 * s) / 2 + 'px'; g.style.top = (window.innerHeight - 720 * s) / 2 + 'px';
+  }
+  window.addEventListener('resize', fit); fit();
+  setInterval(updatePanels, 100);
+  requestAnimationFrame(render);
+  loadHistory();
+  preload().then(showTitle);
+
+  // デバッグ・検証用フック
+  S.game = {
+    get lastReview() { return lastReview; }, get history() { return history; }, exportLast, exportHistory,
+    clearHistory() { history = []; lastReview = null; try { localStorage.removeItem(REVIEW_KEY); } catch (e) { /* noop */ } },
+    clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* noop */ } },
+    hasSave: () => !!loadSave(), inBattle: () => !!st, refreshTitle() { if (mode === 'title') showTitle(); },
+  };
+  window.__srpg = { get roster() { return roster; }, center: (x, y) => { const p = center(x, y); return { x: p.x - camX, y: p.y - camY }; }, focusTile, get cam() { return { x: camX, y: camY }; }, get st() { return st; }, get mode() { return mode; }, get busy() { return busy; }, onTile, jump: (i, seed) => { playMode = 'chapter'; fixedSeed = seed === undefined ? null : seed; stageIdx = i; return startStage(true); } };
+})();

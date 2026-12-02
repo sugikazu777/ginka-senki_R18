@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>銀花戦記 SLG LAB</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game">
+  <!-- 戦闘マップ画面 -->
+  <canvas id="map" width="1240" height="720"></canvas>
+  <div id="hudStage" class="plate"><span id="stageNo">STAGE 1</span><span id="chapter"></span></div>
+  <div id="hudPhase" class="plate"><span id="phaseText">味方フェイズ</span><b id="turninfo">1</b></div>
+  <div id="hudGoal" class="plate">
+    <div><i>⚜</i>勝利条件:<span id="objective"></span></div>
+    <div><i>✕</i>敗北条件:<span id="loseCond"></span></div>
+  </div>
+  <div id="hudLeft">
+    <button id="btnDanger" data-icon="⚠" title="敵の攻撃範囲を表示">危険範囲</button>
+    <button id="btnFast" data-icon="»" title="演出の速度を切り替え">高速</button>
+    <button id="btnSound" data-icon="♪" title="効果音">音 ON</button>
+    <button id="btnHelp" data-icon="?" title="操作説明">操作</button>
+    <button id="btnMenu" data-icon="≡" title="やり直し・タイトル・レビュー出力">メニュー</button>
+  </div>
+  <div id="helpPanel" class="plate hidden">
+    <b>操作</b><br>
+    ・味方(または下のカード)をクリック/タップ → 移動先 → 行動を選択<br>
+    ・右クリック / Esc /「キャンセル」ボタンで取り消し<br>
+    ・ドラッグ(スワイプ)/ ホイール / 矢印キー(WASD)でマップをスクロール<br>
+    ・敵をクリック/タップで移動・攻撃範囲を確認<br>
+    ・剣は斧に、斧は槍に、槍は剣に強い<br>
+    ・戦闘不能になった仲間は撤退し、次の話で復帰
+  </div>
+  <div id="pausePanel" class="plate hidden">
+    <div id="pauseInfo"></div>
+    <button id="pmRetry">この話をやり直す</button>
+    <button id="pmTitle">タイトルへ戻る</button>
+    <button id="pmReview">レビュー用データ出力</button>
+    <button id="pmClose">閉じる</button>
+  </div>
+  <div id="unitPanel"></div>
+  <div id="partyBar"></div>
+  <div id="terrainPanel" class="plate hidden"></div>
+  <div id="cmdPanel" class="plate">
+    <div id="cmdHint"></div>
+    <div id="menu" class="hidden"></div>
+    <button id="btnCancel" class="hidden"><i>↩</i>キャンセル</button>
+    <button id="btnEnd"><i>⚑</i>ターン終了</button>
+  </div>
+  <div id="forecast" class="hidden"></div>
+  <div id="banner" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+
+  <!-- 戦闘演出 -->
+  <div id="battle" class="overlay hidden">
+    <div id="battleBg"></div>
+    <div class="bcard" id="bL"><div class="bimg"><img alt=""></div><div class="bname"></div><div class="hpbar"><i></i></div><div class="hptext"></div><div class="bstats"></div><div class="pop"></div></div>
+    <div id="bvs">VS</div>
+    <div class="bcard" id="bR"><div class="bimg"><img alt=""></div><div class="bname"></div><div class="hpbar"><i></i></div><div class="hptext"></div><div class="bstats"></div><div class="pop"></div></div>
+  </div>
+  <div id="expbox" class="hidden"></div>
+
+  <!-- 会話シーン -->
+  <div id="dialogue" class="overlay hidden">
+    <div id="dlgBg"></div>
+    <img id="dlgPortrait" alt="">
+    <div id="dlgBox"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgNext">▼</div></div>
+    <button id="dlgSkip">スキップ ≫</button>
+  </div>
+
+  <!-- 章クリア / ゲームオーバー -->
+  <div id="result" class="overlay hidden"></div>
+
+  <!-- タイトル -->
+  <div id="title" class="overlay">
+    <div id="titleBg"></div>
+    <div id="titleLogo"><h1>銀花戦記 SLG LAB</h1><h2 id="titleSub">戦闘システム検証環境</h2></div>
+    <div id="titleMenu">
+      <div id="loading">Now Loading...</div>
+      <button id="btnNew" class="hidden">通しプレイ(第1話から)</button>
+      <button id="btnContinue" class="hidden">つづきから</button>
+      <button id="btnChapter" class="hidden">章別テスト</button>
+      <button id="btnSettings" class="hidden">設定</button>
+    </div>
+    <div id="chapterSel" class="hidden">
+      <h3>章別テスト</h3>
+      <div id="chapterNote"></div>
+      <div id="chapterList"></div>
+      <div class="row"><label>乱数シード <input id="seedInput" inputmode="numeric" placeholder="空欄=毎回ランダム"></label><button id="chapterBack">戻る</button></div>
+    </div>
+    <div id="titleNote">キャラクター・背景は Fable版原本の仮素材(GPT Image 生成)</div>
+  </div>
+</div>
+<div id="rotateHint">横画面にすると大きく表示されます</div>
+<!-- 設定画面とデータ出力(ゲーム画面の拡大縮小の外に置き、スマホでも普通の文字サイズで操作できるようにする) -->
+<div id="lab" class="hidden"></div>
+<div id="labExport" class="hidden"></div>
+<script src="js/data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/preset_v6.js"></script>
+<script src="js/core.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/labui.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
