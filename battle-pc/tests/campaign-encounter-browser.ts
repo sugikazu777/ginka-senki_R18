@@ -43,6 +43,12 @@ async function play(stage: number) {
   }
   let f = await field();
   await f.locator('#party button').first().waitFor();
+  const boss = await f.locator('.piece.boss').boundingBox();
+  assert.ok(boss);
+  for (const ally of await f.locator('.piece.player').all()) {
+    const box = await ally.boundingBox();
+    assert.ok(box && box.x < boss.x && box.y > boss.y, '味方はボスの左下から出撃する');
+  }
   const panel = f.locator('#intel-panel');
   await f.getByRole('button', { name: '戦場情報' }).click();
   await panel.getByText('敵残数', {exact: false}).waitFor();

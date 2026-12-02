@@ -65,7 +65,7 @@ function play() {
   const names = (u: Unit) => actorName(u, enemyIdleArt.get(u.id)?.name);
   const at = (p: Pos) => ({
     x: 640 + (p.x - p.y - (battle.raw().w - battle.raw().h) / 2) * 43,
-    y: 61 + (p.x + p.y) * 18.5,
+    y: 61 + (battle.raw().w + battle.raw().h - 2 - p.x - p.y) * 18.5,
   });
   const title = stage === 0 ? '東の畑' : '倒木の窪み';
   root.querySelector('h1')!.textContent = '第' + (stage + 1) + '話　' + title;
@@ -186,7 +186,8 @@ function play() {
           node.style.left = screen.x + 'px';
           node.style.top = screen.y + 'px';
           node.style.zIndex = String(Math.round(screen.y));
-          const direction = pose.frame >= 4 ? (pose.left ? 'left' : 'up') : (pose.left ? 'down' : 'right');
+          // The campaign view projects increasing grid depth toward the top of the screen.
+          const direction = pose.frame < 4 ? (pose.left ? 'left' : 'up') : (pose.left ? 'down' : 'right');
           if (walking.frame(direction, 1, id)) {
             if (walking.surface.parentElement !== node) node.prepend(walking.surface);
             node.classList.add('walking');
