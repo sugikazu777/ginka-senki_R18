@@ -70,7 +70,20 @@ async function play(stage: number) {
     await f.locator('.cell.reachable').first().waitFor({state: 'detached'});
     assert.notEqual(await position(), origin);
     assert.deepEqual((await save()).labSnapshot, initial.labSnapshot);
-    await p.keyboard.press('Escape');
+    const world = f.locator('.board-world');
+    const staged = await position();
+    for (const button of ['right', 'left'] as const) {
+      const sign = button === 'right' ? 1 : -1;
+      await p.mouse.move(600, 350);
+      await p.mouse.down({button});
+      await p.mouse.move(600 + sign*45, 350 + sign*20, {steps: 5});
+      await p.mouse.up({button});
+      assert.equal(await world.evaluate(n => n.style.transform), button === 'right' ? 'translate(45px, 20px)' : 'translate(0px, 0px)');
+      assert.equal(await position(), staged);
+      assert.deepEqual((await save()).labSnapshot, initial.labSnapshot);
+    }
+    await f.locator('#board').click({button:'right', position:{x:600,y:260}});
+    await f.locator('.cell.reachable').first().waitFor();
     assert.equal(await position(), origin);
     assert.deepEqual((await save()).labSnapshot, initial.labSnapshot);
     await p.emulateMedia({ reducedMotion: 'reduce' });
@@ -128,7 +141,11 @@ async function play(stage: number) {
       f = await field();
       await f.locator('#party button').filter({ hasText: m.actor }).click();
       if (m.to) await f.locator('[data-cell="' + m.to + '"]').click();
-      if (m.target) await f.locator('[data-cell="' + m.target + '"]').click();
+      if (m.target) {
+        if (m.label === '回復' && m.target === m.to)
+          await f.locator('#commands button').filter({hasText:'回復対象　' + m.actor}).click();
+        else await f.locator('[data-cell="' + m.target + '"]').click();
+      }
       if (m.label === '攻撃' && !checkedForecast) {
         await f.locator('#notice').getByText(/必殺/).waitFor();
         for (const selector of ['#details', '#party', '#notice', '#commands']) {
@@ -136,8 +153,12 @@ async function play(stage: number) {
         }
         await p.screenshot({path: join(tmpdir(), 'ginka-hud-forecast-' + (stage + 1) + '.png')});
         checkedForecast = true;
-      }
-      await f.locator('#commands button').filter({ hasText: m.label }).click();
+        const cell = f.locator('[data-cell="' + m.target + '"]');
+        await cell.click({button:'right'});
+        assert.equal(await f.locator('#notice').getByText(/必殺/).count(), 0);
+        await cell.click();
+        await cell.click();
+      } else await f.locator('#commands button').filter({ hasText: m.label }).click();
       // The healing event can replace the embedded board after the button click.
       await f
         .locator('footer[inert]')

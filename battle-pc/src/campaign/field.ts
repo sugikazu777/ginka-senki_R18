@@ -128,6 +128,7 @@ function play() {
   }
   function select(u: Unit) {
     if (positioned) return;
+    selectedTile = undefined;
     inspected = u;
     target = undefined;
     actor = destination = undefined;
@@ -148,40 +149,14 @@ function play() {
     }
     return campaignEngine.core.unitAt(battle.raw(), p.x, p.y);
   }
-  async function clickCell(p: Pos) {
-    const u = displayedAt(p);
-    if (actor && u) {
-      const action: ActionCommand = {
-        type: u.team === 'enemy' ? 'attack' : 'skill',
-        unit: actor.uid,
-        to: destination,
-        target: u.uid,
-      };
-      if (battle.check(action).ok) {
-        positioned = true;
-        target = u;
-        inspected = u;
-        render();
-        return;
-      }
-    }
-    if (positioned) return;
-    if (u && u !== actor) {
-      select(u);
-      return;
-    }
-    if (!actor) return;
-    const cell = battle.reachable(actor.uid).find(t => t.x === p.x && t.y === p.y);
-    if (!cell) return;
-    busy = true;
-    try {
-      const node = board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(actor.uid) + '"]')!;
-      const id = gameId(actor.id);
-      if (cell.path.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        el('notice').textContent = names(actor) + '　移動中';
-        const steps = cell.path.length - 1;
+  async function walkPath(u: Unit, path: Pos[]) {
+      const node = board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(u.uid) + '"]')!;
+      const id = gameId(u.id);
+      if (path.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el('notice').textContent = names(u) + '　移動中';
+        const steps = path.length - 1;
         await timeline(steps * walkStepMs(id), () => 1, progress => {
-          const pose = walkPose(cell.path, progress * steps * STEP_MS);
+          const pose = walkPose(path, progress * steps * STEP_MS);
           const screen = at(pose.pos);
           node.style.left = screen.x + 'px';
           node.style.top = screen.y + 'px';
@@ -194,6 +169,83 @@ function play() {
           } else node.classList.remove('walking');
         });
       }
+  }
+  let path: Pos[] = [];
+  let selectedTile: Pos | undefined;
+  const world = document.createElement('div');
+  world.className = 'board-world';
+  world.style.setProperty('--battle-scenery', root.style.backgroundImage);
+  board.append(world);
+  board.title = '左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。';
+  let pan = {x: 0, y: 0};
+  let press: {id: number; button: number; x: number; y: number; start: Pos; cell?: string; dragging: boolean} | undefined;
+  const cellUnder = (e: PointerEvent) => document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-cell]')?.dataset.cell;
+  board.addEventListener('pointerdown', e => {
+    if (press || !e.isPrimary || (e.button !== 0 && e.button !== 2)) return;
+    press = {id:e.pointerId, button:e.button, x:e.clientX, y:e.clientY, start:pan, cell:cellUnder(e), dragging:false};
+    board.setPointerCapture(e.pointerId);
+  });
+  board.addEventListener('pointermove', e => {
+    if (!press || press.id !== e.pointerId) return;
+    const dx = e.clientX - press.x, dy = e.clientY - press.y;
+    if (!press.dragging && Math.hypot(dx,dy) <= 5) return;
+    press.dragging = true;
+    const scale = board.getBoundingClientRect().width / board.offsetWidth;
+    pan = {x: Math.max(-400,Math.min(400,press.start.x + dx/scale)), y: Math.max(-180,Math.min(180,press.start.y + dy/scale))};
+    world.style.transform = `translate(${pan.x}px,${pan.y}px)`;
+    board.classList.add('dragging');
+  });
+  function release(e: PointerEvent) {
+    if (!press || press.id !== e.pointerId) return;
+    const down = press;
+    press = undefined;
+    board.classList.remove('dragging');
+    if (board.hasPointerCapture(e.pointerId)) board.releasePointerCapture(e.pointerId);
+    if (e.type !== 'pointerup' || busy || down.button !== e.button || down.dragging || Math.hypot(e.clientX-down.x,e.clientY-down.y)>5 || battle.raw().result) return;
+    if (e.button === 2) { void cancel(); return; }
+    if (down.cell && cellUnder(e) === down.cell) {
+      const [x,y] = down.cell.split(',').map(Number);
+      void clickCell({x,y});
+    }
+  }
+  board.addEventListener('pointerup',release);
+  board.addEventListener('pointercancel',release);
+  board.addEventListener('lostpointercapture',release);
+  async function clickCell(p: Pos) {
+    const u = displayedAt(p);
+    if (actor && u === actor) {
+      if (positioned || window.confirm(names(actor) + 'はこのマスで待機しますか？'))
+        await act({type:'wait',unit:actor.uid,to:destination});
+      return;
+    }
+    if (actor && u) {
+      const action: ActionCommand = {type:u.team === 'enemy' ? 'attack' : 'skill',unit:actor.uid,to:destination,target:u.uid};
+      if (battle.check(action).ok) {
+        if (target === u) { await act(action); return; }
+        target = inspected = u;
+        render();
+        return;
+      }
+    }
+    if (positioned && u?.team === 'player' && !u.acted && actor) {
+      await rollback(actor);
+      select(u);
+      return;
+    }
+    if (positioned || target) return;
+    if (u) { select(u); return; }
+    const cell = actor && battle.reachable(actor.uid).find(t => t.x === p.x && t.y === p.y);
+    if (!actor || !cell) {
+      actor = inspected = destination = undefined;
+      selectedTile = p;
+      el('notice').textContent = board.querySelector<HTMLElement>(`[data-cell="${p.x},${p.y}"]`)?.title ?? '';
+      render();
+      return;
+    }
+    busy = true;
+    try {
+      path = cell.path;
+      await walkPath(actor, path);
       destination = p;
       positioned = true;
       inspected = actor;
@@ -205,22 +257,32 @@ function play() {
       render();
     }
   }
-  function cancel() {
-    if (busy || !actor) return;
+  async function rollback(unit: Unit) {
+    busy = true;
+    try { await walkPath(unit, [...path].reverse()); }
+    finally {
+      walking.stop();
+      path = [];
+      positioned = busy = false;
+    }
+  }
+  async function cancel() {
+    if (busy || panel.open || battle.raw().result) return;
     if (target) {
       target = undefined;
       inspected = actor;
-    } else if (positioned) {
-      positioned = false;
+    } else if (positioned && actor) {
+      await rollback(actor);
       select(actor);
       return;
     } else {
+      selectedTile = undefined;
       actor = inspected = destination = undefined;
     }
     el('notice').textContent = actor ? '対象または行動を選択してください。' : '味方を選択してください。';
     render();
   }
-  root.addEventListener('contextmenu', event => {event.preventDefault(); cancel();});
+  board.addEventListener('contextmenu', event => event.preventDefault());
   addEventListener('keydown', event => {if (event.key === 'Escape' && !panel.open) cancel();});
   const terrainMark: Record<string, string> = {
     forest: '林',
@@ -230,7 +292,7 @@ function play() {
   };
   function render() {
     const s = battle.raw();
-    board.replaceChildren();
+    world.replaceChildren();
     commands.replaceChildren();
     el('party').replaceChildren();
     el('round').textContent = '味方フェーズ　' + s.turn;
@@ -258,7 +320,7 @@ function play() {
           }).ok
             ? ' targetable'
             : '') +
-          (destination?.x === x && destination?.y === y ? ' chosen' : '');
+          ((destination ?? selectedTile)?.x === x && (destination ?? selectedTile)?.y === y ? ' chosen' : '');
         cell.style.left = p.x + 'px';
         cell.style.top = p.y + 'px';
         cell.dataset.cell = x + ',' + y;
@@ -269,10 +331,10 @@ function play() {
         const mark = document.createElement('small');
         mark.textContent = terrainMark[tile.id] ?? '';
         cell.append(mark);
-        cell.onclick = () => {
-          if (!busy && !s.result) clickCell({ x, y });
+        cell.onclick = event => {
+          if (event.detail === 0 && !busy && !s.result) clickCell({ x, y });
         };
-        board.append(cell);
+        world.append(cell);
         const prop = tile.id === 'forest' ? propImages.tree : tile.id === 'house' ? propImages.barn : undefined;
         if (prop && !u) {
           const scenery = document.createElement('img');
@@ -281,7 +343,7 @@ function play() {
           scenery.src = prop;
           scenery.style.left = p.x + 'px';
           scenery.style.top = p.y + 'px';
-          board.append(scenery);
+          world.append(scenery);
         }
       }
     for (const u of s.units.filter((unit) => unit.alive)) {
@@ -316,7 +378,7 @@ function play() {
         '/' +
         u.maxhp;
       piece.append(img, badge);
-      board.append(piece);
+      world.append(piece);
       if (u.team === 'player') {
         const card = button(
           el('party'),
@@ -324,7 +386,11 @@ function play() {
           () => select(u),
         );
         card.setAttribute('aria-pressed', String(actor === u));
-        card.disabled = positioned;
+        card.onclick = async () => {
+          if (busy) return;
+          if (positioned && actor && u !== actor) await rollback(actor);
+          if (!positioned) select(u);
+        };
         const portrait = new Image();
         portrait.src = portraits[gameId(u.id)];
         portrait.alt = '';
@@ -368,7 +434,7 @@ function play() {
       return;
     }
     if (actor) {
-      if (positioned && !target) {
+      if (!target && (positioned || actor.weapon.type === 'staff')) {
         const action = actor.weapon.type === 'staff' ? 'skill' : 'attack';
         for (const t of s.units) {
           if (!battle.check({type: action, unit: actor.uid, to: destination, target: t.uid}).ok) continue;
@@ -465,6 +531,7 @@ function play() {
     if (!result.ok) return;
     busy = true;
     positioned = false;
+    path = [];
     actor = inspected = target = destination = undefined;
     const units = battle.raw().units,
       find = (id: string) => units.find((u) => u.uid === id)!;
@@ -498,6 +565,7 @@ function play() {
       if (e.type === 'levelUp') {
         const u = find(e.unit),
           p = at(u);
+        p.x += pan.x; p.y += pan.y;
         const after = campaignEngine.core.statsAt(u.id, e.level);
         await playLevelUp(
           root,

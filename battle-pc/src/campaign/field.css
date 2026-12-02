@@ -207,3 +207,16 @@ footer > section { padding: 8px 12px; }
 #intel-panel h3 {font-size:15px;color:#e0c995;margin:12px 0 3px;}
 #intel-panel form {text-align:right;margin-top:12px;}
 .unit-row {display:grid;grid-template-columns:1fr 60px 100px;border-bottom:1px solid #a9986b44;padding:4px 0;}
+
+#board { touch-action: none; user-select: none; }
+.board-world { position:absolute; inset:0; }
+#board.dragging, #board.dragging * { cursor:grabbing; }
+
+#board { background: #17242d; }
+.board-world::before {
+  content: '';
+  position: absolute;
+  inset: -60px 0 -152px;
+  background: var(--battle-scenery) center / cover no-repeat;
+  pointer-events: none;
+}
