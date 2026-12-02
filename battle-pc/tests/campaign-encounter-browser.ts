@@ -2,10 +2,13 @@
 import { chromium, type Locator, type Frame, type Page } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { campaignEngine as engine, gameId } from '../src/campaign/encounter';
 import { restoreLabBattle } from '../src/engine/battle';
 import { createSimpleAi } from '../tools/lab/ai/simple';
+import { loadReference } from '../tools/lab/parity/harness';
+import preset from '../../lab/ginka-slg-lab-v0.3.0/presets/ginka_v6.json';
 
 const base = process.env.EP01_BASE ?? 'http://127.0.0.1:4268';
 const browser = await chromium.launch({
@@ -43,6 +46,18 @@ async function play(stage: number) {
   }
   let f = await field();
   await f.locator('#party button').first().waitFor();
+  const lab = loadReference(fileURLToPath(new URL('../../lab/ginka-slg-lab-v0.3.0', import.meta.url)));
+  lab.Config.apply(preset);
+  const initial: ReturnType<typeof engine.core.createBattle> = lab.core.createBattle(stage, lab.core.standardRoster(stage), 307);
+  const enemies = initial.units.filter(u => u.team === 'enemy');
+  assert.equal(await f.locator('.piece.enemy').count(), enemies.length);
+  for (const enemy of enemies) {
+    const coords = enemy.x + ',' + enemy.y;
+    const piece = f.locator('.piece.enemy[data-unit="' + enemy.uid + '"]');
+    assert.equal(await piece.getAttribute('data-enemy-cell'), coords, enemy.uid);
+    const anchor = (n: HTMLElement | SVGElement) => [n.style.left, n.style.top];
+    assert.deepEqual(await piece.evaluate(anchor), await f.locator('[data-cell="' + coords + '"]').evaluate(anchor), enemy.uid);
+  }
   const title = f.locator('#details small').first();
   assert.equal(await title.innerText(), '白銀騎士団ベルナ駐屯部隊 隊長');
   assert.equal(await title.evaluate(n => n.getClientRects().length), 1);
