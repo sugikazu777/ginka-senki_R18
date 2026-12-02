@@ -1,6 +1,13 @@
 import {idleMapFrame, mapSpriteHeight, feetAnchorY, motionAtlases} from '../s01/detailTextures';
 import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView, type BoardView } from '../s01/projection';
-import {usesLab} from './encounter';
+import {usesLab, defaultRules} from './encounter';
+import {stableHash} from '../engine/battle/api';
+import {den, hollowReviewEngine} from './hollowReview';
+import {createLabBattle} from '../engine/battle/lab-rules';
+import hollowArt from '../../assets/images/collections/tactical-battle/ep02-hollow-west-woodland.webp?url';
+import hollowArtHD from '../../assets/images/collections/tactical-battle/ep02-hollow-west-woodland-hd.webp?url';
+import forestAnimal from '../../assets/images/creatures/forest-animals/forest-animal-parent.webp?url';
+import forestKit from '../../assets/images/creatures/forest-animals/forest-animal-young.webp?url';
 import './field.css';
 import stageLayout from '../s01/style.css?inline';
 import stageArt from '../s01/art.css?inline';
@@ -14,7 +21,7 @@ import {
 } from './encounter';
 import { CampaignStore } from './store';
 import { load as loadOne, store as storeOne } from '../ep01/progress';
-import { load as loadTwo, store as storeTwo } from '../ep02/progress';
+import { initial as initialTwo, load as loadTwo, store as storeTwo } from '../ep02/progress';
 import { fieldImage, propImages, generatedTiles, portraits, unitImages, characterRoles, iconMarkup, iconAtlas, roleIcons } from '../s01/art';
 import { enemyIdleArt } from '../s01/enemyArt';
 import { WalkVideo } from '../s01/walkVideo';
@@ -34,8 +41,9 @@ import wolfDen from '../../assets/images/collections/tactical-battle/east-farm-w
 const stage: Episode =
   new URLSearchParams(location.search).get('story') === 'ep02' ? 1 : 0;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
+const hollowReview = stage === 1 && new URLSearchParams(location.search).get('art') === 'hollow-den';
 const one = stage === 0 ? loadOne() : null,
-  two = stage === 1 ? loadTwo() : null;
+  two: ReturnType<typeof loadTwo> = hollowReview ? {...initialTwo(),mode:'battle',rules:defaultRules} : stage === 1 ? loadTwo() : null;
 const state = one ?? two;
 const root = document.querySelector<HTMLElement>('#field')!;
 const el = (id: string) => document.getElementById(id)!;
@@ -66,9 +74,19 @@ else location.replace('./' + chapter);
 async function play() {
   const progress = state!;
   const rules = progress.rules!;
-  const campaignEngine = engineFor(rules);
-  const campaign = new CampaignStore(localStorage).load().state;
-  let battle = openEncounter(stage, campaign, progress.labSnapshot, undefined, rules);
+  const baseEngine = engineFor(rules);
+  const legacyHollow = stage === 1 && progress.labSnapshot &&
+    progress.labSnapshot.defHash === stableHash({cfg:baseEngine.cfg, map:baseEngine.data.STAGES[1].map});
+  const defendHollow = stage === 1 && !legacyHollow;
+  const campaignEngine = defendHollow ? hollowReviewEngine(baseEngine.cfg) : baseEngine;
+  function startBattle(snapshot?: typeof progress.labSnapshot) {
+    if (hollowReview) return createLabBattle(campaignEngine, {
+      stage, roster:campaignEngine.core.standardRoster(stage), seed:crypto.getRandomValues(new Uint32Array(1))[0],
+      chapterId:'ep02', battleId:'ep02-hollow-review',
+    });
+    return openEncounter(stage, new CampaignStore(localStorage).load().state, snapshot, undefined, rules, campaignEngine);
+  }
+  let battle = startBattle(progress.labSnapshot);
   const idleFrames = new Map<string,HTMLCanvasElement>();
   await Promise.all(battle.raw().units.filter(u => u.team === 'player').map(async u => {
     const id = gameId(u.id);
@@ -90,9 +108,10 @@ async function play() {
   });
   const title = stage === 0 ? '東の畑' : '倒木の窪み';
   const illustratedFarm = stage === 0 && battle.raw().w === 16 && battle.raw().h === 11;
-  root.classList.toggle('illustrated-farm', illustratedFarm);
+  root.classList.toggle('illustrated-farm', illustratedFarm || defendHollow);
   root.querySelector('h1')!.textContent = '第' + (stage + 1) + '話　' + title;
-  root.style.backgroundImage = illustratedFarm ? 'url("' + wolfDen + '")' :
+  const reviewBackdrop = hollowReview && new URLSearchParams(location.search).get('detail') === 'original' ? hollowArt : hollowArtHD;
+  root.style.backgroundImage = illustratedFarm || defendHollow ? 'url("' + (defendHollow ? reviewBackdrop : wolfDen) + '")' :
     'linear-gradient(#15203622,#17253040),url("' +
     (stage === 0 ? fieldImage : forest) +
     '")';
@@ -100,6 +119,11 @@ async function play() {
   el('objective').textContent =
     stage === 0 ? '勝利　敵を全て撃退' : '勝利　銀爪の迅狼を撃破';
   el('notice').textContent = '味方を選び、移動先と行動を選択してください。';
+  if (defendHollow) {
+    el('objective').textContent = '勝利　小獣を守り、敵を全滅';
+    el('defeat').textContent = '敗北　窪みへの侵入／味方全滅';
+    el('notice').textContent = '倒木の親子を守り、戦場の敵を全滅させてください。';
+  }
   root.addEventListener('pointerdown', () => bgm.unlock(), { once: true });
   addEventListener('pagehide', () => bgm.dispose());
   const panel = el('intel-panel') as HTMLDialogElement;
@@ -136,6 +160,7 @@ async function play() {
   el('intel').insertAdjacentHTML('afterbegin', iconMarkup(1));
   el('units').insertAdjacentHTML('afterbegin', iconMarkup(2));
   function save() {
+    if (hollowReview) return;
     progress.labSnapshot = battle.snapshot();
     if (one) storeOne(one);
     if (two) storeTwo(two);
@@ -265,6 +290,12 @@ async function play() {
     ground.append(tile);
   }
   function registerFarm() {
+    if (defendHollow) {
+      // Register the hollow mouth in the supplied 1672 × 941 painting to its defense cell.
+      const p = at(den), sx = CELL_X / 43.5, sy = CELL_Y / 30.8;
+      Object.assign(ground.style, {width:1672*sx+'px',height:941*sy+'px',left:p.x-464.5*sx+'px',top:p.y-494.8*sy+'px'});
+      return;
+    }
     if (illustratedFarm) {
       // The painted master uses half-cell axes of 80 and 80/sqrt(2) on a 3072 × 1728 canvas.
       const width = 3072 * CELL_X / 80, height = 1728 * CELL_Y / (80 / Math.SQRT2);
@@ -283,14 +314,19 @@ async function play() {
     setBoardView(view.value as BoardView);
     world.style.setProperty('--cell-width',2*CELL_X+'px');
     world.style.setProperty('--cell-height',2*CELL_Y+'px');
-    if (!stage) { registerFarm(); return; }
+    if (!stage || defendHollow) { registerFarm(); return; }
     const span = battle.raw().w+battle.raw().h+3;
     world.style.setProperty('--ground-width', (span*CELL_X+1600)+'px');
     world.style.setProperty('--ground-height',(span*CELL_Y+1100)+'px');
   }
   project();
   const partyLead = battle.raw().units.find(u => u.team === 'player' && u.alive);
-  if (partyLead) {
+  if (defendHollow) {
+    const inspectDen = new URLSearchParams(location.search).get('zoom') === '100';
+    changeZoom(inspectDen ? 1 : 0.55);
+    const focus = inspectDen ? at(den) : {x:0,y:0};
+    camera({x:centerX-focus.x*scale(),y:250-focus.y*scale()});
+  } else if (partyLead) {
     const lead = at(partyLead);
     camera({x:centerX-240-lead.x*scale(), y:340-lead.y*scale()});
   } else camera(pan);
@@ -315,7 +351,7 @@ async function play() {
   addEventListener('resize', () => {
     const previousCenter = centerX;
     centerX = board.clientWidth / 2;
-    if (!stage) registerFarm();
+    if (!stage || defendHollow) registerFarm();
     camera({x:pan.x + centerX - previousCenter, y:pan.y});
   });
   let press: {id: number; button: number; x: number; y: number; start: Pos; cell?: string; dragging: boolean} | undefined;
@@ -443,7 +479,20 @@ async function play() {
   function render() {
     const s = battle.raw();
     world.replaceChildren();
-    if (!stage) world.append(ground);
+    if (!stage || defendHollow) world.append(ground);
+    if (defendHollow) {
+      const p = at(den), animal = new Image(), kit = new Image(), marker = document.createElement('div');
+      animal.src = forestAnimal;
+      animal.alt = '森の小獣（防衛地点）';
+      kit.src = forestKit;
+      kit.alt = '小さな獣';
+      Object.assign(animal.style,{inset:'auto auto 0 0',width:'86px'});
+      Object.assign(kit.style,{inset:'auto 0 0 auto',width:'57px',height:'51px'});
+      marker.className = 'piece hollow-animal';
+      Object.assign(marker.style,{left:p.x+'px',top:p.y+'px',width:'143px',height:'72px',pointerEvents:'none',zIndex:String(2000+Math.round(p.y)-1)});
+      marker.append(animal,kit,textElement('b','森の小獣の親子'));
+      world.append(marker);
+    }
     commands.replaceChildren();
     el('cards').replaceChildren();
     const targets = el('targets');
@@ -493,6 +542,7 @@ async function play() {
         cell.title =
           (u ? names(u) + '　' : '') + tile.name + ' (' + x + ', ' + y + ')';
         cell.title += '　守備 +' + tile.def + '　回避 +' + tile.avo + (tile.heal ? '　回復 ' + Math.round(tile.heal * 100) + '%' : '');
+        if (defendHollow && x === den.x && y === den.y) cell.title = '森の小獣の窪み（防衛地点）　' + cell.title;
         cell.setAttribute('aria-label', cell.title);
         const mark = document.createElement('small');
         mark.textContent = terrainMark[tile.id] ?? '';
@@ -502,7 +552,7 @@ async function play() {
         };
         world.append(cell);
         const prop = tile.id === 'forest' ? propImages.tree : tile.id === 'house' ? propImages.barn : undefined;
-        if (prop && !u && !illustratedFarm) {
+        if (prop && !u && !illustratedFarm && !defendHollow) {
           const scenery = document.createElement('img');
           scenery.className = 'terrain-prop';
           scenery.alt = '';
@@ -648,7 +698,8 @@ async function play() {
       el('notice').textContent = won
         ? '勝利しました。'
         : '戦闘終了　再挑戦できます。';
-      button(commands, won ? '物語へ進む' : '再挑戦', won ? finish : retry);
+      if (hollowReview) button(commands, 'もう一度試す', retry);
+      else button(commands, won ? '物語へ進む' : '再挑戦', won ? finish : retry);
       return;
     }
     const move = button(commands, '移動', () => {
@@ -802,7 +853,7 @@ async function play() {
       }
     busy = false;
     footer.inert = false;
-    if (treatment && !battle.raw().result && parent !== window)
+    if (!hollowReview && treatment && !battle.raw().result && parent !== window)
       parent.postMessage('ep02:treatment', location.origin);
   }
   function finish() {
@@ -823,7 +874,7 @@ async function play() {
     }
   }
   function retry() {
-    battle = openEncounter(stage, campaign, undefined, undefined, rules);
+    battle = startBattle();
     actor = inspected = target = destination = undefined;
     if (two) two.ch2_battle_healed = false;
     save();
