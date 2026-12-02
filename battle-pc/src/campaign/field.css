@@ -218,3 +218,16 @@ header button .art-icon { margin-right:4px; }
 .board-world:has(.farm-ground)::before { display:none; }
 .farm-ground, .farm-ground > div { position:absolute; pointer-events:none; }
 .farm-ground > div { inset:0; background:var(--battle-scenery) center/100% 100% no-repeat; }
+
+/* Give all three panels the same bottom edge inside the playable viewport. */
+#battle-hud footer { bottom:0; height:258px; grid-template-rows:minmax(0,1fr); }
+#battle-hud #party { padding-top:9px; }
+#battle-hud #cards { height:100%; }
+#battle-hud #details .unit-gauges {
+  display:flex; gap:8px; margin:4px 0; font:15px Georgia,'Yu Mincho',serif;
+}
+.unit-gauges > div { flex:1; white-space:nowrap; }
+#battle-hud #details .unit-gauges meter { margin:2px 0 0; }
+.unit-gauges meter[aria-label$=" EXP"]::-webkit-meter-optimum-value {
+  background:linear-gradient(#addffa,#699fd8);
+}

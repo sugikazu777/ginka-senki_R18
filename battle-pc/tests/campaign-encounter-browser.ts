@@ -54,16 +54,26 @@ async function play(stage: number) {
       await Promise.all([reference.setViewportSize(size), p.setViewportSize(size)]);
       await Promise.all([reference, f].map(page => page.evaluate(() =>
         new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))));
-      for (const selector of ['#details','#details .detail-portrait','#cards','.card img.portrait','#commands','#commands button']) {
+      for (const selector of ['#details .detail-portrait','.card img.portrait','#commands','#commands button']) {
         const a = await reference.locator(selector).first().boundingBox();
         const b = await f.locator(selector).first().boundingBox();
         assert.ok(a && b);
-        for (const k of ['x','y','width','height'] as const)
+        for (const k of ['x','width','height'] as const)
           assert.ok(Math.abs(a[k]-b[k]) < 2, selector + ' ' + k + ': ' + a[k] + ' / ' + b[k]);
       }
+      const [details,party,commands,card] = await Promise.all(['#details','#party','#commands','.card'].map(selector => f.locator(selector).first().boundingBox()));
+      assert.ok(details && party && commands && card);
+      for (const panel of [details,party]) assert.ok(Math.abs(panel.y+panel.height-commands.y-commands.height)<1);
+      assert.ok(card.y-party.y >= 10);
+      assert.equal(await f.getByRole('meter',{name:'リリア EXP'}).getAttribute('value'), '0');
     }
     await p.setViewportSize({width:1280,height:760});
     await reference.close();
+  } else {
+    await f.locator('#party button').filter({hasText:'エリス'}).click();
+    assert.equal(await f.getByRole('meter',{name:'エリス EXP'}).getAttribute('value'), '50');
+    assert.equal(await f.getByRole('meter',{name:'エリス EXP'}).getAttribute('max'), '100');
+    await f.locator('#board').click({button:'right',position:{x:600,y:200}});
   }
   const cellBox = await f.locator('.cell').first().boundingBox();
   assert.ok(cellBox && Math.abs(cellBox.height/cellBox.width - Math.sin(Math.PI/4)) < .001);
