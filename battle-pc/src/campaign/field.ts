@@ -29,6 +29,7 @@ import type {
   Pos,
 } from '../engine/battle/api';
 import forest from '../../assets/images/backgrounds/forest/hollow.webp?url';
+import wolfDen from '../../assets/images/collections/tactical-battle/east-farm-wolf-den.webp?url';
 
 const stage: Episode =
   new URLSearchParams(location.search).get('story') === 'ep02' ? 1 : 0;
@@ -88,8 +89,10 @@ async function play() {
     y: (p.y - p.x + (battle.raw().w - battle.raw().h) / 2) * CELL_Y,
   });
   const title = stage === 0 ? '東の畑' : '倒木の窪み';
+  const illustratedFarm = stage === 0 && battle.raw().w === 16 && battle.raw().h === 11;
+  root.classList.toggle('illustrated-farm', illustratedFarm);
   root.querySelector('h1')!.textContent = '第' + (stage + 1) + '話　' + title;
-  root.style.backgroundImage =
+  root.style.backgroundImage = illustratedFarm ? 'url("' + wolfDen + '")' :
     'linear-gradient(#15203622,#17253040),url("' +
     (stage === 0 ? fieldImage : forest) +
     '")';
@@ -256,12 +259,18 @@ async function play() {
   // Use the deployment definition so loading a mid-battle save never shifts the ground.
   const ground = document.createElement('div');
   ground.className = 'farm-ground';
-  if (!stage) for (const y of [-1,0,1]) for (const x of [-1,0,1]) {
+  if (!stage && !illustratedFarm) for (const y of [-1,0,1]) for (const x of [-1,0,1]) {
     const tile = document.createElement('div');
     tile.style.transform = 'translate('+x*100+'%,'+y*100+'%) scale('+(x?-1:1)+','+(y?-1:1)+')';
     ground.append(tile);
   }
   function registerFarm() {
+    if (illustratedFarm) {
+      // The painted master uses half-cell axes of 80 and 80/sqrt(2) on a 3072 × 1728 canvas.
+      const width = 3072 * CELL_X / 80, height = 1728 * CELL_Y / (80 / Math.SQRT2);
+      Object.assign(ground.style, {width: width+'px', height: height+'px', left: -width/2+'px', top: -height/2+'px'});
+      return;
+    }
     const bounds = farmBackdrop(hud.offsetWidth);
     const [x,y] = battle.raw().stage.players.lilia;
     const deployment = at({x,y}), original = screen({x:4,y:8});
@@ -493,7 +502,7 @@ async function play() {
         };
         world.append(cell);
         const prop = tile.id === 'forest' ? propImages.tree : tile.id === 'house' ? propImages.barn : undefined;
-        if (prop && !u) {
+        if (prop && !u && !illustratedFarm) {
           const scenery = document.createElement('img');
           scenery.className = 'terrain-prop';
           scenery.alt = '';
