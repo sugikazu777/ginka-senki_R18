@@ -585,14 +585,16 @@ async function play() {
       const body = document.createElement('div');
       body.className = 'detail-copy';
       const role = ally ? characterRoles[id] : u.boss ? '頭目' : '通常敵';
+      const unitName = names(u);
+      const heading = textElement('h2', unitName);
+      heading.className = id === 'lilia' ? 'unit-name lilia-name' : 'unit-name';
+      heading.append(textElement('small', 'LV' + u.lv));
       body.append(textElement('small', (ally ? '' : 'ENEMY / ') + role),
-        textElement('h2', names(u)), textElement('p', ally
-          ? (u.acted ? '✓ 行動済み' : '◇ 行動可能') + '　Lv.' + u.lv
-          : 'Lv.' + u.lv + '　' + ({guard:'守備',charge:'突撃',boss:'頭目'}[u.ai!] ?? '')));
-      body.querySelector('h2')!.className = id === 'lilia' ? 'unit-name lilia-name' : 'unit-name';
+        heading, textElement('p', ally
+          ? (u.acted ? '✓ 行動済み' : '◇ 行動可能')
+          : ({guard:'守備',charge:'突撃',boss:'頭目'}[u.ai!] ?? '')));
       const gauges = document.createElement('div');
       gauges.className = 'unit-gauges';
-      const unitName = names(u);
       function addGauge(label:string, value:number, max:number) {
         const row = document.createElement('div');
         const meter = document.createElement('meter');
@@ -607,7 +609,7 @@ async function play() {
       body.append(gauges);
       const stats = document.createElement('div');
       stats.className = 'stats';
-      for (const [label, value] of Object.entries({攻撃:campaignEngine.core.atkBase(u), 技:u.skl, 速さ:u.spd, 守備:u.def, 魔防:u.res, 移動:u.mov, 射程:u.weapon.rmin === u.weapon.rmax ? u.weapon.rmin : u.weapon.rmin + '～' + u.weapon.rmax})) {
+      for (const [label, value] of Object.entries({攻撃:campaignEngine.core.atkBase(u), 技量:u.skl, 速さ:u.spd, 守備:u.def, 魔防:u.res, 移動:u.mov, 射程:u.weapon.rmin === u.weapon.rmax ? u.weapon.rmin : u.weapon.rmin + '～' + u.weapon.rmax})) {
         const stat = textElement('span', label);
         stat.append(textElement('b', String(value)));
         stats.append(stat);
