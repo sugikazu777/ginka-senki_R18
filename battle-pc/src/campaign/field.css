@@ -199,3 +199,31 @@ footer button[aria-pressed='true'] {
   object-fit: cover;
   border: 1px solid #af9366;
 }
+
+.piece canvas { display: none; }
+.piece.walking img { visibility: hidden; }
+.piece.walking canvas {
+  display: block;
+  position: absolute;
+  width: 142px;
+  height: 95px;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+header small { display: block; font-size: 13px; color: #ddcda8; }
+.phase { text-align: center; }
+#party { display: flex; margin-bottom: 4px; }
+#party button {
+  display: grid;
+  grid-template-columns: 32px auto;
+  grid-template-rows: auto 7px;
+  align-items: center;
+  gap: 1px 7px;
+  padding: 3px 8px 4px 3px;
+}
+#party button img { width: 32px; height: 34px; object-fit: cover; grid-row: span 2; }
+#party button meter { width: 100%; height: 7px; }
+#party button:disabled { cursor: default; }

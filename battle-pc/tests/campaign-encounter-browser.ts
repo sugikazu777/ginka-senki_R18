@@ -43,6 +43,24 @@ async function play(stage: number) {
   }
   let f = await field();
   await f.locator('#party button').first().waitFor();
+  if (!stage) {
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    const initial = await save();
+    const piece = f.locator('[data-unit=lilia]');
+    const position = () => piece.evaluate(n => n.style.left + '/' + n.style.top);
+    const origin = await position();
+    await f.locator('#party button').first().click();
+    const cells = f.locator('.cell.reachable:not(.chosen)');
+    await cells.last().click();
+    await f.locator('.piece.walking canvas').waitFor();
+    await f.locator('.cell.reachable').first().waitFor({state: 'detached'});
+    assert.notEqual(await position(), origin);
+    assert.deepEqual((await save()).labSnapshot, initial.labSnapshot);
+    await p.keyboard.press('Escape');
+    assert.equal(await position(), origin);
+    assert.deepEqual((await save()).labSnapshot, initial.labSnapshot);
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+  }
   for (let round = 0; round < 61; round++) {
     const saved = await save(),
       sim = restoreLabBattle(engine, saved.labSnapshot),
