@@ -16,12 +16,16 @@
         </nav>
       </header>
       <section id="board" aria-label="戦術マップ"></section>
+      <div id="battle-hud">
       <footer>
+        <div class="map-zoom" role="group" aria-label="マップの表示倍率"><select id="board-view" aria-label="盤面の見え方" title="盤面の見え方"><option value="original">標準</option><option value="overhead">俯瞰45°</option><option value="spacious">マス120%</option><option value="both">俯瞰45°＋120%</option><option value="wide130" selected>俯瞰45°＋130%</option></select><button id="zoom-out" aria-label="マップを縮小" title="縮小">−</button><button id="zoom-reset" aria-label="等倍に戻す" title="等倍に戻す">100%</button><button id="zoom-in" aria-label="マップを拡大" title="拡大">＋</button></div>
         <section id="details" class="glass" aria-label="ユニット詳細"></section>
-        <section class="glass roster" aria-label="銀花の仲間たち"><div id="party"></div></section>
-        <p class="glass" id="notice" role="status"></p>
-        <section class="glass actions" aria-label="戦闘コマンド"><div id="commands"></div></section>
+        <section id="party" class="party glass" aria-label="銀花の仲間たち"><div id="cards"></div></section>
+        <section class="glass" id="commands" aria-label="戦闘コマンド"></section>
       </footer>
+      <div class="glass" id="notice" role="status"></div>
+      <section class="glass" id="targets" aria-label="対象と追加行動" hidden></section>
+      </div>
       <dialog id="intel-panel" class="glass" aria-labelledby="panel-title">
         <h2 id="panel-title"></h2><div id="panel-content"></div>
         <form method="dialog"><button>閉じる</button></form>

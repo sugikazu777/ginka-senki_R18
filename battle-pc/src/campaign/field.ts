@@ -1,5 +1,8 @@
+import { CELL_X, CELL_Y, setBoardView, type BoardView } from '../s01/projection';
 import {usesLab} from './encounter';
 import './field.css';
+import stageLayout from '../s01/style.css?inline';
+import stageArt from '../s01/art.css?inline';
 import {
   actorName,
   engineFor,
@@ -11,7 +14,7 @@ import {
 import { CampaignStore } from './store';
 import { load as loadOne, store as storeOne } from '../ep01/progress';
 import { load as loadTwo, store as storeTwo } from '../ep02/progress';
-import { fieldImage, propImages, portraits, unitImages, characterRoles, iconMarkup, iconAtlas, roleIcons } from '../s01/art';
+import { fieldImage, propImages, generatedTiles, portraits, unitImages, characterRoles, iconMarkup, iconAtlas, roleIcons } from '../s01/art';
 import { enemyIdleArt } from '../s01/enemyArt';
 import { WalkVideo } from '../s01/walkVideo';
 import { walkPose, walkStepMs, STEP_MS, timeline } from '../s01/motion';
@@ -35,9 +38,20 @@ const state = one ?? two;
 const root = document.querySelector<HTMLElement>('#field')!;
 const el = (id: string) => document.getElementById(id)!;
 const bgm = new StageBgm();
+// Both battles use the original 1672 × 941 HUD layout and artwork.
+const hud = el('battle-hud');
+const hudStyle = document.createElement('style');
+hudStyle.textContent = '@scope (#battle-hud) {' + stageLayout + stageArt + '}';
+document.head.append(hudStyle);
 function fit() {
   const scale = Math.min(innerWidth / 1280, innerHeight / 760);
   root.style.transform = 'scale(' + scale + ')';
+  const hudScale = Math.min(innerWidth / 1672, innerHeight / 941) / scale;
+  hud.style.width = innerWidth / (scale * hudScale) + 'px';
+  hud.style.height = '941px';
+  hud.style.left = (1280 - innerWidth / scale) / 2 + 'px';
+  hud.style.top = (760 - 941 * hudScale) / 2 + 'px';
+  hud.style.transform = 'scale(' + hudScale + ')';
   root.style.left = (innerWidth - 1280 * scale) / 2 + 'px';
   root.style.top = (innerHeight - 760 * scale) / 2 + 'px';
 }
@@ -64,8 +78,8 @@ function play() {
     commands = el('commands');
   const names = (u: Unit) => actorName(u, enemyIdleArt.get(u.id)?.name);
   const at = (p: Pos) => ({
-    x: 640 + (p.x - p.y - (battle.raw().w - battle.raw().h) / 2) * 43,
-    y: 61 + (battle.raw().w + battle.raw().h - 2 - p.x - p.y) * 18.5,
+    x: (p.x - p.y - (battle.raw().w - battle.raw().h) / 2) * CELL_X,
+    y: ((battle.raw().w + battle.raw().h - 2) / 2 - p.x - p.y) * CELL_Y,
   });
   const title = stage === 0 ? '東の畑' : '倒木の窪み';
   root.querySelector('h1')!.textContent = '第' + (stage + 1) + '話　' + title;
@@ -121,8 +135,17 @@ function play() {
     const b = document.createElement('button');
     b.textContent = label;
     if (parent === commands) {
-      const index = ({移動:9, 攻撃:10, 回復:11, 待機:12, 取消:9, フェーズ終了:0} as Record<string, number>)[label.split(' ')[0]];
+      const action = label.split(' ')[0];
+      const index = ({移動:9, 攻撃:10, 技:11, 回復:11, 待機:12} as Record<string, number>)[action];
+      b.replaceChildren(textElement('span', label));
       if (index !== undefined) b.insertAdjacentHTML('afterbegin', iconMarkup(index));
+      else if (action === 'フェーズ終了' || action === '取消') {
+        b.id = action === '取消' ? 'cancel' : 'end';
+        const icon = textElement('i', action === '取消' ? '↶' : '⚑');
+        icon.className = 'cancel-icon';
+        icon.setAttribute('aria-hidden','true');
+        b.prepend(icon);
+      }
     }
     b.onclick = () => {
       if (!busy) click();
@@ -134,6 +157,7 @@ function play() {
     if (positioned) return;
     selectedTile = undefined;
     inspected = u;
+    focusOn(u);
     target = undefined;
     actor = destination = undefined;
     if (u.team === 'player' && !u.acted) {
@@ -166,7 +190,7 @@ function play() {
           const screen = at(pose.pos);
           node.style.left = screen.x + 'px';
           node.style.top = screen.y + 'px';
-          node.style.zIndex = String(Math.round(screen.y));
+          node.style.zIndex = String(2000 + Math.round(screen.y));
           // The campaign view projects increasing grid depth toward the top of the screen.
           const direction = pose.frame < 4 ? (pose.left ? 'left' : 'up') : (pose.left ? 'down' : 'right');
           if (walking.frame(direction, 1, id)) {
@@ -182,8 +206,67 @@ function play() {
   world.className = 'board-world';
   world.style.setProperty('--battle-scenery', root.style.backgroundImage);
   board.append(world);
+  for (const [key,url] of Object.entries(generatedTiles)) world.style.setProperty('--tile-'+key, 'url('+url+')');
   board.title = '左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。';
-  let pan = {x: 0, y: 0};
+  const view = el('board-view') as HTMLSelectElement;
+  let zoom = 1;
+  // pan is the screen position of the middle of the LAB grid, in field pixels.
+  let pan = {x:640, y:280};
+  const scale = () => hud.getBoundingClientRect().height / 941 * root.offsetWidth / root.getBoundingClientRect().width * zoom;
+  const clamp = (v:number, lo:number, hi:number) => Math.max(lo,Math.min(hi,v));
+  function camera(next:Pos) {
+    const k = scale();
+    const span = (battle.raw().w + battle.raw().h - 2) / 2;
+    pan = {x:clamp(next.x, 640 - span*CELL_X*k, 640 + span*CELL_X*k),
+      y:clamp(next.y, 265 - span*CELL_Y*k, 265 + span*CELL_Y*k)};
+    world.style.transform = 'translate(' + pan.x + 'px,' + pan.y + 'px) scale(' + k + ')';
+  }
+  function focusOn(unit:Pos) {
+    const point = at(unit), k = scale();
+    const x = point.x*k + pan.x, y = point.y*k + pan.y;
+    camera({x:pan.x + clamp(x,155,1000)-x, y:pan.y + clamp(y,95,404)-y});
+  }
+  function changeZoom(value:number, anchor:Pos = {x:640,y:245}) {
+    const next = clamp(value,.8,2), ratio = next/zoom;
+    zoom = next;
+    camera({x:anchor.x + (pan.x-anchor.x)*ratio, y:anchor.y + (pan.y-anchor.y)*ratio});
+    el('zoom-reset').textContent = Math.round(zoom*100) + '%';
+    (el('zoom-out') as HTMLButtonElement).disabled = zoom <= .8;
+    (el('zoom-in') as HTMLButtonElement).disabled = zoom >= 2;
+  }
+  function project() {
+    setBoardView(view.value as BoardView);
+    world.style.setProperty('--cell-width',2*CELL_X+'px');
+    world.style.setProperty('--cell-height',2*CELL_Y+'px');
+    const span = battle.raw().w+battle.raw().h+3;
+    world.style.setProperty('--ground-width', (span*CELL_X+1600)+'px');
+    world.style.setProperty('--ground-height',(span*CELL_Y+1100)+'px');
+  }
+  project();
+  const partyLead = battle.raw().units.find(u => u.team === 'player' && u.alive);
+  if (partyLead) {
+    const lead = at(partyLead);
+    camera({x:400-lead.x*scale(), y:340-lead.y*scale()});
+  } else camera(pan);
+  view.onchange = () => {
+    const anchor = destination ?? inspected ?? partyLead;
+    const before = anchor && at(anchor);
+    project();
+    const after = anchor && at(anchor);
+    camera(before && after ? {x:pan.x+(before.x-after.x)*scale(), y:pan.y+(before.y-after.y)*scale()} : pan);
+    render();
+  };
+  el('zoom-in').onclick = () => changeZoom((Math.floor(zoom*10+.00001)+1)/10);
+  el('zoom-out').onclick = () => changeZoom((Math.ceil(zoom*10-.00001)-1)/10);
+  el('zoom-reset').onclick = () => changeZoom(1);
+  board.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (press || !e.deltaY) return;
+    const rect = board.getBoundingClientRect(), k = board.offsetWidth/rect.width;
+    const delta = e.deltaY*(e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 941 : 1);
+    changeZoom(zoom*Math.exp(-clamp(delta,-200,200)*.0015), {x:(e.clientX-rect.left)*k,y:(e.clientY-rect.top)*k});
+  }, {passive:false});
+  addEventListener('resize', () => camera(pan));
   let press: {id: number; button: number; x: number; y: number; start: Pos; cell?: string; dragging: boolean} | undefined;
   const cellUnder = (e: PointerEvent) => {
     const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-cell], [data-enemy-cell]');
@@ -200,8 +283,7 @@ function play() {
     if (!press.dragging && Math.hypot(dx,dy) <= 5) return;
     press.dragging = true;
     const scale = board.getBoundingClientRect().width / board.offsetWidth;
-    pan = {x: Math.max(-400,Math.min(400,press.start.x + dx/scale)), y: Math.max(-180,Math.min(180,press.start.y + dy/scale))};
-    world.style.transform = `translate(${pan.x}px,${pan.y}px)`;
+    camera({x:press.start.x+dx/scale, y:press.start.y+dy/scale});
     board.classList.add('dragging');
   });
   function release(e: PointerEvent) {
@@ -311,12 +393,20 @@ function play() {
     const s = battle.raw();
     world.replaceChildren();
     commands.replaceChildren();
-    el('party').replaceChildren();
+    el('cards').replaceChildren();
+    const targets = el('targets');
+    targets.replaceChildren();
+    targets.hidden = true;
     el('round').textContent = '味方フェーズ　' + s.turn;
     el('remaining').textContent = '行動可能 ' + s.units.filter(u => u.team === 'player' && u.alive && !u.acted).length + '人';
     const reachable = new Set(
       actor && !positioned ? battle.reachable(actor.uid).map((p) => p.x + ',' + p.y) : [],
     );
+    const attackRange = actor && actor.weapon.type !== 'staff'
+      ? positioned && destination
+        ? new Set(campaignEngine.core.rangeTiles(s,destination.x,destination.y,actor.weapon).map(p => p.x+','+p.y))
+        : campaignEngine.core.threatTiles(s,actor)
+      : undefined;
     const enemy = !actor && inspected?.team === 'enemy' ? inspected : undefined;
     world.classList.toggle('inspect-units', !actor);
     const threat = enemy && campaignEngine.core.threatTiles(s, enemy);
@@ -333,7 +423,7 @@ function play() {
           tile.id +
           (threat?.has(x + ',' + y) ? ' enemy-threat' : '') +
           (movement.has(x + ',' + y) ? ' enemy-move' : '') +
-          (reachable.has(x + ',' + y) ? ' reachable' : '') +
+          (reachable.has(x + ',' + y) ? ' reachable' : u?.team !== 'player' && attackRange?.has(x + ',' + y) ? ' attack-range' : '') +
           (actor &&
           u &&
           battle.check({
@@ -382,11 +472,11 @@ function play() {
         'px;top:' +
         p.y +
         'px;width:' +
-        (art ? art.width * 0.48 : 52) +
+        (art ? art.width : 100) +
         'px;height:' +
-        (art ? 55 : 69) +
+        (art ? art.width : 120) +
         'px;z-index:' +
-        Math.round(p.y);
+        (2000 + Math.round(p.y));
       piece.dataset.unit = u.uid;
       if (u.team === 'enemy') piece.dataset.enemyCell = u.x + ',' + u.y;
       const img = document.createElement('img');
@@ -406,7 +496,7 @@ function play() {
       world.append(piece);
       if (u.team === 'player') {
         const card = button(
-          el('party'),
+          el('cards'),
           names(u),
           () => select(u),
         );
@@ -419,13 +509,17 @@ function play() {
         const portrait = new Image();
         portrait.src = portraits[gameId(u.id)];
         portrait.alt = '';
+        portrait.className = 'portrait';
+        card.className = actor === u ? 'card selected' : 'card';
         const hp = document.createElement('meter');
         hp.max = u.maxhp;
         hp.value = u.hp;
         hp.setAttribute('aria-label', names(u) + ' HP ' + u.hp + '/' + u.maxhp);
-        card.replaceChildren(portrait, textElement('b', names(u)), textElement('small', 'HP ' + u.hp + ' / ' + u.maxhp), hp,
+        card.replaceChildren(portrait, textElement('b', names(u)), textElement('span', 'HP ' + u.hp + ' / ' + u.maxhp), hp,
           textElement('small', u.acted ? '行動済み' : 'Lv.' + u.lv + '　行動可能'));
-        card.insertAdjacentHTML('beforeend', iconMarkup(roleIcons[gameId(u.id)], 'role'));
+        card.querySelector('span')!.className = 'health';
+        card.querySelector('small')!.className = 'status';
+        card.insertAdjacentHTML('beforeend', iconMarkup(roleIcons[gameId(u.id)], 'role-emblem'));
         card.classList.toggle('acted', !!u.acted);
       }
     }
@@ -437,20 +531,29 @@ function play() {
       const img = new Image();
       img.src = ally ? portraits[id] : enemyIdleArt.get(u.id)?.url ?? '';
       img.alt = '';
-      img.className = ally ? 'ally-portrait' : 'enemy-portrait';
+      img.className = ally ? 'detail-portrait' : 'detail-portrait enemy-portrait';
       const body = document.createElement('div');
+      body.className = 'detail-copy';
       const role = ally ? characterRoles[id] : u.boss ? '頭目' : '通常敵';
       body.append(textElement('small', (ally ? '' : 'ENEMY / ') + role),
-        textElement('h2', names(u)), textElement('p', 'Lv.' + u.lv + '　 HP ' + u.hp + '/' + u.maxhp
-          + (ally ? '　 EXP ' + u.exp + '/100' : '　' + ({guard:'守備',charge:'突撃',boss:'頭目'}[u.ai!] ?? ''))));
+        textElement('h2', names(u)), textElement('p', ally
+          ? (u.acted ? '✓ 行動済み' : '◇ 行動可能') + '　Lv.' + u.lv + '　EXP ' + u.exp + '/100'
+          : 'Lv.' + u.lv + '　' + ({guard:'守備',charge:'突撃',boss:'頭目'}[u.ai!] ?? '')));
+      body.querySelector('h2')!.className = id === 'lilia' ? 'unit-name lilia-name' : 'unit-name';
+      const health = textElement('span', 'HP ' + u.hp + ' / ' + u.maxhp);
+      health.className = 'health';
+      body.append(health);
       const gauge = document.createElement('meter');
       gauge.max = u.maxhp;
       gauge.value = u.hp;
       gauge.setAttribute('aria-label', names(u) + ' HP');
       body.append(gauge);
-      const stats = document.createElement('dl');
+      const stats = document.createElement('div');
+      stats.className = 'stats';
       for (const [label, value] of Object.entries({攻撃:campaignEngine.core.atkBase(u), 技:u.skl, 速さ:u.spd, 守備:u.def, 魔防:u.res, 移動:u.mov, 射程:u.weapon.rmin === u.weapon.rmax ? u.weapon.rmin : u.weapon.rmin + '～' + u.weapon.rmax})) {
-        stats.append(textElement('dt', label), textElement('dd', String(value)));
+        const stat = textElement('span', label);
+        stat.append(textElement('b', String(value)));
+        stats.append(stat);
       }
       body.append(stats);
       details.append(img, body);
@@ -467,62 +570,43 @@ function play() {
       if (actor) select(actor);
     });
     move.disabled = !actor || positioned;
-    if (actor) {
-      let hasAttackTarget = false;
-      if (!target) {
-        const action = actor.weapon.type === 'staff' ? 'skill' : 'attack';
-        for (const t of s.units) {
-          if (!battle.check({type: action, unit: actor.uid, to: destination, target: t.uid}).ok) continue;
-          if (action === 'attack') hasAttackTarget = true;
-          button(commands, (action === 'attack' ? '攻撃対象　' : '回復対象　') + names(t), () => {
-            inspected = target = t;
-            render();
-          });
-        }
+    move.classList.toggle('active', !!actor && !positioned && !target);
+    const selected = actor;
+    const options = selected ? s.units.filter(t => battle.check({
+      type: selected.weapon.type === 'staff' ? 'skill' : 'attack', unit:selected.uid, to:destination, target:t.uid,
+    }).ok) : [];
+    const pick = (unit: Unit) => { inspected = target = unit; render(); };
+    if (!target) {
+      for (const unit of options) {
+        button(targets, (actor?.weapon.type === 'staff' ? '回復対象　' : '攻撃対象　') + names(unit), () => pick(unit));
       }
-      for (const type of [
-        'attack',
-        'skill',
-        'item',
-        'wait',
-        'seize',
-      ] as const) {
-        const cmd = {
-          type,
-          unit: actor.uid,
-          to: destination,
-          target: target?.uid,
-        };
-        if (!battle.check(cmd).ok) {
-          if (type === 'attack' && !target && !hasAttackTarget)
-            button(commands, '攻撃', () => {}).disabled = true;
-          continue;
-        }
-        const pred = battle.predict(cmd);
-        if (type === 'attack' && target && destination) {
-          const f = campaignEngine.core.forecast(s, actor, target, destination.x, destination.y);
-          const line = (a: typeof f.a) => a.dmg + 'ダメージ' + (a.double ? ' ×2' : '') + '　命中 ' + a.hit + '%　必殺 ' + a.crit + '%';
-          el('notice').textContent = '攻撃　' + line(f.a) + '\n' + (f.d ? '反撃　' + line(f.d) : '反撃なし');
-        }
-        const label = {
-          attack: '攻撃',
-          skill: '回復',
-          item: '傷薬',
-          wait: '待機',
-          seize: '制圧',
-        }[type];
-        button(
-          commands,
-          label + (pred ? ' ' + pred.amount : ''),
-          () => void act(cmd),
-        );
-      }
-      button(commands, '取消', cancel);
-    } else {
-      for (const label of ['攻撃','待機'])
-        button(commands, label, () => {}).disabled = true;
     }
-    if (!positioned) button(commands, 'フェーズ終了', () => void act({ type: 'endPhase' }));
+    for (const [type,label] of [['attack','攻撃'],['skill','技'],['wait','待機']] as const) {
+      const cmd = {type, unit:actor?.uid ?? '', to:destination, target:target?.uid};
+      const valid = !!actor && battle.check(cmd).ok;
+      const canPick = !target && options.length > 0 && (type === 'skill' ? actor?.weapon.type === 'staff' : type === 'attack' && actor?.weapon.type !== 'staff');
+      const prediction = valid && target ? battle.predict(cmd) : null;
+      const b = button(commands, type === 'skill' && valid ? '回復' : label, () => {
+        if (valid) void act(cmd);
+        else if (canPick) pick(options[0]);
+      });
+      b.disabled = !valid && !canPick;
+      b.classList.toggle('active', !!prediction);
+      if (valid && type === 'attack' && target && actor && destination) {
+        const f = campaignEngine.core.forecast(s, actor, target, destination.x, destination.y);
+        const line = (a: typeof f.a) => a.dmg + 'ダメージ' + (a.double ? ' ×2' : '') + '　命中 ' + a.hit + '%　必殺 ' + a.crit + '%';
+        el('notice').textContent = '攻撃　' + line(f.a) + '\n' + (f.d ? '反撃　' + line(f.d) : '反撃なし');
+      } else if (valid && type === 'skill' && target && prediction) {
+        el('notice').textContent = names(target) + '　HP ' + prediction.amount + ' 回復';
+      }
+    }
+    if (actor) for (const [type,label] of [['item','傷薬'],['seize','制圧']] as const) {
+      const cmd = {type, unit:actor.uid, to:destination};
+      if (battle.check(cmd).ok) button(targets, label, () => void act(cmd));
+    }
+    targets.hidden = !targets.childElementCount;
+    button(commands, 'フェーズ終了', () => void act({type:'endPhase'})).disabled = positioned;
+    button(commands, '取消', cancel).disabled = !actor && !inspected && !selectedTile;
   }
   async function showActions(events: BattleEvent[]) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -608,7 +692,7 @@ function play() {
       if (e.type === 'levelUp') {
         const u = find(e.unit),
           p = at(u);
-        p.x += pan.x; p.y += pan.y;
+        p.x = p.x*scale() + pan.x; p.y = p.y*scale() + pan.y + board.offsetTop;
         const after = campaignEngine.core.statsAt(u.id, e.level);
         await playLevelUp(
           root,

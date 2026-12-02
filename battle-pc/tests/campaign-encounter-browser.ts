@@ -1,5 +1,5 @@
 /** Runs the two ginka_v6 encounters through real UI inputs with an isolated browser save. */
-import { chromium, type Frame, type Page } from '@playwright/test';
+import { chromium, type Locator, type Frame, type Page } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -46,6 +46,57 @@ async function play(stage: number) {
   const title = f.locator('#details small').first();
   assert.equal(await title.innerText(), '白銀騎士団ベルナ駐屯部隊 隊長');
   assert.equal(await title.evaluate(n => n.getClientRects().length), 1);
+  if (!stage) {
+    const reference = await browser.newPage({viewport:{width:1280,height:760}});
+    await reference.goto(base + '/stage01.html?story=ep01');
+    await reference.locator('#cards button').first().click();
+    for (const size of [{width:1280,height:760}, {width:1440,height:810}]) {
+      await Promise.all([reference.setViewportSize(size), p.setViewportSize(size)]);
+      for (const selector of ['#details','#details .detail-portrait','#cards','.card img.portrait','#commands','#commands button']) {
+        const a = await reference.locator(selector).first().boundingBox();
+        const b = await f.locator(selector).first().boundingBox();
+        assert.ok(a && b);
+        for (const k of ['x','y','width','height'] as const)
+          assert.ok(Math.abs(a[k]-b[k]) < 2, selector + ' ' + k + ': ' + a[k] + ' / ' + b[k]);
+      }
+    }
+    await p.setViewportSize({width:1280,height:760});
+    await reference.close();
+  }
+  const cellBox = await f.locator('.cell').first().boundingBox();
+  assert.ok(cellBox && Math.abs(cellBox.height/cellBox.width - Math.sin(Math.PI/4)) < .001);
+  assert.equal(await f.locator('#board-view').inputValue(), 'wide130');
+  await f.locator('#zoom-in').click();
+  const enlarged = await f.locator('.cell').first().boundingBox();
+  assert.ok(enlarged && Math.abs(enlarged.width/cellBox.width - 1.1) < .001);
+  await f.locator('#zoom-reset').click();
+  await f.locator('#board-view').selectOption('original');
+  const flat = await f.locator('.cell').first().boundingBox();
+  assert.ok(flat && Math.abs(flat.height/flat.width - 32/72) < .001);
+  assert.ok(Math.abs(cellBox.width/flat.width - 1.3) < .001);
+  await f.locator('#board-view').selectOption('wide130');
+  await p.mouse.move(610,290);
+  await p.mouse.wheel(0,-120);
+  await f.waitForFunction(() => document.querySelector('#zoom-reset')?.textContent !== '100%');
+  await f.locator('#zoom-reset').click();
+  async function reveal(tile: Locator) {
+    const board = (await f.locator('#board').boundingBox())!;
+    const cx = board.x + board.width*.48, cy = board.y + board.height*.32;
+    for (let i=0; i<12; i++) {
+      const box = (await tile.boundingBox())!;
+      const dx = cx-box.x-box.width/2, dy = cy-box.y-box.height/2;
+      if (Math.abs(dx)<board.width*.22 && Math.abs(dy)<board.height*.15) return;
+      await p.mouse.move(cx,cy);
+      await p.mouse.down({button:'right'});
+      await p.mouse.move(cx+Math.max(-240,Math.min(240,dx)),cy+Math.max(-130,Math.min(130,dy)),{steps:3});
+      await p.mouse.up({button:'right'});
+    }
+    assert.fail('パンでマスを表示できません');
+  }
+  async function clickTile(tile: Locator) {
+    await reveal(tile);
+    await tile.click();
+  }
   const boss = await f.locator('.piece.boss').boundingBox();
   assert.ok(boss);
   for (const ally of await f.locator('.piece.player').all()) {
@@ -65,10 +116,10 @@ async function play(stage: number) {
   for (const boss of [false, true]) {
     const enemy = initialBattle.raw().units.find(u => u.alive && u.team === 'enemy' && !!u.boss === boss)!;
     const sprite = f.locator('[data-unit="' + enemy.uid + '"] img');
-    await sprite.click();
+    await clickTile(sprite);
     assert.equal(await f.locator('.enemy-threat').count(), engine.core.threatTiles(initialBattle.raw(), enemy).size);
     assert.equal(await f.locator('.enemy-move').count(), enemy.ai === 'boss' ? 0 : initialBattle.reachable(enemy.uid).length);
-    await sprite.click();
+    await clickTile(sprite);
     assert.equal(await f.locator('.enemy-threat').count(), 0);
     assert.deepEqual((await save()).labSnapshot, snapshot);
   }
@@ -80,12 +131,16 @@ async function play(stage: number) {
     const origin = await position();
     await f.locator('#party button').first().click();
     const cells = f.locator('.cell.reachable:not(.chosen)');
-    await cells.last().click();
+    await clickTile(cells.last());
     await f.locator('.piece.walking canvas').waitFor();
     await f.locator('.cell.reachable').first().waitFor({state: 'detached'});
     assert.notEqual(await position(), origin);
     assert.deepEqual((await save()).labSnapshot, initial.labSnapshot);
     const world = f.locator('.board-world');
+    const translation = () => world.evaluate(n => {
+      const m = new DOMMatrix(getComputedStyle(n).transform); return [m.e,m.f];
+    });
+    const startPan = await translation();
     const staged = await position();
     for (const button of ['right', 'left'] as const) {
       const sign = button === 'right' ? 1 : -1;
@@ -93,7 +148,8 @@ async function play(stage: number) {
       await p.mouse.down({button});
       await p.mouse.move(600 + sign*45, 350 + sign*20, {steps: 5});
       await p.mouse.up({button});
-      assert.equal(await world.evaluate(n => n.style.transform), button === 'right' ? 'translate(45px, 20px)' : 'translate(0px, 0px)');
+      const delta = button === 'right' ? [45,20] : [0,0];
+      (await translation()).forEach((v,i) => assert.ok(Math.abs(v-startPan[i]-delta[i]) < 1));
       assert.equal(await position(), staged);
       assert.deepEqual((await save()).labSnapshot, initial.labSnapshot);
     }
@@ -157,11 +213,11 @@ async function play(stage: number) {
     for (const m of moves) {
       f = await field();
       await f.locator('#party button').filter({ hasText: m.actor }).click();
-      if (m.to) await f.locator('[data-cell="' + m.to + '"]').click();
+      if (m.to) await clickTile(f.locator('[data-cell="' + m.to + '"]'));
       if (m.target) {
         if (m.label === '回復' && m.selfTarget)
-          await f.locator('#commands button').filter({hasText:'回復対象　' + m.actor}).click();
-        else await f.locator('[data-cell="' + m.target + '"]').click();
+          await f.locator('#targets button').filter({hasText:'回復対象　' + m.actor}).click();
+        else await clickTile(f.locator('[data-cell="' + m.target + '"]'));
       }
       if (m.label === '攻撃' && !checkedForecast) {
         await f.locator('#notice').getByText(/必殺/).waitFor();
@@ -176,7 +232,7 @@ async function play(stage: number) {
         assert.equal(await f.locator('#notice').getByText(/必殺/).count(), 0);
         await cell.click();
         await cell.click();
-      } else await f.locator('#commands button').filter({ hasText: m.label }).click();
+      } else await f.getByRole('button',{name:m.label,exact:true}).click();
       // The healing event can replace the embedded board after the button click.
       await f
         .locator('footer[inert]')
