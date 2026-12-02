@@ -197,13 +197,18 @@ header button .art-icon { margin-right:4px; }
 #board { height:calc(100% - 60px); }
 
 #battle-hud {
+  --footer-height:258px;
   position:absolute; inset:0 auto auto 0; transform-origin:top left;
   font:16px 'Yu Gothic UI',Meiryo,sans-serif; pointer-events:none;
   --lily-emblem:url('../../assets/images/collections/tactical-battle/generated-v12/lily-crest.png');
 }
 #battle-hud .map-zoom, #battle-hud footer > section, #battle-hud #targets { pointer-events:auto; }
 #battle-hud #targets { top:auto; bottom:400px; right:12px; max-height:285px; overflow:auto; }
-#battle-hud #notice { white-space:pre-line; }
+#battle-hud #notice {
+  left:50%; right:auto; bottom:calc(var(--footer-height) + 10px); transform:translateX(-50%);
+  width:630px; max-width:50%; padding:8px 14px;
+  font-size:22px; line-height:1.45; white-space:pre-line;
+}
 #battle-hud #details .enemy-portrait { height:225px; width:285px; left:0; bottom:0; }
 
 .piece.enemy img { inset:auto 0 0; height:auto; }
@@ -220,7 +225,7 @@ header button .art-icon { margin-right:4px; }
 .farm-ground > div { inset:0; background:var(--battle-scenery) center/100% 100% no-repeat; }
 
 /* Give all three panels the same bottom edge inside the playable viewport. */
-#battle-hud footer { bottom:0; height:258px; grid-template-rows:minmax(0,1fr); }
+#battle-hud footer { bottom:0; height:var(--footer-height); grid-template-rows:minmax(0,1fr); }
 #battle-hud #party { padding-top:9px; }
 #battle-hud #cards { height:100%; }
 #battle-hud #details .unit-gauges {
