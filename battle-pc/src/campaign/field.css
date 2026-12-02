@@ -229,6 +229,9 @@ header button .art-icon { margin-right:4px; }
 .board-world:has(.farm-ground)::before { display:none; }
 .farm-ground, .farm-ground > div { position:absolute; pointer-events:none; }
 .farm-ground > div { inset:0; background:var(--battle-scenery) center/100% 100% no-repeat; }
+.illustrated-farm .farm-ground { background:var(--battle-scenery) center/100% 100% no-repeat; }
+.illustrated-farm .cell:not(:hover, :focus-visible, .enemy-threat, .enemy-move, .targetable, .chosen, .reachable, .attack-range) { --tile: transparent; }
+.illustrated-farm .cell small { visibility: hidden; }
 
 /* Give all three panels the same bottom edge inside the playable viewport. */
 #battle-hud footer { bottom:0; height:var(--footer-height); grid-template-rows:minmax(0,1fr); }
