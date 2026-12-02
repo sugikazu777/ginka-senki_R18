@@ -600,9 +600,8 @@ async function play() {
       }
       heading.append(textElement('small', 'LV' + u.lv));
       body.append(textElement('small', (ally ? '' : 'ENEMY / ') + role),
-        heading, textElement('p', ally
-          ? (u.acted ? '✓ 行動済み' : '')
-          : ({guard:'守備',charge:'突撃',boss:'頭目'}[u.ai!] ?? '')));
+        heading);
+      if (!ally) body.append(textElement('p', {guard:'守備',charge:'突撃',boss:'頭目'}[u.ai!] ?? ''));
       const gauges = document.createElement('div');
       gauges.className = 'unit-gauges';
       function addGauge(label:string, value:number, max:number) {

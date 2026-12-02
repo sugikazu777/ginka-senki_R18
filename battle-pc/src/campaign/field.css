@@ -235,6 +235,10 @@ header button .art-icon { margin-right:4px; }
 #battle-hud #details:has(.enemy-portrait) .unit-name { font-size:18px; }
 #battle-hud #details .unit-name small { font:bold 20px Georgia,serif; }
 #battle-hud #details .detail-copy > p { min-height:18px; }
+#battle-hud #details .stats > span {
+  border-image:none;
+  border:2px solid #ad9872;
+}
 .unit-gauges meter[aria-label$=" EXP"]::-webkit-meter-optimum-value {
   background:linear-gradient(#addffa,#699fd8);
 }
