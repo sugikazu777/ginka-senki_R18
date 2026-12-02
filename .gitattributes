@@ -7,3 +7,5 @@
 # SLG LAB v0.2.0 の原本と評価用 JSON はハッシュで照合するので、改行コードを変換しない
 /battle-pc/tools/lab/reference/** -text
 /battle-pc/src/engine/data/lab/*.json -text
+# SLG LAB v0.3.0: keep the files as they are (copied from the v0.2.0-aiB original, then edited)
+/lab/** -text
