@@ -668,7 +668,7 @@ async function play() {
       b.classList.toggle('active', !!prediction);
       if (valid && type === 'attack' && target && actor && destination) {
         const f = campaignEngine.core.forecast(s, actor, target, destination.x, destination.y);
-        const line = (a: typeof f.a) => a.dmg + 'ダメージ' + (a.double ? ' ×2' : '') + '　命中 ' + a.hit + '%　必殺 ' + a.crit + '%';
+        const line = (a: typeof f.a) => a.dmg + 'ダメージ' + (a.double ? ' ×2' : '') + '　命中 ' + a.hit + '%　必殺 ' + a.crit + '%' + (a.crit ? '（' + a.critDmg + 'ダメージ）' : '');
         el('notice').textContent = '攻撃　' + line(f.a) + '\n' + (f.d ? '反撃　' + line(f.d) : '反撃なし');
       } else if (valid && type === 'skill' && target && prediction) {
         el('notice').textContent = names(target) + '　HP ' + prediction.amount + ' 回復';
@@ -681,6 +681,10 @@ async function play() {
     targets.hidden = !targets.childElementCount;
     button(commands, 'フェーズ終了', () => void act({type:'endPhase'})).disabled = positioned;
     button(commands, '取消', cancel).disabled = !actor && !inspected && !selectedTile;
+  }
+  function strikeText(e: Extract<BattleEvent, {type:'strike'}>) {
+    if (!e.hit) return '回避';
+    return (e.crit ? '必殺！ ' : '') + (e.shield ? '大盾 ' : '') + e.damage + 'ダメージ';
   }
   async function showActions(events: BattleEvent[]) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -714,7 +718,7 @@ async function play() {
           u = battle.raw().units.find((unit) => unit.uid === e.target)!;
         if (!node) continue;
         el('notice').textContent =
-          names(u) + '　' + (e.hit ? e.damage + 'ダメージ' : '回避');
+          names(u) + '　' + strikeText(e);
         node.querySelector('b')!.textContent = e.targetHp + '/' + u.maxhp;
         if (!reduced)
           await node.animate(
@@ -753,7 +757,7 @@ async function play() {
             ' → ' +
             names(find(e.target)) +
             ' ' +
-            (e.hit ? e.damage + 'ダメージ' : '回避'),
+            strikeText(e),
         ];
       if (e.type === 'expGained')
         return [names(find(e.unit)) + ' EXP +' + e.amount];
