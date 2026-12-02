@@ -125,7 +125,11 @@ body {
 
 #field .levelup {
   z-index: 1000;
+  --title-start-scale:1.25;
 }
+#field .levelup-title { top:74px; font-size:120px; }
+#field .levelup-shine { top:54px; height:160px; }
+#field .levelup-plate { top:235px; }
 
 .cell.targetable {
   --tile: #aa474bbd;
@@ -206,7 +210,9 @@ header button .art-icon { margin-right:4px; }
 #battle-hud #targets { top:auto; bottom:400px; right:12px; max-height:285px; overflow:auto; }
 #battle-hud #notice {
   left:50%; right:auto; bottom:calc(var(--footer-height) + 10px); transform:translateX(-50%);
-  width:630px; max-width:50%; padding:8px 14px;
+  width:64%; padding:8px 14px; max-width:none;
+  background:rgb(16 30 48 / 50%);
+  text-shadow:0 1px 3px #101922;
   font-size:22px; line-height:1.45; white-space:pre-line;
 }
 #battle-hud #details .enemy-portrait { height:225px; width:285px; left:0; bottom:0; }
