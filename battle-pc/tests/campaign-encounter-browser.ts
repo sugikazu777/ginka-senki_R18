@@ -80,13 +80,19 @@ async function play(stage: number) {
         const a = await reference.locator(selector).first().boundingBox();
         const b = await f.locator(selector).first().boundingBox();
         assert.ok(a && b);
+        if (selector.includes('portrait')) {
+          const ratio = selector.startsWith('#details') ? .76 : .8;
+          for (const k of ['width','height'] as const)
+            assert.ok(Math.abs(b[k] - a[k]*ratio) < 2, selector + ' ' + k);
+          continue;
+        }
         for (const k of ['x','width','height'] as const)
           assert.ok(Math.abs(a[k]-b[k]) < 2, selector + ' ' + k + ': ' + a[k] + ' / ' + b[k]);
       }
       const [details,party,commands,card] = await Promise.all(['#details','#party','#commands','.card'].map(selector => f.locator(selector).first().boundingBox()));
       assert.ok(details && party && commands && card);
       for (const panel of [details,party]) assert.ok(Math.abs(panel.y+panel.height-commands.y-commands.height)<1);
-      assert.ok(card.y-party.y >= 10);
+      assert.ok(card.y-party.y >= 8);
       assert.equal(await f.getByRole('meter',{name:'リリア EXP'}).getAttribute('value'), '0');
     }
     await p.setViewportSize({width:1280,height:760});
