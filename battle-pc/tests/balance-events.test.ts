@@ -210,3 +210,26 @@ test('イベントログ: 味方が倒された戦闘の直後でも、次の戦
   const up = rows.find((r) => r.type === 'level_up')!;
   assert.deepEqual([up.level_from, up.level_to, up.phase, up.cause_reason, rows[up.cause_seq as number].unit], [11, 12, 'enemy', 'kill', 'lilia']);
 });
+
+test('イベントログ: 節目の加算(ginka_v6)が pow_bonus として、第3話・第5話の開始時に記録される', () => {
+  const v6 = JSON.parse(fs.readFileSync(path.resolve('../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v6.json'), 'utf8'));
+  const all = battles(v6, 12, 307);
+  const byStage: Record<number, Record<string, number>> = {};
+  let weapon = 0;
+  for (const st of all) {
+    const rows = normalizeBattle(st);
+    assert.deepEqual(checkEvents(rows), [], `第${st.stageIdx + 1}話 seed ${st.seed}`);
+    for (const r of rows) {
+      if (r.type === 'weapon_change') weapon++;
+      if (r.type !== 'pow_bonus') continue;
+      assert.deepEqual([r.turn, r.phase, r.seq < rows.findIndex((x) => x.type === 'turn_start')], [1, 'player', true]);
+      const unit = st.units.find((u) => u.uid === r.unit)!;
+      assert.equal(r.bonus, unit.bonus);
+      (byStage[st.stageIdx + 1] ??= {})[r.unit as string] = r.bonus as number;
+    }
+  }
+  assert.equal(weapon, 0, '節目の加算の設定では、weapon_change は出ない');
+  assert.deepEqual(Object.keys(byStage), ['3', '5'], '記録されるのは、節目の2話だけ');
+  assert.deepEqual(byStage[3], { lilia: 3, mina: 3, eris: 5, fiona: 3 });
+  assert.deepEqual(byStage[5], { lilia: 7, mina: 6, eris: 10, fiona: 6, serena: 6, rosa: 6 }); // ローザは第5話で加入。LAB と同じく、加入時の加算も記録される
+});

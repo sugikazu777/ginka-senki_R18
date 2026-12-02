@@ -12,7 +12,8 @@
  *   battle_start   players[{id, lv, exp, hp, maxhp}], enemies[{id, cls, lv, boss, hp}], mode
  *   turn_start     alive[](そのターンの開始時に生存している味方)
  *   enemy_phase_start
- *   weapon_change  unit, weapon
+ *   weapon_change  unit, weapon(rules.weaponMight が equip の設定だけ。武器の更新)
+ *   pow_bonus      unit, bonus(rules.weaponMight が milestone の設定だけ。話の節目で、攻撃力への加算がその値に変わった。bonus は加算の合計)
  *   reinforce      units[], detail[{id, cls, lv, boss}]
  *   action         unit, kind(attack / heal / potion / wait / seize), moved
  *   strike         unit(攻撃した側), unit_team, target, target_team, role(active=能動 / counter=反撃 / follow=追撃 / counterFollow=反撃側の追撃),
@@ -71,6 +72,7 @@ export function normalizeBattle(st: BattleRecord | BattleState): EventRow[] {
       case 'turn': phase = 'player'; push('turn_start', { alive: [...e.alive] }); break;
       case 'enemyPhase': phase = 'enemy'; push('enemy_phase_start'); break;
       case 'weapon': push('weapon_change', { unit: e.unit, weapon: e.weapon }); break;
+      case 'milestone': push('pow_bonus', { unit: e.unit, bonus: e.bonus }); break;
       case 'reinforce': push('reinforce', { units: [...e.units], detail: e.units.map((id) => ({ id, cls: unitOf.get(id)?.cls ?? null, lv: unitOf.get(id)?.lv ?? null, boss: !!unitOf.get(id)?.boss })) }); break;
       case 'action': push('action', { unit: e.unit, kind: e.kind, moved: e.moved }); break;
       case 'strike': {
