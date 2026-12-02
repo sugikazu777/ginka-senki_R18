@@ -9,14 +9,20 @@ import type {
   CampaignState,
   GrowthRecord,
 } from '../engine/campaign-state/state';
-import config from '../../../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v6.json';
+import v7Config from '../../../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v7.json';
+import v6Config from '../../../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v6.json';
 import previousConfig from '../engine/data/lab/ginka_patch_v5_challenge.json';
-export type CampaignRules = 'ginka_v6' | 'v5-B';
-export const usesLab = (value: unknown): value is CampaignRules => value === 'ginka_v6' || value === 'v5-B';
-export const engineFor = (rules: CampaignRules) => rules === 'v5-B' ? previousEngine : campaignEngine;
-const previousEngine = createEngine(previousConfig);
+export const defaultRules = 'ginka_v7';
+const engines = {
+  ginka_v7: createEngine(v7Config),
+  ginka_v6: createEngine(v6Config),
+  'v5-B': createEngine(previousConfig),
+};
+export type CampaignRules = keyof typeof engines;
+export const usesLab = (value: unknown): value is CampaignRules => typeof value === 'string' && Object.hasOwn(engines, value);
+export const engineFor = (rules: CampaignRules) => engines[rules];
 
-export const campaignEngine = createEngine(config);
+export const campaignEngine = engines[defaultRules];
 export const encounters = ['ep01-east-farm', 'ep02-hollow'] as const;
 export type Episode = 0 | 1;
 export type BattleProgress = {
@@ -53,15 +59,25 @@ const charactersFor = (engine: typeof campaignEngine) => Object.fromEntries(
   }),
 );
 
-export const labCharacters = charactersFor(campaignEngine);
-export const previousCharacters = charactersFor(previousEngine);
+export const campaignCharacters = {
+  ginka_v7: charactersFor(engines.ginka_v7),
+  ginka_v6: charactersFor(engines.ginka_v6),
+  'v5-B': charactersFor(engines['v5-B']),
+};
+
+export function rulesForChapterStart(state: CampaignState, stage: Episode): CampaignRules {
+  const first = state.chapters.ep01;
+  // An uncleared chapter can restart while retaining its first victory rewards.
+  const carriesProgress = stage === 1 || (first.status !== 'cleared' && first.battles[encounters[0]].rewarded);
+  return carriesProgress && usesLab(first.adv.rules) ? first.adv.rules : defaultRules;
+}
 
 export function openEncounter(
   stage: Episode,
   campaign: CampaignState,
   snapshot?: Snapshot,
   seed = crypto.getRandomValues(new Uint32Array(1))[0],
-  rules: CampaignRules = 'ginka_v6',
+  rules: CampaignRules = defaultRules,
 ) {
   const engine = engineFor(rules);
   if (snapshot) {

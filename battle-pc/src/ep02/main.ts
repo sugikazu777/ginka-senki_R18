@@ -1,4 +1,5 @@
-import {usesLab} from '../campaign/encounter';
+import {CampaignStore} from '../campaign/store';
+import {rulesForChapterStart, usesLab} from '../campaign/encounter';
 import '../adv/style.css';
 import './style.css';
 import { SpatialPlayer } from '../adv/spatial/player';
@@ -162,9 +163,15 @@ window.addEventListener('message', e=>{
   if(e.data==='ep02:retry'&&(game.phase==='defeat'||game.phase==='victory'))startBattle(true);
   if(e.data==='ep02:menu')menu();
 });
+function newChapter(): Progress {
+  const progress = initial();
+  if (!new URLSearchParams(location.search).has('battle')) {
+    progress.rules = rulesForChapterStart(new CampaignStore(localStorage).load().state, 1);
+  }
+  return progress;
+}
 document.querySelector<HTMLButtonElement>('#begin')!.onclick = () => {
-  state = initial();
-  if(!new URLSearchParams(location.search).has('battle'))state.rules='ginka_v6';
+  state = newChapter();
   game = new HollowBattle();
   save();
   showStory();
@@ -172,8 +179,7 @@ document.querySelector<HTMLButtonElement>('#begin')!.onclick = () => {
 const battleBegin = document.querySelector<HTMLButtonElement>('#battle-begin')!;
 battleBegin.onclick = () => {
   if (load() && !window.confirm('現在の第2話のセーブを更新し、防衛戦の最初からはじめますか？')) return;
-  state = initial();
-  if(!new URLSearchParams(location.search).has('battle'))state.rules='ginka_v6';
+  state = newChapter();
   state.scene = 4;
   startBattle(true);
 };

@@ -18,7 +18,7 @@ import {EP01_LEGACY,applyLegacy,exportLegacy,legacyConflict} from '../campaign/l
 import {CampaignStore} from '../campaign/store';
 export const episodeKey='ginka.ep01.v1';
 export type CombatSave=Pick<StageOne,'round'|'phase'|'units'|'selectedUnitId'|'activeCommand'|'pendingMove'|'skillUses'|'log'|'lastAction'>;
-import type {BattleProgress} from '../campaign/encounter';
+import {defaultRules, rulesForChapterStart, type BattleProgress} from '../campaign/encounter';
 export type Progress=BattleProgress & {townVisits?:string[];scene:number;line:number;minaMet:boolean;minaTemporaryAlly:boolean;eastFarmWolvesRepelled:boolean;minaTrustEstablished:boolean;episode01Completed:boolean;collaborators:string[];result?:'victory'|'defeat';battle?:CombatSave;allies?:Unit[]};
 export function initial():Progress{return {scene:1,line:0,minaMet:false,minaTemporaryAlly:false,eastFarmWolvesRepelled:false,minaTrustEstablished:false,episode01Completed:false,collaborators:[]}}
 
@@ -40,6 +40,10 @@ function campaign(){
  }
  catch(e){console.warn('キャンペーンの保存データを読めないので、第1話のセーブだけで続けます',e);opened=null}
  return opened;
+}
+export function firstChapterStartRules() {
+ const c=campaign();
+ return c ? rulesForChapterStart(c.state, 0) : defaultRules;
 }
 /** 読み直す(テストで、ページを開き直したことにする時に使う) */
 export function reopenCampaign(){opened=undefined}

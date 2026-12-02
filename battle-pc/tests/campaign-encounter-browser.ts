@@ -1,4 +1,4 @@
-/** Runs the two ginka_v6 encounters through real UI inputs with an isolated browser save. */
+/** Runs the two ginka_v7 encounters through real UI inputs with an isolated browser save. */
 import { chromium, type Locator, type Frame, type Page } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,7 +8,7 @@ import { campaignEngine as engine, gameId } from '../src/campaign/encounter';
 import { restoreLabBattle } from '../src/engine/battle';
 import { createSimpleAi } from '../tools/lab/ai/simple';
 import { loadReference } from '../tools/lab/parity/harness';
-import preset from '../../lab/ginka-slg-lab-v0.3.0/presets/ginka_v6.json';
+import preset from '../../lab/ginka-slg-lab-v0.3.0/presets/ginka_v7.json';
 
 const base = process.env.EP01_BASE ?? 'http://127.0.0.1:4268';
 const browser = await chromium.launch({
@@ -24,6 +24,19 @@ await p.addInitScript(`if(location.pathname.endsWith('campaign-battle.html')){
   const original=crypto.getRandomValues.bind(crypto);
   crypto.getRandomValues=(a)=>a instanceof Uint32Array && a.length===1?a.fill(307):original(a);
 }`);
+declare global { interface Window { recordFirstLevelUp(name: string, gains: string[]): Promise<void> } }
+const firstLevelUps: Record<string,string[]> = {};
+await p.exposeFunction('recordFirstLevelUp', (name: string, gains: string[]) => { firstLevelUps[name] = gains; });
+await p.addInitScript(() => {
+  if (!location.pathname.endsWith('campaign-battle.html') || !location.search.includes('story=ep01')) return;
+  new MutationObserver(() => {
+    const plate = document.querySelector('.levelup-plate');
+    if (!plate || plate.querySelector('.levelup-level b')?.textContent !== '2' || plate.hasAttribute('data-recorded')) return;
+    plate.setAttribute('data-recorded','');
+    const report = window.recordFirstLevelUp;
+    report(plate.querySelector('.levelup-name')!.textContent!, Array.from(plate.querySelectorAll('.levelup-stats .up')).map(n => n.textContent!));
+  }).observe(document, {childList:true, subtree:true});
+});
 async function play(stage: number) {
   const key = 'ginka.ep0' + (stage + 1) + '.v1';
   const save = () =>
@@ -33,9 +46,12 @@ async function play(stage: number) {
     reloaded = false;
   async function field(): Promise<Page | Frame> {
     if (!stage) return p;
+    // A staff action may replace the board with the treatment ADV after the action animation.
+    await p.waitForFunction(() => document.querySelector('.spatial-root') ||
+      document.querySelector<HTMLIFrameElement>('#defense iframe')?.contentDocument?.querySelector('#party button'));
     if (await p.locator('.spatial-root').isVisible()) {
       const skip = p.locator('[data-spatial=skip]');
-      await skip.click();
+      if (await skip.getAttribute('aria-pressed') !== 'true') await skip.click();
     }
     await p
       .frameLocator('#defense iframe')
@@ -219,7 +235,7 @@ async function play(stage: number) {
     }
     if (!round)
       await p.screenshot({
-        path: join(tmpdir(), 'ginka-v6-field-' + (stage + 1) + '.png'),
+        path: join(tmpdir(), 'ginka-v7-field-' + (stage + 1) + '.png'),
       });
     const pieces = f.locator('.piece img');
     assert.ok(
@@ -342,6 +358,10 @@ try {
     await p.locator('.ep-scene-' + scene + ' [data-spatial=skip]').click();
   }
   await play(0);
+  assert.deepEqual(firstLevelUps, {
+    'リリア':['HP 24 → 25+1','技 7 → 8+1'],
+    'ミーナ':['HP 19 → 20+1','速さ 7 → 8+1'],
+  });
   const first = await p.evaluate(
     () => JSON.parse(localStorage.getItem('ginka.ep01.v1')!).labGrowth,
   );

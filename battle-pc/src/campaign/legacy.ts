@@ -1,4 +1,4 @@
-import {usesLab} from './encounter';
+import {campaignCharacters, usesLab} from './encounter';
 /**
  * 旧セーブ(各話ごとのキー)とキャンペーン状態の変換(Phase 4-2)。
  *
@@ -24,7 +24,6 @@ import {usesLab} from './encounter';
  *   それ以外(scene、line、mode、result、allies、collaborators、勝利後に残る battle など) → 章の adv(そのまま保持)
  * これで「旧 → 新 → 旧」が元と同じ内容になる。
  */
-import {labCharacters,previousCharacters} from './encounter';
 import type { CampaignDef } from '../engine/battle/defs';
 import { stableHash } from '../engine/battle/api';
 import {
@@ -113,7 +112,7 @@ export function legacyConflict(state: CampaignState, L: LegacyChapter, p: Legacy
 
 /** 旧セーブの内容を、キャンペーン状態へ取り込む。legacyConflict が理由を返す場合は、何も変えずに例外を投げる */
 export function applyLegacy(state: CampaignState, def: CampaignDef, chars: CharactersDef, L: LegacyChapter, p: LegacySave): CampaignState {
-  if(usesLab(p.rules))chars={...chars,characters:p.rules==='v5-B'?previousCharacters:labCharacters};
+  if(usesLab(p.rules))chars={...chars,characters:campaignCharacters[p.rules]};
   const ch = def.chapters.find((c) => c.id === L.chapter);
   if (!ch) throw new Error(`章 ${L.chapter} がキャンペーン ${def.id} にない`);
   const flagNames = Object.keys(ch.flagDefaults ?? {}), done = L.cleared(p);

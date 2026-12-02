@@ -10,7 +10,7 @@ import evening from '../../assets/audio/music/inn/dinner-yue2-full/song.mp3?url'
 import resident from '../../assets/images/collections/inn-dining/dinner/landlady.png?url';
 import fence from '../../assets/images/collections/tactical-battle/v2/prop-fence.webp?url';
 import basket from '../../assets/images/collections/inn-dining/dinner/turnips.png?url';
-import {initial,load,store,type Progress} from './progress';
+import {firstChapterStartRules,initial,load,store,type Progress} from './progress';
 import tracksClip from '../../assets/video/events/ep01/s02/lilia-inspects-tracks.mp4?url';
 import landingClip from '../../assets/video/events/ep01/s03/mina-fence-landing.mp4?url';
 import blushReplyClip from '../../assets/video/events/ep01/s05/mina-blush-reply.mp4?url';
@@ -197,7 +197,7 @@ export function episodeOneScene(n:number, landingReview?:LandingReview, replyRev
 export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previewLine=0, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion?:ReturnReview, fromBattle=false){
  const s:Progress=previewStart?{...initial(),scene:previewStart,line:previewLine}:resume?(load()??initial()):initial();
  if(fromBattle)Object.assign(s,{scene:7,line:0,minaMet:true,minaTemporaryAlly:true});
- if(!previewStart && !resume && !new URLSearchParams(location.search).has('battle'))s.rules='ginka_v6';
+ if(!previewStart && !resume && !new URLSearchParams(location.search).has('battle'))s.rules=firstChapterStartRules();
  if(!previewStart)store(s);
  const title=document.querySelector<HTMLElement>('#chapter-title')!;title.hidden=true;
  function run(){
