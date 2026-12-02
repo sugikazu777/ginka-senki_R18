@@ -124,9 +124,9 @@ async function play(stage: number) {
   if (!stage) {
     const ground = await f.locator('.farm-ground').boundingBox();
     assert.ok(ground);
-    // The original 2032 × 1144 field is registered against 144 × 64 base diamonds.
-    assert.ok(Math.abs(ground.width/cellBox.width - 2032/144) < .01);
-    assert.ok(Math.abs(ground.height/cellBox.height - 1144/64) < .01);
+    // The released 3072 × 1728 painting uses 160 × (160 / sqrt(2)) diamonds.
+    assert.ok(Math.abs(ground.width/cellBox.width - 3072/160) < .01);
+    assert.ok(Math.abs(ground.height/cellBox.height - 1728/(160/Math.SQRT2)) < .01);
   }
   assert.equal(await f.locator('#board-view').inputValue(), 'wide130');
   await f.locator('#zoom-in').click();
