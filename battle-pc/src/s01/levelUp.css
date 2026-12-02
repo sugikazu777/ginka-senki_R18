@@ -30,6 +30,7 @@
 .levelup-stats span.up{border-color:#ffe28a;color:#fff6dc;box-shadow:0 0 14px #ffd76a66}
 .levelup-stats span.up{font-size:30px}
 .levelup-stats em{font-style:normal;color:#8be3a4;margin-left:auto;padding-left:8px;font-weight:900;font-size:38px;text-shadow:0 0 14px #4fd07c99}
+.levelup-stats span:not(.up) em{color:inherit;font-size:26px;text-shadow:none}
 .levelup.closing{animation:lu-out calc(.32s*var(--d)) ease-in both}
 @keyframes lu-veil{0%{opacity:0}12%,88%{opacity:1}100%{opacity:1}}
 @keyframes lu-flash{0%{opacity:.85}100%{opacity:0}}

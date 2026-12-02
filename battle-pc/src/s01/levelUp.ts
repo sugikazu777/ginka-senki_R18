@@ -58,7 +58,7 @@ export function playLevelUp(stage: HTMLElement, info: LevelUpInfo, opts: { speed
 <div class="levelup-plate">${info.portrait ? `<img class="levelup-portrait" src="${esc(info.portrait)}" alt="">` : '<div class="levelup-portrait"></div>'}
 <div class="levelup-name">${esc(info.name)}</div>
 <div class="levelup-level"><small>Lv.</small>${info.from}<i>➜</i><b>${info.to}</b></div>
-<div class="levelup-stats">${info.stats.map((s, i) => `<span class="${s.after !== s.before ? 'up' : ''}" style="--i:${i}">${esc(s.label)} ${s.before}${s.after !== s.before ? ` → ${s.after}<em>+${s.after - s.before}</em>` : ''}</span>`).join('')}</div></div>`;
+<div class="levelup-stats">${info.stats.map((s, i) => `<span class="${s.after !== s.before ? 'up' : ''}" style="--i:${i}">${esc(s.label)} ${s.before}${s.after !== s.before ? ' → ' + s.after : ''}<em>+${s.after - s.before}</em></span>`).join('')}</div></div>`;
   stage.append(root);
   fanfare(opts.volume ?? 0.25, speed);
   return new Promise<void>((resolve) => {
