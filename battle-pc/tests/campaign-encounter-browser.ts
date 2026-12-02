@@ -113,6 +113,7 @@ async function play(stage: number) {
       actor: string;
       to?: string;
       target?: string;
+      selfTarget: boolean;
       label: string;
     }[] = [];
     createSimpleAi(engine, (_s, u, kind, to, t) => {
@@ -127,6 +128,7 @@ async function play(stage: number) {
       }[type];
       moves.push({
         actor: u.name,
+        selfTarget: t?.uid === u.uid,
         to:
           to && (to.x !== u.x || to.y !== u.y) ? to.x + ',' + to.y : undefined,
         target: t ? t.x + ',' + t.y : undefined,
@@ -142,7 +144,7 @@ async function play(stage: number) {
       await f.locator('#party button').filter({ hasText: m.actor }).click();
       if (m.to) await f.locator('[data-cell="' + m.to + '"]').click();
       if (m.target) {
-        if (m.label === '回復' && m.target === m.to)
+        if (m.label === '回復' && m.selfTarget)
           await f.locator('#commands button').filter({hasText:'回復対象　' + m.actor}).click();
         else await f.locator('[data-cell="' + m.target + '"]').click();
       }
