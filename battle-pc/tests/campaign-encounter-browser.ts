@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { campaignEngine as engine, gameId } from '../src/campaign/encounter';
+import { campaignEngine, gameId } from '../src/campaign/encounter';
+import { hollowReviewEngine } from '../src/campaign/hollowReview';
 import { restoreLabBattle } from '../src/engine/battle';
 import { createSimpleAi } from '../tools/lab/ai/simple';
 import { loadReference } from '../tools/lab/parity/harness';
@@ -38,6 +39,7 @@ await p.addInitScript(() => {
   }).observe(document, {childList:true, subtree:true});
 });
 async function play(stage: number) {
+  const engine = stage === 1 ? hollowReviewEngine(campaignEngine.cfg) : campaignEngine;
   const key = 'ginka.ep0' + (stage + 1) + '.v1';
   const save = () =>
     p.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);
@@ -96,13 +98,19 @@ async function play(stage: number) {
         const a = await reference.locator(selector).first().boundingBox();
         const b = await f.locator(selector).first().boundingBox();
         assert.ok(a && b);
+        if (selector.includes('portrait')) {
+          const ratio = selector.startsWith('#details') ? .76 : .8;
+          for (const k of ['width','height'] as const)
+            assert.ok(Math.abs(b[k] - a[k]*ratio) < 2, selector + ' ' + k);
+          continue;
+        }
         for (const k of ['x','width','height'] as const)
           assert.ok(Math.abs(a[k]-b[k]) < 2, selector + ' ' + k + ': ' + a[k] + ' / ' + b[k]);
       }
       const [details,party,commands,card] = await Promise.all(['#details','#party','#commands','.card'].map(selector => f.locator(selector).first().boundingBox()));
       assert.ok(details && party && commands && card);
       for (const panel of [details,party]) assert.ok(Math.abs(panel.y+panel.height-commands.y-commands.height)<1);
-      assert.ok(card.y-party.y >= 10);
+      assert.ok(card.y-party.y >= 8);
       assert.equal(await f.getByRole('meter',{name:'リリア EXP'}).getAttribute('value'), '0');
     }
     await p.setViewportSize({width:1280,height:760});
@@ -113,19 +121,21 @@ async function play(stage: number) {
     assert.equal(await f.getByRole('meter',{name:'エリス EXP'}).getAttribute('max'), '100');
     await f.locator('#board').click({button:'right',position:{x:600,y:200}});
   }
+  await f.locator('#zoom-reset').click();
   const cellBox = await f.locator('.cell').first().boundingBox();
   assert.ok(cellBox && Math.abs(cellBox.height/cellBox.width - Math.sin(Math.PI/4)) < .001);
   if (!stage) {
     const ground = await f.locator('.farm-ground').boundingBox();
     assert.ok(ground);
-    // The original 2032 × 1144 field is registered against 144 × 64 base diamonds.
-    assert.ok(Math.abs(ground.width/cellBox.width - 2032/144) < .01);
-    assert.ok(Math.abs(ground.height/cellBox.height - 1144/64) < .01);
+    // The released 3072 × 1728 painting uses 160 × (160 / sqrt(2)) diamonds.
+    assert.ok(Math.abs(ground.width/cellBox.width - 3072/160) < .01);
+    assert.ok(Math.abs(ground.height/cellBox.height - 1728/(160/Math.SQRT2)) < .01);
   }
   assert.equal(await f.locator('#board-view').inputValue(), 'wide130');
   await f.locator('#zoom-in').click();
   const enlarged = await f.locator('.cell').first().boundingBox();
-  assert.ok(enlarged && Math.abs(enlarged.width/cellBox.width - 1.1) < .001);
+  assert.ok(enlarged && Math.abs(enlarged.width/cellBox.width - 1.1) < .001,
+    `zoom 100→110%: cell width ${cellBox.width}→${enlarged?.width}`);
   await f.locator('#zoom-reset').click();
   await f.locator('#board-view').selectOption('original');
   const flat = await f.locator('.cell').first().boundingBox();

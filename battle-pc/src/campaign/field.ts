@@ -601,15 +601,8 @@ async function play() {
         piece.append(img);
       }
       const badge = document.createElement('b');
-      badge.textContent =
-        (u.boss
-          ? '頭目 '
-          : u.team === 'enemy'
-            ? '#' + u.uid.split('#')[1] + '　'
-            : '') +
-        u.hp +
-        '/' +
-        u.maxhp;
+      badge.className = 'map-hp';
+      updateMapHp(badge, u, u.hp);
       piece.append(badge);
       world.append(piece);
       if (u.team === 'player') {
@@ -748,6 +741,12 @@ async function play() {
     if (!e.hit) return '回避';
     return (e.crit ? '必殺！ ' : '') + (e.shield ? '大盾 ' : '') + e.damage + 'ダメージ';
   }
+  function updateMapHp(badge: HTMLElement, u: Unit, hp: number) {
+    const prefix = u.boss ? '頭目 ' : u.team === 'enemy' ? '#' + u.uid.split('#')[1] + ' ' : '';
+    badge.textContent = prefix + hp + '/' + u.maxhp;
+    badge.style.setProperty('--hp-fill', (100 * hp / u.maxhp) + '%');
+    badge.setAttribute('aria-label', names(u) + ' HP ' + hp + '/' + u.maxhp);
+  }
   async function showActions(events: BattleEvent[]) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const piece = (id: string) =>
@@ -775,13 +774,14 @@ async function play() {
         node.style.left = dest.x + 'px';
         node.style.top = dest.y + 'px';
       }
-      if (e.type === 'strike') {
+      if (e.type === 'strike' || e.type === 'healed') {
         const node = piece(e.target),
           u = battle.raw().units.find((unit) => unit.uid === e.target)!;
         if (!node) continue;
+        updateMapHp(node.querySelector('.map-hp')!, u, e.targetHp);
+        if (e.type === 'healed') continue;
         el('notice').textContent =
           names(u) + '　' + strikeText(e);
-        node.querySelector('b')!.textContent = e.targetHp + '/' + u.maxhp;
         if (!reduced)
           await node.animate(
             [{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }],
