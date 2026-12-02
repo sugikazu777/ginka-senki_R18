@@ -46,14 +46,14 @@ hudStyle.textContent = '@scope (#battle-hud) {' + stageLayout + stageArt + '}';
 document.head.append(hudStyle);
 function fit() {
   const scale = Math.min(innerWidth / 1280, innerHeight / 760);
+  root.style.width = innerWidth / scale + 'px';
   root.style.transform = 'scale(' + scale + ')';
   const hudScale = Math.min(innerWidth / 1672, innerHeight / 941) / scale;
   hud.style.width = innerWidth / (scale * hudScale) + 'px';
   hud.style.height = '941px';
-  hud.style.left = (1280 - innerWidth / scale) / 2 + 'px';
   hud.style.top = (760 - 941 * hudScale) / 2 + 'px';
   hud.style.transform = 'scale(' + hudScale + ')';
-  root.style.left = (innerWidth - 1280 * scale) / 2 + 'px';
+  root.style.left = '0';
   root.style.top = (innerHeight - 760 * scale) / 2 + 'px';
 }
 fit();
@@ -226,22 +226,23 @@ async function play() {
   const minZoom = 0.5;
   let zoom = 1;
   // pan is the screen position of the middle of the LAB grid, in field pixels.
-  let pan = {x:640, y:280};
+  let centerX = board.clientWidth / 2;
+  let pan = {x:centerX, y:280};
   const scale = () => hud.getBoundingClientRect().height / 941 * root.offsetWidth / root.getBoundingClientRect().width * zoom;
   const clamp = (v:number, lo:number, hi:number) => Math.max(lo,Math.min(hi,v));
   function camera(next:Pos) {
     const k = scale();
     const span = (battle.raw().w + battle.raw().h - 2) / 2;
-    pan = {x:clamp(next.x, 640 - span*CELL_X*k, 640 + span*CELL_X*k),
+    pan = {x:clamp(next.x, centerX - span*CELL_X*k, centerX + span*CELL_X*k),
       y:clamp(next.y, 265 - span*CELL_Y*k, 265 + span*CELL_Y*k)};
     world.style.transform = 'translate(' + pan.x + 'px,' + pan.y + 'px) scale(' + k + ')';
   }
   function focusOn(unit:Pos) {
     const point = at(unit), k = scale();
     const x = point.x*k + pan.x, y = point.y*k + pan.y;
-    camera({x:pan.x + clamp(x,155,1000)-x, y:pan.y + clamp(y,95,404)-y});
+    camera({x:pan.x + clamp(x,155,board.clientWidth-280)-x, y:pan.y + clamp(y,95,404)-y});
   }
-  function changeZoom(value:number, anchor:Pos = {x:640,y:245}) {
+  function changeZoom(value:number, anchor:Pos = {x:centerX,y:245}) {
     const next = clamp(value,minZoom,2), ratio = next/zoom;
     zoom = next;
     camera({x:anchor.x + (pan.x-anchor.x)*ratio, y:anchor.y + (pan.y-anchor.y)*ratio});
@@ -280,7 +281,7 @@ async function play() {
   const partyLead = battle.raw().units.find(u => u.team === 'player' && u.alive);
   if (partyLead) {
     const lead = at(partyLead);
-    camera({x:400-lead.x*scale(), y:340-lead.y*scale()});
+    camera({x:centerX-240-lead.x*scale(), y:340-lead.y*scale()});
   } else camera(pan);
   view.onchange = () => {
     const anchor = destination ?? inspected ?? partyLead;
@@ -300,7 +301,12 @@ async function play() {
     const delta = e.deltaY*(e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 941 : 1);
     changeZoom(zoom*Math.exp(-clamp(delta,-200,200)*.0015), {x:(e.clientX-rect.left)*k,y:(e.clientY-rect.top)*k});
   }, {passive:false});
-  addEventListener('resize', () => { if (!stage) registerFarm(); camera(pan); });
+  addEventListener('resize', () => {
+    const previousCenter = centerX;
+    centerX = board.clientWidth / 2;
+    if (!stage) registerFarm();
+    camera({x:pan.x + centerX - previousCenter, y:pan.y});
+  });
   let press: {id: number; button: number; x: number; y: number; start: Pos; cell?: string; dragging: boolean} | undefined;
   const cellUnder = (e: PointerEvent) => {
     const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-cell], [data-enemy-cell]');
