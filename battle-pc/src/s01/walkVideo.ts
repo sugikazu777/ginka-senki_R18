@@ -36,6 +36,7 @@ export class WalkVideo{
   v.playbackRate=Math.max(.1,Math.min(8,v.duration*500/walkStepMs(character)*speed));
   if(v.paused)return;this.context.clearRect(0,0,768,512);this.context.drawImage(v,0,0,768,512);this.texture.source.update();return this.texture;
  }
+ get surface(){return this.canvas;}
  stop(){for(const v of this.videos.values())v.pause();this.active=undefined;}
  snapshot(){return {enabled:this.enabled,active:this.active?.split('/')[1]??null,activeCharacter:this.active?.split('/')[0]??null,failed:[...this.failed],videos:[...this.videos].map(([key,v])=>({character:key.split('/')[0],direction:key.split('/')[1],ready:v.readyState,paused:v.paused,time:v.currentTime,duration:v.duration,frames:v.getVideoPlaybackQuality?.().totalVideoFrames,dropped:v.getVideoPlaybackQuality?.().droppedVideoFrames}))};}
  private visibility=()=>{if(document.hidden)this.stop();};

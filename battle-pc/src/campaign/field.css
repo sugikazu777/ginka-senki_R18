@@ -1,0 +1,255 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #101922;
+  color: #ffefd2;
+  font:
+    17px/1.45 'Yu Mincho',
+    serif;
+}
+#field {
+  position: absolute;
+  width: 1280px;
+  height: 760px;
+  transform-origin: 0 0;
+  background-position: center;
+  background-size: cover;
+  isolation: isolate;
+}
+#board {
+  position: relative;
+  height: 548px;
+  overflow: hidden;
+}
+.cell,
+.piece {
+  position: absolute;
+  padding: 0;
+  cursor: pointer;
+  color: white;
+}
+.cell {
+  width: var(--cell-width);
+  height: var(--cell-height);
+  transform: translate(-50%, -50%);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  border: 0;
+  background:var(--tile,transparent);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0L100 50 50 100 0 50Z' fill='none' stroke='%23b5c9c7' stroke-opacity='.65' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  background-size:100% 100%;
+}
+.cell::before {
+  content: '';
+  position: absolute;
+  inset: 1px 2px;
+  clip-path: inherit;
+  pointer-events:none;
+}
+.cell.forest {
+  --tile: #214c357d;
+}
+.cell.road {
+  --tile: #956a4670;
+}
+.cell.mountain {
+  --tile: #454553df;
+}
+.cell.fort,
+.cell.house {
+  --tile: #785337cd;
+}
+.cell.reachable {
+  --tile: transparent;
+}
+.cell.chosen,
+.cell:focus-visible,
+.cell:hover {
+  --tile: #ba923ecc;
+}
+.cell small {
+  position: relative;
+  font-size: 12px;
+  text-shadow: 0 1px 2px black;
+}
+.piece {
+  border: 0;
+  background: none;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  display: block;
+}
+.terrain-prop {
+  position: absolute;
+  width:95px;
+  height:85px;
+  object-fit: contain;
+  transform: translate(-50%, -85%);
+  pointer-events: none;
+  z-index: 1;
+}
+.piece img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(1px 2px 2px #19231eaa);
+}
+.piece.acted img {
+  filter: grayscale(0.75) brightness(0.8);
+}
+.piece b {
+  position: absolute;
+  bottom: -7px;
+  white-space: nowrap;
+  background: #203952;
+  border: 1px solid #d6bf86;
+  border-radius: 3px;
+  font: 10px sans-serif;
+  padding: 1px 4px;
+}
+.piece.enemy b {
+  background: #642d32;
+}
+.piece.boss b {
+  background: #765126;
+}
+.piece[hidden] {
+  display: none;
+}
+
+#field .levelup {
+  z-index: 1000;
+  --title-start-scale:1.25;
+}
+#field .levelup-title { top:74px; font-size:120px; }
+#field .levelup-shine { top:54px; height:160px; }
+#field .levelup-plate { top:235px; }
+
+.cell.targetable {
+  --tile: #aa474bbd;
+}
+.piece .map-figure, .piece > canvas {
+  display:block; position:absolute; width:var(--figure-width); height:var(--figure-height);
+  bottom:var(--foot-offset); left:50%; transform:translateX(-50%); pointer-events:none;
+}
+.map-figure { background-size:400% 300%; }
+.map-figure canvas { display:block; width:100%; height:100%; }
+.map-figure.atlas-step canvas, .piece.walking .map-figure, .piece:not(.walking) > canvas { visibility:hidden; }
+.piece.acted .map-figure { filter:saturate(.65) brightness(.8); opacity:.75; }
+
+/* The same navy glass, inset gold rule and portrait treatment as the S01 HUD. */
+.glass {
+  background: linear-gradient(125deg,#243651f5,#17283bef);
+  color: #eff6ff;
+  border: 1px solid #d7bf86;
+  border-radius: 9px;
+  box-shadow: 0 5px 18px #07132566,inset 0 0 0 3px #a9986b22;
+}
+header, dialog { font-family: 'Yu Gothic UI', Meiryo, sans-serif; }
+header { display: grid; gap: 8px; padding: 4px 10px; }
+header { height: 60px; grid-template-columns: 1fr 200px 285px auto; }
+header > * { min-width: 0; }
+header > .glass { display: grid; align-content: center; padding: 1px 14px; }
+header small { color: #e0c995; font-size: 12px; }
+header h1, dialog h2 {
+  font-family: 'Yu Mincho', serif; color: #fff1d2; margin: 0;
+}
+header h1 { font-size: 24px; }
+header .phase { text-align: center; }
+header nav.glass { display: flex; gap: 6px; align-items: center; padding: 5px; }
+:is(header,dialog) button {
+  cursor: pointer; color: inherit; background: linear-gradient(#324c69,#1e3049);
+  font: inherit; border: 1px solid #bda877; border-radius: 6px; padding: 5px 10px;
+}
+:is(header,dialog) button:hover:not(:disabled), :is(header,dialog) button:focus-visible, :is(header,dialog) button[aria-pressed=true] {
+  outline: 2px solid #ffdb90; outline-offset: -2px;
+}
+.art-icon { display:inline-block; width:24px; height:24px; vertical-align:middle;
+  background-image:var(--hud-icons); background-size:var(--is); background-position:var(--ix) var(--iy); }
+header button .art-icon { margin-right:4px; }
+#intel-panel { width:min(460px,90vw); max-height:80vh; padding:20px; }
+#intel-panel::backdrop {background:#07132588;}
+#intel-panel h2 {font-size:22px;}
+#intel-panel h3 {font-size:15px;color:#e0c995;margin:12px 0 3px;}
+#intel-panel form {text-align:right;margin-top:12px;}
+.unit-row {display:grid;grid-template-columns:1fr 60px 100px;border-bottom:1px solid #a9986b44;padding:4px 0;}
+
+#board { touch-action: none; user-select: none; }
+.board-world { position:absolute; inset:0; transform-origin:0 0; }
+#board.dragging, #board.dragging * { cursor:grabbing; }
+
+#board { background: #17242d; }
+.board-world::before {
+  content: '';
+  position: absolute;
+  width:var(--ground-width); height:var(--ground-height); left:0; top:0; transform:translate(-50%,-50%);
+  background: var(--battle-scenery) center / cover no-repeat;
+  pointer-events: none;
+}
+
+/* Use the East Fields HUD artwork at the campaign viewport scale. */
+.cell.enemy-threat { --tile: #a83447ac; }
+.cell.enemy-move { --tile: #c67b32bd; }
+.inspect-units .piece.enemy img, .inspect-units .piece.enemy b { pointer-events:auto; }
+
+#board { height:calc(100% - 60px); }
+
+#battle-hud {
+  --footer-height:258px;
+  position:absolute; inset:0 auto auto 0; transform-origin:top left;
+  font:16px 'Yu Gothic UI',Meiryo,sans-serif; pointer-events:none;
+  --lily-emblem:url('../../assets/images/collections/tactical-battle/generated-v12/lily-crest.png');
+}
+#battle-hud .map-zoom, #battle-hud footer > section, #battle-hud #targets { pointer-events:auto; }
+#battle-hud #targets { top:auto; bottom:400px; right:12px; max-height:285px; overflow:auto; }
+#battle-hud #notice {
+  left:50%; right:auto; bottom:calc(var(--footer-height) + 10px); transform:translateX(-50%);
+  width:64%; padding:8px 14px; max-width:none;
+  background:rgb(16 30 48 / 50%);
+  text-shadow:0 1px 3px #101922;
+  font-size:22px; line-height:1.45; white-space:pre-line;
+}
+#battle-hud #details .enemy-portrait { height:225px; width:285px; left:0; bottom:0; }
+
+.piece.enemy img { inset:auto 0 0; height:auto; }
+
+.cell.reachable::before, .cell.attack-range::before, .cell.chosen::before {
+  inset:0; background:var(--tile-move) center/132% 147% no-repeat;
+}
+.cell.attack-range::before { background-image:var(--tile-attack); }
+.cell.chosen::before { background-image:var(--tile-selection); background-size:125% 139%; }
+.cell.chosen { --tile:transparent; }
+
+.board-world:has(.farm-ground)::before { display:none; }
+.farm-ground, .farm-ground > div { position:absolute; pointer-events:none; }
+.farm-ground > div { inset:0; background:var(--battle-scenery) center/100% 100% no-repeat; }
+
+/* Give all three panels the same bottom edge inside the playable viewport. */
+#battle-hud footer { bottom:0; height:var(--footer-height); grid-template-rows:minmax(0,1fr); }
+#battle-hud #party { padding-top:9px; }
+#battle-hud #cards { height:100%; }
+#battle-hud #details .unit-gauges {
+  display:grid; gap:2px; margin:4px 0; font:14px Georgia,'Yu Mincho',serif;
+}
+.unit-gauges > div { display:grid; grid-template-columns:82px 1fr; align-items:center; white-space:nowrap; }
+#battle-hud #details .unit-gauges meter { margin:0; }
+#battle-hud #details .unit-name { gap:5px; letter-spacing:1px; }
+#battle-hud #details .unit-name::before { content:none; }
+#battle-hud #details .unit-type-icon { width:32px; height:36px; flex:none; object-fit:contain; }
+#battle-hud #details .art-icon.unit-type-icon { height:32px; margin-block:2px; }
+#battle-hud #details:has(.enemy-portrait) .unit-name { font-size:18px; }
+#battle-hud #details .unit-name small { font:bold 20px Georgia,serif; }
+#battle-hud #details .detail-copy > p { min-height:18px; }
+#battle-hud #details .stats > span {
+  border-image:none;
+  border:2px solid #ad9872;
+}
+.unit-gauges meter[aria-label$=" EXP"]::-webkit-meter-optimum-value {
+  background:linear-gradient(#addffa,#699fd8);
+}

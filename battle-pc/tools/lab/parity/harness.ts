@@ -21,11 +21,11 @@ export const REF_DIR = path.resolve(here, '../reference/lab-v0.2.0');
 export const ENGINE_DATA_DIR = path.resolve(here, '../../../src/engine/data/lab');
 export const CONFIG_FILES = ['ginka_patch_v3_fable_020.json', 'ginka_patch_v5_challenge.json'];
 
-export function loadReference(): S {
+export function loadReference(directory = REF_DIR): S {
   const sandbox: Record<string, unknown> = { console };
   vm.createContext(sandbox);
   for (const f of ['data', 'config', 'core', 'lab']) {
-    const file = path.join(REF_DIR, 'js', f + '.js');
+    const file = path.join(directory, 'js', f + '.js');
     vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
   }
   return (sandbox as any).SRPG;

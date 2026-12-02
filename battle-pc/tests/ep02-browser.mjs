@@ -78,6 +78,7 @@ try {
   await page.reload();
   await page.locator('#episode-clear').getByRole('link', {name: /^第2話へ/}).click();
   await page.waitForURL('**/chapter02.html');
+  await page.goto(base + '/chapter02.html?battle=legacy');
   await click('#begin');
   await check('[data-beat="ep02-25"]');
   await click('[data-spatial=log]');

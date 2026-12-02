@@ -23,7 +23,7 @@ import type { LegacyOptions } from '../battle/legacy-s01';
 
 export const CAMPAIGN_SCHEMA = 1;
 
-export interface CharacterStats { maxHp: number; atk: number; def: number; res: number; speed: number }
+export interface CharacterStats { skill?: number; maxHp: number; atk: number; def: number; res: number; speed: number }
 export interface CharacterDef { name: string; role?: string; initial: CharacterStats & { level: number; exp: number }; growth?: GrowthTable }
 export interface CharactersDef { schema: 1; note?: string; defaultGrowth: GrowthTable; characters: Record<string, CharacterDef> }
 
@@ -43,6 +43,7 @@ export interface BattleProgress {
   cleared: boolean;
   /** 初回勝利の成長をロスターへ記録済みか(二重計上の防止) */
   rewarded: boolean;
+  firstGrowth?: Record<string,GrowthRecord>;
   /** 初回勝利の時の結果の種類とラウンド数 */
   outcome: string | null; rounds: number | null;
   wins: number; attempts: number;
@@ -330,6 +331,7 @@ export function commitBattle(state: CampaignState, def: CampaignDef, chars: Char
       if (!r) continue; // ロスターにいない味方(戦闘定義だけの出撃)は記録しない
       r.level = g.level; r.exp = g.exp; r.stats = { ...g.stats }; r.source = battleId;
     }
+    if(out.growth && Object.keys(out.growth).length)b.firstGrowth=clone(out.growth);
     b.rewarded = true;
   }
   fireRoster(next, def, chars, ch.id, (at) => sameWhen(at, { battleWon: battleId }));

@@ -24,7 +24,7 @@ export type Lab = ReturnType<typeof createLab>;
 
 export function createLab(S: GameData, C: Core) {
   function unitInfo(u: Unit) {
-    return { uid: u.uid, name: u.name, cls: u.cls, lv: u.lv, hp: u.maxhp, pow: u.pow, skl: u.skl, spd: u.spd, def: u.def, res: u.res, mov: u.mov, weapon: u.weapon.name, range: [u.weapon.rmin, u.weapon.rmax], ai: u.ai };
+    return { uid: u.uid, name: u.name, cls: u.cls, lv: u.lv, hp: u.maxhp, pow: u.pow, skl: u.skl, spd: u.spd, def: u.def, res: u.res, mov: u.mov, weapon: u.weapon.name, range: [u.weapon.rmin, u.weapon.rmax], ai: u.ai, ...(u.bonus === undefined ? {} : { powBonus: u.bonus }) };
   }
   // 戦闘開始時点のスナップショット(終了後にレビュー用データへ入れる)
   function begin(st: BattleState, roster: RosterEntry[], mode?: string): void {

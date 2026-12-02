@@ -8,7 +8,7 @@ try {
     ['phone', 844, 390],
   ]) {
     const p = await b.newPage({ viewport: { width, height } });
-    await p.goto(base + '/chapter02.html');
+    await p.goto(base + '/chapter02.html?battle=legacy');
     await p.click('#begin');
     await p.waitForSelector('[data-beat="ep02-25"]');
     await p.click('[data-spatial=instant]');

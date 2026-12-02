@@ -45,9 +45,12 @@ export const DEFAULT_EXP: ExpRules = {
   activeRate: 100, counterRate: 100,                                    // 能動攻撃時・反撃時の倍率(%)
   maxLv: 20,
 };
-const PASSIVE_DEFAULTS: Record<PassiveId, Record<string, number>> = {
+const legacyPassives = {
   banner: { range: 2, value: 10 }, shield: { chance: 30, reduce: 50 }, prayer: { heal: 3 },
   snipe: { value: 15 }, crit: { value: 15 }, focus: { value: 3 },
+};
+const PASSIVE_DEFAULTS: Record<PassiveId, Record<string, number>> = {
+  ...legacyPassives, snipeCrit: { value: 15 }, evade: { value: 15 },
 };
 export function passiveDesc(p: Passive | null | undefined): string {
   if (!p) return '';
@@ -55,6 +58,8 @@ export function passiveDesc(p: Passive | null | undefined): string {
     case 'banner': return `周囲${p.range}マスの味方の命中・回避+${p.value}`;
     case 'shield': return `${p.chance}%の確率で受けるダメージを${p.reduce}%軽減`;
     case 'prayer': return `自軍ターン開始時、隣接する味方のHPを${p.heal}回復`;
+    case 'snipeCrit': return `自分から攻撃した時、必殺+${p.value}`;
+    case 'evade': return `敵から攻撃された時、敵の命中−${p.value}`;
     case 'snipe': return `自分から攻撃した時、命中+${p.value}`;
     case 'crit': return `必殺率+${p.value}`;
     case 'focus': return `自分から攻撃した時、ダメージ+${p.value}`;
@@ -190,6 +195,11 @@ export function validate(input: unknown): ValidateResult {
   const bool = (obj: Loose, k: string, where: string) => { if (typeof obj[k] !== 'boolean') E(`${where}.${k} は true / false`); };
   const int = (obj: Loose, k: string, lo: number, hi: number, where: string) => { if (!isInt(obj[k]) || obj[k] < lo || obj[k] > hi) E(`${where}.${k} は ${lo}〜${hi} の整数(現在: ${JSON.stringify(obj[k])})`); };
   const num = (obj: Loose, k: string, lo: number, hi: number, where: string) => { if (!isNum(obj[k]) || obj[k] < lo || obj[k] > hi) E(`${where}.${k} は ${lo}〜${hi} の数値(現在: ${JSON.stringify(obj[k])})`); };
+  if (r.weaponMight !== undefined) oneOf(r, 'weaponMight', ['equip', 'milestone'], 'rules');
+  const bonusList = (obj: Loose, n: number, where: string) => {
+    if (obj.powBonus !== undefined && (!Array.isArray(obj.powBonus) || obj.powBonus.length !== n || obj.powBonus.some((v: unknown) => typeof v !== 'number' || !isInt(v) || v < 0 || v > 99)))
+      E(`${where}.powBonus は 0〜99 の整数 ${n} 個(節目ごとの攻撃力の加算)`);
+  };
   oneOf(r, 'doubleMode', ['both', 'active', 'none'], 'rules'); int(r, 'doubleSpd', 1, 99, 'rules');
   ['playerDouble', 'enemyDouble', 'playerSureHit', 'playerEvade', 'playerCrit', 'enemyCrit', 'triangle', 'autoWeapon', 'healPassive', 'shieldPassive', 'fionaZoc', 'selfHeal'].forEach((k) => bool(r, k, 'rules'));
   num(r, 'critMult', 1, 10, 'rules'); oneOf(r, 'critOrder', ['after', 'before'], 'rules');
@@ -216,6 +226,7 @@ export function validate(input: unknown): ValidateResult {
       const c = cfg.chars[id] as Loose, w = `chars.${id}`;
       if (!c || typeof c !== 'object') { E(`${w} が不正`); continue; }
       if (typeof c.name !== 'string' || !c.name) E(`${w}.name がありません`);
+      bonusList(c, 3, w);
       c.cls = c.cls || ''; c.asset = c.asset || id; c.lord = !!c.lord; c.armor = !!c.armor; if (c.lord) lords++;
       c.zoc = c.zoc === undefined ? c.origId === 'brigitte' : !!c.zoc; // ZOC の持ち主。旧JSONでは盾役(原版 brigitte=銀花戦記 fiona)
       if (c.joinExp === undefined) c.joinExp = 0; if (c.baseLv === undefined) c.baseLv = c.joinLv;
@@ -233,7 +244,7 @@ export function validate(input: unknown): ValidateResult {
         oneOf(wp, 'type', ['sword', 'lance', 'axe', 'bow', 'magic', 'staff'], ww); int(wp, 'mt', 0, 99, ww); int(wp, 'hit', 0, 200, ww); int(wp, 'crit', 0, 100, ww); wp.magic = !!wp.magic;
         if (wp.range) range(wp.range, `${ww}.range`); if (wp.counter) range(wp.counter, `${ww}.counter`);
       });
-      if (c.passive) { const pd = PASSIVE_DEFAULTS[c.passive.id as PassiveId]; if (!pd) E(`${w}.passive.id は ${Object.keys(PASSIVE_DEFAULTS).join(' / ')} のいずれか`); else { c.passive = Object.assign({}, pd, c.passive); Object.keys(pd).forEach((k) => num(c.passive, k, 0, 100, `${w}.passive`)); } }
+      if (c.passive) { const pd = PASSIVE_DEFAULTS[c.passive.id as PassiveId]; if (!pd) E(`${w}.passive.id は ${Object.keys(r.weaponMight === undefined ? legacyPassives : PASSIVE_DEFAULTS).join(' / ')} のいずれか`); else { c.passive = Object.assign({}, pd, c.passive); Object.keys(pd).forEach((k) => num(c.passive, k, 0, 100, `${w}.passive`)); } }
     }
     if (lords !== 1) E(`主人公(lord: true)は1人だけにしてください(現在 ${lords} 人)`);
     const lord = ids.find((id) => cfg.chars[id] && cfg.chars[id].lord);
@@ -250,6 +261,7 @@ export function validate(input: unknown): ValidateResult {
     if (!BASE.WEAPONS[b.weapon]) E(`bosses.${id}.weapon: 未知の武器 ${b.weapon}`);
   }
   for (const [id, c] of Object.entries(cfg.enemyClasses as Record<string, Loose>)) {
+    bonusList(c, 2, `enemyClasses.${id}`);
     if (!BASE.ENEMY_CLASSES[id]) { E(`enemyClasses.${id}: 未知の兵種`); continue; }
     stat6(c.base, `enemyClasses.${id}.base`); stat6(c.grow, `enemyClasses.${id}.grow`); int(c, 'mov', 0, 15, `enemyClasses.${id}`);
     if (!Array.isArray(c.weapons) || c.weapons.length !== 2 || c.weapons.some((k: string) => !BASE.WEAPONS[k])) E(`enemyClasses.${id}.weapons は既存の武器ID 2個`);

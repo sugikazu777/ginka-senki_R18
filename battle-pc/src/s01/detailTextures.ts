@@ -1,19 +1,37 @@
+import {standingHeightRatio} from '../characterHeight';
 import {Texture} from 'pixi.js';
 import motion from '../../assets/images/collections/tactical-battle/motion-v15/manifest.json';
+export const motionAtlases={
+   'lilia.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/lilia.webp',import.meta.url).href,
+   'fiona.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/fiona.webp',import.meta.url).href,
+   'mina.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/mina.webp',import.meta.url).href,
+   'serena.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/serena.webp',import.meta.url).href,
+   'elis.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/elis.webp',import.meta.url).href,
+   'rosa.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/rosa.webp',import.meta.url).href,
+   'lilia-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/lilia-left.webp',import.meta.url).href,
+   'fiona-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/fiona-left.webp',import.meta.url).href,
+   'mina-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/mina-left.webp',import.meta.url).href,
+   'serena-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/serena-left.webp',import.meta.url).href,
+   'elis-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/elis-left.webp',import.meta.url).href,
+   'rosa-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/rosa-left.webp',import.meta.url).href,
+  };
+export const mapSpriteHeight = (id:string) => 208 * standingHeightRatio(id);
+export const feetAnchorY = 230/256;
 const sources=import.meta.glob('../../assets/images/collections/tactical-battle/motion-v15/*-source.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const load=(url:string)=>new Promise<HTMLImageElement>((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=url});
 /** Reconstruct native-source detail at load time; retain the registered atlas silhouette. */
-export async function detailedAtlas(id:string,lowUrl:string):Promise<Texture>{
+async function renderAtlas(id:string,lowUrl:string,singleFrame?:number){
  const sourceId=id;
  const folder='images/collections/tactical-battle/motion-v15';
  const record=motion.assets.find(a=>a.id===sourceId);
  if(!record)throw new Error(`Missing motion atlas: ${id}`);
  const [source,mask]=await Promise.all([load(sources[`../../assets/${folder}/${sourceId}-source.png`]),load(lowUrl)]);
- const canvas=document.createElement('canvas');canvas.width=3072;canvas.height=1536;
+ const canvas=document.createElement('canvas');canvas.width=singleFrame===undefined?3072:768;canvas.height=singleFrame===undefined?1536:512;
  const ctx=canvas.getContext('2d')!;ctx.imageSmoothingQuality='high';
  const silhouette=document.createElement('canvas');silhouette.width=768;silhouette.height=512;const maskCtx=silhouette.getContext('2d',{willReadFrequently:true})!;
  const cell=document.createElement('canvas');cell.width=768;cell.height=512;const c=cell.getContext('2d',{willReadFrequently:true})!;c.imageSmoothingQuality='high';
  for(const frame of record.frames){
+  if(singleFrame!==undefined && frame.frame!==singleFrame)continue;
   const box=frame.sourceRectXYXY;
   const [x,y,r,b]=box, [dx,dy]=frame.offset,i=frame.frame;
   c.clearRect(0,0,768,512);c.globalCompositeOperation='source-over';
@@ -38,7 +56,14 @@ export async function detailedAtlas(id:string,lowUrl:string):Promise<Texture>{
    }
   }
   c.putImageData(pixels,0,0);
-  ctx.drawImage(cell,i%4*768,Math.floor(i/4)*512);
+  ctx.drawImage(cell,singleFrame===undefined?i%4*768:0,singleFrame===undefined?Math.floor(i/4)*512:0);
  }
- return Texture.from(canvas);
+ return canvas;
+}
+
+export async function detailedAtlas(id:string,lowUrl:string):Promise<Texture>{
+ return Texture.from(await renderAtlas(id,lowUrl));
+}
+export function idleMapFrame(id:string){
+ return renderAtlas(id,motionAtlases[(id+'.webp') as keyof typeof motionAtlases],8);
 }

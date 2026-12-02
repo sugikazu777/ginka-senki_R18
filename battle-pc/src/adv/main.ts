@@ -27,13 +27,17 @@ import {load as episodeProgress,otherReplayInProgress,endOtherReplay} from '../e
 const letterVoice=document.querySelector<HTMLInputElement>('#inn-letter-voice')!;
 letterVoice.checked=localStorage.getItem('ginka.ep01.letterVoice')!=='off';
 letterVoice.onchange=()=>localStorage.setItem('ginka.ep01.letterVoice',letterVoice.checked?'on':'off');
-async function openEpisode(resume:boolean){
+async function openEpisode(resume:boolean, fromBattle=false){
  // 再プレイは同時に1つ。別の話の再プレイが途中なら、了承を得た時だけ、それを終えて始める
  if(!resume){const other=otherReplayInProgress();if(other){if(!window.confirm(other+'の再プレイが途中です。\nその再プレイを終了して、第1話をはじめから遊びますか？\n(クリアの記録と成長はそのまま残ります)'))return;endOtherReplay()}}
  localStorage.setItem('ginka.playerName',name.value.trim().slice(0,20)||'従者');
- const {startEpisode}=await import('../ep01/story');startEpisode(resume);
+ const {startEpisode}=await import('../ep01/story');startEpisode(resume,undefined,0,undefined,undefined,undefined,fromBattle);
 }
 document.querySelector<HTMLButtonElement>('#episode-begin')!.onclick=()=>void openEpisode(false);
+document.querySelector<HTMLButtonElement>('#episode-battle')!.onclick=()=>{
+ if(episodeProgress()&&!confirm('第1話の戦闘の最初から試遊しますか？'))return;
+ void openEpisode(false,true);
+};
 const episodeResume=document.querySelector<HTMLButtonElement>('#episode-resume')!;
 episodeResume.hidden=!episodeProgress()||!!episodeProgress()?.episode01Completed;
 episodeResume.onclick=()=>void openEpisode(true);

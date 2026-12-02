@@ -37,7 +37,7 @@
 @keyframes lu-ring{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(9)}}
 @keyframes lu-pillar{0%{opacity:0;transform:scaleX(.2)}18%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(.5)}}
 @keyframes lu-spark{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(var(--s)) rotate(200deg)}}
-@keyframes lu-title{0%{opacity:0;transform:scale(2.6)}9%{opacity:1;transform:scale(.94)}13%{transform:scale(1.05)}17%,100%{opacity:1;transform:scale(1)}}
+@keyframes lu-title{0%{opacity:0;transform:scale(var(--title-start-scale,2.6))}9%{opacity:1;transform:scale(.94)}13%{transform:scale(1.05)}17%,100%{opacity:1;transform:scale(1)}}
 @keyframes lu-shine{0%{transform:translateX(-70%)}100%{transform:translateX(70%)}}
 @keyframes lu-plate{0%,8%{opacity:0;transform:translateY(46px) scale(.9)}17%{opacity:1;transform:none}100%{opacity:1;transform:none}}
 @keyframes lu-arrow{0%,100%{transform:translateX(0)}50%{transform:translateX(9px)}}

@@ -11,7 +11,7 @@ export type WeaponType = 'sword' | 'lance' | 'axe' | 'bow' | 'magic' | 'staff';
 export type Objective = 'rout' | 'boss' | 'survive' | 'seize';
 export type EnemyAiCode = 'c' | 'g' | 'b';
 export type EnemyAi = 'charge' | 'guard' | 'boss';
-export type PassiveId = 'banner' | 'shield' | 'prayer' | 'snipe' | 'crit' | 'focus';
+export type PassiveId = 'banner' | 'shield' | 'prayer' | 'snipeCrit' | 'evade' | 'snipe' | 'crit' | 'focus';
 export type StatKey = 'maxhp' | 'pow' | 'skl' | 'spd' | 'def' | 'res';
 
 export interface Terrain { id: string; name: string; cost: number; def: number; avo: number; heal?: number; noArmor?: boolean }
@@ -25,6 +25,7 @@ export interface Passive { id: PassiveId; name?: string; range?: number; value?:
 
 // ---------- 設定(JSON) ----------
 export interface Rules {
+  weaponMight?: 'equip' | 'milestone';
   doubleMode: 'both' | 'active' | 'none';
   doubleSpd: number;
   playerDouble: boolean;
@@ -55,7 +56,7 @@ export interface ExpRules {
 export interface ConfigWeapon { name: string; type: WeaponType; mt: number; hit: number; crit: number; magic: boolean; range?: [number, number]; counter?: [number, number] }
 export interface ConfigChar {
   name: string; cls: string; asset: string; origId?: string; lord: boolean; armor: boolean; zoc: boolean;
-  joinStage: number; joinLv: number; joinExp: number; baseLv: number;
+  powBonus?: number[]; joinStage: number; joinLv: number; joinExp: number; baseLv: number;
   base: Stat6; grow: Stat6; mov: number;
   range: [number, number]; counter: [number, number];
   weapons: ConfigWeapon[];
@@ -72,7 +73,7 @@ export interface ConfigStage {
   testRoster?: TestRosterEntry[];
 }
 export interface ConfigBoss { lv: number; stats: Stat6; mov: number; weapon: string }
-export interface ConfigEnemyClass { base: Stat6; grow: Stat6; mov: number; weapons: string[] }
+export interface ConfigEnemyClass { powBonus?: number[]; base: Stat6; grow: Stat6; mov: number; weapons: string[] }
 export interface Config {
   schema: number; preset: string; label?: string; title?: string; basedOn?: string;
   order: string[];
@@ -98,7 +99,7 @@ export interface BaseStage {
 // ---------- 実行時データ(config.js の K.apply が組み立てるもの) ----------
 export interface CharDef extends Omit<ConfigChar, 'weapons'> { lv: number; skill: PassiveId | null; skillName: string; skillDesc: string; weapons: Weapon[] }
 export interface BossDef extends BaseBoss { }
-export interface EnemyClassDef extends BaseEnemyClass { }
+export interface EnemyClassDef extends BaseEnemyClass { powBonus?: number[] }
 export interface StageDef extends Omit<BaseStage, 'players' | 'objective' | 'turns' | 'enemies' | 'reinforce'>, ConfigStage { join: string[] }
 
 export interface GameData {
@@ -121,7 +122,7 @@ export interface RosterEntry extends Record<StatKey, number> { id: string; lv: n
 export interface Unit extends Record<StatKey, number> {
   uid: string; id: string; team: Team; name: string; cls: string; sprite: string; portrait: string | null;
   lv: number; exp: number; hp: number;
-  mov: number; weapon: Weapon; armor: boolean;
+  bonus?: number; mov: number; weapon: Weapon; armor: boolean;
   x: number; y: number; acted: boolean; alive: boolean;
   // 味方だけ
   skill?: PassiveId | null; passive?: Passive | null; lord?: boolean; zoc?: boolean; potions?: number;
@@ -133,6 +134,7 @@ export interface Unit extends Record<StatKey, number> {
 export interface Rng { (): number; getState(): number; setState(state: number): void }
 
 export type LogEntry =
+  | { type: 'milestone'; t: number; unit: string; bonus: number }
   | { type: 'weapon'; t: number; unit: string; weapon: string }
   | { type: 'turn'; t: number; alive: string[] }
   | { type: 'enemyPhase'; t: number }
