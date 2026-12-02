@@ -4,14 +4,14 @@ import {AttackVideo} from './attackVideo';
 import {WalkVideo,type WalkDirection} from './walkVideo';
 import {Application,Container,Graphics,Sprite,Assets,Text,Polygon,Texture,Rectangle,MeshPlane} from 'pixi.js';
 import {type Pose,walkPose,walkStepMs,STEP_MS,ATTACK_MS,attackFrame,facing,timeline} from './motion';
-import {detailedAtlas} from './detailTextures';
+import {detailedAtlas, motionAtlases, mapSpriteHeight, feetAnchorY} from './detailTextures';
 import {StageOne} from './battle';
 import {key,distance,type Pos,type Unit} from './data';
 import {fieldImage,unitImages,propImages,feet,emblems,iconAtlas,roleIcons,badgeIconAnchors,generatedTiles} from './art';
 export {portraits} from './art';
 
 // Presentation projection only. Rules and occupancy still use integer map cells.
-import {CELL_X,CELL_Y,screen,groundPoint} from './projection';
+import {CELL_X,CELL_Y,screen,groundPoint,farmBackdrop} from './projection';
 export {CELL_X,CELL_Y,screen} from './projection';
 export type FieldArt = {background:string; wolf:string; creatures:Record<string,string>; den:Pos; protectedUnits:readonly (Pos & {id:string;name:string;width:number})[]};
 export class Battlefield {
@@ -177,20 +177,6 @@ export class Battlefield {
   canvas.addEventListener('lostpointercapture',release);
   canvas.addEventListener('pointerleave',()=>{if(this.canTarget()&&this.focusId){this.focusId=null;canvas.style.cursor='';this.draw(this.battle!)}});
   const entries=Object.entries({...unitImages,...Object.fromEntries(Array.from(enemyIdleArt, ([id, art]) => [id, art.url])),...propImages,...this.fieldArt?.creatures,...(this.fieldArt?{wolf:this.fieldArt.wolf}:{}),...Object.fromEntries(Object.entries(emblems).map(([id,url])=>['icon-'+id,url]))});
-  const atlases={
-   'lilia.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/lilia.webp',import.meta.url).href,
-   'fiona.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/fiona.webp',import.meta.url).href,
-   'mina.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/mina.webp',import.meta.url).href,
-   'serena.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/serena.webp',import.meta.url).href,
-   'elis.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/elis.webp',import.meta.url).href,
-   'rosa.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/rosa.webp',import.meta.url).href,
-   'lilia-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/lilia-left.webp',import.meta.url).href,
-   'fiona-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/fiona-left.webp',import.meta.url).href,
-   'mina-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/mina-left.webp',import.meta.url).href,
-   'serena-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/serena-left.webp',import.meta.url).href,
-   'elis-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/elis-left.webp',import.meta.url).href,
-   'rosa-left.webp':new URL('../../assets/images/collections/tactical-battle/motion-v15/rosa-left.webp',import.meta.url).href,
-  };
   const wanted=unitIds&&new Set(unitIds.flatMap(id=>[id,id+'-left']));
   // Every image is requested at once; nothing is drawn until all of them are ready.
   const [loaded,field,atlasIcons,tiles]=await Promise.all([
@@ -198,7 +184,7 @@ export class Battlefield {
    Assets.load(this.fieldArt?.background??fieldImage),
    Assets.load<Texture>(iconAtlas),
    Promise.all(Object.entries(generatedTiles).map(async([id,url])=>['tile-'+id,await Assets.load<Texture>(url)] as const)),
-   Promise.all(Object.entries(atlases).map(async([path,url])=>{
+   Promise.all(Object.entries(motionAtlases).map(async([path,url])=>{
     const id=path.split('/').pop()!.replace('.webp','');
     if(wanted&&!wanted.has(id))return;
     const atlas=await detailedAtlas(id,url);
@@ -266,13 +252,11 @@ export class Battlefield {
  build(b:StageOne){
   this.battle=b;
   this.terrain.removeChildren().forEach(c=>c.destroy());
-  const backdrop=new Sprite(this.field);const bgWidth=Math.max(2032,this.viewportWidth+360);backdrop.width=bgWidth;backdrop.height=bgWidth*1144/2032;backdrop.position.set((1672-bgWidth)/2, -80);backdrop.eventMode='none';this.terrain.addChild(backdrop);
-  if(this.fieldArt){
-   // Keep the terrain tied to map coordinates even on an ultrawide display.
-   backdrop.position.set(0,0);backdrop.width=1800;backdrop.height=850;
-  }
-  const origin=groundPoint(backdrop.x,backdrop.y);
-  backdrop.position.set(origin.x,origin.y);backdrop.width*=CELL_X/72;backdrop.height*=CELL_Y/32;
+  const backdrop=new Sprite(this.field);backdrop.eventMode='none';this.terrain.addChild(backdrop);
+  const bounds=this.fieldArt
+    ? {...groundPoint(0,0),width:1800*CELL_X/72,height:850*CELL_Y/32}
+    : farmBackdrop(this.viewportWidth);
+  backdrop.position.set(bounds.x,bounds.y);backdrop.width=bounds.width;backdrop.height=bounds.height;
   for(const dx of [-1,0,1])for(const dy of [-1,0,1]){
    if(!dx&&!dy)continue;
    const edge=new Sprite(this.field);edge.width=backdrop.width;edge.height=backdrop.height;
@@ -353,8 +337,8 @@ export class Battlefield {
    let sprite:Sprite|MeshPlane;
    if(animated){
     // Preserve the source drawing's slender anatomy; no head inflation or leg compression.
-    const image=new Sprite(animated[8]);image.anchor.set(.5,230/256);
-    image.scale.set(208/512 * standingHeightRatio(id));sprite=image;
+    const image=new Sprite(animated[8]);image.anchor.set(.5,feetAnchorY);
+    image.scale.set(mapSpriteHeight(id)/512);sprite=image;
    }else{
     const enemyId = this.reviewEnemyId ?? this.enemyRoster[u.id]?.art ?? u.id.split('#')[0];
     const enemyArt = u.team==='enemy' ? enemyIdleArt.get(enemyId) : undefined;

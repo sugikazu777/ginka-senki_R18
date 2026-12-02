@@ -130,19 +130,14 @@ body {
 .cell.targetable {
   --tile: #aa474bbd;
 }
-.piece canvas { display: none; }
-.piece.walking img { visibility: hidden; }
-.piece.walking canvas {
-  display: block;
-  position: absolute;
-  width: 142px;
-  height: 95px;
-  bottom: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
+.piece .map-figure, .piece > canvas {
+  display:block; position:absolute; width:var(--figure-width); height:var(--figure-height);
+  bottom:var(--foot-offset); left:50%; transform:translateX(-50%); pointer-events:none;
 }
-
+.map-figure { background-size:400% 300%; }
+.map-figure canvas { display:block; width:100%; height:100%; }
+.map-figure.atlas-step canvas, .piece.walking .map-figure, .piece:not(.walking) > canvas { visibility:hidden; }
+.piece.acted .map-figure { filter:saturate(.65) brightness(.8); opacity:.75; }
 
 /* The same navy glass, inset gold rule and portrait treatment as the S01 HUD. */
 .glass {
@@ -219,3 +214,7 @@ header button .art-icon { margin-right:4px; }
 .cell.attack-range::before { background-image:var(--tile-attack); }
 .cell.chosen::before { background-image:var(--tile-selection); background-size:125% 139%; }
 .cell.chosen { --tile:transparent; }
+
+.board-world:has(.farm-ground)::before { display:none; }
+.farm-ground, .farm-ground > div { position:absolute; pointer-events:none; }
+.farm-ground > div { inset:0; background:var(--battle-scenery) center/100% 100% no-repeat; }

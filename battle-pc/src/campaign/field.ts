@@ -1,4 +1,5 @@
-import { CELL_X, CELL_Y, setBoardView, type BoardView } from '../s01/projection';
+import {idleMapFrame, mapSpriteHeight, feetAnchorY, motionAtlases} from '../s01/detailTextures';
+import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView, type BoardView } from '../s01/projection';
 import {usesLab} from './encounter';
 import './field.css';
 import stageLayout from '../s01/style.css?inline';
@@ -61,12 +62,17 @@ if (usesLab(state?.rules) && (one?.scene === 7 || two?.mode === 'battle'))
   play();
 else location.replace('./' + chapter);
 
-function play() {
+async function play() {
   const progress = state!;
   const rules = progress.rules!;
   const campaignEngine = engineFor(rules);
   const campaign = new CampaignStore(localStorage).load().state;
   let battle = openEncounter(stage, campaign, progress.labSnapshot, undefined, rules);
+  const idleFrames = new Map<string,HTMLCanvasElement>();
+  await Promise.all(battle.raw().units.filter(u => u.team === 'player').map(async u => {
+    const id = gameId(u.id);
+    idleFrames.set(id, await idleMapFrame(id));
+  }));
   let actor: Unit | undefined,
     inspected: Unit | undefined,
     destination: Pos | undefined,
@@ -196,7 +202,15 @@ function play() {
           if (walking.frame(direction, 1, id)) {
             if (walking.surface.parentElement !== node) node.prepend(walking.surface);
             node.classList.add('walking');
-          } else node.classList.remove('walking');
+          } else {
+            node.classList.remove('walking');
+            const atlas = motionAtlases[(id + (pose.left ? '-left' : '') + '.webp') as keyof typeof motionAtlases];
+            const frame = (pose.frame + 4) % 8;
+            const image = node.querySelector<HTMLElement>('.map-figure')!;
+            image.style.backgroundImage = 'url("' + atlas + '")';
+            image.style.backgroundPosition = (frame%4)*100/3 + '% ' + Math.floor(frame/4)*50 + '%';
+            image.classList.add('atlas-step');
+          }
         });
       }
   }
@@ -234,10 +248,29 @@ function play() {
     (el('zoom-out') as HTMLButtonElement).disabled = zoom <= .8;
     (el('zoom-in') as HTMLButtonElement).disabled = zoom >= 2;
   }
+  // Align the first deployment cell with Lilia's original East Fields cell (4,8).
+  // Use the deployment definition so loading a mid-battle save never shifts the ground.
+  const ground = document.createElement('div');
+  ground.className = 'farm-ground';
+  if (!stage) for (const y of [-1,0,1]) for (const x of [-1,0,1]) {
+    const tile = document.createElement('div');
+    tile.style.transform = 'translate('+x*100+'%,'+y*100+'%) scale('+(x?-1:1)+','+(y?-1:1)+')';
+    ground.append(tile);
+  }
+  function registerFarm() {
+    const bounds = farmBackdrop(hud.offsetWidth);
+    const [x,y] = battle.raw().stage.players.lilia;
+    const deployment = at({x,y}), original = screen({x:4,y:8});
+    ground.style.left = bounds.x+deployment.x-original.x+'px';
+    ground.style.top = bounds.y+deployment.y-original.y+'px';
+    ground.style.width = bounds.width+'px';
+    ground.style.height = bounds.height+'px';
+  }
   function project() {
     setBoardView(view.value as BoardView);
     world.style.setProperty('--cell-width',2*CELL_X+'px');
     world.style.setProperty('--cell-height',2*CELL_Y+'px');
+    if (!stage) { registerFarm(); return; }
     const span = battle.raw().w+battle.raw().h+3;
     world.style.setProperty('--ground-width', (span*CELL_X+1600)+'px');
     world.style.setProperty('--ground-height',(span*CELL_Y+1100)+'px');
@@ -266,7 +299,7 @@ function play() {
     const delta = e.deltaY*(e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 941 : 1);
     changeZoom(zoom*Math.exp(-clamp(delta,-200,200)*.0015), {x:(e.clientX-rect.left)*k,y:(e.clientY-rect.top)*k});
   }, {passive:false});
-  addEventListener('resize', () => camera(pan));
+  addEventListener('resize', () => { if (!stage) registerFarm(); camera(pan); });
   let press: {id: number; button: number; x: number; y: number; start: Pos; cell?: string; dragging: boolean} | undefined;
   const cellUnder = (e: PointerEvent) => {
     const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-cell], [data-enemy-cell]');
@@ -392,6 +425,7 @@ function play() {
   function render() {
     const s = battle.raw();
     world.replaceChildren();
+    if (!stage) world.append(ground);
     commands.replaceChildren();
     el('cards').replaceChildren();
     const targets = el('targets');
@@ -479,9 +513,25 @@ function play() {
         (2000 + Math.round(p.y));
       piece.dataset.unit = u.uid;
       if (u.team === 'enemy') piece.dataset.enemyCell = u.x + ',' + u.y;
-      const img = document.createElement('img');
-      img.src = art?.url ?? unitImages[gameId(u.id)];
-      img.alt = names(u);
+      const id = gameId(u.id);
+      const frame = u.team === 'player' ? idleFrames.get(id) : undefined;
+      if (frame) {
+        const h = mapSpriteHeight(id);
+        piece.style.setProperty('--figure-height', h+'px');
+        piece.style.setProperty('--figure-width', h*frame.width/frame.height+'px');
+        piece.style.setProperty('--foot-offset', -h*(1-feetAnchorY)+'px');
+        const figure = document.createElement('span');
+        figure.className = 'map-figure';
+        figure.setAttribute('role','img');
+        figure.setAttribute('aria-label',names(u));
+        figure.append(frame);
+        piece.append(figure);
+      } else {
+        const img = new Image();
+        img.src = art?.url ?? unitImages[id];
+        img.alt = names(u);
+        piece.append(img);
+      }
       const badge = document.createElement('b');
       badge.textContent =
         (u.boss
@@ -492,7 +542,7 @@ function play() {
         u.hp +
         '/' +
         u.maxhp;
-      piece.append(img, badge);
+      piece.append(badge);
       world.append(piece);
       if (u.team === 'player') {
         const card = button(

@@ -52,6 +52,8 @@ async function play(stage: number) {
     await reference.locator('#cards button').first().click();
     for (const size of [{width:1280,height:760}, {width:1440,height:810}]) {
       await Promise.all([reference.setViewportSize(size), p.setViewportSize(size)]);
+      await Promise.all([reference, f].map(page => page.evaluate(() =>
+        new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))));
       for (const selector of ['#details','#details .detail-portrait','#cards','.card img.portrait','#commands','#commands button']) {
         const a = await reference.locator(selector).first().boundingBox();
         const b = await f.locator(selector).first().boundingBox();
@@ -65,6 +67,13 @@ async function play(stage: number) {
   }
   const cellBox = await f.locator('.cell').first().boundingBox();
   assert.ok(cellBox && Math.abs(cellBox.height/cellBox.width - Math.sin(Math.PI/4)) < .001);
+  if (!stage) {
+    const ground = await f.locator('.farm-ground').boundingBox();
+    assert.ok(ground);
+    // The original 2032 × 1144 field is registered against 144 × 64 base diamonds.
+    assert.ok(Math.abs(ground.width/cellBox.width - 2032/144) < .01);
+    assert.ok(Math.abs(ground.height/cellBox.height - 1144/64) < .01);
+  }
   assert.equal(await f.locator('#board-view').inputValue(), 'wide130');
   await f.locator('#zoom-in').click();
   const enlarged = await f.locator('.cell').first().boundingBox();
@@ -96,6 +105,15 @@ async function play(stage: number) {
   async function clickTile(tile: Locator) {
     await reveal(tile);
     await tile.click();
+  }
+  for (const id of (stage ? ['lilia','mina','elis'] : ['lilia','mina'])) {
+    const sprite = f.locator('.piece[data-unit="' + (id === 'elis' ? 'eris' : id) + '"] .map-figure');
+    const dimensions = await sprite.evaluate(n => {
+      const canvas = n.querySelector('canvas')!;
+      return [canvas.width,canvas.height,parseFloat(getComputedStyle(n).height)];
+    });
+    assert.deepEqual(dimensions.slice(0,2),[768,512]);
+    assert.ok(Math.abs(dimensions[2]-208*(id === 'elis' ? .95 : 1)) < .02);
   }
   const boss = await f.locator('.piece.boss').boundingBox();
   assert.ok(boss);
@@ -132,7 +150,7 @@ async function play(stage: number) {
     await f.locator('#party button').first().click();
     const cells = f.locator('.cell.reachable:not(.chosen)');
     await clickTile(cells.last());
-    await f.locator('.piece.walking canvas').waitFor();
+    await f.locator('.piece.walking > canvas').waitFor();
     await f.locator('.cell.reachable').first().waitFor({state: 'detached'});
     assert.notEqual(await position(), origin);
     assert.deepEqual((await save()).labSnapshot, initial.labSnapshot);

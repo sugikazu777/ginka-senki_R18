@@ -19,3 +19,10 @@ export const screen = (p: Pos) => ({
   x: 900 + (p.x - p.y) * CELL_X,
   y: 432 + (p.x + p.y - 11) * CELL_Y,
 });
+
+/** Registered bounds of the painted East Fields backdrop in projected map coordinates. */
+export function farmBackdrop(viewportWidth:number) {
+  const width = Math.max(2032, viewportWidth + 360);
+  return {...groundPoint((1672-width)/2,-80),
+    width:width*CELL_X/72, height:width*1144/2032*CELL_Y/32};
+}
