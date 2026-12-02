@@ -1,0 +1,192 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #101922;
+  color: #ffefd2;
+  font:
+    17px/1.45 'Yu Mincho',
+    serif;
+}
+#field {
+  position: absolute;
+  width: 1280px;
+  height: 760px;
+  transform-origin: 0 0;
+  background-position: center;
+  background-size: cover;
+  isolation: isolate;
+}
+header,
+footer {
+  background: linear-gradient(110deg, #142334f7, #1c2b36ed);
+  border-block: 1px solid #ba9960;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 24px;
+  gap: 20px;
+}
+header {
+  height: 60px;
+}
+h1 {
+  font-size: 27px;
+  margin: 0;
+}
+header strong {
+  color: #f0d699;
+}
+#board {
+  position: relative;
+  height: 548px;
+  overflow: hidden;
+}
+.cell,
+.piece {
+  position: absolute;
+  padding: 0;
+  cursor: pointer;
+  color: white;
+}
+.cell {
+  width: 86px;
+  height: 37px;
+  transform: translate(-50%, -50%);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  border: 0;
+  background: #decba64d;
+}
+.cell::before {
+  content: '';
+  position: absolute;
+  inset: 1px 2px;
+  clip-path: inherit;
+  background: var(--tile, #46584246);
+}
+.cell.forest {
+  --tile: #214c357d;
+}
+.cell.road {
+  --tile: #956a4670;
+}
+.cell.mountain {
+  --tile: #454553df;
+}
+.cell.fort,
+.cell.house {
+  --tile: #785337cd;
+}
+.cell.reachable {
+  --tile: #316fa4c7;
+}
+.cell.chosen,
+.cell:focus-visible,
+.cell:hover {
+  --tile: #ba923ecc;
+}
+.cell small {
+  position: relative;
+  font-size: 12px;
+  text-shadow: 0 1px 2px black;
+}
+.piece {
+  border: 0;
+  background: none;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  display: block;
+}
+.piece img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(1px 2px 2px #19231eaa);
+}
+.piece.acted img {
+  filter: grayscale(0.75) brightness(0.8);
+}
+.piece b {
+  position: absolute;
+  bottom: -7px;
+  white-space: nowrap;
+  background: #203952;
+  border: 1px solid #d6bf86;
+  border-radius: 3px;
+  font: 10px sans-serif;
+  padding: 1px 4px;
+}
+.piece.enemy b {
+  background: #642d32;
+}
+.piece.boss b {
+  background: #765126;
+}
+footer {
+  align-items: flex-start;
+  height: 152px;
+}
+footer section {
+  flex: 1;
+}
+footer p {
+  margin: 0 0 6px;
+  min-height: 25px;
+}
+button:not(.cell) {
+  font: inherit;
+}
+footer button {
+  padding: 4px 13px;
+  margin: 0 5px 5px 0;
+  border: 1px solid #a98a54;
+  border-radius: 4px;
+  background: #283e50;
+  color: #ffefd2;
+  cursor: pointer;
+}
+footer button[aria-pressed='true'] {
+  outline: 2px solid #f9dca6;
+}
+#details {
+  font-size: 15px;
+}
+#notice {
+  font-size: 16px;
+}
+#field .levelup {
+  z-index: 200;
+}
+
+.piece[hidden] {
+  display: none;
+}
+#notice {
+  overflow: auto;
+  max-height: 56px;
+}
+#field .levelup {
+  z-index: 1000;
+}
+
+.cell.targetable {
+  --tile: #aa474bbd;
+}
+#details {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: pre-line;
+}
+#details img {
+  width: 60px;
+  height: 68px;
+  object-fit: cover;
+  border: 1px solid #af9366;
+}

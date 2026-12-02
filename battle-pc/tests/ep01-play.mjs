@@ -35,7 +35,7 @@ try{
 await page.goto(base+'/ep01-capture-shell');
 await page.evaluate(full=>{
  if(full){const c=new AudioContext(),mix=c.createMediaStreamDestination();window.attachAudio=stream=>{const s=c.createMediaStreamSource(stream);s.connect(mix)};window.rec=new MediaRecorder(mix.stream);const chunks=[];window.done=new Promise(resolve=>{rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.readAsDataURL(new Blob(chunks))}});void c.resume();rec.start();}
- document.querySelector('iframe').src='/chapter01.html'
+ document.querySelector('iframe').src='/chapter01.html?battle=legacy'
 },full);
 const game=page.frameLocator('iframe');let f;
 async function frame(){f=page.frames().find(x=>x.parentFrame());return f}

@@ -1,0 +1,196 @@
+/** Runs the two v5-B encounters through real UI inputs with an isolated browser save. */
+import { chromium, type Frame, type Page } from '@playwright/test';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import { campaignEngine as engine, gameId } from '../src/campaign/encounter';
+import { restoreLabBattle } from '../src/engine/battle';
+import { createSimpleAi } from '../tools/lab/ai/simple';
+
+const base = process.env.EP01_BASE ?? 'http://127.0.0.1:4268';
+const browser = await chromium.launch({
+  channel: 'chrome',
+  args: ['--enable-unsafe-swiftshader'],
+});
+const p = await browser.newPage({ viewport: { width: 1280, height: 760 } });
+await p.emulateMedia({ reducedMotion: 'reduce' });
+const errors: string[] = [];
+p.on('pageerror', (e) => errors.push(e.message));
+p.on('dialog', (d) => d.accept());
+await p.addInitScript(`if(location.pathname.endsWith('campaign-battle.html')){
+  const original=crypto.getRandomValues.bind(crypto);
+  crypto.getRandomValues=(a)=>a instanceof Uint32Array && a.length===1?a.fill(307):original(a);
+}`);
+async function play(stage: number) {
+  const key = 'ginka.ep0' + (stage + 1) + '.v1';
+  const save = () =>
+    p.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);
+  let up = false,
+    reinforced = false,
+    reloaded = false;
+  async function field(): Promise<Page | Frame> {
+    if (!stage) return p;
+    if (await p.locator('.spatial-root').isVisible()) {
+      const skip = p.locator('[data-spatial=skip]');
+      await skip.click();
+    }
+    await p
+      .frameLocator('#defense iframe')
+      .locator('#party button')
+      .first()
+      .waitFor();
+    return p.frames().find((f) => f.url().includes('campaign-battle.html'))!;
+  }
+  let f = await field();
+  await f.locator('#party button').first().waitFor();
+  for (let round = 0; round < 61; round++) {
+    const saved = await save(),
+      sim = restoreLabBattle(engine, saved.labSnapshot),
+      s = sim.raw();
+    if (s.result) {
+      assert.equal(s.result, 'win');
+      break;
+    }
+    if (!round)
+      await p.screenshot({
+        path: join(tmpdir(), 'ginka-v5B-field-' + (stage + 1) + '.png'),
+      });
+    const pieces = f.locator('.piece img');
+    assert.ok(
+      await pieces.evaluateAll((img) =>
+        img.every((i) => (i as HTMLImageElement).naturalWidth > 0),
+      ),
+    );
+    if (stage === 1 && s.turn >= 5)
+      reinforced ||= s.units.filter((u) => u.team === 'enemy').length === 8;
+    if (s.log.some((e) => e.type === 'levelup')) up = true;
+    const moves: {
+      actor: string;
+      to?: string;
+      target?: string;
+      label: string;
+    }[] = [];
+    createSimpleAi(engine, (_s, u, kind, to, t) => {
+      const type =
+        kind === 'heal' ? 'skill' : kind === 'potion' ? 'item' : kind;
+      const label = {
+        skill: '回復',
+        attack: '攻撃',
+        wait: '待機',
+        item: '傷薬',
+        seize: '制圧',
+      }[type];
+      moves.push({
+        actor: u.name,
+        to:
+          to && (to.x !== u.x || to.y !== u.y) ? to.x + ',' + to.y : undefined,
+        target: t ? t.x + ',' + t.y : undefined,
+        label,
+      });
+      assert.ok(
+        sim.apply({ type, unit: u.uid, to: to ?? undefined, target: t?.uid })
+          .ok,
+      );
+    }).playerTurn(s);
+    for (const m of moves) {
+      f = await field();
+      await f.locator('#party button').filter({ hasText: m.actor }).click();
+      if (m.to) await f.locator('[data-cell="' + m.to + '"]').click();
+      if (m.target) await f.locator('[data-cell="' + m.target + '"]').click();
+      await f.locator('#commands button').filter({ hasText: m.label }).click();
+      // The healing event can replace the embedded board after the button click.
+      await f
+        .locator('footer[inert]')
+        .waitFor({ state: 'detached' })
+        .catch(() => {});
+      if (stage) await p.waitForTimeout(120);
+    }
+    f = await field();
+    if (!s.result) {
+      await f
+        .getByRole('button', { name: 'フェーズ終了', exact: true })
+        .click();
+      assert.ok(sim.apply({ type: 'endPhase' }).ok);
+    }
+    const snap = (await save()).labSnapshot;
+    assert.deepEqual(snap.rng, sim.snapshot().rng);
+    if (!reloaded && !s.result) {
+      if (stage) {
+        await p.reload();
+        await p.click('#resume');
+      } else await p.reload();
+      f = await field();
+      await f.locator('#party button').first().waitFor();
+      assert.deepEqual((await save()).labSnapshot, snap);
+      reloaded = true;
+    }
+  }
+  f = await field();
+  await f.getByRole('button', { name: '物語へ進む' }).click();
+  if (!stage) {
+    await p.locator('.ep-scene-5').waitFor();
+  } else {
+    await p.locator('[data-spatial=skip]').click();
+    await p.waitForFunction(
+      () => JSON.parse(localStorage.getItem('ginka.ep02.v1')!).scene === 5,
+    );
+  }
+  const stored = await save();
+  assert.ok(stored.labGrowth);
+  console.log(
+    'episode',
+    stage + 1,
+    'levelUp',
+    up,
+    'reinforcement',
+    reinforced,
+    'victory growth',
+    stored.labGrowth,
+  );
+  assert.ok(up);
+  if (stage) assert.ok(reinforced);
+}
+try {
+  await p.goto(base + '/chapter01.html');
+  await p.click('#episode-battle');
+  await play(0);
+  const first = await p.evaluate(
+    () => JSON.parse(localStorage.getItem('ginka.ep01.v1')!).labGrowth,
+  );
+  await p.goto(base + '/chapter02.html');
+  await p.click('#battle-begin');
+  await p
+    .frameLocator('#defense iframe')
+    .locator('#party button')
+    .first()
+    .waitFor();
+  const second = await p.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem('ginka.ep02.v1')!).labSnapshot.state
+        .units,
+  );
+  for (const u of second.filter((u: { team: string }) => u.team === 'player')) {
+    if (u.id === 'eris') {
+      assert.equal(u.exp, 50);
+      continue;
+    }
+    const r = first[gameId(u.id)];
+    assert.deepEqual(
+      [u.lv, u.exp, u.maxhp, u.pow, u.skl, u.spd, u.def, u.res],
+      [
+        r.level,
+        r.exp,
+        r.stats.maxHp,
+        r.stats.atk,
+        r.stats.skill,
+        r.stats.speed,
+        r.stats.def,
+        r.stats.res,
+      ],
+    );
+  }
+  await play(1);
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

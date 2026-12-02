@@ -1,0 +1,126 @@
+import { createEngine, type Unit } from '../engine';
+import {
+  createLabBattle,
+  restoreLabBattle,
+  type LabBattle,
+} from '../engine/battle/lab-rules';
+import type { Snapshot } from '../engine/battle/api';
+import type {
+  CampaignState,
+  GrowthRecord,
+} from '../engine/campaign-state/state';
+import config from '../engine/data/lab/ginka_patch_v5_challenge.json';
+
+export const campaignEngine = createEngine(config);
+export const encounters = ['ep01-east-farm', 'ep02-hollow'] as const;
+export type Episode = 0 | 1;
+export type BattleProgress = {
+  rules?: 'v5-B';
+  labSnapshot?: Snapshot;
+  labRounds?: number;
+  labGrowth?: Record<string, GrowthRecord>;
+};
+export function gameId(id: string) {
+  return id === 'celia' ? 'rosa' : id === 'eris' ? 'elis' : id;
+}
+
+export const labCharacters = Object.fromEntries(
+  campaignEngine.data.CHAR_ORDER.map((id) => {
+    const u = campaignEngine.core.newRosterEntry(id);
+    const c = campaignEngine.data.CHARS[id];
+    return [
+      gameId(id),
+      {
+        name: id === 'celia' ? 'ローザ' : c.name,
+        role: c.cls,
+        initial: {
+          level: u.lv,
+          exp: u.exp,
+          maxHp: u.maxhp,
+          atk: u.pow,
+          skill: u.skl,
+          speed: u.spd,
+          def: u.def,
+          res: u.res,
+        },
+      },
+    ];
+  }),
+);
+
+export function openEncounter(
+  stage: Episode,
+  campaign: CampaignState,
+  snapshot?: Snapshot,
+  seed = crypto.getRandomValues(new Uint32Array(1))[0],
+) {
+  if (snapshot) {
+    if (snapshot.battleId !== encounters[stage])
+      throw new Error('この話の戦闘記録ではありません');
+    return restoreLabBattle(campaignEngine, snapshot);
+  }
+  const core = campaignEngine.core;
+  const roster = campaignEngine.data.CHAR_ORDER.filter(
+    (id) => campaignEngine.data.CHARS[id].joinStage <= stage + 1,
+  ).map((id) => {
+    const fresh = core.newRosterEntry(id);
+    if (stage === 0) return fresh;
+    // On chapter replays use the first chapter's victory, even if the roster has since advanced.
+    const first = campaign.chapters.ep01;
+    const history = first.battles[encounters[0]].firstGrowth;
+    const saved = campaign.roster[gameId(id)];
+    const prior =
+      history?.[gameId(id)] ??
+      (saved?.source === encounters[0] ? saved : undefined);
+    if (!prior) return fresh;
+    const r = core.newRosterEntry(id, prior.level, prior.exp);
+    // Old victories have no skill stat and used an incompatible fixed growth table.
+    if (prior.stats.skill !== undefined)
+      Object.assign(r, {
+        maxhp: prior.stats.maxHp,
+        pow: prior.stats.atk,
+        skl: prior.stats.skill,
+        spd: prior.stats.speed,
+        def: prior.stats.def,
+        res: prior.stats.res,
+      });
+    return r;
+  });
+  return createLabBattle(campaignEngine, {
+    stage,
+    roster,
+    seed,
+    chapterId: stage === 0 ? 'ep01' : 'ep02',
+    battleId: encounters[stage],
+  });
+}
+
+export function victoryGrowth(battle: LabBattle): Record<string, GrowthRecord> {
+  if (battle.raw().result !== 'win')
+    throw new Error('勝利前には成長を確定できません');
+  return Object.fromEntries(
+    battle
+      .raw()
+      .units.filter((u) => u.team === 'player')
+      .map((u) => [
+        gameId(u.id),
+        {
+          level: u.lv,
+          exp: u.exp,
+          stats: {
+            maxHp: u.maxhp,
+            atk: u.pow,
+            skill: u.skl,
+            speed: u.spd,
+            def: u.def,
+            res: u.res,
+          },
+        },
+      ]),
+  );
+}
+
+export function actorName(u: Unit, enemyName?: string) {
+  if (u.team === 'player') return u.id === 'celia' ? 'ローザ' : u.name;
+  return (enemyName ?? u.name) + (u.boss ? '' : ' ' + u.uid.split('#')[1]);
+}

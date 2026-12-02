@@ -193,14 +193,16 @@ export function episodeOneScene(n:number, landingReview?:LandingReview, replyRev
  props:n===2||n===3?[{id:'tracks',src:image('tracks.webp'),x:48,y:78,height:10,depth:40},{id:'fence',src:fence,x:69,y:83,height:29,depth:57}]:undefined,
  layers:n===5?[{id:'sunlit',src:image('sunlit-conversation.png')}]:undefined};
 }
-export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previewLine=0, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion?:ReturnReview){
+export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previewLine=0, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion?:ReturnReview, fromBattle=false){
  const s:Progress=previewStart?{...initial(),scene:previewStart,line:previewLine}:resume?(load()??initial()):initial();
+ if(fromBattle)Object.assign(s,{scene:7,line:0,minaMet:true,minaTemporaryAlly:true});
+ if(!previewStart && !resume && !new URLSearchParams(location.search).has('battle'))s.rules='v5-B';
  if(!previewStart)store(s);
  const title=document.querySelector<HTMLElement>('#chapter-title')!;title.hidden=true;
  function run(){
   if(s.episode01Completed){title.hidden=false;document.querySelector('#episode-clear')!.removeAttribute('hidden');return}
   if(s.townVisits){void visitTown();return}
-  if(s.scene===7){location.href='./stage01.html?story=ep01'+(new URLSearchParams(location.search).get('battle')==='old'?'&battle=old':'');return}
+  if(s.scene===7){location.href=(s.rules==='v5-B'?'./campaign-battle.html':'./stage01.html')+'?story=ep01'+(new URLSearchParams(location.search).get('battle')==='old'?'&battle=old':'');return}
   const n=s.scene;
   const staged=n>=8?innScene(n-7,actor):episodeOneScene(n,landingReview,replyReview,returnVersion);
   // Stored lines refer to the original script even when its opening is condensed into two shots.

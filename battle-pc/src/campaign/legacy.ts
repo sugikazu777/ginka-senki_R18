@@ -23,6 +23,7 @@
  *   それ以外(scene、line、mode、result、allies、collaborators、勝利後に残る battle など) → 章の adv(そのまま保持)
  * これで「旧 → 新 → 旧」が元と同じ内容になる。
  */
+import {labCharacters} from './encounter';
 import type { CampaignDef } from '../engine/battle/defs';
 import { stableHash } from '../engine/battle/api';
 import {
@@ -50,6 +51,7 @@ export interface LegacyChapter {
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const labDefeat=(p:LegacySave)=>isObj(p.labSnapshot) && isObj(p.labSnapshot.state) && ['lose','timeout'].includes(String(p.labSnapshot.state.result));
 const int = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
 
 /** 第1話の allies(戦闘後の味方)から、成長を取り出す。形が合わないものは無視する */
@@ -70,9 +72,9 @@ export const EP01_LEGACY: LegacyChapter = {
   valid: (v): v is LegacySave => isObj(v) && Number.isInteger(v.scene) && (v.scene as number) >= 1 && (v.scene as number) <= 12,
   cleared: (p) => p.episode01Completed === true,
   // 勝利して戦闘画面を出る時に、eastFarmWolvesRepelled と allies が書かれる
-  won: (p) => (p.eastFarmWolvesRepelled === true ? { result: 'victory', outcome: 'rout', rounds: null, growth: growthFromAllies(p.allies) } : null),
+  won: (p) => (p.eastFarmWolvesRepelled === true ? { result: 'victory', outcome: 'rout', rounds: int(p.labRounds)?p.labRounds:null, growth: (p.rules==='v5-B' && isObj(p.labGrowth) ? p.labGrowth as Record<string,GrowthRecord> : growthFromAllies(p.allies)) } : null),
   // 敗北すると、戦闘の盤面と一緒に result: 'defeat' が書かれる。再挑戦で新しい盤面になり、result は消える
-  lost: (p) => p.result === 'defeat' && isObj(p.battle),
+  lost: (p) => labDefeat(p) || p.result === 'defeat' && isObj(p.battle),
   // 最後の場面で minaTemporaryAlly は偽に戻されるが、場面4の後は立っていた
   wasSet: (p) => (p.episode01Completed === true || p.eastFarmWolvesRepelled === true ? ['minaTemporaryAlly'] : []),
 };
@@ -83,12 +85,13 @@ export const EP02_LEGACY: LegacyChapter = {
   valid: (v): v is LegacySave => isObj(v) && Number.isInteger(v.scene) && (v.scene as number) >= 1 && (v.scene as number) <= 6 && ['adv', 'battle', 'event', 'clear'].includes(v.mode as string),
   cleared: (p) => p.mode === 'clear',
   won: (p) => {
+    if (p.rules==='v5-B' && isObj(p.labGrowth)) return {result:'victory', outcome:'boss', rounds:int(p.labRounds)?p.labRounds:null, growth:p.labGrowth as Record<string,GrowthRecord>};
     if (!((p.scene as number) >= 5)) return null;
     const b = isObj(p.battle) ? p.battle : {};
     return { result: 'victory', outcome: typeof b.outcome === 'string' ? b.outcome : null, rounds: int(b.round) ? b.round : null, growth: {} };
   },
   // 敗北すると、戦闘の盤面の phase が defeat になる。再挑戦で新しい盤面になる
-  lost: (p) => !((p.scene as number) >= 5) && isObj(p.battle) && p.battle.phase === 'defeat',
+  lost: (p) => !((p.scene as number) >= 5) && (labDefeat(p) || isObj(p.battle) && p.battle.phase === 'defeat'),
   wasSet: () => [],
 };
 
@@ -109,6 +112,7 @@ export function legacyConflict(state: CampaignState, L: LegacyChapter, p: Legacy
 
 /** 旧セーブの内容を、キャンペーン状態へ取り込む。legacyConflict が理由を返す場合は、何も変えずに例外を投げる */
 export function applyLegacy(state: CampaignState, def: CampaignDef, chars: CharactersDef, L: LegacyChapter, p: LegacySave): CampaignState {
+  if(p.rules==='v5-B')chars={...chars,characters:labCharacters};
   const ch = def.chapters.find((c) => c.id === L.chapter);
   if (!ch) throw new Error(`章 ${L.chapter} がキャンペーン ${def.id} にない`);
   const flagNames = Object.keys(ch.flagDefaults ?? {}), done = L.cleared(p);
@@ -134,7 +138,9 @@ export function applyLegacy(state: CampaignState, def: CampaignDef, chars: Chara
   }
 
   // 戦闘
-  const won = L.won(p), inProgress = !won && p.battle !== undefined && p.battle !== null, lost = inProgress && L.lost(p);
+  const boardKey=p.rules==='v5-B'?'labSnapshot':'battle';
+  const board=p[boardKey];
+  const won = L.won(p), inProgress = !won && board != null, lost = inProgress && L.lost(p);
   let info = battleInfo(s, def, L.battle);
   if (won) {
     if (info.status !== 'won') {
@@ -143,21 +149,21 @@ export function applyLegacy(state: CampaignState, def: CampaignDef, chars: Chara
     } else if (info.save !== null) s = saveBattle(s, def, L.battle, null);
   } else if (lost) {
     // 敗北が確定している。lost として記録し、盤面は画面の復元のために持つ
-    if (!(info.status === 'lost' && info.save !== null && stableHash(info.save) === stableHash(p.battle))) {
+    if (!(info.status === 'lost' && info.save !== null && stableHash(info.save) === stableHash(board))) {
       if (info.status === 'pending') s = startBattle(s, def, L.battle);
       s = commitBattle(s, def, chars, L.battle, { result: 'defeat' });
-      s = saveBattle(s, def, L.battle, p.battle);
+      s = saveBattle(s, def, L.battle, board);
     }
   } else if (inProgress) {
-    const changed = info.save === null || stableHash(info.save) !== stableHash(p.battle);
+    const changed = info.save === null || stableHash(info.save) !== stableHash(board);
     // 新しく始めた戦闘(初回、または敗北の後の再挑戦)
     if (info.status === 'pending' || (info.status === 'lost' && changed)) { s = startBattle(s, def, L.battle); info = battleInfo(s, def, L.battle); }
-    if (changed || info.save === null) s = saveBattle(s, def, L.battle, p.battle);
+    if (changed || info.save === null) s = saveBattle(s, def, L.battle, board);
   } else if (info.save !== null) s = saveBattle(s, def, L.battle, null);
 
   // それ以外の項目は、章の adv にそのまま持つ
   const adv: LegacySave = {};
-  for (const [k, v] of Object.entries(p)) if (!flagNames.includes(k) && !(k === 'battle' && inProgress)) adv[k] = v;
+  for (const [k, v] of Object.entries(p)) if (!flagNames.includes(k) && !(k === boardKey && inProgress)) adv[k] = v;
   if (stableHash(chapterAdv(s, L.chapter)) !== stableHash(adv)) s = replaceAdv(s, def, L.chapter, adv);
 
   if (done) s = clearChapter(s, def, chars, L.chapter); // ここへ来るのは未クリアの章だけ
@@ -173,6 +179,6 @@ export function exportLegacy(state: CampaignState, def: CampaignDef, L: LegacyCh
   if (!Number.isInteger(adv.scene)) return null;
   const out: LegacySave = { ...adv, ...chapterFlags(state, def, L.chapter) };
   const save = battleInfo(state, def, L.battle).save;
-  if (save !== null) out.battle = save;
+  if (save !== null) out[out.rules==='v5-B'?'labSnapshot':'battle'] = save;
   return out;
 }
