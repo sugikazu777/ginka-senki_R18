@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { campaignEngine as engine, gameId } from '../src/campaign/encounter';
+import { campaignEngine, gameId } from '../src/campaign/encounter';
+import { hollowReviewEngine } from '../src/campaign/hollowReview';
 import { restoreLabBattle } from '../src/engine/battle';
 import { createSimpleAi } from '../tools/lab/ai/simple';
 import { loadReference } from '../tools/lab/parity/harness';
@@ -38,6 +39,7 @@ await p.addInitScript(() => {
   }).observe(document, {childList:true, subtree:true});
 });
 async function play(stage: number) {
+  const engine = stage === 1 ? hollowReviewEngine(campaignEngine.cfg) : campaignEngine;
   const key = 'ginka.ep0' + (stage + 1) + '.v1';
   const save = () =>
     p.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);
