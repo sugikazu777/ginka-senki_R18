@@ -232,6 +232,14 @@ export function validate(input: unknown): ValidateResult {
       if (c.joinExp === undefined) c.joinExp = 0; if (c.baseLv === undefined) c.baseLv = c.joinLv;
       int(c, 'joinStage', 1, NSTAGE, w); int(c, 'joinLv', 1, x.maxLv, w); int(c, 'joinExp', 0, 99, w); int(c, 'baseLv', 1, x.maxLv, w); int(c, 'mov', 1, 15, w);
       if (isInt(c.joinLv) && isInt(c.baseLv) && c.baseLv > c.joinLv) E(`${w}.baseLv(能力値の基準レベル)が joinLv(加入時レベル)を超えています`);
+      if (c.levelStats !== undefined) { // LAB v0.3.1: レベル別の能力値(固定成長の式の代わり)
+        if (!c.levelStats || typeof c.levelStats !== 'object' || Array.isArray(c.levelStats)) E(`${w}.levelStats は { "Lv": [HP, 攻撃, 技, 速さ, 防御, 魔防] } の形`);
+        else for (const [k, v] of Object.entries(c.levelStats as Record<string, unknown>)) {
+          const L = Number(k);
+          if (!isInt(L) || String(L) !== k || L <= c.baseLv || L > x.maxLv) E(`${w}.levelStats のレベル ${k} は、基準レベル(baseLv)より上で最大レベル以下の整数`);
+          if (!Array.isArray(v) || v.length !== 6 || v.some((n: unknown, i: number) => !isInt(n) || n < (i === 0 ? 1 : 0) || n > (i === 0 ? 999 : 99))) E(`${w}.levelStats[${k}] は [HP, 攻撃, 技, 速さ, 防御, 魔防] の整数6個`);
+        }
+      }
       for (const k of ['base', 'grow']) {
         if (!Array.isArray(c[k]) || c[k].length !== 6) { E(`${w}.${k} は [HP, 攻撃, 技, 速さ, 防御, 魔防] の6個`); continue; }
         c[k].forEach((v: unknown, i: number) => { const hi = k === 'grow' ? 300 : i === 0 ? 999 : 99, lo = k === 'base' && i === 0 ? 1 : 0; if (!isInt(v) || v < lo || v > hi) E(`${w}.${k}[${i}](${BASE.STAT_NAMES[i]})は ${lo}〜${hi} の整数`); });

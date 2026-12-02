@@ -37,7 +37,11 @@ export function createCore(S: GameData) {
   const tierFor = (stageIdx: number): number => (R().autoWeapon ? Math.min(2, Math.floor(stageIdx / 2)) : 0);
 
   // 固定成長: base は baseLv 時点の値。Lv L での累積上昇量 = floor(成長率% × (L − baseLv) / 100)
-  const fixedBonus = (c: Pick<CharDef, 'grow' | 'baseLv'>, i: number, lv: number): number => Math.floor((c.grow[i] * Math.max(0, lv - c.baseLv)) / 100);
+  // LAB v0.3.1: levelStats に Lv L の能力値があれば、式の代わりにその値を使う(レベルアップの上昇量も、この値との差になる)
+  const fixedBonus = (c: Pick<CharDef, 'grow' | 'baseLv'> & { base?: number[]; levelStats?: Record<string, number[]> }, i: number, lv: number): number => {
+    const t = c.levelStats?.[lv];
+    return t && c.base ? t[i] - c.base[i] : Math.floor((c.grow[i] * Math.max(0, lv - c.baseLv)) / 100);
+  };
   const statsAt = (id: string, lv: number): number[] => { const c = S.CHARS[id]; return c.base.map((b, i) => b + fixedBonus(c, i, lv)); };
   // 加入時(または任意レベル)のロスター項目。加入時レベルが基準レベルより高い分は固定成長式で一度だけ加算する
   function newRosterEntry(id: string, lv?: number, exp?: number): RosterEntry {

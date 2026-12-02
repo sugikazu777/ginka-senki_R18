@@ -56,7 +56,7 @@ export interface ExpRules {
 export interface ConfigWeapon { name: string; type: WeaponType; mt: number; hit: number; crit: number; magic: boolean; range?: [number, number]; counter?: [number, number] }
 export interface ConfigChar {
   name: string; cls: string; asset: string; origId?: string; lord: boolean; armor: boolean; zoc: boolean;
-  powBonus?: number[]; joinStage: number; joinLv: number; joinExp: number; baseLv: number;
+  powBonus?: number[]; levelStats?: Record<string, number[]>; joinStage: number; joinLv: number; joinExp: number; baseLv: number;
   base: Stat6; grow: Stat6; mov: number;
   range: [number, number]; counter: [number, number];
   weapons: ConfigWeapon[];

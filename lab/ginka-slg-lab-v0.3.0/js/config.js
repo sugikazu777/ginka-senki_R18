@@ -3,9 +3,9 @@
 (function (G) {
   const S = G.SRPG;
   const K = (S.Config = {});
-  K.APP_VERSION = '0.3.0';
+  K.APP_VERSION = '0.3.1';
   K.SCHEMA = 1;
-  K.STORE_KEY = 'ginka_slg_lab_config_v030'; // v0.3.0: キャラクターIDが変わった(celia → rosa)ので、旧版の保存内容とは分ける
+  K.STORE_KEY = 'ginka_slg_lab_config_v031'; // v0.3.0: キャラクターIDが変わった(celia → rosa)ので、旧版の保存内容とは分ける。v0.3.1: 既定のプリセットを ginka_v7 にしたので、保存内容を分ける
   const clone = (o) => JSON.parse(JSON.stringify(o));
   K.clone = clone;
 
@@ -235,6 +235,14 @@
         }
         range(c.range, `${w}.range(能動射程)`); if (!c.counter && c.range) c.counter = c.range.slice(); range(c.counter, `${w}.counter(反撃射程)`);
         bonusList(c, 3, w);
+        if (c.levelStats !== undefined) { // v0.3.1: レベル別の能力値(固定成長の式の代わり)
+          if (!c.levelStats || typeof c.levelStats !== 'object' || Array.isArray(c.levelStats)) E(`${w}.levelStats は { "Lv": [HP, 攻撃, 技, 速さ, 防御, 魔防] } の形`);
+          else for (const [k, v] of Object.entries(c.levelStats)) {
+            const L = Number(k);
+            if (!isInt(L) || String(L) !== k || L <= c.baseLv || L > x.maxLv) E(`${w}.levelStats のレベル ${k} は、基準レベル(baseLv)より上で最大レベル以下の整数`);
+            if (!Array.isArray(v) || v.length !== 6 || v.some((n, i) => !isInt(n) || n < (i === 0 ? 1 : 0) || n > (i === 0 ? 999 : 99))) E(`${w}.levelStats[${k}] は [HP, 攻撃, 技, 速さ, 防御, 魔防] の整数6個`);
+          }
+        }
         if (!Array.isArray(c.weapons) || c.weapons.length !== 3) E(`${w}.weapons は3段階ぶんの配列`);
         else c.weapons.forEach((wp, i) => {
           const ww = `${w}.weapons[${i}]`;
@@ -340,5 +348,5 @@
   K.store = function (cfg) { try { G.localStorage.setItem(K.STORE_KEY, JSON.stringify(cfg)); return true; } catch (e) { return false; } };
 
   K.apply(K.preset('ginka_base'));
-  if (typeof module !== 'undefined') { module.exports = K; require('./preset_v6.js'); } // ブラウザでは index.html が preset_v6.js を読み込む
+  if (typeof module !== 'undefined') { module.exports = K; require('./preset_v6.js'); require('./preset_v7.js'); } // ブラウザでは index.html が preset_v6.js・preset_v7.js を読み込む
 })(typeof globalThis !== 'undefined' ? globalThis : window);
