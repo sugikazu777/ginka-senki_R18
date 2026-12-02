@@ -4,9 +4,10 @@ import preset from '../../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v6.json';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  campaignEngine as engine,
+  engineFor,
+  rulesForChapterStart,
   openEncounter,
-  labCharacters,
+  campaignCharacters,
   victoryGrowth,
   type Episode,
 } from '../src/campaign/encounter';
@@ -14,6 +15,8 @@ import { applyLegacy, EP01_LEGACY, EP02_LEGACY } from '../src/campaign/legacy';
 import { CAMPAIGNS } from '../src/engine/battle';
 import { CHARACTERS, newCampaign } from '../src/engine/campaign-state';
 import { createSimpleAi } from '../tools/lab/ai/simple';
+
+const engine = engineFor('ginka_v6');
 
 test('current LAB and port produce the same terrain, plans, combat log, growth, RNG and result', () => {
   const ref = loadReference(fileURLToPath(new URL('../../lab/ginka-slg-lab-v0.3.0', import.meta.url)));
@@ -63,7 +66,7 @@ test('an in-progress v5-B preview resumes with its original power and rules', ()
 
 test('ginka_v6: six ally joins, six enemy rosters and reinforcement turns', () => {
   assert.deepEqual(
-    Object.entries(labCharacters).map(([id, c]) => [
+    Object.entries(campaignCharacters.ginka_v6).map(([id, c]) => [
       id,
       c.initial.level,
       c.initial.exp,
@@ -108,20 +111,22 @@ test('ginka_v6: six ally joins, six enemy rosters and reinforcement turns', () =
   }
   assert.equal(engine.data.STAGES[2].turns, 8);
 });
-test('ginka_v6 combat snapshots, victory, growth carry, duplicate wins and chapter two', () => {
+for (const rules of ['ginka_v6', 'ginka_v7'] as const) test(rules + ' combat snapshots, victory, growth carry, duplicate wins and chapter two', () => {
+  const engine = engineFor(rules);
   const main = CAMPAIGNS.main;
   let state = newCampaign(main, CHARACTERS);
   for (const stage of [0, 1] as Episode[]) {
     const chapter = stage === 0 ? EP01_LEGACY : EP02_LEGACY;
     const progress = {
-      rules: 'ginka_v6',
+      rules,
       scene: stage === 0 ? 7 : 4,
       line: 0,
       ...(stage === 0 ? { minaTemporaryAlly: true } : { mode: 'battle' }),
     };
     state = applyLegacy(state, main, CHARACTERS, chapter, progress);
-    let battle = openEncounter(stage, state, undefined, 307);
+    let battle = openEncounter(stage, state, undefined, 307, rules);
     if (stage === 1) {
+      assert.equal(rulesForChapterStart(state, 1), rules);
       const r = state.roster.mina,
         u = battle.raw().units.find((x) => x.id === 'mina')!;
       assert.deepEqual(
@@ -153,7 +158,7 @@ test('ginka_v6 combat snapshots, victory, growth carry, duplicate wins and chapt
       if (!battle.raw().result)
         assert.ok(battle.apply({ type: 'endPhase' }).ok);
       const snap = battle.snapshot();
-      battle = openEncounter(stage, state, JSON.parse(JSON.stringify(snap)));
+      battle = openEncounter(stage, state, JSON.parse(JSON.stringify(snap)), 1, rules);
       assert.deepEqual(battle.snapshot(), snap);
     }
     assert.equal(battle.raw().result, 'win');
@@ -178,7 +183,7 @@ test('ginka_v6 combat snapshots, victory, growth carry, duplicate wins and chapt
 });
 test('defeat and retry discard tentative growth and preserve the initial roster', () => {
   const def = CAMPAIGNS.main;
-  const start = { rules: 'ginka_v6', scene: 7, line: 0, minaTemporaryAlly: true };
+  const start = { rules: 'ginka_v7', scene: 7, line: 0, minaTemporaryAlly: true };
   let state = applyLegacy(
     newCampaign(def, CHARACTERS),
     def,
