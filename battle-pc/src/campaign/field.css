@@ -119,6 +119,17 @@ body {
 .piece.boss b {
   background: #765126;
 }
+.piece .map-hp {
+  left:50%; bottom:-12px; transform:translateX(-50%);
+  min-width:49px; padding:1px 4px 3px; text-align:center;
+  color:#fff; font:bold 12px/1.1 sans-serif; --hp-color:#9ade8e;
+}
+.piece.enemy .map-hp { --hp-color:#ff9691; }
+.piece.boss .map-hp { --hp-color:#ffce72; }
+.map-hp::after {
+  content:''; display:block; height:4px; margin-top:1px; border-radius:1px;
+  background:linear-gradient(to right,var(--hp-color) var(--hp-fill),#17212b var(--hp-fill));
+}
 .piece[hidden] {
   display: none;
 }
