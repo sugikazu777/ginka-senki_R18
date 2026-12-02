@@ -223,6 +223,7 @@ async function play() {
   for (const [key,url] of Object.entries(generatedTiles)) world.style.setProperty('--tile-'+key, 'url('+url+')');
   board.title = '左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。';
   const view = el('board-view') as HTMLSelectElement;
+  const minZoom = 0.5;
   let zoom = 1;
   // pan is the screen position of the middle of the LAB grid, in field pixels.
   let pan = {x:640, y:280};
@@ -241,11 +242,11 @@ async function play() {
     camera({x:pan.x + clamp(x,155,1000)-x, y:pan.y + clamp(y,95,404)-y});
   }
   function changeZoom(value:number, anchor:Pos = {x:640,y:245}) {
-    const next = clamp(value,.8,2), ratio = next/zoom;
+    const next = clamp(value,minZoom,2), ratio = next/zoom;
     zoom = next;
     camera({x:anchor.x + (pan.x-anchor.x)*ratio, y:anchor.y + (pan.y-anchor.y)*ratio});
     el('zoom-reset').textContent = Math.round(zoom*100) + '%';
-    (el('zoom-out') as HTMLButtonElement).disabled = zoom <= .8;
+    (el('zoom-out') as HTMLButtonElement).disabled = zoom <= minZoom;
     (el('zoom-in') as HTMLButtonElement).disabled = zoom >= 2;
   }
   // Align the first deployment cell with Lilia's original East Fields cell (4,8).
