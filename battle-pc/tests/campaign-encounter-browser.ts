@@ -319,7 +319,7 @@ async function play(stage: number) {
     f = await field();
     if (!s.result) {
       await f
-        .getByRole('button', { name: 'フェーズ終了', exact: true })
+        .getByRole('button', { name: '行動終了', exact: true })
         .click();
       assert.ok(sim.apply({ type: 'endPhase' }).ok);
     }
