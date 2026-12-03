@@ -441,7 +441,38 @@ header button .art-icon { margin-right:4px; }
 }
 #field.corner-frame-preview #battle-hud :is(#details, #party, #commands, #targets) { --surface:var(--dock-surface); }
 #field.corner-frame-preview #battle-hud #cards .card:is(.selected,:focus-visible),
-#field.corner-frame-preview #battle-hud #commands button:is(:hover,:focus-visible,.active):enabled,
+#field.corner-frame-preview #battle-hud #commands button:is(:hover,:focus-visible,.active):enabled {
+  --corner-frame:url('../../assets/images/collections/tactical-battle/selection-v21/selected-frame-royal.png');
+  position:relative;
+  --edge-color:#7694d8;
+  filter:none;
+}
+#field.corner-frame-preview #cards .card {
+  --card-inner-inset:calc(8 * var(--frame-pixel) - 7px);
+}
+#field.corner-frame-preview #cards .card-portrait-window {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+#field.corner-frame-preview #cards .card:is(.selected,:focus-visible) .card-portrait-window {
+  clip-path:inset(calc(var(--card-inner-inset) + var(--frame-pixel)));
+}
+/* The inner highlight sits above portraits as well as transparent buttons. */
+#field.corner-frame-preview #battle-hud #cards .card:is(.selected,:focus-visible)::after,
+#field.corner-frame-preview #battle-hud #commands button:is(:hover,:focus-visible,.active):enabled::after {
+  content:"";
+  position:absolute;
+  inset:calc(8 * var(--frame-pixel) - 2px);
+  z-index:2;
+  pointer-events:none;
+  box-shadow:inset 0 0 0 var(--frame-pixel) #bfd2fa,
+    0 0 calc(2 * var(--frame-pixel)) #698ee4b3,
+    inset 0 0 calc(3 * var(--frame-pixel)) #6587d999;
+}
+#field.corner-frame-preview #battle-hud #cards .card:is(.selected,:focus-visible)::after {
+  inset:var(--card-inner-inset);
+}
 #field.corner-frame-preview header nav > button:is(:hover,:focus-visible) { --surface:#304761; }
 #field.corner-frame-preview #battle-hud { --dock-frame-pixel:var(--frame-pixel); }
 #field.corner-frame-preview #battle-hud :is(#details, #party) {

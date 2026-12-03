@@ -669,7 +669,15 @@ async function play() {
       portrait.className = 'portrait';
       portrait.src = portraits[id];
       portrait.alt = '';
-      card.append(portrait, textElement('b', name));
+      if (fittedValley) {
+        const crop = document.createElement('div');
+        crop.className = 'card-portrait-window';
+        crop.append(portrait);
+        card.append(crop);
+      } else {
+        card.append(portrait);
+      }
+      card.append(textElement('b', name));
       card.insertAdjacentHTML('beforeend', iconMarkup(roleIcons[id], 'role-emblem'));
       if (unit?.alive) {
         card.onclick = async () => {
