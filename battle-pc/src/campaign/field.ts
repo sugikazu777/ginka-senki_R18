@@ -1,11 +1,12 @@
 import {idleMapFrame, mapSpriteHeight, feetAnchorY, motionAtlases} from '../s01/detailTextures';
-import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView, type BoardView } from '../s01/projection';
+import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView } from '../s01/projection';
 import {usesLab, defaultRules} from './encounter';
 import {stableHash} from '../engine/battle/api';
 import {den, hollowReviewEngine} from './hollowReview';
 import {createLabBattle} from '../engine/battle/lab-rules';
 import hollowArt from '../../assets/images/collections/tactical-battle/ep02-hollow-west-woodland.webp?url';
 import hollowArtHD from '../../assets/images/collections/tactical-battle/ep02-hollow-west-woodland-hd.webp?url';
+import hollowTrail from '../../assets/images/collections/tactical-battle/ep02-hollow-footpath-hd.webp?url';
 import forestAnimal from '../../assets/images/creatures/forest-animals/forest-animal-parent.webp?url';
 import forestKit from '../../assets/images/creatures/forest-animals/forest-animal-young.webp?url';
 import './field.css';
@@ -20,7 +21,7 @@ import {
   type Episode,
 } from './encounter';
 import { CampaignStore } from './store';
-import { load as loadOne, store as storeOne } from '../ep01/progress';
+import { initial as initialOne, load as loadOne, store as storeOne } from '../ep01/progress';
 import { initial as initialTwo, load as loadTwo, store as storeTwo } from '../ep02/progress';
 import { fieldImage, propImages, generatedTiles, portraits, unitImages, characterRoles, iconMarkup, iconAtlas, roleIcons } from '../s01/art';
 import { enemyIdleArt } from '../s01/enemyArt';
@@ -36,13 +37,26 @@ import type {
   Pos,
 } from '../engine/battle/api';
 import forest from '../../assets/images/backgrounds/forest/hollow.webp?url';
-import wolfDen from '../../assets/images/collections/tactical-battle/east-farm-wolf-den.webp?url';
+import valleyScenery from '../../assets/images/collections/tactical-battle/east-farm-valley-panorama.webp?url';
+import floatingValley from '../../assets/images/collections/tactical-battle/east-farm-floating-valley.webp?url';
+import floatingCastle from '../../assets/images/collections/tactical-battle/east-farm-floating-castle.webp?url';
+import floatingGarden from '../../assets/images/collections/tactical-battle/east-farm-floating-garden.webp?url';
+import wolfDen from '../../assets/images/collections/tactical-battle/east-farm-edge-plots.webp?url';
 
 const stage: Episode =
   new URLSearchParams(location.search).get('story') === 'ep02' ? 1 : 0;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
 const hollowReview = stage === 1 && new URLSearchParams(location.search).get('art') === 'hollow-den';
-const one = stage === 0 ? loadOne() : null,
+const art = new URLSearchParams(location.search).get('art');
+const floatingBackdrops = new Map([
+  ['floating-garden', floatingGarden],
+  ['floating-castle', floatingCastle],
+  ['floating-valley', floatingValley],
+]);
+const floatingBackdrop = floatingBackdrops.get(art ?? '');
+const floatingReview = stage === 0 && floatingBackdrop !== undefined;
+const artReview = hollowReview || floatingReview;
+const one: ReturnType<typeof loadOne> = floatingReview ? {...initialOne(),scene:7,rules:defaultRules} : stage === 0 ? loadOne() : null,
   two: ReturnType<typeof loadTwo> = hollowReview ? {...initialTwo(),mode:'battle',rules:defaultRules} : stage === 1 ? loadTwo() : null;
 const state = one ?? two;
 const root = document.querySelector<HTMLElement>('#field')!;
@@ -58,6 +72,8 @@ function fit() {
   root.style.width = innerWidth / scale + 'px';
   root.style.transform = 'scale(' + scale + ')';
   const hudScale = Math.min(innerWidth / 1672, innerHeight / 941) / scale;
+  root.style.setProperty('--frame-pixel', 1 / scale + 'px');
+  hud.style.setProperty('--frame-pixel', 1 / (scale * hudScale) + 'px');
   hud.style.width = innerWidth / (scale * hudScale) + 'px';
   hud.style.height = '941px';
   hud.style.top = (760 - 941 * hudScale) / 2 + 'px';
@@ -80,9 +96,9 @@ async function play() {
   const defendHollow = stage === 1 && !legacyHollow;
   const campaignEngine = defendHollow ? hollowReviewEngine(baseEngine.cfg) : baseEngine;
   function startBattle(snapshot?: typeof progress.labSnapshot) {
-    if (hollowReview) return createLabBattle(campaignEngine, {
+    if (artReview) return createLabBattle(campaignEngine, {
       stage, roster:campaignEngine.core.standardRoster(stage), seed:crypto.getRandomValues(new Uint32Array(1))[0],
-      chapterId:'ep02', battleId:'ep02-hollow-review',
+      chapterId: stage === 0 ? 'ep01' : 'ep02', battleId: floatingReview ? 'ep01-floating-review' : 'ep02-hollow-review',
     });
     return openEncounter(stage, new CampaignStore(localStorage).load().state, snapshot, undefined, rules, campaignEngine);
   }
@@ -110,8 +126,10 @@ async function play() {
   const illustratedFarm = stage === 0 && battle.raw().w === 16 && battle.raw().h === 11;
   root.classList.toggle('illustrated-farm', illustratedFarm || defendHollow);
   root.querySelector('h1')!.textContent = '第' + (stage + 1) + '話　' + title;
-  const reviewBackdrop = hollowReview && new URLSearchParams(location.search).get('detail') === 'original' ? hollowArt : hollowArtHD;
-  root.style.backgroundImage = illustratedFarm || defendHollow ? 'url("' + (defendHollow ? reviewBackdrop : wolfDen) + '")' :
+  const reviewBackdrop = hollowReview
+    ? (new URLSearchParams(location.search).get('detail') === 'original' ? hollowArt : hollowTrail)
+    : hollowArtHD;
+  root.style.backgroundImage = illustratedFarm || defendHollow ? 'url("' + (defendHollow ? reviewBackdrop : floatingReview ? floatingBackdrop : wolfDen) + '")' :
     'linear-gradient(#15203622,#17253040),url("' +
     (stage === 0 ? fieldImage : forest) +
     '")';
@@ -126,19 +144,22 @@ async function play() {
   }
   root.addEventListener('pointerdown', () => bgm.unlock(), { once: true });
   addEventListener('pagehide', () => bgm.dispose());
-  const panel = el('intel-panel') as HTMLDialogElement;
+  const panel = el('intel-panel');
+  const pages = ['conditions','intel','units'] as const;
+  type MenuPage = typeof pages[number];
+  let shownPage: MenuPage | undefined;
+  let pinned = false;
   root.style.setProperty('--hud-icons', 'url("' + iconAtlas + '")');
   function textElement(tag: string, text: string) {
     const node = document.createElement(tag);
     node.textContent = text;
     return node;
   }
-  function openPanel(listUnits: boolean) {
-    if (busy || panel.open) return;
+  function fillPanel(page: MenuPage) {
     const s = battle.raw(), content = el('panel-content');
-    el('panel-title').textContent = listUnits ? 'ユニット一覧' : '戦場情報';
+    el('panel-title').textContent = {conditions:'勝利・敗北条件', intel:'戦場情報', units:'ユニット一覧'}[page];
     content.replaceChildren();
-    if (listUnits) {
+    if (page === 'units') {
       for (const team of ['player','enemy'] as const) {
         content.append(textElement('h3', team === 'player' ? '味方' : '敵'));
         for (const u of s.units.filter(u => u.team === team && u.alive)) {
@@ -149,18 +170,39 @@ async function play() {
           content.append(row);
         }
       }
+    } else if (page === 'conditions') {
+      content.append(...['objective','defeat'].map(id => textElement('p', el(id).textContent ?? '')));
     } else {
       content.append(...['objective','defeat','round','remaining'].map(id => textElement('p', el(id).textContent ?? '')));
       content.append(textElement('p', '敵残数　' + s.units.filter(u => u.team === 'enemy' && u.alive).length));
     }
-    panel.showModal();
   }
-  el('intel').onclick = () => openPanel(false);
-  el('units').onclick = () => openPanel(true);
+  function showMenu(page?: MenuPage, pin = false) {
+    shownPage = page;
+    pinned = pin;
+    panel.hidden = !page;
+    el('close-panel').hidden = !pin;
+    for (const id of pages) el(id).setAttribute('aria-expanded', String(id === page));
+    if (page) fillPanel(page);
+  }
+  const menu = panel.parentElement!;
+  for (const page of pages) {
+    const trigger = el(page);
+    trigger.removeAttribute('title');
+    trigger.setAttribute('aria-controls', panel.id);
+    trigger.setAttribute('aria-expanded','false');
+    trigger.onpointerenter = event => { if (!pinned && event.pointerType !== 'touch') showMenu(page); };
+    trigger.onfocus = () => { if (!pinned) showMenu(page); };
+    trigger.onclick = () => pinned && shownPage === page ? showMenu() : showMenu(page, true);
+  }
+  menu.onpointerleave = () => { if (!pinned) showMenu(); };
+  menu.addEventListener('focusout', event => { if (!pinned && !menu.contains(event.relatedTarget as Node | null)) showMenu(); });
+  el('close-panel').onclick = () => { if (shownPage) el(shownPage).focus(); showMenu(); };
+  document.addEventListener('pointerdown', event => { if (shownPage && !menu.contains(event.target as Node)) showMenu(); });
   el('intel').insertAdjacentHTML('afterbegin', iconMarkup(1));
   el('units').insertAdjacentHTML('afterbegin', iconMarkup(2));
   function save() {
-    if (hollowReview) return;
+    if (artReview) return;
     progress.labSnapshot = battle.snapshot();
     if (one) storeOne(one);
     if (two) storeTwo(two);
@@ -173,7 +215,7 @@ async function play() {
       const index = ({移動:9, 攻撃:10, 技:11, 回復:11, 待機:12} as Record<string, number>)[action];
       b.replaceChildren(textElement('span', label));
       if (index !== undefined) b.insertAdjacentHTML('afterbegin', iconMarkup(index));
-      else if (action === 'フェーズ終了' || action === '取消') {
+      else if (action === '行動終了' || action === '取消') {
         b.id = action === '取消' ? 'cancel' : 'end';
         const icon = textElement('i', action === '取消' ? '↶' : '⚑');
         icon.className = 'cancel-icon';
@@ -249,10 +291,16 @@ async function play() {
   const world = document.createElement('div');
   world.className = 'board-world';
   world.style.setProperty('--battle-scenery', root.style.backgroundImage);
+  const fittedValley = floatingReview && art === 'floating-valley';
+  root.classList.toggle('corner-frame-preview', fittedValley);
+  if (fittedValley) {
+    root.style.backgroundImage = 'url("' + valleyScenery + '")';
+    root.style.backgroundSize = 'cover';
+    board.style.backgroundColor = 'transparent';
+  }
   board.append(world);
   for (const [key,url] of Object.entries(generatedTiles)) world.style.setProperty('--tile-'+key, 'url('+url+')');
   board.title = '左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。';
-  const view = el('board-view') as HTMLSelectElement;
   const minZoom = 0.5;
   let zoom = 1;
   // pan is the screen position of the middle of the LAB grid, in field pixels.
@@ -284,6 +332,8 @@ async function play() {
   // Use the deployment definition so loading a mid-battle save never shifts the ground.
   const ground = document.createElement('div');
   ground.className = 'farm-ground';
+  // Outline of the raised board and its two exposed soil faces on the painted master.
+  if (fittedValley) ground.style.clipPath = 'polygon(14.82815% 57.12320%, 55.67288% 5.83614%, 85.17185% 42.87680%, 85.17185% 45.46939%, 44.32712% 96.75645%, 14.82815% 59.71580%)';
   if (!stage && !illustratedFarm) for (const y of [-1,0,1]) for (const x of [-1,0,1]) {
     const tile = document.createElement('div');
     tile.style.transform = 'translate('+x*100+'%,'+y*100+'%) scale('+(x?-1:1)+','+(y?-1:1)+')';
@@ -298,7 +348,8 @@ async function play() {
     }
     if (illustratedFarm) {
       // The painted master uses half-cell axes of 80 and 80/sqrt(2) on a 3072 × 1728 canvas.
-      const width = 3072 * CELL_X / 80, height = 1728 * CELL_Y / (80 / Math.SQRT2);
+      const width = 3072 * CELL_X / 80 * (floatingReview ? 3840/3346 : 1);
+      const height = 1728 * CELL_Y / (80 / Math.SQRT2) * (floatingReview ? 2160/1880 : 1);
       Object.assign(ground.style, {width: width+'px', height: height+'px', left: -width/2+'px', top: -height/2+'px'});
       return;
     }
@@ -311,7 +362,7 @@ async function play() {
     ground.style.height = bounds.height+'px';
   }
   function project() {
-    setBoardView(view.value as BoardView);
+    setBoardView('wide130');
     world.style.setProperty('--cell-width',2*CELL_X+'px');
     world.style.setProperty('--cell-height',2*CELL_Y+'px');
     if (!stage || defendHollow) { registerFarm(); return; }
@@ -326,18 +377,13 @@ async function play() {
     changeZoom(inspectDen ? 1 : 0.55);
     const focus = inspectDen ? at(den) : {x:0,y:0};
     camera({x:centerX-focus.x*scale(),y:250-focus.y*scale()});
+  } else if (floatingReview) {
+    changeZoom(fittedValley ? 0.6 : 0.5);
+    camera({x:centerX,y:305});
   } else if (partyLead) {
     const lead = at(partyLead);
     camera({x:centerX-240-lead.x*scale(), y:340-lead.y*scale()});
   } else camera(pan);
-  view.onchange = () => {
-    const anchor = destination ?? inspected ?? partyLead;
-    const before = anchor && at(anchor);
-    project();
-    const after = anchor && at(anchor);
-    camera(before && after ? {x:pan.x+(before.x-after.x)*scale(), y:pan.y+(before.y-after.y)*scale()} : pan);
-    render();
-  };
   el('zoom-in').onclick = () => changeZoom((Math.floor(zoom*10+.00001)+1)/10);
   el('zoom-out').onclick = () => changeZoom((Math.ceil(zoom*10-.00001)-1)/10);
   el('zoom-reset').onclick = () => changeZoom(1);
@@ -453,7 +499,7 @@ async function play() {
     }
   }
   async function cancel() {
-    if (busy || panel.open || battle.raw().result) return;
+    if (busy || pinned || battle.raw().result) return;
     if (target) {
       target = undefined;
       inspected = actor;
@@ -469,7 +515,7 @@ async function play() {
     render();
   }
   board.addEventListener('contextmenu', event => event.preventDefault());
-  addEventListener('keydown', event => {if (event.key === 'Escape' && !panel.open) cancel();});
+  addEventListener('keydown', event => {if (event.key === 'Escape') { if (shownPage) { el(shownPage).focus(); showMenu(); } else cancel(); }});
   const terrainMark: Record<string, string> = {
     forest: '林',
     mountain: '山',
@@ -500,6 +546,7 @@ async function play() {
     targets.hidden = true;
     el('round').textContent = '味方フェーズ　' + s.turn;
     el('remaining').textContent = '行動可能 ' + s.units.filter(u => u.team === 'player' && u.alive && !u.acted).length + '人';
+    if (shownPage) fillPanel(shownPage);
     const reachable = new Set(
       actor && !positioned ? battle.reachable(actor.uid).map((p) => p.x + ',' + p.y) : [],
     );
@@ -605,36 +652,70 @@ async function play() {
       updateMapHp(badge, u, u.hp);
       piece.append(badge);
       world.append(piece);
-      if (u.team === 'player') {
-        const card = button(
-          el('cards'),
-          names(u),
-          () => select(u),
-        );
-        card.setAttribute('aria-pressed', String(actor === u));
+    }
+    const deployed = s.units.filter(unit => unit.team === 'player');
+    const cardIds = fittedValley ? campaignEngine.data.CHAR_ORDER : deployed.filter(unit => unit.alive).map(unit => unit.id);
+    for (const labId of cardIds) {
+      const unit = deployed.find(unit => unit.id === labId);
+      const id = gameId(labId);
+      const name = unit ? names(unit) : id === 'rosa' ? 'ローザ' : campaignEngine.data.CHARS[labId].name;
+      const card = document.createElement('button');
+      card.className = 'card';
+      card.disabled = !unit?.alive;
+      card.classList.toggle('selected', !!unit && actor === unit);
+      card.classList.toggle('acted', !!unit?.acted);
+      card.setAttribute('aria-pressed', String(!!unit && actor === unit));
+      const portrait = new Image();
+      portrait.className = 'portrait';
+      portrait.src = portraits[id];
+      portrait.alt = '';
+      if (fittedValley) {
+        const crop = document.createElement('div');
+        crop.className = 'card-portrait-window';
+        crop.append(portrait);
+        card.append(crop);
+      } else {
+        card.append(portrait);
+      }
+      card.append(textElement('b', name));
+      card.insertAdjacentHTML('beforeend', iconMarkup(roleIcons[id], 'role-emblem'));
+      if (unit?.alive) {
         card.onclick = async () => {
           if (busy) return;
-          if (positioned && actor && u !== actor) await rollback(actor);
-          if (!positioned) select(u);
+          if (positioned && actor && unit !== actor) await rollback(actor);
+          if (!positioned) select(unit);
         };
-        const portrait = new Image();
-        portrait.src = portraits[gameId(u.id)];
-        portrait.alt = '';
-        portrait.className = 'portrait';
-        card.className = actor === u ? 'card selected' : 'card';
         const hp = document.createElement('meter');
-        hp.max = u.maxhp;
-        hp.value = u.hp;
-        hp.setAttribute('aria-label', names(u) + ' HP ' + u.hp + '/' + u.maxhp);
-        card.replaceChildren(portrait, textElement('b', names(u)), textElement('span', 'HP ' + u.hp + ' / ' + u.maxhp), hp,
-          textElement('small', u.acted ? '行動済み' : 'Lv.' + u.lv + '　行動可能'));
-        card.querySelector('span')!.className = 'health';
-        card.querySelector('small')!.className = 'status';
-        card.insertAdjacentHTML('beforeend', iconMarkup(roleIcons[gameId(u.id)], 'role-emblem'));
-        card.classList.toggle('acted', !!u.acted);
+        hp.max = unit.maxhp;
+        hp.value = unit.hp;
+        hp.setAttribute('aria-label', name + ' HP ' + unit.hp + '/' + unit.maxhp);
+        const health = textElement('span', 'HP ' + unit.hp + ' / ' + unit.maxhp);
+        health.className = 'health';
+        const status = textElement('small', unit.acted ? '行動済み' : 'Lv.' + unit.lv + '　行動可能');
+        status.className = 'status';
+        card.append(health, hp, status);
+      } else {
+        const status = textElement('span', unit ? '戦闘不能' : '未出撃');
+        status.className = 'health';
+        card.append(status);
       }
+      el('cards').append(card);
     }
     const u = inspected ?? actor ?? s.units.find(unit => unit.team === 'player' && unit.alive);
+    const context = el('unit-context');
+    context.replaceChildren();
+    if (u) {
+      const character = u.team === 'player' ? campaignEngine.data.CHARS[u.id] : undefined;
+      if (character?.skillName) {
+        context.append(textElement('strong', character.skillName), textElement('p', character.skillDesc));
+      }
+      const feet = positioned && u === actor && destination ? destination : u;
+      const terrain = campaignEngine.core.terrain(s, feet.x, feet.y);
+      const effects = ['移動コスト ' + terrain.cost, '守備 +' + terrain.def, '回避 +' + terrain.avo];
+      if (terrain.heal) effects.push('HP回復 ' + Math.round(terrain.heal * 100) + '%');
+      if (terrain.noArmor) effects.push('重装進入不可');
+      context.append(textElement('strong', '足元の地形　' + terrain.name), textElement('p', effects.join('　')));
+    }
     const details = el('details');
     details.replaceChildren();
     if (u) {
@@ -691,7 +772,7 @@ async function play() {
       el('notice').textContent = won
         ? '勝利しました。'
         : '戦闘終了　再挑戦できます。';
-      if (hollowReview) button(commands, 'もう一度試す', retry);
+      if (artReview) button(commands, 'もう一度試す', retry);
       else button(commands, won ? '物語へ進む' : '再挑戦', won ? finish : retry);
       return;
     }
@@ -734,7 +815,7 @@ async function play() {
       if (battle.check(cmd).ok) button(targets, label, () => void act(cmd));
     }
     targets.hidden = !targets.childElementCount;
-    button(commands, 'フェーズ終了', () => void act({type:'endPhase'})).disabled = positioned;
+    button(commands, '行動終了', () => void act({type:'endPhase'})).disabled = positioned;
     button(commands, '取消', cancel).disabled = !actor && !inspected && !selectedTile;
   }
   function strikeText(e: Extract<BattleEvent, {type:'strike'}>) {
@@ -853,10 +934,11 @@ async function play() {
       }
     busy = false;
     footer.inert = false;
-    if (!hollowReview && treatment && !battle.raw().result && parent !== window)
+    if (!artReview && treatment && !battle.raw().result && parent !== window)
       parent.postMessage('ep02:treatment', location.origin);
   }
   function finish() {
+    if (artReview) return;
     progress.labGrowth = victoryGrowth(battle);
     progress.labRounds = battle.raw().turn;
     if (one) {
