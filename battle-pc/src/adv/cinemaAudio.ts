@@ -4,9 +4,24 @@ export class CinemaAudio{
  private c?:AudioContext;private musicGain?:GainNode;private fxGain?:GainNode;private timer=0;private beat=0;private mood='';muted=false;private level=1;private effects=new Set<AudioScheduledSourceNode>();
  private track?:HTMLAudioElement;private trackGain?:GainNode;private trackSource?:MediaElementAudioSourceNode;
  private foley?:InnFoley;ready:Promise<void>=Promise.resolve();private disposed=false;
+ private ambience?:AudioBufferSourceNode;
+ private ambienceId?:string;
+ setAmbience(id?:string){
+  if(id===this.ambienceId)return;
+  this.ambience?.stop();this.ambience?.disconnect();this.ambience=undefined;this.ambienceId=id;
+  if(!id || !this.fxGain)return;
+  const source=this.foley?.source(id,true);
+  if(source){source.connect(this.fxGain);source.start();this.ambience=source;}
+ }
  private room?:AudioBufferSourceNode;private roomGain?:GainNode;
  private hearth?:AudioBufferSourceNode;private hearthGain?:GainNode;
  start(src?:string,host?:HTMLElement,extra?:Record<string,string>){try{this.c??=new AudioContext();this.foley=new InnFoley(this.c,extra);this.ready=this.foley.ready.then(()=>{if(this.disposed)return;if(this.room){this.room.stop();this.room=undefined;this.roomTone(true);}if(this.hearth){this.hearth.stop();this.hearth=undefined;this.fireplace(true);}});this.musicGain=this.c.createGain();this.fxGain=this.c.createGain();this.musicGain.gain.value=.12;this.fxGain.gain.value=.22;this.musicGain.connect(this.c.destination);this.fxGain.connect(this.c.destination);void this.c.resume().catch(()=>{});this.timer=window.setInterval(()=>this.tick(),600);if(src){const a=new Audio(src);a.className="spatial-bgm";a.loop=true;a.preload="auto";a.hidden=true;this.track=a;this.trackGain=this.c.createGain();this.trackGain.gain.value=.16;this.trackSource=this.c.createMediaElementSource(a);this.trackSource.connect(this.trackGain);this.trackGain.connect(this.c.destination);host?.append(a);a.onerror=()=>{if(this.track!==a)return;a.pause();a.remove();this.track=undefined;};void a.play().catch(()=>{});}}catch{}}
+ changeTrack(src:string){
+  const track=this.track;
+  if(!track || track.src===new URL(src,document.baseURI).href)return;
+  track.src=src;
+  void track.play().catch(()=>{});
+ }
  restart(){if(this.track){this.track.currentTime=0;void this.track.play().catch(()=>{});}}
  private tone(hz:number,duration:number,level:number,destination:GainNode,type:OscillatorType='sine',delay=0){const c=this.c;if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=hz;o.connect(g);g.connect(destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);if(destination===this.fxGain)this.effects.add(o);o.start(t);o.stop(t+duration+.04);o.onended=()=>{this.effects.delete(o);o.disconnect();g.disconnect()}}
  private tick(){if(!this.c||!this.musicGain||this.track||this.mood==='quiet')return;if(this.mood==='homecoming'){const melody=[67,69,72,71,67,64,65,69,67,64,62,60,64,67,69,67];const roots=[48,45,41,43];const i=this.beat++,hz=(n:number)=>440*2**((n-69)/12);if(i%4!==3)this.tone(hz(melody[i%16]),2.6,.13,this.musicGain,'sine');if(i%4===0){const r=roots[Math.floor(i/4)%4];this.tone(hz(r),3.5,.12,this.musicGain);this.tone(hz(r+7),3.2,.055,this.musicGain,'triangle');this.tone(hz(r+16),3,.04,this.musicGain);}return;}const notes=this.mood==='tense'?[45,52,53,52]:[60,64,67,71,62,65,69,72];const n=notes[this.beat++%notes.length],hz=(v:number)=>440*2**((v-69)/12);this.tone(hz(n),1.9,.15,this.musicGain,'triangle');if(this.beat%4===1){this.tone(hz(n-12),2.8,.17,this.musicGain);this.tone(hz(n-5),2.5,.06,this.musicGain)}}
@@ -28,5 +43,5 @@ export class CinemaAudio{
  private noise(duration:number,frequency:number,level:number,delay=0){const c=this.c;if(!c||!this.fxGain)return;const data=c.createBuffer(1,Math.ceil(c.sampleRate*duration),c.sampleRate),a=data.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/a.length);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.value=frequency;f.Q.value=.6;g.gain.value=level;s.buffer=data;s.connect(f);f.connect(g);g.connect(this.fxGain);this.effects.add(s);s.start(c.currentTime+delay);s.onended=()=>{this.effects.delete(s);s.disconnect();f.disconnect();g.disconnect()}}
  sfx(id?:string){const g=this.fxGain;if(!g)return;const recorded=id?this.foley?.source(id):undefined;if(recorded){recorded.connect(g);this.effects.add(recorded);recorded.onended=()=>{this.effects.delete(recorded);recorded.disconnect();};recorded.start();return;}if(id==='lulu'){this.tone(960,.14,.075,g,'sine');this.tone(1320,.12,.05,g,'sine',.11);this.noise(.12,1800,.018,.03)}if(id==='ui')this.tone(900,.055,.035,g);if(id==='spoon'){this.tone(2200,.1,.10,g);this.tone(3100,.06,.035,g,'sine',.035)}if(id==='cup'){this.tone(1900,.22,.22,g);this.tone(2800,.15,.08,g,'sine',.035)}if(id==='cloth')this.noise(.28,1200,.12);if(id==='steps')for(let i=0;i<4;i++){this.tone(74,.13,.4,g,'sine',i*.25);this.noise(.1,450,.3,i*.25)}if(id==='door'){this.noise(.7,480,.3);this.tone(110,.3,.32,g,'triangle');this.noise(.18,180,.6,.55)}}
  visibility(hidden:boolean){if(this.track){if(hidden)this.track.pause();else void this.track.play().catch(()=>{});}if(!this.c)return;if(hidden)void this.c.suspend().catch(()=>{});else void this.c.resume().catch(()=>{})}
- dispose(){this.disposed=true;this.foley?.dispose();if(this.track){this.track.pause();this.track.removeAttribute("src");this.track.load();this.track.remove();this.track=undefined;}this.trackSource?.disconnect();this.trackGain?.disconnect();this.cancelEffects();this.room?.stop();this.room=undefined;this.hearth?.stop();this.hearth=undefined;clearInterval(this.timer);if(this.c)void this.c.close().catch(()=>{})}
+ dispose(){this.setAmbience();this.disposed=true;this.foley?.dispose();if(this.track){this.track.pause();this.track.removeAttribute("src");this.track.load();this.track.remove();this.track=undefined;}this.trackSource?.disconnect();this.trackGain?.disconnect();this.cancelEffects();this.room?.stop();this.room=undefined;this.hearth?.stop();this.hearth=undefined;clearInterval(this.timer);if(this.c)void this.c.close().catch(()=>{})}
 }

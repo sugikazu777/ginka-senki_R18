@@ -5,9 +5,18 @@ import type {SpatialStage} from './stage';
 export class ActorClips {
  private cache=new Map<string,HTMLVideoElement>();
  private active?:HTMLVideoElement;
+ private playButton=document.createElement('button');
+ private manual=false;
+ get awaitingPlay(){return !!this.active && !this.playButton.hidden}
+
  constructor(beats:Beat[],private stage:SpatialStage,private root:HTMLElement){
+  this.playButton.type='button';
+  this.playButton.textContent='▶ 動画を再生';
+  this.playButton.hidden=true;
+  this.playButton.onclick=()=>this.playActive();
+  root.querySelector('.spatial-toolbar')?.prepend(this.playButton);
   for(const {clip} of beats){
-   if(!clip||this.cache.has(clip.src)||stage.reduced)continue;
+   if(!clip||this.cache.has(clip.src)||(stage.reduced && !clip.allowManualPlay))continue;
    const video=document.createElement('video');
    video.muted=true;video.playsInline=true;video.preload='auto';video.className=clip.actor?'spatial-actor-clip':'spatial-shot';
    video.onplaying=()=>{if(this.active===video)video.classList.add('playing');if(this.active===video&&clip.actor)video.parentElement?.classList.add('clip-playing')};
@@ -26,15 +35,33 @@ export class ActorClips {
   }
   this.stop();
   if(!video||!host||video.error)return;
-  this.active=video;host.append(video);video.currentTime=clip.startAt??0;this.pause(false);
+  video.loop=clip.loop??false;
+  this.active=video;this.manual=!!clip.allowManualPlay;
+  host.append(video);video.currentTime=clip.startAt??0;
+  if(this.manual && this.stage.reduced)this.playButton.hidden=false;
+  else this.playActive();
  }
  pause(paused:boolean){
   const video=this.active;if(!video)return;
-  if(paused)video.pause();else if(!video.ended)void video.play().catch(error=>{if(this.active===video&&error.name!=='AbortError')this.stop()});
+  if(paused)video.pause();else if(!video.ended && !this.awaitingPlay)this.playActive();
+ }
+ private playActive(){
+  const video=this.active;
+  if(!video)return;
+  this.playButton.hidden=true;
+  if(this.manual){
+   video.poster=this.root.querySelector<HTMLImageElement>('.spatial-background')?.src??'';
+   video.style.visibility='visible';
+  }
+  void video.play().catch(error=>{
+   if(this.active!==video || error.name==='AbortError')return;
+   if(this.manual && error.name==='NotAllowedError')this.playButton.hidden=false;
+   else this.stop();
+  });
  }
  stop(){
   const video=this.active;if(!video)return;
-  this.active=undefined;video.pause();video.classList.remove('playing');video.parentElement?.classList.remove('clip-playing');video.remove();
+  this.playButton.hidden=true;this.active=undefined;video.style.removeProperty('visibility');video.pause();video.classList.remove('playing');video.parentElement?.classList.remove('clip-playing');video.remove();
  }
  destroy(){this.stop();for(const video of this.cache.values()){video.removeAttribute('src');video.load()}this.cache.clear()}
 }
