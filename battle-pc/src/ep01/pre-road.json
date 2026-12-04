@@ -13,7 +13,10 @@
     "effects": [
       "SE-22_Claude_20261204-1.wav"
     ],
-    "image": "BG-01_GPT_20261204-1.webp"
+    "image": "BG-01_GPT_20261204-1.webp",
+    "video": "BG-01_Claude_20261205-1.mp4",
+    "videoMs": 4667,
+    "loop": true
   },
   {
     "no": 3,
@@ -164,7 +167,10 @@
     "effects": [
       "SE-32_Claude_20261204-1.wav"
     ],
-    "image": "CG-17_MUSE_20261204-1.webp"
+    "image": "CG-17_MUSE_20261204-1.webp",
+    "video": "CG-17_Claude_20261205-1.mp4",
+    "videoMs": 4667,
+    "loop": true
   },
   {
     "no": 20,
@@ -174,7 +180,7 @@
     "effects": [
       "SE-33_Claude_20261204-1.wav"
     ],
-    "image": "EX-01_No20_GPT_20261204-6.webp",
+    "image": "EX-01_No20_GPT_20261205-7.webp",
     "voiceMs": 10750
   },
   {
@@ -263,7 +269,10 @@
     "effects": [
       "SE-38_Claude_20261204-1.wav"
     ],
-    "image": "ST-07_No30_GPT_20261204-5.webp"
+    "image": "ST-07_No30_GPT_20261204-5.webp",
+    "video": "ST-07_Claude_20261205-1.mp4",
+    "videoMs": 4667,
+    "loop": true
   },
   {
     "no": 31,
@@ -498,15 +507,19 @@
     "text": "「――参ります！」",
     "speaker": "リリア",
     "voice": "VO_EP01PRE_32_Claude_20261204-3.wav",
-    "effects": [],
+    "effects": [
+      "SE-16_Claude_20261204-2.wav"
+    ],
     "image": "CG-21_ST-13_No55_GPT_20261204-1.webp",
-    "voiceMs": 1190
+    "voiceMs": 1190,
+    "video": "CG-21_Claude_20261205-1.mp4",
+    "videoMs": 2000,
+    "loop": false
   },
   {
     "no": 56,
     "text": "",
     "effects": [
-      "SE-16_Claude_20261204-2.wav",
       "SE-17_Claude_20261204-1.wav"
     ],
     "image": "CG-21_ST-13_No55_GPT_20261204-1.webp"
