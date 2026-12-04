@@ -95,7 +95,7 @@ function render(){
  else if(animal)$('details').innerHTML=`<small>保護対象</small><h2>${animal.name}</h2><p>倒木の窪みで保護しています。</p>`;
  else if(selectedTile){const t=battle.tile(selectedTile)!;$('details').innerHTML=`<small>TERRAIN / 論理マップ</small><h2>${{grass:'草地',road:'農道',wheat:'麦畑',forest:'森林',barn:'納屋'}[t.kind]}</h2><p>座標 (${t.x}, ${t.y}) / 高さ ${t.h}</p><p>${t.walk?'進入可能':'進入不可'}</p><small>高さは視覚表現のみ。戦闘補正なし。</small>`}
  else if(ep02)$('details').innerHTML='<small>STAGE 2 / FIELD NOTES</small><h2>倒木の窪みを守る</h2><p>エリスは隣の傷ついた味方に一度だけ薬草手当てができます。</p>';
- else if(ep01)$('details').innerHTML='<h2>東の畑の狼</h2><p>リリアは前へ。ミーナは3マス先から援護できます。</p>';
+ else if(ep01)$('details').innerHTML='<h2>東の街道</h2><p>リリアは前へ。ミーナは3マス先から援護できます。</p>';
  else $('details').innerHTML='<small>STAGE 1 / FIELD NOTES</small><h2>東の畑を守る</h2><p>味方を好きな順で選択してください。</p><p>R2：セレナ・エリス / 魔狼2体<br>R3：ローザ / 強敵1体</p>';
  const can=!busy&&!paused&&battle.canAct(u);
  for(const id of ['move','attack','skill','wait'])$(id).classList.toggle('active',battle.activeCommand===id);
@@ -285,7 +285,7 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
  async function cancel(){if(busy||paused)return;view.focusId=null;if(preview){preview=undefined}else{await rollback();battle.activeCommand=null}render()}
  function renderDrawer(){const d=$('drawer');d.hidden=!drawer;if(!drawer)return;const close='<button id="close-drawer">閉じる</button>';
  if(drawer==='menu')d.innerHTML=`<h2>戦闘メニュー</h2><p>${paused?'中断中です。':'この戦闘は試作版です。'}</p><button id="pause">${paused?'再開':'中断'}</button><button id="title">タイトルへ</button><p><a href="./index.html">旧B01「風紡ぐ橋」</a></p>${close}`;
- if(drawer==='intel'&&ep01)d.innerHTML=`<h2>東の畑の狼</h2><p>勝利：荒狼2体と赤牙の荒狼を撃退<br>敗北：リリアが戦闘不能</p><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲</label>${close}`;
+ if(drawer==='intel'&&ep01)d.innerHTML=`<h2>東の街道</h2><p>勝利：荒狼2体と赤牙の荒狼を撃退<br>敗北：リリアが戦闘不能</p><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲</label>${close}`;
  if(drawer==='intel'&&ep02)d.innerHTML=`<h2>倒木の窪み・防衛戦</h2><p>4ターン守るか、野狼2頭を退ければ勝利。窪みへの侵入または味方の戦闘不能で敗北。</p><p>薬草手当て　残り ${hollowGame.herbs} 回</p><label><input id="diagnostic" type="checkbox" ${view.diagnostic?'checked':''}> 地形座標・高さ</label><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲</label>${close}`;
  if(drawer==='intel'&&!ep01&&!ep02)d.innerHTML=`<h2>戦場情報</h2><p>勝利：全魔狼6体の撃退<br>敗北：リリアが戦闘不能</p><p>敵残数 ${battle.living('enemy').length} / 未出現 ${battle.units.filter(u=>u.team==='enemy'&&!u.joined).length}<br>R2：セレナ・エリス、W4・W5<br>R3：ローザ、W6<br>増援は出現ラウンドに攻撃しません。</p><label><input id="threat" type="checkbox" ${view.danger?'checked':''}> 危険範囲（移動＋攻撃の予測）</label><p>敵AIの確定行動を示す表示ではありません。</p><small>最近の記録</small><ul>${battle.log.slice(-4).map(s=>`<li>${s}</li>`).join('')}</ul>${close}`;
  if(drawer==='units')d.innerHTML=`<h2>ユニット一覧</h2>${battle.units.filter(u=>u.team==='ally').map(u=>`<p>${u.name}　HP ${u.hp}/${u.maxHp}<br>${status(u)}</p>`).join('')}${ep02?'<h3>保護対象</h3>'+protectedUnits.map(u=>'<p>'+u.name+'</p>').join(''):''}${close}`;
@@ -335,7 +335,7 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
  view.onCell=cell;view.canTarget=()=>!busy&&!paused&&battle.phase==='ally';
  async function boot(){
  if(ep02){document.title='銀花戦記 — 倒木の窪み・防衛戦';document.querySelector('header h1')!.textContent='倒木の窪み・防衛戦';for(const el of Array.from(document.querySelectorAll('.title small,#result small')))el.textContent='STAGE 2';const icons=document.querySelectorAll('.objectives i');icons[0].nextSibling!.textContent=' 勝利：4ターン防衛／野狼2頭の退却';icons[1].nextSibling!.textContent=' 敗北：窪みへの侵入／味方の戦闘不能';$('map').setAttribute('aria-label','倒木の窪み・戦術マップ')}
- if(ep01){document.title='銀花戦記 — 東の畑の狼';const winText=document.querySelector('.objectives .art-icon')?.nextSibling;if(winText)winText.textContent=' 勝利：狼3体を撃退';document.querySelector('header h1')!.textContent='東の畑の狼';}
+ if(ep01){document.title='銀花戦記 — 東の街道';const winText=document.querySelector('.objectives .art-icon')?.nextSibling;if(winText)winText.textContent=' 勝利：狼3体を撃退';document.querySelector('header h1')!.textContent='東の街道';}
  // Dedicated review fixture: reuse Lilia's proven four-direction route for each ally.
  // Only the explicit debug comparison URL changes the initial placement.
  const reviewParams=new URLSearchParams(location.search);

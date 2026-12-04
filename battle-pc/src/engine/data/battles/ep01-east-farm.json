@@ -3,7 +3,7 @@
   "id": "ep01-east-farm",
   "chapter": "ep01",
   "ruleset": "legacy-s01",
-  "title": "第1話 東の畑の狼",
+  "title": "第1話 東の街道",
   "note": "旧 src/ep01/combat.ts の戦闘。リリアとミーナの2人、狼3体。攻撃で経験値+10、撃破で+30。",
   "map": {
     "rows": ["BBB.==FFFF", "BBB.==...F", "....==...F", "....==...F", "www.==...F", "www.==...F", "=========F", "www.==....", "www.==.www", "www.==.www", "www.==.www", "www.==.www"],
