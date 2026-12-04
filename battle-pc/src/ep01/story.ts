@@ -194,10 +194,12 @@ export function episodeOneScene(n:number, landingReview?:LandingReview, replyRev
  props:n===2||n===3?[{id:'tracks',src:image('tracks.webp'),x:48,y:78,height:10,depth:40},{id:'fence',src:fence,x:69,y:83,height:29,depth:57}]:undefined,
  layers:n===5?[{id:'sunlit',src:image('sunlit-conversation.png')}]:undefined};
 }
+import {preRoadScene} from './pre-road';
+
 export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previewLine=0, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion?:ReturnReview, fromBattle=false){
  const s:Progress=previewStart?{...initial(),scene:previewStart,line:previewLine}:resume?(load()??initial()):initial();
  if(fromBattle)Object.assign(s,{scene:7,line:0,minaMet:true,minaTemporaryAlly:true});
- if(!previewStart && !resume && !new URLSearchParams(location.search).has('battle'))s.rules=firstChapterStartRules();
+ if(!previewStart && !resume && !new URLSearchParams(location.search).has('battle')){s.rules=firstChapterStartRules();s.preRoadVersion=1}
  if(!previewStart)store(s);
  const title=document.querySelector<HTMLElement>('#chapter-title')!;title.hidden=true;
  function run(){
@@ -205,7 +207,8 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previe
   if(s.townVisits){void visitTown();return}
   if(s.scene===7){location.href=(usesLab(s.rules)?'./campaign-battle.html':'./stage01.html')+'?story=ep01'+(new URLSearchParams(location.search).get('battle')==='old'?'&battle=old':'');return}
   const n=s.scene;
-  const staged=n>=8?innScene(n-7,actor):episodeOneScene(n,landingReview,replyReview,returnVersion);
+  const road=n===1 && s.preRoadVersion===1;
+  const staged=road?preRoadScene():n>=8?innScene(n-7,actor):episodeOneScene(n,landingReview,replyReview,returnVersion);
   // Stored lines refer to the original script even when its opening is condensed into two shots.
   const originalIndex=(i:number)=>n===3?dialogue[2].findIndex(line=>line.id===staged.beats[i].id):i;
   const startBeat=n===3?staged.beats.findIndex((_,i)=>originalIndex(i)>=s.line):s.line;
@@ -216,11 +219,12 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previe
    const last=previous.beats.map(beat=>!!beat.text).lastIndexOf(true);
    s.scene=previousNumber;s.line=previousNumber===3?dialogue[2].findIndex(line=>line.id===previous.beats[last].id):Math.max(0,last);
    run();
-  }:undefined,autoStart:previewStart===5,startBeat:Math.max(0,startBeat),onBeat:i=>{s.line=originalIndex(i);if(n===3&&s.line>=9)s.minaMet=true;if(n===5&&i>=9)s.minaTrustEstablished=true;if(!previewStart)store(s)},onClose:()=>location.assign(returnVersion?'./chapter01.html?preview=return':replyReview?'./chapter01.html?preview=reply-quality':landingReview?'./chapter01.html?preview='+(landingReview.startsWith('search-')?'seeds':(landingReview.startsWith('high-')||landingReview==='previous')?'high':'landing'):'./chapter01.html'),onContinue:next,onEnd:next});
+  }:undefined,autoStart:previewStart===5,startBeat:Math.max(0,startBeat),onBeat:i=>{s.line=originalIndex(i);if(road && i>=23)s.minaMet=true;if(n===3&&s.line>=9)s.minaMet=true;if(n===5&&i>=9)s.minaTrustEstablished=true;if(!previewStart)store(s)},onClose:()=>location.assign(returnVersion?'./chapter01.html?preview=return':replyReview?'./chapter01.html?preview=reply-quality':landingReview?'./chapter01.html?preview='+(landingReview.startsWith('search-')?'seeds':(landingReview.startsWith('high-')||landingReview==='previous')?'high':'landing'):'./chapter01.html'),onContinue:next,onEnd:next});
   if(n===5){
    const cg=player.root.querySelector<HTMLElement>('[data-layer=sunlit]')!;
    player.root.querySelector('.spatial-world')!.after(cg);
   }
+  player.root.classList.toggle('pre-road',road);
   player.root.classList.add('episode-one','ep-scene-'+n);player.root.classList.toggle('inn-return',n>=8);player.root.style.setProperty('--basket','url("'+basket+'")');
   player.root.querySelector('.spatial-log h2')!.textContent=staged.title;player.root.querySelector('.spatial-loading')!.textContent='場面を読み込み中…';
  }
@@ -243,6 +247,7 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previe
   }
   const previewEnd=previewStart===11?11:previewStart===8||previewStart===12?12:returnVersion?6:previewStart===5?5:3;
   if(previewStart && s.scene===previewEnd){title.hidden=false;return}
+  if(s.scene===1 && s.preRoadVersion===1)s.scene=4;
   s.line=0;if(s.scene===6){s.scene=8}else if(s.scene===4){s.minaTemporaryAlly=true;s.scene=7}else s.scene++;if(!previewStart)store(s);run()}
  run();
 }

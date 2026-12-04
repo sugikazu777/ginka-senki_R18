@@ -11,7 +11,7 @@ export class StageBgm {
  private releaseMs=100;private active=true;private disposed=false;
  private suspendTimer=0;private failure=false;private startedAt=0;private starts=0;
  volume=.35;
- constructor(){try{const value=localStorage.getItem(KEY);if(value!==null&&Number.isFinite(Number(value)))this.volume=Math.max(0,Math.min(1,Number(value)))}catch{}}
+ constructor(private allyTrack?:{url:string;title:string}){try{const value=localStorage.getItem(KEY);if(value!==null&&Number.isFinite(Number(value)))this.volume=Math.max(0,Math.min(1,Number(value)))}catch{}}
  unlock(){
   if(this.disposed)return;
   try{
@@ -22,7 +22,7 @@ export class StageBgm {
     const context=this.context;
     this.loading=Promise.all((['ally','enemy'] as Track[]).map(async track=>{
      if(this.buffers[track])return;
-     const response=await fetch(urls[track]);if(!response.ok)throw new Error(`BGM HTTP ${response.status}`);
+     const response=await fetch(track==='ally' && this.allyTrack ? this.allyTrack.url : urls[track]);if(!response.ok)throw new Error(`BGM HTTP ${response.status}`);
      const buffer=await context.decodeAudioData(await response.arrayBuffer());if(this.disposed)return;
      this.buffers[track]=buffer;this.failure=false;if(track===this.track){this.start();this.sync()}
     })).then(()=>{}).catch(()=>{this.failure=true}).finally(()=>{this.loading=undefined});
@@ -49,7 +49,7 @@ export class StageBgm {
  setPhase(phase:string){const track:Track=phase==='enemy'?'enemy':'ally';if(track===this.track)return;this.stop();this.track=track;this.start();this.sync()}
  restart(){this.stop();this.offsets={ally:0,enemy:0};this.track='ally';this.start();this.sync()}
  dispose(){this.disposed=true;clearTimeout(this.suspendTimer);this.source?.stop();this.source?.disconnect();if(this.context)void this.context.close().catch(()=>{})}
- snapshot(){return {loaded:!!this.buffer,track:this.track,title:this.track==='enemy'?'草影の足音':'銀花、風に立つ',state:this.context?.state||'locked',active:this.active,volume:this.volume,starts:this.starts,failed:this.failure,
+ snapshot(){return {loaded:!!this.buffer,track:this.track,title:this.track==='enemy'?'草影の足音':(this.allyTrack?.title??'銀花、風に立つ'),state:this.context?.state||'locked',active:this.active,volume:this.volume,starts:this.starts,failed:this.failure,
    loopStart:0,loopEnd:this.buffer?.duration||0,position:this.position};
  }
 }

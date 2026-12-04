@@ -61,7 +61,10 @@ const one: ReturnType<typeof loadOne> = floatingReview ? {...initialOne(),scene:
 const state = one ?? two;
 const root = document.querySelector<HTMLElement>('#field')!;
 const el = (id: string) => document.getElementById(id)!;
-const bgm = new StageBgm();
+const bgm = new StageBgm(one?.preRoadVersion === 1 ? {
+  url: new URL('../../assets/events/ep01-pre-road/BGM-09_Claude_20261204-1.mp3', import.meta.url).href,
+  title: '赤牙を穿つ白銀と翠風',
+} : undefined);
 // Both battles use the original 1672 × 941 HUD layout and artwork.
 const hud = el('battle-hud');
 const hudStyle = document.createElement('style');

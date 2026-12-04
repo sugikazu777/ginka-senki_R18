@@ -19,7 +19,7 @@ import {CampaignStore} from '../campaign/store';
 export const episodeKey='ginka.ep01.v1';
 export type CombatSave=Pick<StageOne,'round'|'phase'|'units'|'selectedUnitId'|'activeCommand'|'pendingMove'|'skillUses'|'log'|'lastAction'>;
 import {defaultRules, rulesForChapterStart, type BattleProgress} from '../campaign/encounter';
-export type Progress=BattleProgress & {townVisits?:string[];scene:number;line:number;minaMet:boolean;minaTemporaryAlly:boolean;eastFarmWolvesRepelled:boolean;minaTrustEstablished:boolean;episode01Completed:boolean;collaborators:string[];result?:'victory'|'defeat';battle?:CombatSave;allies?:Unit[]};
+export type Progress=BattleProgress & {preRoadVersion?:1;townVisits?:string[];scene:number;line:number;minaMet:boolean;minaTemporaryAlly:boolean;eastFarmWolvesRepelled:boolean;minaTrustEstablished:boolean;episode01Completed:boolean;collaborators:string[];result?:'victory'|'defeat';battle?:CombatSave;allies?:Unit[]};
 export function initial():Progress{return {scene:1,line:0,minaMet:false,minaTemporaryAlly:false,eastFarmWolvesRepelled:false,minaTrustEstablished:false,episode01Completed:false,collaborators:[]}}
 
 const MAIN=CAMPAIGNS.main;
