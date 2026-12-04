@@ -7,6 +7,7 @@ export class ActorClips {
  private active?:HTMLVideoElement;
  private playButton=document.createElement('button');
  private manual=false;
+ get playbackMs(){return this.active ? this.active.currentTime*1000 : undefined}
  get awaitingPlay(){return !!this.active && !this.playButton.hidden}
 
  constructor(beats:Beat[],private stage:SpatialStage,private root:HTMLElement){

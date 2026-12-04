@@ -27,7 +27,7 @@ export type DirectionAction=
  | {type:'ambient';enabled:boolean};
 export type PerformanceAction={type:'perform';id:string;key:string|null};
 export type Cue={at:number;action:Action|DirectionAction|PerformanceAction};
-export type Beat={id:string;image?:string;location?:string;speakerName?:string;timedCut?:boolean;clickReveal?:{layer:string;readyAt:number};clip?:{actor?:string;src:string;startAt?:number;loop?:boolean;allowManualPlay?:boolean};group?:number;duration:number;voice?:{src:string;durationMs:number};speaker?:string;focusIds?:string[];text:string;lead?:number;dialogue?:{mode:'bubble'|'duo';retain?:string;retainMs?:number};actions:Cue[]};
+export type Beat={id:string;image?:string;location?:string;speakerName?:string;timedCut?:boolean;clickReveal?:{layer:string;readyAt:number};clip?:{actor?:string;src:string;startAt?:number;loop?:boolean;allowManualPlay?:boolean;syncAudio?:boolean};group?:number;duration:number;voice?:{src:string;durationMs:number};speaker?:string;focusIds?:string[];text:string;lead?:number;dialogue?:{mode:'bubble'|'duo';retain?:string;retainMs?:number};actions:Cue[]};
 export type DiningProp={id:string;src:string;x:number;y:number;height:number;depth:number;states?:Record<string,string>;initialState?:string};
 export type SpatialScene={layout?:"dinner-illustration";soundFiles?:Record<string,string>;title:string;background:string;evening?:boolean;lighting?:'hearth';musicMood?:'warm'|'homecoming'|'tense';music?:string;ending?:{title:string;continueLabel:string;closeLabel:string};fireplace?:boolean;roomTone?:boolean;uiSound?:boolean;steam?:{x:number;y:number;depth:number};extraSteam?:{x:number;y:number;depth:number}[];layers?:{id:string;src:string;clip?:string}[];props?:DiningProp[];actors:ActorSpec[];beats:Beat[]};
 

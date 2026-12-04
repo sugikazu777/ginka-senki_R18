@@ -20,6 +20,8 @@ export function preRoadScene(): SpatialScene {
       const id = effect.split('_')[0];
       soundFiles[id] = url(effect);
       if (['SE-21', 'SE-22', 'SE-30', 'SE-43'].includes(id)) cue({type: 'ambience', sound: id});
+      else if (no === 55 && id === 'SE-16') cue({type: 'sound', value: id}, 985);
+      else if (no === 56 && id === 'SE-17') cue({type: 'sound', value: id}, 360);
       else if (no === 26) cue({type: 'sound', value: id}, id === 'SE-15' ? 1800 : 3100);
       else cue({type: 'sound', value: id}, index * (no === 44 ? 2300 : 360));
     }
@@ -41,9 +43,9 @@ export function preRoadScene(): SpatialScene {
       id: 'road-' + no, image: url(no === 26 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'mina-rooftop-call.webp' : row.image), location, text: row.text,
       speaker: row.speaker, speakerName: row.speaker,
       voice: row.voice ? {src: url(row.voice), durationMs: row.voiceMs!} : undefined,
-      clip: row.video ? {src: url(row.video), loop: row.loop, allowManualPlay: true} : undefined,
-      timedCut: !row.text || title,
-      duration: Math.max(row.videoMs ?? 0, (row.voiceMs ?? 0) + 500, row.text.length * 75, title ? 2300 : 1600),
+      clip: row.video ? {src: url(row.video), loop: row.loop, allowManualPlay: true, syncAudio: no === 55} : undefined,
+      timedCut: (!row.text && no !== 2) || title,
+      duration: Math.max((row.videoMs ?? 0) * (no === 2 ? 2 : 1), (row.voiceMs ?? 0) + 500, row.text.length * 75, title ? 2300 : 1600),
       actions,
     };
   });
