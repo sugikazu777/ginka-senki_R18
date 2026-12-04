@@ -1,6 +1,6 @@
 /** Presentation metadata only. No artwork dimensions participate in tactical rules. */
 export const portraits:Record<string,string>={
- lilia:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-lilia.png',import.meta.url).href,
+ lilia:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-lilia-blue-gorget.png',import.meta.url).href,
  fiona:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-fiona-gentle-a.png',import.meta.url).href,
  mina:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-mina.png',import.meta.url).href,
  serena:new URL('../../assets/images/collections/tactical-battle/portraits-v4/portrait-serena.png',import.meta.url).href,

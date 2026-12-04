@@ -41,7 +41,6 @@ import valleyScenery from '../../assets/images/collections/tactical-battle/east-
 import floatingValley from '../../assets/images/collections/tactical-battle/east-farm-floating-valley.webp?url';
 import floatingCastle from '../../assets/images/collections/tactical-battle/east-farm-floating-castle.webp?url';
 import floatingGarden from '../../assets/images/collections/tactical-battle/east-farm-floating-garden.webp?url';
-import wolfDen from '../../assets/images/collections/tactical-battle/east-farm-edge-plots.webp?url';
 
 const stage: Episode =
   new URLSearchParams(location.search).get('story') === 'ep02' ? 1 : 0;
@@ -61,10 +60,7 @@ const one: ReturnType<typeof loadOne> = floatingReview ? {...initialOne(),scene:
 const state = one ?? two;
 const root = document.querySelector<HTMLElement>('#field')!;
 const el = (id: string) => document.getElementById(id)!;
-const bgm = new StageBgm(one?.preRoadVersion === 1 ? {
-  url: new URL('../../assets/events/ep01-pre-road/BGM-09_Claude_20261204-1.mp3', import.meta.url).href,
-  title: '赤牙を穿つ白銀と翠風',
-} : undefined);
+const bgm = new StageBgm();
 // Both battles use the original 1672 × 941 HUD layout and artwork.
 const hud = el('battle-hud');
 const hudStyle = document.createElement('style');
@@ -125,14 +121,15 @@ async function play() {
     x: (p.x + p.y - (battle.raw().w + battle.raw().h - 2) / 2) * CELL_X,
     y: (p.y - p.x + (battle.raw().w - battle.raw().h) / 2) * CELL_Y,
   });
-  const title = stage === 0 ? '東の畑' : '倒木の窪み';
+  const title = stage === 0 ? '東の街道' : '倒木の窪み';
   const illustratedFarm = stage === 0 && battle.raw().w === 16 && battle.raw().h === 11;
   root.classList.toggle('illustrated-farm', illustratedFarm || defendHollow);
+  if (stage === 0) document.title = '銀花戦記 — ' + title;
   root.querySelector('h1')!.textContent = '第' + (stage + 1) + '話　' + title;
   const reviewBackdrop = hollowReview
     ? (new URLSearchParams(location.search).get('detail') === 'original' ? hollowArt : hollowTrail)
     : hollowArtHD;
-  root.style.backgroundImage = illustratedFarm || defendHollow ? 'url("' + (defendHollow ? reviewBackdrop : floatingReview ? floatingBackdrop : wolfDen) + '")' :
+  root.style.backgroundImage = illustratedFarm || defendHollow ? 'url("' + (defendHollow ? reviewBackdrop : (floatingBackdrop ?? floatingValley)) + '")' :
     'linear-gradient(#15203622,#17253040),url("' +
     (stage === 0 ? fieldImage : forest) +
     '")';
@@ -294,7 +291,7 @@ async function play() {
   const world = document.createElement('div');
   world.className = 'board-world';
   world.style.setProperty('--battle-scenery', root.style.backgroundImage);
-  const fittedValley = floatingReview && art === 'floating-valley';
+  const fittedValley = illustratedFarm && (floatingBackdrop ?? floatingValley) === floatingValley;
   root.classList.toggle('corner-frame-preview', fittedValley);
   if (fittedValley) {
     root.style.backgroundImage = 'url("' + valleyScenery + '")';
@@ -351,8 +348,8 @@ async function play() {
     }
     if (illustratedFarm) {
       // The painted master uses half-cell axes of 80 and 80/sqrt(2) on a 3072 × 1728 canvas.
-      const width = 3072 * CELL_X / 80 * (floatingReview ? 3840/3346 : 1);
-      const height = 1728 * CELL_Y / (80 / Math.SQRT2) * (floatingReview ? 2160/1880 : 1);
+      const width = 3072 * CELL_X / 80 * (3840 / 3346);
+      const height = 1728 * CELL_Y / (80 / Math.SQRT2) * (2160 / 1880);
       Object.assign(ground.style, {width: width+'px', height: height+'px', left: -width/2+'px', top: -height/2+'px'});
       return;
     }
@@ -380,7 +377,7 @@ async function play() {
     changeZoom(inspectDen ? 1 : 0.55);
     const focus = inspectDen ? at(den) : {x:0,y:0};
     camera({x:centerX-focus.x*scale(),y:250-focus.y*scale()});
-  } else if (floatingReview) {
+  } else if (illustratedFarm) {
     changeZoom(fittedValley ? 0.6 : 0.5);
     camera({x:centerX,y:305});
   } else if (partyLead) {
