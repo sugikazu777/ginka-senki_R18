@@ -51,8 +51,8 @@
     "role": "リリア",
     "text": "「……ありがとうございます、【プレイヤー名】さん。いつも丁寧にしていただいて」",
     "image": "no005.webp",
-    "voice": "VO_LIL_H03_drama3_MUSE_20261209-1.wav",
-    "voiceMs": 1310
+    "voice": "VO_LIL_H03_Codex_20261209-1.wav",
+    "voiceMs": 4410
   },
   {
     "no": 9,
@@ -65,8 +65,8 @@
     "role": "リリア",
     "text": "「……あの。もう、お休みになるお時間でしょうか」",
     "image": "no009.webp",
-    "voice": "VO_LIL_H04_drama3_MUSE_20261209-1.wav",
-    "voiceMs": 615
+    "voice": "VO_LIL_H04_Codex_20261209-1.wav",
+    "voiceMs": 4330
   },
   {
     "no": 11,
@@ -79,8 +79,8 @@
     "role": "リリア",
     "text": "「……用命、ではございません。ただ……」",
     "image": "no009.webp",
-    "voice": "VO_LIL_H06_drama3_MUSE_20261209-1.wav",
-    "voiceMs": 1962
+    "voice": "VO_LIL_H06_Codex_20261209-1.wav",
+    "voiceMs": 4010
   },
   {
     "no": 13,
@@ -281,8 +281,8 @@
     "role": "リリア",
     "text": "「……っ、はい……」",
     "image": "no026.webp",
-    "voice": "VO_LIL_H20_drama3_MUSE_20261209-1.wav",
-    "voiceMs": 120
+    "voice": "VO_LIL_H20_Codex_20261209-1.wav",
+    "voiceMs": 2010
   },
   {
     "no": 43,
@@ -301,8 +301,8 @@
     "role": "リリア",
     "text": "「……はい。閉じました……」",
     "image": "no045.webp",
-    "voice": "VO_LIL_H22_drama3_MUSE_20261209-1.wav",
-    "voiceMs": 120
+    "voice": "VO_LIL_H22_Codex_20261209-1.wav",
+    "voiceMs": 2330
   },
   {
     "no": 46,
@@ -350,8 +350,8 @@
     "role": "リリア",
     "text": "「っ……！ わ、私が、ですか……？」",
     "image": "no046.webp",
-    "voice": "VO_LIL_H26_drama3_MUSE_20261209-1.wav",
-    "voiceMs": 1245
+    "voice": "VO_LIL_H26_Codex_20261209-1.wav",
+    "voiceMs": 4090
   },
   {
     "no": 53,
@@ -364,8 +364,8 @@
     "role": "リリア",
     "text": "「……分かりました。あなたの、おっしゃる通りにいたします……」",
     "image": "no053.webp",
-    "voice": "VO_LIL_H27_drama3_MUSE_20261209-1.wav",
-    "voiceMs": 3331
+    "voice": "VO_LIL_H27_Codex_20261209-1.wav",
+    "voiceMs": 5490
   },
   {
     "no": 55,
@@ -464,8 +464,8 @@
     "role": "リリア",
     "text": "「……っ、そ、それは……どちらが、よろしいのでしょうか……」",
     "image": "no065.webp",
-    "voice": "VO_LIL_H35_drama3_MUSE_20261209-1.wav",
-    "voiceMs": 4020
+    "voice": "VO_LIL_H35_Codex_20261209-1.wav",
+    "voiceMs": 6490
   },
   {
     "no": 70,
@@ -484,8 +484,8 @@
     "role": "リリア",
     "text": "「……っ、はい。分かりました……」",
     "image": "no065.webp",
-    "voice": "VO_LIL_H37_drama3_MUSE_20261209-1.wav",
-    "voiceMs": 2680
+    "voice": "VO_LIL_H37_Codex_20261209-1.wav",
+    "voiceMs": 3850
   },
   {
     "no": 73,
@@ -954,8 +954,8 @@
     "role": "リリア",
     "text": "「……あの。私……先ほど、ちゃんと、あなたの指示通りにできていましたでしょうか」",
     "image": "no137.webp",
-    "voice": "VO_LIL_H78_drama3_MUSE_20261209-1.wav",
-    "voiceMs": 3580
+    "voice": "VO_LIL_H78_Codex_20261209-1.wav",
+    "voiceMs": 7370
   },
   {
     "no": 142,
