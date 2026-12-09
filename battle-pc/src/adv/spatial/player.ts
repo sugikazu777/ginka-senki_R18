@@ -9,6 +9,46 @@ import {DialogueVoice} from './voice';
 type Options={previousScene?:()=>void;autoStart?:boolean;startBeat?:number;onBeat?:(index:number)=>void;onEnd?:()=>void;onClose:()=>void;onContinue:()=>void};
 export class SpatialPlayer{
  readonly root=document.createElement('section');readonly stage:SpatialStage;private bubbles:DialogueBubbles;
+ private choiceDialog?:HTMLDialogElement;
+ private showChoices(choices:NonNullable<SpatialScene['beats'][number]['choices']>){
+  this.skip=false;this.auto=false;this.controls();
+  const dialog=document.createElement('dialog');
+  dialog.className='berna-return';
+  dialog.setAttribute('aria-label','返答を選ぶ');
+  for(const choice of choices){
+   const button=document.createElement('button');
+   button.textContent=choice.text+(choice.disabled?'（準備中）':'');
+   button.disabled=!!choice.disabled;
+   button.onclick=()=>{dialog.remove();this.choiceDialog=undefined;this.root.focus();this.beat(this.index+1);if(choice.sound)this.audio.sfx(choice.sound)};
+   dialog.append(button);
+  }
+  dialog.oncancel=event=>{event.preventDefault();dialog.remove();this.choiceDialog=undefined;this.back();this.root.focus()};
+  dialog.onkeydown=event=>event.stopPropagation();
+  this.root.append(dialog);this.choiceDialog=dialog;dialog.showModal();
+ }
+ private nextCut?:number;
+ private holdingCut=false;
+ private setCutHold(hold:boolean){
+  this.holdingCut=hold;
+  if(hold){this.forceText=true;this.text();this.bubbles.finish()}
+  const button=this.$<HTMLButtonElement>('.spatial-next');
+  if(hold){button.textContent='クリックで次へ ◆';button.hidden=false}
+  else{button.textContent='次へ ◆';button.hidden=true}
+ }
+ private advanceCut(){
+  const end=this.nextCut;
+  if(end===undefined)return;
+  const beats=this.scene.beats,src=beats[this.index].clip!.src;
+  let index=this.index;
+  while(index+1<beats.length && beats[index+1].clip?.src===src && (beats[index+1].clip?.startAt??0)<=end)index++;
+  if(end===beats[index].clip!.cutEnds!.slice(-1)[0]){this.beat(index+1);return}
+  if(index!==this.index)this.beat(index);
+  this.setCutHold(false);
+  this.nextCut=beats[index].clip!.cutEnds!.find(t=>t>end);
+  this.clips.seek(end);
+  this.elapsed=(end-(beats[index].clip!.startAt??0))*1000;
+  this.clips.pause(false);
+ }
  private dinnerNod?:HTMLElement;
  private clips:ActorClips;private voice=new DialogueVoice(this.root);private fade=0;private fadeMotion?:{from:number;to:number;duration:number;elapsed:number};private audio=new CinemaAudio();private index=0;private elapsed=0;private cue=0;private raf=0;private last=0;private loaded=false;private disposed=false;private ended=false;private forceText=false;private auto=false;private skip=false;private logOpen=false;private history:number[]=[];
  private $=<T extends HTMLElement=HTMLElement>(s:string)=>this.root.querySelector<T>(s)!;
@@ -27,14 +67,14 @@ export class SpatialPlayer{
    this.dinnerNod=document.createElement('div');this.dinnerNod.className='dinner-nod-frame';this.dinnerNod.hidden=true;
    plate.append(this.dinnerNod);this.$('.spatial-world').append(plate);
   }
-  this.clips=new ActorClips(scene.beats,this.stage,this.root);
+  this.clips=new ActorClips(scene.beats,this.stage,this.root);this.clips.setMuted(this.audio.muted);
   document.body.append(this.root);this.bubbles=new DialogueBubbles(this.root,this.stage,this.$(".spatial-dialogue"));this.root.focus();this.audio.start(scene.music,this.root,scene.soundFiles);this.audio.moodTo(scene.musicMood??'warm');this.audio.fireplace(!!scene.fireplace);this.audio.roomTone(!!scene.roomTone);
   const on=(id:string,fn:()=>void)=>this.$(`[data-spatial=${id}]`).onclick=fn;
   on('back',()=>this.back());
   installNavigation(this.root,()=>this.advance(true),()=>this.logOpen?this.log(false):this.back(),()=>{
    this.auto=false;this.skip=false;this.controls();
   });
-  on('auto',()=>{this.auto=!this.auto;this.skip=false;this.controls()});on('skip',()=>{this.skip=!this.skip;if(this.skip){this.voice.stop();this.clips.stop()}this.auto=this.skip;this.controls()});on('sound',()=>{this.audio.toggle();this.voice.setMuted(this.audio.muted);this.controls()});on('log',()=>this.log(true));on('log-close',()=>this.log(false));on('replay',()=>{this.ended=false;this.auto=false;this.skip=false;this.stage.reset();this.fade=0;this.fadeMotion=undefined;this.$('.spatial-fade').style.opacity='0';for(const p of this.scene.props??[])this.propState(p.id,p.initialState??'');this.audio.restart();this.audio.duck(1);for(const el of Array.from(this.root.querySelectorAll<HTMLElement>(".spatial-scene-layer")))el.hidden=true;this.history=[];this.$('.spatial-end').hidden=true;this.beat(0);this.controls();this.root.focus()});
+  on('auto',()=>{this.auto=!this.auto;this.skip=false;if(this.auto&&this.holdingCut)this.advanceCut();else if(!this.auto){const clip=this.scene.beats[this.index].clip;const pos=this.clips.position??0;if(clip?.cutEnds)this.nextCut=clip.cutEnds.find(end=>end>=pos)??clip.cutEnds[clip.cutEnds.length-1]}this.controls()});on('skip',()=>{this.skip=!this.skip;if(this.skip){this.setCutHold(false);this.voice.stop();this.clips.stop()}this.auto=this.skip;this.controls()});on('sound',()=>{this.audio.toggle();this.voice.setMuted(this.audio.muted);this.clips.setMuted(this.audio.muted);this.controls()});on('log',()=>this.log(true));on('log-close',()=>this.log(false));on('replay',()=>{this.ended=false;this.auto=false;this.skip=false;this.stage.reset();this.fade=0;this.fadeMotion=undefined;this.$('.spatial-fade').style.opacity='0';for(const p of this.scene.props??[])this.propState(p.id,p.initialState??'');this.audio.restart();this.audio.duck(1);for(const el of Array.from(this.root.querySelectorAll<HTMLElement>(".spatial-scene-layer")))el.hidden=true;this.history=[];this.$('.spatial-end').hidden=true;this.beat(0);this.controls();this.root.focus()});
   on('end-close',()=>{this.destroy();options.onClose()});on('continue',()=>{this.destroy();options.onContinue()});
   addEventListener('keydown',this.key);document.addEventListener('visibilitychange',this.visibility);
   if(options.autoStart){this.auto=this.skip;this.controls()}
@@ -62,10 +102,10 @@ export class SpatialPlayer{
  private propState(id:string,state:string){const spec=this.scene.props?.find(p=>p.id===id),el=Array.from(this.root.querySelectorAll<HTMLImageElement>('[data-prop]')).find(p=>p.dataset.prop===id);if(spec&&el){el.src=spec.states?.[state]??spec.src;el.dataset.state=state;}}
  private updateFade(dt:number){const m=this.fadeMotion;if(!m)return;m.elapsed+=dt;const t=m.duration?Math.min(1,m.elapsed/m.duration):1;this.fade=m.from+(m.to-m.from)*t;this.$('.spatial-fade').style.opacity=String(this.fade);if(t===1)this.fadeMotion=undefined;}
  private cues(all=false){const b=this.scene.beats[this.index],cues=[...b.actions].sort((a,b)=>a.at-b.at);while(this.cue<cues.length&&(all||cues[this.cue].at<=(b.clip?.syncAudio ? this.clips.playbackMs??this.elapsed : this.elapsed))){this.action(cues[this.cue++].action,all);if(all)this.stage.finishMotions()}}
- private beat(index:number){if(this.dinnerNod)this.dinnerNod.hidden=true;this.voice.stop();this.audio.cancelEffects();if(index===this.scene.beats.length){this.clips.stop();if(this.options.onEnd){this.destroy();this.options.onEnd();return}this.ended=true;this.skip=false;this.controls();this.$('.spatial-end').hidden=false;this.$<HTMLButtonElement>('[data-spatial=continue]').focus();this.audio.duck(.3);return}this.index=index;
+ private beat(index:number){this.setCutHold(false);this.nextCut=undefined;if(this.dinnerNod)this.dinnerNod.hidden=true;this.voice.stop();this.audio.cancelEffects();if(index===this.scene.beats.length){this.clips.stop();if(this.options.onEnd){this.destroy();this.options.onEnd();return}this.ended=true;this.skip=false;this.controls();this.$('.spatial-end').hidden=false;this.$<HTMLButtonElement>('[data-spatial=continue]').focus();this.audio.duck(.3);return}this.index=index;
   const back=this.root.querySelector<HTMLButtonElement>('[data-spatial=back]');
   if(back)back.disabled=!this.options.previousScene&&!this.scene.beats.slice(0,index).some(beat=>beat.text);
-  this.options.onBeat?.(index);this.forceText=false;this.elapsed=0;this.cue=0;this.history.push(index);const b=this.scene.beats[index];if(!this.skip)this.voice.prepare(b.voice);this.root.dataset.beat=b.id;
+  this.options.onBeat?.(index);this.forceText=false;this.elapsed=0;this.cue=0;this.history.push(index);const b=this.scene.beats[index];this.nextCut=b.clip?.cutEnds?.find(t=>t>(b.clip?.startAt??0));if(!this.skip)this.voice.prepare(b.voice);this.root.dataset.beat=b.id;
   if(b.image){
    this.$<HTMLImageElement>('.spatial-background').src=b.image;
    this.$<HTMLImageElement>('.spatial-background').alt=b.location??this.scene.title;
@@ -73,9 +113,12 @@ export class SpatialPlayer{
    if(next && next!==b.image)new Image().src=next;
   }
   if(b.location)this.$('.spatial-location').textContent=b.location;
-  this.$('.spatial-count').textContent=`${b.group??index+1} / ${Math.max(...this.scene.beats.map(b=>b.group??this.scene.beats.length))}`;for(const a of this.scene.actors)this.stage.setFocus(a.id,b.focusIds?b.focusIds.includes(a.id):!b.speaker||a.id===b.speaker);this.$('.spatial-dialogue b').textContent=b.speakerName??this.scene.actors.find(a=>a.id===b.speaker)?.name??'';this.$('.spatial-dialogue').hidden=!b.text;this.$('.spatial-next').hidden=!!b.text||!!b.timedCut||!!b.clickReveal;this.cues();this.clips.start(this.skip?undefined:b.clip);this.text();const prior=b.dialogue?.mode==='duo'?this.scene.beats.find(p=>p.id===b.dialogue?.retain):this.scene.beats[this.index-1];this.bubbles.show(b.text,b.speaker,b.text&&prior?.speaker&&prior.text?{speaker:prior.speaker,name:prior.speakerName??this.scene.actors.find(a=>a.id===prior.speaker)?.name??'',text:prior.text}:undefined);}
+  this.$('.spatial-count').textContent=`${b.group??index+1} / ${Math.max(...this.scene.beats.map(b=>b.group??this.scene.beats.length))}`;for(const a of this.scene.actors)this.stage.setFocus(a.id,b.focusIds?b.focusIds.includes(a.id):!b.speaker||a.id===b.speaker);this.$('.spatial-dialogue b').textContent=b.speakerName??this.scene.actors.find(a=>a.id===b.speaker)?.name??'';this.$('.spatial-dialogue').hidden=!b.text;this.$('.spatial-next').hidden=!!b.text||!!b.timedCut||!!b.clickReveal;this.cues();this.clips.start(this.skip?undefined:b.clip);this.text();const prior=b.dialogue?.mode==='duo'?this.scene.beats.find(p=>p.id===b.dialogue?.retain):this.scene.beats[this.index-1];if(b.choices)this.showChoices(b.choices);this.bubbles.show(b.text,b.speaker,b.text&&prior?.speaker&&prior.text?{speaker:prior.speaker,name:prior.speakerName??this.scene.actors.find(a=>a.id===prior.speaker)?.name??'',text:prior.text}:undefined);}
  private text(){const b=this.scene.beats[this.index];const parts=b.text.match(/[^、。！？]+[、。！？]*/g)||[b.text];const elapsed=this.elapsed-(b.lead??0);const wasHidden=this.$('.spatial-dialogue').hidden;this.$('.spatial-dialogue').hidden=!b.text||(elapsed<0&&!this.forceText&&!this.skip);if(wasHidden&&!this.$('.spatial-dialogue').hidden)this.bubbles.reveal();if(!this.$('.spatial-dialogue').hidden&&!this.skip&&!this.logOpen&&!document.hidden&&(!b.clip?.syncAudio||(this.clips.playbackMs??1)>0))this.voice.start();this.$('.spatial-dialogue span').textContent=elapsed<0&&!this.forceText&&!this.skip?'…':this.forceText||this.skip?b.text:parts.slice(0,1+Math.floor(elapsed/160)).join('')}
- private advance(manual=false){if(!this.loaded||this.ended||this.logOpen)return;const b=this.scene.beats[this.index];if(b.clickReveal){
+ private advance(manual=false){if(this.choiceDialog?.open||!this.loaded||this.ended||this.logOpen)return;const b=this.scene.beats[this.index];if(manual && b.clip?.cutEnds && !this.clips.awaitingPlay){this.advanceCut();return}
+  if(this.holdingCut)return;
+  if(!manual && !this.skip && !this.auto && b.clip?.cutEnds)return;
+  if(b.clickReveal){
    if(!manual||this.elapsed<b.clickReveal.readyAt)return;
    const image=this.$(`[data-layer="${b.clickReveal.layer}"]`);
    if(image.hidden){image.hidden=false;return}
@@ -92,10 +135,14 @@ export class SpatialPlayer{
   patch.hidden=this.skip || frame>=63;
   if(!patch.hidden)patch.style.backgroundPosition=((frame%8)*100/7)+'% '+(Math.floor(frame/8)*100/7)+'%';
  }
- private frame=(now:number)=>{const dt=this.last?Math.min(100,now-this.last):0;this.last=now;if(this.loaded&&!this.ended&&!this.logOpen&&!document.hidden){this.elapsed+=dt;this.voice.tick(dt);const retainMs=this.scene.beats[this.index].dialogue?.retainMs;if(retainMs!==undefined&&this.elapsed>=retainMs)this.bubbles.expirePrevious();this.cues();this.stage.update(dt);this.updateFade(dt);this.text();this.updateDinnerNod();if(!this.root.hasAttribute('data-art-view')&&(this.auto||this.scene.beats[this.index].timedCut)&&(this.skip||this.scene.beats[this.index].timedCut||this.voice.finished)&&this.elapsed>=(this.skip?180:this.scene.beats[this.index].duration))this.advance()}if(!this.disposed)this.raf=requestAnimationFrame(this.frame)};
- private key=(e:KeyboardEvent)=>{if(e.key==='Escape'){this.log(false);this.auto=false;this.skip=false;this.controls()}if([' ','Enter','ArrowRight'].includes(e.key)&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();if(this.scene.beats[this.index]?.clickReveal){if(!e.repeat)this.advance(true)}else this.advance()}};
- private visibility=()=>{this.last=0;this.audio.visibility(document.hidden);this.voice.pause(document.hidden||this.logOpen);this.clips.pause(document.hidden||this.logOpen);this.bubbles.pause(document.hidden||this.logOpen);this.root.dataset.paused=String(document.hidden||this.logOpen)};
- private log(open:boolean){if(!this.loaded||this.ended)return;this.logOpen=open;this.voice.pause(open||document.hidden);this.clips.pause(open||document.hidden);this.bubbles.pause(open);this.root.dataset.paused=String(open);this.$('.spatial-log').hidden=!open;this.$('.spatial-world').style.animationPlayState=open?'paused':'running';this.$('.spatial-toolbar').inert=open;this.$('.spatial-dialogue').inert=open;this.$('.spatial-next').inert=open;if(open){this.audio.cancelEffects();this.skip=false;this.controls();const list=this.$('.spatial-log>div');list.replaceChildren();for(const i of this.history){const b=this.scene.beats[i];if(!b.text)continue;const row=document.createElement('p');const name=b.speakerName??this.scene.actors.find(a=>a.id===b.speaker)?.name;row.textContent=name?name+'：'+b.text:b.text;list.append(row)}this.$<HTMLButtonElement>('[data-spatial=log-close]').focus()}else this.root.focus()}
+ private frame=(now:number)=>{const dt=this.last?Math.min(100,now-this.last):0;this.last=now;if(this.loaded&&!this.ended&&!this.logOpen&&!document.hidden){const pos=this.clips.position;
+  if(!this.auto && !this.skip && !this.holdingCut && this.nextCut!==undefined && pos!==undefined && pos>=this.nextCut-1/48){
+   this.clips.pause(true);this.clips.seek(this.nextCut-1/48);this.setCutHold(true);
+  }
+  if(!this.holdingCut)this.elapsed+=dt;this.voice.tick(dt);const retainMs=this.scene.beats[this.index].dialogue?.retainMs;if(retainMs!==undefined&&this.elapsed>=retainMs)this.bubbles.expirePrevious();this.cues();this.stage.update(dt);this.updateFade(dt);this.text();this.updateDinnerNod();if(!this.root.hasAttribute('data-art-view')&&(this.auto||this.scene.beats[this.index].timedCut)&&(this.skip||this.scene.beats[this.index].timedCut||this.voice.finished)&&this.elapsed>=(this.skip?180:this.scene.beats[this.index].duration))this.advance()}if(!this.disposed)this.raf=requestAnimationFrame(this.frame)};
+ private key=(e:KeyboardEvent)=>{if(e.key==='Escape'){this.log(false);this.auto=false;this.skip=false;this.controls()}if([' ','Enter','ArrowRight'].includes(e.key)&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();if(this.scene.beats[this.index]?.clickReveal || this.scene.beats[this.index]?.clip?.cutEnds){if(!e.repeat)this.advance(true)}else this.advance()}};
+ private visibility=()=>{this.last=0;this.audio.visibility(document.hidden);this.voice.pause(document.hidden||this.logOpen);this.clips.pause(document.hidden||this.logOpen||this.holdingCut);this.bubbles.pause(document.hidden||this.logOpen);this.root.dataset.paused=String(document.hidden||this.logOpen)};
+ private log(open:boolean){if(!this.loaded||this.ended)return;this.logOpen=open;this.voice.pause(open||document.hidden);this.clips.pause(open||document.hidden||this.holdingCut);this.bubbles.pause(open);this.root.dataset.paused=String(open);this.$('.spatial-log').hidden=!open;this.$('.spatial-world').style.animationPlayState=open?'paused':'running';this.$('.spatial-toolbar').inert=open;this.$('.spatial-dialogue').inert=open;this.$('.spatial-next').inert=open;if(open){this.audio.cancelEffects();this.skip=false;this.controls();const list=this.$('.spatial-log>div');list.replaceChildren();for(const i of this.history){const b=this.scene.beats[i];if(!b.text)continue;const row=document.createElement('p');const name=b.speakerName??this.scene.actors.find(a=>a.id===b.speaker)?.name;row.textContent=name?name+'：'+b.text:b.text;list.append(row)}this.$<HTMLButtonElement>('[data-spatial=log-close]').focus()}else this.root.focus()}
  destroy(){if(this.disposed)return;this.disposed=true;cancelAnimationFrame(this.raf);removeEventListener('keydown',this.key);document.removeEventListener('visibilitychange',this.visibility);this.clips.destroy();this.voice.stop();this.audio.dispose();this.bubbles.destroy();this.root.remove()}
 }
 

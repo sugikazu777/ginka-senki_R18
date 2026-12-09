@@ -45,6 +45,24 @@ if(episodeProgress()?.episode01Completed)document.querySelector('#episode-clear'
 if(new URLSearchParams(location.search).get('resume')==='ep01'&&episodeProgress())void openEpisode(true);
 
 const preview=new URLSearchParams(location.search).get('preview');
+if(preview==='lilia-light'||preview==='lilia-private'){
+ const night=preview==='lilia-private';
+ const launch=document.querySelector<HTMLButtonElement>('#episode-begin')!;
+ root.querySelector('h2')!.textContent=night?'第1話　リリアの私室':'第1話　リリアライト';
+ root.querySelector('p')!.textContent=night?'銀の小鹿亭、二階。雨上がりの夜。':'銀の小鹿亭、一階の装備手入れ室。';
+ for(const el of Array.from(root.querySelectorAll<HTMLElement>('button,a,#episode-clear,label:has(#inn-letter-voice),.adv-title-copy > small:last-child'))){
+  if(el!==launch)el.hidden=true;
+ }
+ launch.textContent=night?'リリアの私室へ　→':'装備手入れ室へ　→';
+ launch.onclick=async()=>{
+  launch.disabled=true;
+  try{
+   const play=night?(await import('../ep01/lilia-private')).playLiliaPrivate:(await import('../ep01/lilia-light')).playLiliaLight;
+   localStorage.setItem('ginka.playerName',name.value.trim().slice(0,20)||'従者');
+   root.hidden=true;await play();
+  }finally{root.hidden=false;launch.disabled=false;launch.focus()}
+ };
+}
 if(preview==='inn-return'){
  const launch=document.querySelector<HTMLButtonElement>('#episode-begin')!;
  launch.textContent='戦闘後の帰宿から試す　→';
@@ -55,6 +73,8 @@ if(preview==='inn-return'){
  };
 }
 const previewEntries={
+ 'post-road':[5,1000,'第1話　戦闘後・帰宿','戦闘直後から帰宿までを再生します。','帰宿の冒頭から再生'],
+ 'post-wagon':[5,1042,'荷馬車の脇で','リリアと青年の場面を再生します。','荷馬車の場面から再生'],
  'berna-return':[12,21,'ベルナの夜','ミーナを見送ったあと、小鹿亭で行き先を選べます。','別れの場面から試す'],
  'inn-dinner':[11,0,'二人の夕食','シチューが届く場面から、リリアとミーナの会話を再生します。','夕食の最初から再生'],
  'dinner-bashful':[11,19,'二人の夕食','リリアの返事と、それを聞いたミーナの仕草を再生します。','リリアの返事から再生'],

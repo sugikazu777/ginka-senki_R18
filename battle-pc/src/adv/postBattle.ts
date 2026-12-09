@@ -1,6 +1,7 @@
 import './returnMenu.css';
-export type ReturnEventId='stage1-dinner'|'night-breeze'|'rosa-hair-ribbon'|'lilia-night-02';
+export type ReturnEventId='lilia-light'|'stage1-dinner'|'night-breeze'|'rosa-hair-ribbon'|'lilia-night-02';
 export const returnEvents={
+ 'lilia-light':{title:'装備手入れ室（午後の回想）',after:'stage1-dinner',implemented:true},
  'stage1-dinner':{title:'いつもの食卓',after:'stage1-victory',implemented:true},
  'lilia-night-02':{title:'銀の肩書きを脱ぐ夜',after:'stage1-dinner',implemented:true},
  'night-breeze':{title:'夜風のいたずら',after:'stage1-dinner',implemented:false},
@@ -11,7 +12,10 @@ const handlers=new Map<ReturnEventId,ReturnEventHandler>();
 /** Register a future optional scene without changing battle code. Unimplemented events never launch. */
 export function registerReturnEvent(id:ReturnEventId,handler:ReturnEventHandler){handlers.set(id,handler)}
 export function availableReturnEvents(after:string){return (Object.keys(returnEvents) as ReturnEventId[]).filter(id=>returnEvents[id].after===after&&handlers.has(id))}
-registerReturnEvent('lilia-night-02',async(fromTown)=>(await import('./night/player')).playNightScene(fromTown));
+export const playLiliaLight=async()=>(await import('../ep01/lilia-light')).playLiliaLight();
+registerReturnEvent('lilia-light',playLiliaLight);
+export const playLiliaPrivate=async()=>(await import('../ep01/lilia-private')).playLiliaPrivate();
+registerReturnEvent('lilia-night-02',playLiliaPrivate);
 export type Destination = {id:string;place:string;requires?:string;play:()=>Promise<boolean>};
 export function afterDinnerMenu(){
  return chooseDestination(availableReturnEvents('stage1-dinner').map(id=>({

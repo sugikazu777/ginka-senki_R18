@@ -11,3 +11,5 @@ dialog.berna-return::backdrop {
 .berna-return button {display:block;width:100%;margin:.7rem 0;padding:.75rem;font:inherit;color:inherit;background:#354656;border:1px solid #b49e74;border-radius:3px;cursor:pointer}
 .berna-return button:disabled {color:#c2c4be;background:#273239;cursor:default}
 .berna-return button:focus-visible {outline:2px solid #ffe5a8;outline-offset:2px}
+
+.spatial-root dialog.berna-return::backdrop { background: #10151b55; }
