@@ -16,7 +16,7 @@ import landingClip from '../../assets/video/events/ep01/s03/mina-fence-landing.m
 import blushReplyClip from '../../assets/video/events/ep01/s05/mina-blush-reply.mp4?url';
 import './style.css';
 import {innScene,returnVisitScene} from './inn';
-import {chooseDestination} from '../adv/postBattle';
+import {chooseDestination,playLiliaLight,playLiliaPrivate,returnEvents} from '../adv/postBattle';
 const images:Record<string,string>={
   'forest-acting.webp': new URL('../../assets/images/collections/forest/ep01-forest-acting.webp', import.meta.url).href,
   'hanna.webp': new URL('../../assets/images/characters/hanna/standing/ep01-hanna.webp', import.meta.url).href,
@@ -194,6 +194,7 @@ export function episodeOneScene(n:number, landingReview?:LandingReview, replyRev
  props:n===2||n===3?[{id:'tracks',src:image('tracks.webp'),x:48,y:78,height:10,depth:40},{id:'fence',src:fence,x:69,y:83,height:29,depth:57}]:undefined,
  layers:n===5?[{id:'sunlit',src:image('sunlit-conversation.png')}]:undefined};
 }
+import {postRoadScene} from './post-road';
 import {preRoadScene} from './pre-road';
 
 export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previewLine=0, landingReview?:LandingReview, replyReview?:ReplyReview, returnVersion?:ReturnReview, fromBattle=false){
@@ -208,23 +209,26 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previe
   if(s.scene===7){location.href=(usesLab(s.rules)?'./campaign-battle.html':'./stage01.html')+'?story=ep01'+(new URLSearchParams(location.search).get('battle')==='old'?'&battle=old':'');return}
   const n=s.scene;
   const road=n===1 && s.preRoadVersion===1;
-  const staged=road?preRoadScene():n>=8?innScene(n-7,actor):episodeOneScene(n,landingReview,replyReview,returnVersion);
+  // Reserve a separate line range so older saves keep their original scene indexes.
+  const post=n===5 && (s.line>=1000 || (!previewStart && s.line===0));
+  const staged=post?postRoadScene():road?preRoadScene():n>=8?innScene(n-7,actor):episodeOneScene(n,landingReview,replyReview,returnVersion);
   // Stored lines refer to the original script even when its opening is condensed into two shots.
-  const originalIndex=(i:number)=>n===3?dialogue[2].findIndex(line=>line.id===staged.beats[i].id):i;
-  const startBeat=n===3?staged.beats.findIndex((_,i)=>originalIndex(i)>=s.line):s.line;
+  const originalIndex=(i:number)=>post?(staged.beats[i].id==='post-48.5'?2000:staged.beats[i].id==='post-12.5'?2001:999+staged.beats[i].group!):n===3?dialogue[2].findIndex(line=>line.id===staged.beats[i].id):i;
+  const startBeat=post?staged.beats.findIndex((_,i)=>originalIndex(i)===s.line):n===3?staged.beats.findIndex((_,i)=>originalIndex(i)>=s.line):s.line;
   const previousNumber=n===8?6:n-1;
   const hasPrevious=n!==1&&n!==5&&n!==previewStart;
   const player=new SpatialPlayer(staged,{previousScene:hasPrevious?()=>{
+   if(n===10 && !previewStart){s.scene=5;s.line=999+postRoadScene().beats.slice(-1)[0].group!;run();return}
    const previous=previousNumber>=8?innScene(previousNumber-7,actor):episodeOneScene(previousNumber,landingReview,replyReview,returnVersion);
    const last=previous.beats.map(beat=>!!beat.text).lastIndexOf(true);
    s.scene=previousNumber;s.line=previousNumber===3?dialogue[2].findIndex(line=>line.id===previous.beats[last].id):Math.max(0,last);
    run();
   }:undefined,autoStart:previewStart===5,startBeat:Math.max(0,startBeat),onBeat:i=>{s.line=originalIndex(i);if(road && i>=23)s.minaMet=true;if(n===3&&s.line>=9)s.minaMet=true;if(n===5&&i>=9)s.minaTrustEstablished=true;if(!previewStart)store(s)},onClose:()=>location.assign(returnVersion?'./chapter01.html?preview=return':replyReview?'./chapter01.html?preview=reply-quality':landingReview?'./chapter01.html?preview='+(landingReview.startsWith('search-')?'seeds':(landingReview.startsWith('high-')||landingReview==='previous')?'high':'landing'):'./chapter01.html'),onContinue:next,onEnd:next});
-  if(n===5){
+  if(n===5 && !post){
    const cg=player.root.querySelector<HTMLElement>('[data-layer=sunlit]')!;
    player.root.querySelector('.spatial-world')!.after(cg);
   }
-  player.root.classList.toggle('pre-road',road);
+  player.root.classList.toggle('pre-road',road||post);
   player.root.classList.add('episode-one','ep-scene-'+n);player.root.classList.toggle('inn-return',n>=8);player.root.style.setProperty('--basket','url("'+basket+'")');
   player.root.querySelector('.spatial-log h2')!.textContent=staged.title;player.root.querySelector('.spatial-loading')!.textContent='場面を読み込み中…';
  }
@@ -234,6 +238,8 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previe
    player.root.classList.add('episode-one','inn-return',place==='dining'?'ep-scene-11':'ep-scene-12');
   });
   await chooseDestination([
+   {id:'lilia-light',place:returnEvents['lilia-light'].title,play:playLiliaLight},
+   {id:'lilia-night-02',place:'リリアの私室',play:playLiliaPrivate},
    {id:'honey-parcel',place:'食堂',play:()=>play('dining')},
    {id:'night-door',place:'玄関先',requires:'honey-parcel',play:()=>play('entrance')}
   ],s.townVisits,()=>{if(!previewStart)store(s)});
@@ -247,6 +253,7 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previe
   }
   const previewEnd=previewStart===11?11:previewStart===8||previewStart===12?12:returnVersion?6:previewStart===5?5:3;
   if(previewStart && s.scene===previewEnd){title.hidden=false;return}
+  if(s.scene===5 && s.line>=1000){s.scene=10;s.line=0;if(!previewStart)store(s);run();return}
   if(s.scene===1 && s.preRoadVersion===1)s.scene=4;
   s.line=0;if(s.scene===6){s.scene=8}else if(s.scene===4){s.minaTemporaryAlly=true;s.scene=7}else s.scene++;if(!previewStart)store(s);run()}
  run();

@@ -7,7 +7,13 @@ export class ActorClips {
  private active?:HTMLVideoElement;
  private playButton=document.createElement('button');
  private manual=false;
- get playbackMs(){return this.active ? this.active.currentTime*1000 : undefined}
+ private muted=false;
+ private audible=false;
+ private offset=0;
+ setMuted(value:boolean){this.muted=value;if(this.active)this.active.muted=value||!this.audible}
+ get position(){return this.active?.currentTime}
+ seek(time:number){if(this.active)this.active.currentTime=time}
+ get playbackMs(){return this.active ? Math.max(0,this.active.currentTime-this.offset)*1000 : undefined}
  get awaitingPlay(){return !!this.active && !this.playButton.hidden}
 
  constructor(beats:Beat[],private stage:SpatialStage,private root:HTMLElement){
@@ -29,6 +35,8 @@ export class ActorClips {
   if(!clip){this.stop();return}
   const video=this.cache.get(clip.src);
   const host=clip.actor?this.stage.actors.get(clip.actor)?.el:this.root;
+  this.offset=clip.startAt??0;this.audible=!!clip.audible;
+  if(video)video.muted=this.muted||!this.audible;
   // Adjacent beats can voice different lines over one uninterrupted shot.
   if(video && this.active===video && video.parentElement===host && clip.startAt!==undefined){
    if(Math.abs(video.currentTime-clip.startAt)>.25)video.currentTime=clip.startAt;
