@@ -18,8 +18,8 @@
     "role": "リリア",
     "text": "「……はい。どうぞ、開いています」",
     "image": "no001.webp",
-    "voice": "VO_LIL_H01_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 980
+    "voice": "VO_LIL_H01_MUSE_20261209-1.wav",
+    "voiceMs": 3610
   },
   {
     "no": 4,
@@ -51,8 +51,8 @@
     "role": "リリア",
     "text": "「……ありがとうございます、【プレイヤー名】さん。いつも丁寧にしていただいて」",
     "image": "no005.webp",
-    "voice": "VO_LIL_H03_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 2437
+    "voice": "VO_LIL_H03_MUSE_20261209-1.wav",
+    "voiceMs": 4570
   },
   {
     "no": 9,
@@ -65,8 +65,8 @@
     "role": "リリア",
     "text": "「……あの。もう、お休みになるお時間でしょうか」",
     "image": "no009.webp",
-    "voice": "VO_LIL_H04_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 1287
+    "voice": "VO_LIL_H04_MUSE_20261209-1.wav",
+    "voiceMs": 4650
   },
   {
     "no": 11,
@@ -79,8 +79,8 @@
     "role": "リリア",
     "text": "「……用命、ではございません。ただ……」",
     "image": "no009.webp",
-    "voice": "VO_LIL_H06_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 2525
+    "voice": "VO_LIL_H06_MUSE_20261209-1.wav",
+    "voiceMs": 4810
   },
   {
     "no": 13,
@@ -93,8 +93,8 @@
     "role": "リリア",
     "text": "「……先ほど、一階の廊下で、ミーナとずいぶん楽しそうにお話しになっていましたね」",
     "image": "no013.webp",
-    "voice": "VO_LIL_H07_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 4583
+    "voice": "VO_LIL_H07_MUSE_20261209-1.wav",
+    "voiceMs": 7010
   },
   {
     "no": 15,
@@ -107,8 +107,8 @@
     "role": "リリア",
     "text": "「ええ、分かっています。仕事のお話でしょうし、ミーナは誰に対しても気さくで、明るい人ですから。……私のように、いつも肩に力が入って、堅苦しい人間とは違いますものね」",
     "image": "no016.webp",
-    "voice": "VO_LIL_H09_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 10581
+    "voice": "VO_LIL_H09_MUSE_20261209-1.wav",
+    "voiceMs": 17770
   },
   {
     "no": 17,
@@ -121,8 +121,8 @@
     "role": "リリア",
     "text": "「……おかしいですね。私は隊長なのに、そんなことで胸の奥がこんなに狭くなるなんて、本当にみっともないです。……でも」",
     "image": "no016.webp",
-    "voice": "VO_LIL_H10_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 7880
+    "voice": "VO_LIL_H10_MUSE_20261209-1.wav",
+    "voiceMs": 13290
   },
   {
     "no": 19,
@@ -135,8 +135,8 @@
     "role": "リリア",
     "text": "「さっき、ミーナがあなたの腕に軽く触れて笑ったのを見たとき……私、とても嫌だったのです。……あんなふうに、私の目の届かないところで、あなたが他の誰かに優しい顔をするのが」",
     "image": "no020.webp",
-    "voice": "VO_LIL_H11_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 6642
+    "voice": "VO_LIL_H11_MUSE_20261209-1.wav",
+    "voiceMs": 18570
   },
   {
     "no": 21,
@@ -163,8 +163,8 @@
     "role": "リリア",
     "text": "「……【プレイヤー名】さん？」",
     "image": "no020.webp",
-    "voice": "VO_LIL_H12_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 743
+    "voice": "VO_LIL_H12_MUSE_20261209-1.wav",
+    "voiceMs": 1150
   },
   {
     "no": 25,
@@ -183,8 +183,8 @@
     "role": "リリア",
     "text": "「っ……！ そ、そのようなことを、そんなお声で……」",
     "image": "no026.webp",
-    "voice": "VO_LIL_H14_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 7327
+    "voice": "VO_LIL_H14_MUSE_20261209-1.wav",
+    "voiceMs": 5130
   },
   {
     "no": 28,
@@ -227,8 +227,8 @@
     "role": "リリア",
     "text": "「……出ていかないで、ください」",
     "image": "no034.webp",
-    "voice": "VO_LIL_H16_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 2795
+    "voice": "VO_LIL_H16_MUSE_20261209-1.wav",
+    "voiceMs": 2690
   },
   {
     "no": 35,
@@ -241,8 +241,8 @@
     "role": "リリア",
     "text": "「昼間は、ずっと私が決めなければなりません。どこへ進むかも、誰を守るかも、痛くても平気な顔をすることも……全部、自分で判断して、正しくいなければならないのです。……でも、今夜は、もう疲れてしまいました」",
     "image": "no034.webp",
-    "voice": "VO_LIL_H17_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 18315
+    "voice": "VO_LIL_H17_MUSE_20261209-1.wav",
+    "voiceMs": 25010
   },
   {
     "no": 37,
@@ -255,8 +255,8 @@
     "role": "リリア",
     "text": "「……ですから、お願いです。今夜だけは、私に何も考えさせないでください。……あなたが、決めてください。私に、どうすればいいか……指示して、いただきたいのです」",
     "image": "no034.webp",
-    "voice": "VO_LIL_H18_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 17210
+    "voice": "VO_LIL_H18_MUSE_20261209-1.wav",
+    "voiceMs": 20490
   },
   {
     "no": 39,
@@ -281,8 +281,8 @@
     "role": "リリア",
     "text": "「……っ、はい……」",
     "image": "no026.webp",
-    "voice": "VO_LIL_H20_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 1109
+    "voice": "VO_LIL_H20_MUSE_20261209-1.wav",
+    "voiceMs": 2290
   },
   {
     "no": 43,
@@ -301,8 +301,8 @@
     "role": "リリア",
     "text": "「……はい。閉じました……」",
     "image": "no045.webp",
-    "voice": "VO_LIL_H22_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 2872
+    "voice": "VO_LIL_H22_MUSE_20261209-1.wav",
+    "voiceMs": 2570
   },
   {
     "no": 46,
@@ -316,8 +316,8 @@
     "role": "リリア",
     "text": "「……んっ……」",
     "image": "no046.webp",
-    "voice": "VO_LIL_H23_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 1138
+    "voice": "VO_LIL_H23_MUSE_20261209-1.wav",
+    "voiceMs": 1810
   },
   {
     "no": 48,
@@ -336,8 +336,8 @@
     "role": "リリア",
     "text": "「あ……っ、そ、そこは……息が、かかります……っ。……っ、【プレイヤー名】さん、私……もう、立っているのが……」",
     "image": "no046.webp",
-    "voice": "VO_LIL_H24_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 13130
+    "voice": "VO_LIL_H24_MUSE_20261209-1.wav",
+    "voiceMs": 11130
   },
   {
     "no": 51,
@@ -350,8 +350,8 @@
     "role": "リリア",
     "text": "「っ……！ わ、私が、ですか……？」",
     "image": "no046.webp",
-    "voice": "VO_LIL_H26_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 1132
+    "voice": "VO_LIL_H26_MUSE_20261209-1.wav",
+    "voiceMs": 4090
   },
   {
     "no": 53,
@@ -364,8 +364,8 @@
     "role": "リリア",
     "text": "「……分かりました。あなたの、おっしゃる通りにいたします……」",
     "image": "no053.webp",
-    "voice": "VO_LIL_H27_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 2575
+    "voice": "VO_LIL_H27_MUSE_20261209-1.wav",
+    "voiceMs": 5210
   },
   {
     "no": 55,
@@ -378,8 +378,8 @@
     "role": "リリア",
     "text": "「……っ、すみません。隠しては、いけませんでしたね。……こ、これで、よろしいでしょうか……？」",
     "image": "no055.webp",
-    "voice": "VO_LIL_H28_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 9132
+    "voice": "VO_LIL_H28_MUSE_20261209-1.wav",
+    "voiceMs": 10370
   },
   {
     "no": 57,
@@ -398,8 +398,8 @@
     "role": "リリア",
     "text": "「……っ、はい……！」",
     "image": "no055.webp",
-    "voice": "VO_LIL_H30_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 555
+    "voice": "VO_LIL_H30_MUSE_20261209-1.wav",
+    "voiceMs": 2290
   },
   {
     "no": 60,
@@ -418,8 +418,8 @@
     "role": "リリア",
     "text": "「あっ……んっ……！ 手が、あたたかくて……っ、だめです、そんなふうにゆっくり触れられたら、頭の中が真っ白になって……」",
     "image": "no055.webp",
-    "voice": "VO_LIL_H31_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 6480
+    "voice": "VO_LIL_H31_MUSE_20261209-1.wav",
+    "voiceMs": 14490
   },
   {
     "no": 63,
@@ -432,8 +432,8 @@
     "role": "リリア",
     "text": "「……っ、はい……っ、あ、あん……！ ……お願いです、もっと……もっと近くで、私に触れて……他の誰のことでもなく、今だけは、私だけを感じていてください……」",
     "image": "no055.webp",
-    "voice": "VO_LIL_H33_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 19770
+    "voice": "VO_LIL_H33_MUSE_20261209-1.wav",
+    "voiceMs": 21530
   },
   {
     "no": 65,
@@ -464,8 +464,8 @@
     "role": "リリア",
     "text": "「……っ、そ、それは……どちらが、よろしいのでしょうか……」",
     "image": "no065.webp",
-    "voice": "VO_LIL_H35_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 6222
+    "voice": "VO_LIL_H35_MUSE_20261209-1.wav",
+    "voiceMs": 6170
   },
   {
     "no": 70,
@@ -484,8 +484,8 @@
     "role": "リリア",
     "text": "「……っ、はい。分かりました……」",
     "image": "no065.webp",
-    "voice": "VO_LIL_H37_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 2329
+    "voice": "VO_LIL_H37_MUSE_20261209-1.wav",
+    "voiceMs": 3730
   },
   {
     "no": 73,
@@ -504,8 +504,8 @@
     "role": "リリア",
     "text": "「……っ、脱ぎ、ました……。……あの、そんなにじっと見られると、身体中が熱くなって……少し、落ち着きません……」",
     "image": "no074.webp",
-    "voice": "VO_LIL_H38_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 8325
+    "voice": "VO_LIL_H38_MUSE_20261209-1.wav",
+    "voiceMs": 14210
   },
   {
     "no": 76,
@@ -524,8 +524,8 @@
     "role": "リリア",
     "text": "「あ……っ、んっ……！」",
     "image": "no074.webp",
-    "voice": "VO_LIL_H40_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 802
+    "voice": "VO_LIL_H40_MUSE_20261209-1.wav",
+    "voiceMs": 2770
   },
   {
     "no": 79,
@@ -538,8 +538,8 @@
     "role": "リリア",
     "text": "「っ、はぁ……っ、あ……そこ、優しく触られるだけでも、すごく響いて……っ。……【プレイヤー名】さんの手、いつも鎧を磨いてくださる手なのに……今は、全然違います……」",
     "image": "no079.webp",
-    "voice": "VO_LIL_H41_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 10331
+    "voice": "VO_LIL_H41_MUSE_20261209-1.wav",
+    "voiceMs": 21610
   },
   {
     "no": 81,
@@ -558,8 +558,8 @@
     "role": "リリア",
     "text": "「ひゃっ……！ あ、あっ……だめ、です……口で、そんな……っ！ んっ、くぅ……！」",
     "image": "no082.webp",
-    "voice": "VO_LIL_H43_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 3543
+    "voice": "VO_LIL_H43_MUSE_20261209-1.wav",
+    "voiceMs": 8810
   },
   {
     "no": 84,
@@ -572,8 +572,8 @@
     "role": "リリア",
     "text": "「あぁっ……！ そこ、ずっと吸われたら……お腹の奥が、きゅっとなって……っ。……すみません、私……なんだか、すごくいやらしい声が出ていますよね……？」",
     "image": "no082.webp",
-    "voice": "VO_LIL_H44_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 13693
+    "voice": "VO_LIL_H44_MUSE_20261209-1.wav",
+    "voiceMs": 16370
   },
   {
     "no": 86,
@@ -592,8 +592,8 @@
     "role": "リリア",
     "text": "「っ……！ そ、そこまで……自分で、開くのですか……？」",
     "image": "no082.webp",
-    "voice": "VO_LIL_H46_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 3388
+    "voice": "VO_LIL_H46_MUSE_20261209-1.wav",
+    "voiceMs": 5850
   },
   {
     "no": 89,
@@ -606,8 +606,8 @@
     "role": "リリア",
     "text": "「……嫌では、ありません。あなたがそう望まれるなら……私、ちゃんと従います……」",
     "image": "no082.webp",
-    "voice": "VO_LIL_H48_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 5105
+    "voice": "VO_LIL_H48_MUSE_20261209-1.wav",
+    "voiceMs": 8970
   },
   {
     "no": 91,
@@ -632,8 +632,8 @@
     "role": "リリア",
     "text": "「っ……！ そ、それを言葉にしないでください……恥ずかしい、です……。……でも、あなたがそんなお声で指示してくださるから……身体が、勝手に熱くなってしまって……」",
     "image": "no091.webp",
-    "voice": "VO_LIL_H50_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 15521
+    "voice": "VO_LIL_H50_MUSE_20261209-1.wav",
+    "voiceMs": 18410
   },
   {
     "no": 95,
@@ -647,8 +647,8 @@
     "role": "リリア",
     "text": "「あっ……！ んぁっ……！」",
     "image": "no091.webp",
-    "voice": "VO_LIL_H51_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 1379
+    "voice": "VO_LIL_H51_MUSE_20261209-1.wav",
+    "voiceMs": 2650
   },
   {
     "no": 97,
@@ -661,8 +661,8 @@
     "role": "リリア",
     "text": "「っ、ご、ごめんなさい……閉じちゃ、いけませんでしたね……っ。……あぁっ、そこ、すごく鋭くて……っ、はぁ、はぁ……！」",
     "image": "no091.webp",
-    "voice": "VO_LIL_H52_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 7186
+    "voice": "VO_LIL_H52_MUSE_20261209-1.wav",
+    "voiceMs": 15570
   },
   {
     "no": 99,
@@ -681,8 +681,8 @@
     "role": "リリア",
     "text": "「んっ……あ、はぁっ……！ 指が、入って……っ、くちゅくちゅって、音が……聞こえてしまいます……」",
     "image": "no100.webp",
-    "voice": "VO_LIL_H54_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 5151
+    "voice": "VO_LIL_H54_MUSE_20261209-1.wav",
+    "voiceMs": 11610
   },
   {
     "no": 102,
@@ -701,8 +701,8 @@
     "role": "リリア",
     "text": "「っ、あっ……！ だめです、今……他の人の名前は、出さないでください……っ！ あ、あぁっ……！ こんなみっともない私を見せるのも、触れていいのも……あなただけ、なのですから……っ！」",
     "image": "no100.webp",
-    "voice": "VO_LIL_H56_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 10111
+    "voice": "VO_LIL_H56_MUSE_20261209-1.wav",
+    "voiceMs": 19050
   },
   {
     "no": 105,
@@ -715,8 +715,8 @@
     "role": "リリア",
     "text": "「……はい……っ、私を、あなたのものにしてください……っ！ もう、指だけじゃ……物足りなくて、おかしくなりそうです……」",
     "image": "no100.webp",
-    "voice": "VO_LIL_H58_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 9990
+    "voice": "VO_LIL_H58_MUSE_20261209-1.wav",
+    "voiceMs": 13410
   },
   {
     "no": 107,
@@ -735,8 +735,8 @@
     "role": "リリア",
     "text": "「……とても、大きくて……熱そうですね……。……あの、【プレイヤー名】さん。私……次は、どうすればよろしいでしょうか」",
     "image": "no100.webp",
-    "voice": "VO_LIL_H59_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 4465
+    "voice": "VO_LIL_H59_MUSE_20261209-1.wav",
+    "voiceMs": 12090
   },
   {
     "no": 110,
@@ -755,8 +755,8 @@
     "role": "リリア",
     "text": "「あっ……んっ……！ い、いじわるです……そんなふうに、入口に当てられたら……っ。……お願い、です。入れてください……っ。私の中に、あなたのそれを……奥まで、入れていただきたいのです……！」",
     "image": "no111.webp",
-    "voice": "VO_LIL_H61_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 10981
+    "voice": "VO_LIL_H61_MUSE_20261209-1.wav",
+    "voiceMs": 23390
   },
   {
     "no": 113,
@@ -769,8 +769,8 @@
     "role": "リリア",
     "text": "「……っ、はぁ……あぁっ……！」",
     "image": "no111.webp",
-    "voice": "VO_LIL_H62_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 1108
+    "voice": "VO_LIL_H62_MUSE_20261209-1.wav",
+    "voiceMs": 4330
   },
   {
     "no": 115,
@@ -783,8 +783,8 @@
     "role": "リリア",
     "text": "「っ……深い、です……っ。お腹の中が、あなたでいっぱいになって……すごく、熱い……っ！」",
     "image": "no111.webp",
-    "voice": "VO_LIL_H63_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 6625
+    "voice": "VO_LIL_H63_MUSE_20261209-1.wav",
+    "voiceMs": 11170
   },
   {
     "no": 117,
@@ -797,8 +797,8 @@
     "role": "リリア",
     "text": "「はい……っ、大丈夫、です。……動いて、ください。私に、何も考えられないくらい……あなたの思う通りに、してください……っ」",
     "image": "no111.webp",
-    "voice": "VO_LIL_H65_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 11180
+    "voice": "VO_LIL_H65_MUSE_20261209-1.wav",
+    "voiceMs": 15290
   },
   {
     "no": 119,
@@ -818,8 +818,8 @@
     "role": "リリア",
     "text": "「あっ……んっ、あぁっ……！ そこ、奥に……当たって……っ！ だめ、です……腰が、勝手に浮いてしまって……！」",
     "image": "no111.webp",
-    "voice": "VO_LIL_H66_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 9425
+    "voice": "VO_LIL_H66_MUSE_20261209-1.wav",
+    "voiceMs": 12930
   },
   {
     "no": 122,
@@ -838,8 +838,8 @@
     "role": "リリア",
     "text": "「あ、あっ、あぁっ……！ 激しい、です……っ！ そんなふうに、何度も奥を突かれたら……私、本当に……っ！ んっ、はぁっ……！」",
     "image": "no111.webp",
-    "voice": "VO_LIL_H68_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 8077
+    "voice": "VO_LIL_H68_MUSE_20261209-1.wav",
+    "voiceMs": 13810
   },
   {
     "no": 125,
@@ -852,8 +852,8 @@
     "role": "リリア",
     "text": "「っ……は、はい……っ！ 見て、います……あなただけ、見ていますから……っ！」",
     "image": "no111.webp",
-    "voice": "VO_LIL_H70_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 4137
+    "voice": "VO_LIL_H70_MUSE_20261209-1.wav",
+    "voiceMs": 9170
   },
   {
     "no": 127,
@@ -866,8 +866,8 @@
     "role": "リリア",
     "text": "「あっ、あぁっ……！ そこ、すごく……いいです……っ！ 頭の中が、真っ白になって……っ、私、もう……何か、来てしまいます……っ！」",
     "image": "no111.webp",
-    "voice": "VO_LIL_H71_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 7152
+    "voice": "VO_LIL_H71_MUSE_20261209-1.wav",
+    "voiceMs": 13960
   },
   {
     "no": 129,
@@ -886,8 +886,8 @@
     "role": "リリア",
     "text": "「っ……はい……っ！ 中に、ください……っ！ 他の誰でもなく、私の中に……あなたの熱いのを、全部……注いでください……っ！ あっ、あぁ……イっ、てしまい、ます……っ！」",
     "image": "no111.webp",
-    "voice": "VO_LIL_H73_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 13895
+    "voice": "VO_LIL_H73_MUSE_20261209-1.wav",
+    "voiceMs": 19650
   },
   {
     "no": 132,
@@ -900,8 +900,8 @@
     "role": "リリア",
     "text": "「……っ、あぁぁぁっ……！！」",
     "image": "no111.webp",
-    "voice": "VO_LIL_H74_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 1229
+    "voice": "VO_LIL_H74_MUSE_20261209-1.wav",
+    "voiceMs": 3070
   },
   {
     "no": 134,
@@ -914,8 +914,8 @@
     "role": "リリア",
     "text": "「はぁっ……はぁ……っ、あ……熱い、です……。……お腹の一番奥に、あなたのものが、広がっていくのが……分かります……」",
     "image": "no111.webp",
-    "voice": "VO_LIL_H75_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 4200
+    "voice": "VO_LIL_H75_MUSE_20261209-1.wav",
+    "voiceMs": 15490
   },
   {
     "no": 136,
@@ -940,8 +940,8 @@
     "role": "リリア",
     "text": "「……【プレイヤー名】さん」",
     "image": "no137.webp",
-    "voice": "VO_LIL_H76_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 770
+    "voice": "VO_LIL_H76_MUSE_20261209-1.wav",
+    "voiceMs": 1050
   },
   {
     "no": 140,
@@ -954,8 +954,8 @@
     "role": "リリア",
     "text": "「……あの。私……先ほど、ちゃんと、あなたの指示通りにできていましたでしょうか」",
     "image": "no137.webp",
-    "voice": "VO_LIL_H78_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 6630
+    "voice": "VO_LIL_H78_MUSE_20261209-1.wav",
+    "voiceMs": 7450
   },
   {
     "no": 142,
@@ -974,8 +974,8 @@
     "role": "リリア",
     "text": "「……ふふ。なら、よかったです」",
     "image": "no137.webp",
-    "voice": "VO_LIL_H80_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 1435
+    "voice": "VO_LIL_H80_MUSE_20261209-1.wav",
+    "voiceMs": 3610
   },
   {
     "no": 145,
@@ -988,8 +988,8 @@
     "role": "リリア",
     "text": "「……明日の朝になったら、私はまたベルナ駐屯部隊の隊長に戻りますし、きっとミーナともいつも通りに話します。……でも、今夜のことだけは、私とあなただけの秘密にしていてくださいね。……約束ですよ」",
     "image": "no137.webp",
-    "voice": "VO_LIL_H81_drama3_MUSE_20261209-2.wav",
-    "voiceMs": 25389
+    "voice": "VO_LIL_H81_MUSE_20261209-1.wav",
+    "voiceMs": 22730
   },
   {
     "no": 147,
