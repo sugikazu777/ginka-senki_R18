@@ -3,6 +3,9 @@ import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView } from '../s01/proje
 import {usesLab, defaultRules} from './encounter';
 import {stableHash} from '../engine/battle/api';
 import {den, hollowReviewEngine} from './hollowReview';
+import {battleLines, beginBattleFlags, eastRoadEngine, isWagon, recordBattleEvents, wagonOf, type BattleLine} from './eastRoad';
+import {normalizeRouteFlags} from '../ep01/routeFlags';
+import wagonArt from '../../assets/images/collections/tactical-battle/v2/prop-cart.webp?url';
 import {createLabBattle} from '../engine/battle/lab-rules';
 import hollowArt from '../../assets/images/collections/tactical-battle/ep02-hollow-west-woodland.webp?url';
 import hollowArtHD from '../../assets/images/collections/tactical-battle/ep02-hollow-west-woodland-hd.webp?url';
@@ -93,13 +96,24 @@ async function play() {
   const legacyHollow = stage === 1 && progress.labSnapshot &&
     progress.labSnapshot.defHash === stableHash({cfg:baseEngine.cfg, map:baseEngine.data.STAGES[1].map});
   const defendHollow = stage === 1 && !legacyHollow;
-  const campaignEngine = defendHollow ? hollowReviewEngine(baseEngine.cfg) : baseEngine;
+  // 第1話は、荷馬車(戦わない味方)を足したエンジンで進める
+  const campaignEngine = defendHollow ? hollowReviewEngine(baseEngine.cfg) : stage === 0 ? eastRoadEngine(baseEngine.cfg) : baseEngine;
+  // リリアルートのフラグと、この戦闘でもう表示した会話(どちらも進行データと一緒に保存する)
+  const flags = normalizeRouteFlags(one?.routeFlags);
+  const seen = new Set<string>(one?.battleEvents ?? []);
+  if (one) one.routeFlags = flags;
+  const hasWagon = (snapshot: NonNullable<typeof progress.labSnapshot>) =>
+    !!(snapshot.state as {units?: {team?: string}[]} | null)?.units?.some(u => u.team === 'neutral');
   function startBattle(snapshot?: typeof progress.labSnapshot) {
     if (artReview) return createLabBattle(campaignEngine, {
       stage, roster:campaignEngine.core.standardRoster(stage), seed:crypto.getRandomValues(new Uint32Array(1))[0],
       chapterId: stage === 0 ? 'ep01' : 'ep02', battleId: floatingReview ? 'ep01-floating-review' : 'ep02-hollow-review',
     });
-    return openEncounter(stage, new CampaignStore(localStorage).load().state, snapshot, undefined, rules, campaignEngine);
+    // 荷馬車のいない途中データ(台本 v1 の頃の保存)は、戦闘の最初から始め直す
+    const resume = snapshot && (stage !== 0 || hasWagon(snapshot)) ? snapshot : undefined;
+    const opened = openEncounter(stage, new CampaignStore(localStorage).load().state, resume, undefined, rules, campaignEngine);
+    if (stage === 0 && !resume) { beginBattleFlags(opened.raw(), flags); seen.clear(); }
+    return opened;
   }
   let battle = startBattle(progress.labSnapshot);
   const idleFrames = new Map<string,HTMLCanvasElement>();
@@ -116,7 +130,7 @@ async function play() {
   let positioned = false;
   const board = el('board'),
     commands = el('commands');
-  const names = (u: Unit) => actorName(u, enemyIdleArt.get(u.id)?.name);
+  const names = (u: Unit) => isWagon(u) ? u.name : actorName(u, enemyIdleArt.get(u.id)?.name);
   const at = (p: Pos) => ({
     x: (p.x + p.y - (battle.raw().w + battle.raw().h - 2) / 2) * CELL_X,
     y: (p.y - p.x + (battle.raw().w - battle.raw().h) / 2) * CELL_Y,
@@ -162,7 +176,7 @@ async function play() {
     if (page === 'units') {
       for (const team of ['player','enemy'] as const) {
         content.append(textElement('h3', team === 'player' ? '味方' : '敵'));
-        for (const u of s.units.filter(u => u.team === team && u.alive)) {
+        for (const u of s.units.filter(u => (u.team === team || (team === 'player' && isWagon(u))) && u.alive)) {
           const row = document.createElement('div');
           row.className = 'unit-row';
           row.append(textElement('b', names(u)), textElement('span', 'Lv.' + u.lv),
@@ -204,7 +218,7 @@ async function play() {
   function save() {
     if (artReview) return;
     progress.labSnapshot = battle.snapshot();
-    if (one) storeOne(one);
+    if (one) { one.routeFlags = flags; one.battleEvents = [...seen]; storeOne(one); }
     if (two) storeTwo(two);
   }
   function button(parent: HTMLElement, label: string, click: () => void) {
@@ -244,9 +258,35 @@ async function play() {
     if (actor === u)
       el('notice').textContent =
         names(u) + 'の移動先を選択。射程内の対象はそのまま選べます。';
+    else if (isWagon(u))
+      el('notice').textContent = names(u) + '　' + supplyNote(u);
     else if (u.team === 'enemy')
       el('notice').textContent = names(u) + '　赤：攻撃範囲' + (u.ai === 'boss' ? '（定位置）' : '　橙：移動範囲') + '。もう一度選ぶと閉じます。';
     render();
+  }
+  const supplyNote = (w: Unit) => (w.supplies ?? 0) > 0
+    ? '隣のマスの味方は、この戦闘で一度だけ補給（HP+' + (w.supplyHeal ?? 0) + '）を受けられます。'
+    : '補給は使い切りました。';
+  /** ゲーム内の確認表示(ブラウザの confirm の代わり)。はい=true */
+  function ask(message: string, yes: string, no = 'やめる') {
+    return new Promise<boolean>(resolve => {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'field-confirm';
+      const done = (answer: boolean) => { dialog.close(); dialog.remove(); resolve(answer); };
+      const accept = textElement('button', yes), decline = textElement('button', no);
+      accept.className = 'accept';
+      accept.onclick = () => done(true);
+      decline.onclick = () => done(false);
+      const actions = document.createElement('div');
+      actions.append(accept, decline);
+      dialog.append(textElement('p', message), actions);
+      dialog.oncancel = event => { event.preventDefault(); done(false); };
+      // Esc などが盤面の操作(取消)へ伝わらないようにする
+      dialog.onkeydown = event => event.stopPropagation();
+      document.body.append(dialog);
+      dialog.showModal();
+      accept.focus();
+    });
   }
   function displayedAt(p: Pos) {
     if (positioned && actor && destination) {
@@ -442,9 +482,22 @@ async function play() {
       return;
     }
     if (actor && u === actor) {
-      if (positioned || window.confirm(names(actor) + 'はこのマスで待機しますか？'))
-        await act({type:'wait',unit:actor.uid,to:destination});
+      const waiting = actor;
+      if (positioned || await ask(names(waiting) + 'はこのマスで待機しますか？', '待機する'))
+        if (actor === waiting) await act({type:'wait',unit:waiting.uid,to:destination});
       return;
+    }
+    if (actor && u && isWagon(u)) {
+      // 荷馬車: 隣にいれば「補給を受ける」が出ている。もう一度押すと補給を受ける
+      const supply: ActionCommand = {type:'supply',unit:actor.uid,to:destination};
+      if (battle.check(supply).ok) {
+        if (inspected === u) { await act(supply); return; }
+        inspected = u;
+        render();
+        el('notice').textContent = names(u) + '　もう一度選ぶか「補給を受ける」で、HPを回復します。';
+        return;
+      }
+      if (positioned) { el('notice').textContent = names(u) + '　' + supplyNote(u); return; }
     }
     if (actor && u) {
       const action: ActionCommand = {type:u.team === 'enemy' ? 'attack' : 'skill',unit:actor.uid,to:destination,target:u.uid};
@@ -571,10 +624,10 @@ async function play() {
           tile.id +
           (threat?.has(x + ',' + y) ? ' enemy-threat' : '') +
           (movement.has(x + ',' + y) ? ' enemy-move' : '') +
-          (reachable.has(x + ',' + y) ? ' reachable' : u?.team !== 'player' && attackRange?.has(x + ',' + y) ? ' attack-range' : '') +
+          (reachable.has(x + ',' + y) ? ' reachable' : (!u || u.team === 'enemy') && attackRange?.has(x + ',' + y) ? ' attack-range' : '') +
           (actor &&
           u &&
-          battle.check({
+          battle.check(isWagon(u) ? {type:'supply', unit:actor.uid, to:destination} : {
             type: u.team === 'enemy' ? 'attack' : 'skill',
             unit: actor.uid,
             to: destination,
@@ -611,10 +664,11 @@ async function play() {
       }
     for (const u of s.units.filter((unit) => unit.alive)) {
       const p = at(positioned && u === actor && destination ? destination : u),
-        art = enemyIdleArt.get(u.id),
+        wagon = isWagon(u),
+        art = wagon ? {width:112, url:wagonArt} : enemyIdleArt.get(u.id),
         piece = document.createElement('div');
       piece.className =
-        'piece ' + u.team + (u.boss ? ' boss' : '') + (u.acted ? ' acted' : '');
+        'piece ' + (wagon ? 'wagon' : u.team) + (u.boss ? ' boss' : '') + (u.acted && !wagon ? ' acted' : '');
       piece.style.cssText =
         'left:' +
         p.x +
@@ -654,7 +708,8 @@ async function play() {
       world.append(piece);
     }
     const deployed = s.units.filter(unit => unit.team === 'player');
-    const cardIds = fittedValley ? campaignEngine.data.CHAR_ORDER : deployed.filter(unit => unit.alive).map(unit => unit.id);
+    // 部隊欄には、この戦闘に出ている(加入済みの)人物だけを並べる。まだ出会っていない人物は出さない
+    const cardIds = fittedValley ? campaignEngine.data.CHAR_ORDER.filter(id => deployed.some(unit => unit.id === id)) : deployed.filter(unit => unit.alive).map(unit => unit.id);
     for (const labId of cardIds) {
       const unit = deployed.find(unit => unit.id === labId);
       const id = gameId(labId);
@@ -719,14 +774,14 @@ async function play() {
     const details = el('details');
     details.replaceChildren();
     if (u) {
-      const ally = u.team === 'player', id = gameId(u.id);
+      const ally = u.team === 'player', wagon = isWagon(u), id = gameId(u.id);
       const img = new Image();
-      img.src = ally ? portraits[id] : enemyIdleArt.get(u.id)?.url ?? '';
+      img.src = ally ? portraits[id] : wagon ? wagonArt : enemyIdleArt.get(u.id)?.url ?? '';
       img.alt = '';
       img.className = ally ? 'detail-portrait' : 'detail-portrait enemy-portrait';
       const body = document.createElement('div');
       body.className = 'detail-copy';
-      const role = ally ? characterRoles[id] : u.boss ? '頭目' : '通常敵';
+      const role = ally ? characterRoles[id] : wagon ? '補給' : u.boss ? '頭目' : '通常敵';
       const unitName = names(u);
       const heading = textElement('h2', unitName);
       heading.className = 'unit-name';
@@ -739,10 +794,11 @@ async function play() {
         icon.className = 'unit-type-icon';
         heading.prepend(icon);
       }
-      heading.append(textElement('small', 'LV' + u.lv));
-      body.append(textElement('small', (ally ? '' : 'ENEMY / ') + role),
+      if (!wagon) heading.append(textElement('small', 'LV' + u.lv));
+      body.append(textElement('small', (ally ? '' : wagon ? 'SUPPORT / ' : 'ENEMY / ') + role),
         heading);
-      if (!ally) body.append(textElement('p', {guard:'守備',charge:'突撃',boss:'頭目'}[u.ai!] ?? ''));
+      if (wagon) body.append(textElement('p', '戦わない味方。' + supplyNote(u)));
+      else if (!ally) body.append(textElement('p', {guard:'守備',charge:'突撃',boss:'頭目'}[u.ai!] ?? ''));
       const gauges = document.createElement('div');
       gauges.className = 'unit-gauges';
       function addGauge(label:string, value:number, max:number) {
@@ -759,7 +815,7 @@ async function play() {
       body.append(gauges);
       const stats = document.createElement('div');
       stats.className = 'stats';
-      for (const [label, value] of Object.entries({攻撃:campaignEngine.core.atkBase(u), 技量:u.skl, 速さ:u.spd, 守備:u.def, 魔防:u.res, 移動:u.mov, 射程:u.weapon.rmin === u.weapon.rmax ? u.weapon.rmin : u.weapon.rmin + '～' + u.weapon.rmax})) {
+      if (!wagon) for (const [label, value] of Object.entries({攻撃:campaignEngine.core.atkBase(u), 技量:u.skl, 速さ:u.spd, 守備:u.def, 魔防:u.res, 移動:u.mov, 射程:u.weapon.rmin === u.weapon.rmax ? u.weapon.rmin : u.weapon.rmin + '～' + u.weapon.rmax})) {
         const stat = textElement('span', label);
         stat.append(textElement('b', String(value)));
         stats.append(stat);
@@ -810,7 +866,7 @@ async function play() {
         el('notice').textContent = names(target) + '　HP ' + prediction.amount + ' 回復';
       }
     }
-    if (actor) for (const [type,label] of [['item','傷薬'],['seize','制圧']] as const) {
+    if (actor) for (const [type,label] of [['item','傷薬'],['supply','補給を受ける'],['seize','制圧']] as const) {
       const cmd = {type, unit:actor.uid, to:destination};
       if (battle.check(cmd).ok) button(targets, label, () => void act(cmd));
     }
@@ -819,7 +875,7 @@ async function play() {
     button(commands, '取消', cancel).disabled = !actor && !inspected && !selectedTile;
   }
   function strikeText(e: Extract<BattleEvent, {type:'strike'}>) {
-    if (!e.hit) return '回避';
+    if (!e.hit) return e.target === wagonOf(battle.raw())?.uid ? '外れた' : '回避';
     return (e.crit ? '必殺！ ' : '') + (e.shield ? '大盾 ' : '') + e.damage + 'ダメージ';
   }
   function updateMapHp(badge: HTMLElement, u: Unit, hp: number) {
@@ -868,7 +924,17 @@ async function play() {
             [{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }],
             { duration: 220 },
           ).finished;
-        if (e.defeated) node.hidden = true;
+        if (e.defeated) {
+          // 頭目は討伐ではなく撃退: 群れを率いて、森(盤面の東の外)へ退いていく
+          if (stage === 0 && u.boss && !reduced) {
+            el('notice').textContent = names(u) + 'は、群れを率いて森へ退いていった。';
+            await node.animate(
+              [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: (6 * CELL_X) + 'px ' + (-6 * CELL_Y) + 'px' }],
+              { duration: 900, easing: 'ease-in' },
+            ).finished;
+          }
+          node.hidden = true;
+        }
       }
     }
   }
@@ -888,6 +954,7 @@ async function play() {
     );
     const treatment = two && healed && !two.ch2_battle_healed;
     if (two && healed) two.ch2_battle_healed = true;
+    const talk = stage === 0 && !artReview ? recordBattleEvents(campaignEngine, battle.raw(), result.events, seen, flags) : [];
     save();
     const footer = root.querySelector('footer')!;
     footer.inert = true;
@@ -905,8 +972,16 @@ async function play() {
       if (e.type === 'expGained')
         return [names(find(e.unit)) + ' EXP +' + e.amount];
       if (e.type === 'unitArrived') return ['増援 ' + names(find(e.unit))];
+      if (e.type === 'itemUsed' && e.item === 'supply') return [names(find(e.unit)) + ' 補給を受けた HP +' + e.amount];
       return [];
     });
+    for (const e of result.events) {
+      if (e.type !== 'strike' || !e.defeated) continue;
+      const fallen = find(e.target);
+      if (isWagon(fallen)) log.push('荷馬車が壊された。補給は受けられません');
+      else if (stage === 0 && fallen.boss) log.push(names(fallen) + 'は、群れを率いて森へ退いた');
+    }
+    say(talk);
     if (log.length && !battle.raw().result)
       el('notice').textContent = log.join(' ／ ');
     for (const e of result.events)
@@ -943,6 +1018,9 @@ async function play() {
     progress.labRounds = battle.raw().turn;
     if (one) {
       delete one.labSnapshot;
+      // 戦闘で立ったフラグは、戦闘後の台本(表示条件)が読む
+      one.routeFlags = flags;
+      delete one.battleEvents;
       one.scene = 5;
       one.line = 0;
       one.result = 'victory';
@@ -962,7 +1040,48 @@ async function play() {
     save();
     el('notice').textContent = '再挑戦します。';
     render();
+    opening();
+  }
+  // ---------- 戦闘中の会話(戦闘を止めない短い吹き出し) ----------
+  const talkBox = document.createElement('div');
+  talkBox.id = 'battle-talk';
+  talkBox.setAttribute('aria-live', 'polite');
+  root.append(talkBox);
+  const playerName = localStorage.getItem('ginka.playerName')?.trim() || '従者';
+  let talking = Promise.resolve();
+  function showLine(line: BattleLine) {
+    return new Promise<void>(resolve => {
+      const servant = line.speaker === '従者';
+      const bubble = document.createElement('div');
+      bubble.className = 'battle-bubble';
+      bubble.dataset.trigger = line.trigger;
+      const face = new Image();
+      face.alt = '';
+      face.src = servant ? wagonArt : portraits[line.speaker === 'ミーナ' ? 'mina' : 'lilia'];
+      face.className = servant ? 'wagon-face' : '';
+      const copy = document.createElement('div');
+      copy.append(textElement('b', servant ? playerName : line.speaker), textElement('p', line.text));
+      bubble.append(face, copy);
+      talkBox.replaceChildren(bubble);
+      // 2〜3秒で消える(長い台詞ほど長く出す)
+      const shown = Math.min(3000, Math.max(2000, 1300 + line.text.length * 50));
+      setTimeout(() => {
+        bubble.classList.add('leaving');
+        setTimeout(() => { bubble.remove(); resolve(); }, 220);
+      }, shown);
+    });
+  }
+  function say(triggers: string[]) {
+    for (const line of triggers.flatMap(battleLines)) talking = talking.then(() => showLine(line));
+  }
+  /** 戦闘開始時の会話(一戦闘につき一度) */
+  function opening() {
+    if (stage !== 0 || artReview || battle.raw().result || seen.has('battleStart') || !wagonOf(battle.raw())) return;
+    seen.add('battleStart');
+    save();
+    say(['battleStart']);
   }
   save();
   render();
+  opening();
 }

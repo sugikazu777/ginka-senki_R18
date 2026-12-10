@@ -7,6 +7,8 @@
 /** [HP, 力/魔力, 技, 速さ, 守備, 魔防] */
 export type Stat6 = number[];
 export type Team = 'player' | 'enemy';
+/** 盤面のユニットの陣営。neutral は戦わない味方(第1話の荷馬車)。行動順に入らず、勝敗判定にも数えない */
+export type UnitTeam = Team | 'neutral';
 export type WeaponType = 'sword' | 'lance' | 'axe' | 'bow' | 'magic' | 'staff';
 export type Objective = 'rout' | 'boss' | 'survive' | 'seize';
 export type EnemyAiCode = 'c' | 'g' | 'b';
@@ -120,7 +122,7 @@ export interface GameData {
 export interface RosterEntry extends Record<StatKey, number> { id: string; lv: number; exp: number }
 
 export interface Unit extends Record<StatKey, number> {
-  uid: string; id: string; team: Team; name: string; cls: string; sprite: string; portrait: string | null;
+  uid: string; id: string; team: UnitTeam; name: string; cls: string; sprite: string; portrait: string | null;
   lv: number; exp: number; hp: number;
   bonus?: number; mov: number; weapon: Weapon; armor: boolean;
   x: number; y: number; acted: boolean; alive: boolean;
@@ -128,6 +130,8 @@ export interface Unit extends Record<StatKey, number> {
   skill?: PassiveId | null; passive?: Passive | null; lord?: boolean; zoc?: boolean; potions?: number;
   // 敵だけ
   boss?: boolean; ai?: EnemyAi;
+  // 荷馬車だけ: 残りの補給回数と、1回の回復量
+  supplies?: number; supplyHeal?: number;
 }
 
 /** 0以上1未満の乱数を返す。getState / setState で途中状態を保存・復元できる */
@@ -144,12 +148,14 @@ export type LogEntry =
   | { type: 'levelup'; t: number; unit: string; lv: number; gains: number[] }
   | { type: 'heal'; t: number; unit: string; tgt: string; amt: number; src: 'staff' | 'terrain' | 'passive' }
   | { type: 'potion'; t: number; unit: string; amt: number }
+  /** 荷馬車からの補給(unit=受けた味方、from=荷馬車) */
+  | { type: 'supply'; t: number; unit: string; from: string; amt: number }
   | { type: 'action'; t: number; unit: string; kind: ActionKind; moved: boolean }
   | { type: 'reinforce'; t: number; units: string[] }
   | { type: 'end'; t: number; result: string };
 
 export type StrikeRole = 'active' | 'counter' | 'follow' | 'counterFollow';
-export type ActionKind = 'attack' | 'heal' | 'potion' | 'wait' | 'seize';
+export type ActionKind = 'attack' | 'heal' | 'potion' | 'wait' | 'seize' | 'supply';
 
 export interface BattleMeta { mode: string; startedAt: string; startRoster: RosterEntry[]; enemies: unknown[] }
 

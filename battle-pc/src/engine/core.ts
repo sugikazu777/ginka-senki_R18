@@ -5,7 +5,7 @@
  */
 import type {
   ActionKind, BattleState, CharDef, CombatResult, EnemyAi, EnemyPlan, EnemySpec, ExpResult, Forecast, GameData, HealEvent, LevelUp,
-  Mover, Passive, PassiveId, ReachMap, ReachNode, ReachOptions, Rng, RosterEntry, StrikeEvent, StrikeForecast, StrikeRole, Team, Terrain, Unit, Weapon, WeaponType,
+  Mover, Passive, PassiveId, ReachMap, ReachNode, ReachOptions, Rng, RosterEntry, StrikeEvent, StrikeForecast, StrikeRole, Team, Terrain, Unit, UnitTeam, Weapon, WeaponType,
 } from './types';
 
 export const key = (x: number, y: number): string => x + ',' + y;
@@ -106,7 +106,7 @@ export function createCore(S: GameData) {
 
   const terrain = (st: BattleState, x: number, y: number): Terrain => (x < 0 || y < 0 || x >= st.w || y >= st.h ? S.TERRAIN['#'] : S.TERRAIN[st.stage.map[y][x]]);
   const unitAt = (st: BattleState, x: number, y: number): Unit | null => st.units.find((u) => u.alive && u.x === x && u.y === y) || null;
-  const alive = (st: BattleState, team: Team): Unit[] => st.units.filter((u) => u.alive && u.team === team);
+  const alive = (st: BattleState, team: UnitTeam): Unit[] => st.units.filter((u) => u.alive && u.team === team);
   const lord = (st: BattleState): Unit => st.units.find((u) => u.lord) as Unit;
 
   function freeTileNear(st: BattleState, x: number, y: number): [number, number] | null {
@@ -149,7 +149,7 @@ export function createCore(S: GameData) {
 
   // ZOC(rules.fionaZoc): zoc 持ちユニットの上下左右4マス。team(移動する側)から見た相手のZOCマスを返す。
   // 戦闘不能になった持ち主のZOCは含まれない
-  function zocTiles(st: BattleState, team: Team): Set<string> {
+  function zocTiles(st: BattleState, team: UnitTeam): Set<string> {
     const set = new Set<string>();
     if (!R().fionaZoc) return set;
     for (const h of st.units) {

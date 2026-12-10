@@ -19,7 +19,12 @@ import {CampaignStore} from '../campaign/store';
 export const episodeKey='ginka.ep01.v1';
 export type CombatSave=Pick<StageOne,'round'|'phase'|'units'|'selectedUnitId'|'activeCommand'|'pendingMove'|'skillUses'|'log'|'lastAction'>;
 import {defaultRules, rulesForChapterStart, type BattleProgress} from '../campaign/encounter';
-export type Progress=BattleProgress & {preRoadVersion?:1;townVisits?:string[];scene:number;line:number;minaMet:boolean;minaTemporaryAlly:boolean;eastFarmWolvesRepelled:boolean;minaTrustEstablished:boolean;episode01Completed:boolean;collaborators:string[];result?:'victory'|'defeat';battle?:CombatSave;allies?:Unit[]};
+import type {RouteFlags} from './routeFlags';
+/**
+ * scriptVersion: 戦闘前・戦闘後の台本の版。2 でなければ v1 の途中データなので、その場面の冒頭から v2 で始め直す。
+ * routeFlags: リリアルートのフラグ(戦闘と手入れ室が書く)。battleEvents: 進行中の戦闘で、もう表示した戦闘中の会話。
+ */
+export type Progress=BattleProgress & {scriptVersion?:2;routeFlags?:RouteFlags;battleEvents?:string[];preRoadVersion?:1;townVisits?:string[];scene:number;line:number;minaMet:boolean;minaTemporaryAlly:boolean;eastFarmWolvesRepelled:boolean;minaTrustEstablished:boolean;episode01Completed:boolean;collaborators:string[];result?:'victory'|'defeat';battle?:CombatSave;allies?:Unit[]};
 export function initial():Progress{return {scene:1,line:0,minaMet:false,minaTemporaryAlly:false,eastFarmWolvesRepelled:false,minaTrustEstablished:false,episode01Completed:false,collaborators:[]}}
 
 const MAIN=CAMPAIGNS.main;

@@ -15,7 +15,8 @@ export type BattleResult = 'victory' | 'defeat' | 'timeout';
 // ---------- 操作 ----------
 /** 行動(攻撃・スキル・道具・制圧・待機)。to を付けると「移動してから行動」を1操作で行う */
 export interface ActionCommand {
-  type: 'attack' | 'skill' | 'item' | 'seize' | 'wait';
+  /** supply は荷馬車からの補給(対応する戦闘のみ。隣接した荷馬車から受ける) */
+  type: 'attack' | 'skill' | 'item' | 'seize' | 'wait' | 'supply';
   unit: string;
   /** 移動先。省略時はいまの位置(仮移動中ならその位置)で行動する */
   to?: Pos;

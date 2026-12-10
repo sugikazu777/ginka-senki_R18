@@ -1,0 +1,115 @@
+{
+ "battleId": "ep01-east-farm",
+ "wagonUnit": {
+  "id": "wagon",
+  "name": "荷馬車（従者）",
+  "team": "player-noncombat",
+  "hp": 15,
+  "move": 0,
+  "attack": null,
+  "position": "民家の脇（マップ中央の家の隣。ゲームデザイン上は最初の荒狼の進路上で、2ターン目までに敵が届く位置）",
+  "canBeTargeted": true,
+  "defeatOnLoss": false,
+  "supply": {
+   "usesPerBattle": 1,
+   "range": "adjacent",
+   "effect": "HP+10",
+   "command": "補給を受ける"
+  }
+ },
+ "events": [
+  {
+   "trigger": "battleStart",
+   "triggerDescription": "戦闘開始時（2行を続けて表示）",
+   "speaker": "ミーナ",
+   "text": "「荷馬車は民家の脇！　狼をあそこに近づけないで！」",
+   "setsFlag": null,
+   "once": true
+  },
+  {
+   "trigger": "battleStart",
+   "triggerDescription": "戦闘開始時（2行を続けて表示）",
+   "speaker": "従者",
+   "text": "「……騎士団の方ですか。荷台に傷薬があります。必要なら、こちらへ」",
+   "setsFlag": null,
+   "once": true
+  },
+  {
+   "trigger": "firstSupply",
+   "triggerDescription": "味方が初めて荷馬車から補給を受けた直後",
+   "speaker": "従者",
+   "text": "「どうぞ。昨夜、王都から運んできたばかりの品です」",
+   "setsFlag": "suppliedBy",
+   "once": true
+  },
+  {
+   "trigger": "firstSupplyAfter",
+   "triggerDescription": "firstSupply の直後（補給を受けたのがリリアの場合のみ）",
+   "speaker": "リリア",
+   "text": "「助かります。そこから動かないでください」",
+   "setsFlag": null,
+   "once": true
+  },
+  {
+   "trigger": "wagonFirstHit",
+   "triggerDescription": "敵が初めて荷馬車を攻撃した直後",
+   "speaker": "リリア",
+   "text": "「荷馬車には、近づけさせません！」",
+   "setsFlag": "wagonHit",
+   "once": true
+  },
+  {
+   "trigger": "liliaBelowHalf",
+   "triggerDescription": "リリアのHPが初めて最大HPの半分未満になった直後",
+   "speaker": "リリア",
+   "text": "「……まだ、大丈夫です」",
+   "setsFlag": "liliaWounded",
+   "once": true
+  },
+  {
+   "trigger": "liliaBelowHalfMinaNear",
+   "triggerDescription": "liliaBelowHalf の直後、ミーナがリリアから3マス以内にいる場合",
+   "speaker": "ミーナ",
+   "text": "「全然大丈夫な顔じゃないって！」",
+   "setsFlag": null,
+   "once": true
+  },
+  {
+   "trigger": "minaEndsInThreat",
+   "triggerDescription": "ミーナが初めて敵の攻撃範囲内で行動を終えた時",
+   "speaker": "ミーナ",
+   "text": "「平気平気！　当たらなきゃいいんだから」",
+   "setsFlag": "minaRash",
+   "once": true
+  },
+  {
+   "trigger": "bossFirstFortHeal",
+   "triggerDescription": "頭目（赤牙の荒狼）が初めて砦の地形効果で回復した時",
+   "speaker": "従者",
+   "text": "「赤い牙の狼……砦の石の上に戻るたび、傷を舐めています！　引き離さないと」",
+   "setsFlag": "servantSpotted",
+   "once": true
+  },
+  {
+   "trigger": "hawkDefeated",
+   "triggerDescription": "飛鷹を撃退した時",
+   "speaker": "ミーナ",
+   "text": "「空はもう大丈夫！　隊長さん、前だけ見て！」",
+   "setsFlag": null,
+   "once": true
+  },
+  {
+   "trigger": "bossDefeated",
+   "triggerDescription": "頭目を撃退した時（討伐ではなく、群れを率いて森へ退く演出）",
+   "speaker": "リリア",
+   "text": "「……退きなさい。ここは、人の通る道です」",
+   "setsFlag": null,
+   "once": true
+  }
+ ],
+ "flagsOnEnd": [
+  "liliaMinHp",
+  "liliaPotion",
+  "wagonLost"
+ ]
+}

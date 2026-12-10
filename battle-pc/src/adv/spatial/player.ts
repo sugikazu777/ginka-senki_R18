@@ -19,7 +19,7 @@ export class SpatialPlayer{
    const button=document.createElement('button');
    button.textContent=choice.text+(choice.disabled?'（準備中）':'');
    button.disabled=!!choice.disabled;
-   button.onclick=()=>{dialog.remove();this.choiceDialog=undefined;this.root.focus();this.beat(this.index+1);if(choice.sound)this.audio.sfx(choice.sound)};
+   button.onclick=()=>{dialog.remove();this.choiceDialog=undefined;this.root.focus();choice.onPick?.();this.beat(this.index+1);if(choice.sound)this.audio.sfx(choice.sound)};
    dialog.append(button);
   }
   dialog.oncancel=event=>{event.preventDefault();dialog.remove();this.choiceDialog=undefined;this.back();this.root.focus()};
@@ -83,12 +83,12 @@ export class SpatialPlayer{
  private async preload(){try{await this.audio.ready;if(this.disposed)return;await Promise.all([this.scene.background,...(this.scene.layers??[]).map(l=>l.src),...(this.scene.props??[]).flatMap(p=>[p.src,...Object.values(p.states??{})]),...this.scene.actors.flatMap(a=>[a.atlas,...(a.standingImage?[a.standingImage]:[]),...(a.rightStandingImage?[a.rightStandingImage]:[]),...(a.actingAtlas?[a.actingAtlas]:[]),...Object.values(a.performances??{}).map(p=>p.atlas)])].map(src=>new Promise<void>((resolve,reject)=>{const im=new Image();im.onload=()=>resolve();im.onerror=()=>reject(new Error('image'));im.src=src})));if(this.disposed)return;this.loaded=true;this.$('.spatial-loading').hidden=true;const start=Math.min(Math.max(this.options.startBeat??0,0),this.scene.beats.length-1);this.restoreBeat(start);this.raf=requestAnimationFrame(this.frame)}catch{if(!this.disposed)this.$('.spatial-loading').textContent='画像を読み込めませんでした。「タイトルへ」で戻り、再度お試しください。'}}
  private restoreBeat(start:number){
   this.history=[];
-  for(let i=0;i<start;i++){for(const c of [...this.scene.beats[i].actions].sort((a,b)=>a.at-b.at)){this.action(c.action,true);this.stage.finishMotions()}this.history.push(i)}this.beat(start);
+  for(let i=0;i<start;i++){if(this.scene.beats[i].skip?.())continue;for(const c of [...this.scene.beats[i].actions].sort((a,b)=>a.at-b.at)){this.action(c.action,true);this.stage.finishMotions()}this.history.push(i)}this.beat(start);
  }
  private back(){
   if(!this.loaded||this.ended||this.logOpen)return;
   let target=this.index-1;
-  while(target>=0&&!this.scene.beats[target].text)target--;
+  while(target>=0&&((!this.scene.beats[target].text&&!this.scene.beats[target].choices)||this.scene.beats[target].skip?.()))target--;
   if(target<0){if(this.options.previousScene){this.destroy();this.options.previousScene()}return}
   this.auto=false;this.skip=false;this.controls();this.clips.stop();this.stage.reset();
   this.fade=0;this.fadeMotion=undefined;this.$('.spatial-fade').style.opacity='0';this.audio.duck(1);
@@ -102,10 +102,10 @@ export class SpatialPlayer{
  private propState(id:string,state:string){const spec=this.scene.props?.find(p=>p.id===id),el=Array.from(this.root.querySelectorAll<HTMLImageElement>('[data-prop]')).find(p=>p.dataset.prop===id);if(spec&&el){el.src=spec.states?.[state]??spec.src;el.dataset.state=state;}}
  private updateFade(dt:number){const m=this.fadeMotion;if(!m)return;m.elapsed+=dt;const t=m.duration?Math.min(1,m.elapsed/m.duration):1;this.fade=m.from+(m.to-m.from)*t;this.$('.spatial-fade').style.opacity=String(this.fade);if(t===1)this.fadeMotion=undefined;}
  private cues(all=false){const b=this.scene.beats[this.index],cues=[...b.actions].sort((a,b)=>a.at-b.at);while(this.cue<cues.length&&(all||cues[this.cue].at<=(b.clip?.syncAudio ? this.clips.playbackMs??this.elapsed : this.elapsed))){this.action(cues[this.cue++].action,all);if(all)this.stage.finishMotions()}}
- private beat(index:number){this.setCutHold(false);this.nextCut=undefined;if(this.dinnerNod)this.dinnerNod.hidden=true;this.voice.stop();this.audio.cancelEffects();if(index===this.scene.beats.length){this.clips.stop();if(this.options.onEnd){this.destroy();this.options.onEnd();return}this.ended=true;this.skip=false;this.controls();this.$('.spatial-end').hidden=false;this.$<HTMLButtonElement>('[data-spatial=continue]').focus();this.audio.duck(.3);return}this.index=index;
+ private beat(index:number){while(index<this.scene.beats.length&&this.scene.beats[index].skip?.())index++;this.setCutHold(false);this.nextCut=undefined;if(this.dinnerNod)this.dinnerNod.hidden=true;this.voice.stop();this.audio.cancelEffects();if(index===this.scene.beats.length){this.clips.stop();if(this.options.onEnd){this.destroy();this.options.onEnd();return}this.ended=true;this.skip=false;this.controls();this.$('.spatial-end').hidden=false;this.$<HTMLButtonElement>('[data-spatial=continue]').focus();this.audio.duck(.3);return}this.index=index;
   const back=this.root.querySelector<HTMLButtonElement>('[data-spatial=back]');
   if(back)back.disabled=!this.options.previousScene&&!this.scene.beats.slice(0,index).some(beat=>beat.text);
-  this.options.onBeat?.(index);this.forceText=false;this.elapsed=0;this.cue=0;this.history.push(index);const b=this.scene.beats[index];this.nextCut=b.clip?.cutEnds?.find(t=>t>(b.clip?.startAt??0));if(!this.skip)this.voice.prepare(b.voice);this.root.dataset.beat=b.id;
+  this.options.onBeat?.(index);this.forceText=false;this.elapsed=0;this.cue=0;this.history.push(index);const b=this.scene.beats[index];this.nextCut=b.clip?.cutEnds?.find(t=>t>(b.clip?.startAt??0));if(!this.skip)this.voice.prepare(b.voice);this.root.dataset.beat=b.id;this.root.toggleAttribute('data-provisional',!!b.provisional);
   if(b.image){
    this.$<HTMLImageElement>('.spatial-background').src=b.image;
    this.$<HTMLImageElement>('.spatial-background').alt=b.location??this.scene.title;
@@ -113,7 +113,7 @@ export class SpatialPlayer{
    if(next && next!==b.image)new Image().src=next;
   }
   if(b.location)this.$('.spatial-location').textContent=b.location;
-  this.$('.spatial-count').textContent=`${b.group??index+1} / ${Math.max(...this.scene.beats.map(b=>b.group??this.scene.beats.length))}`;for(const a of this.scene.actors)this.stage.setFocus(a.id,b.focusIds?b.focusIds.includes(a.id):!b.speaker||a.id===b.speaker);this.$('.spatial-dialogue b').textContent=b.speakerName??this.scene.actors.find(a=>a.id===b.speaker)?.name??'';this.$('.spatial-dialogue').hidden=!b.text;this.$('.spatial-next').hidden=!!b.text||!!b.timedCut||!!b.clickReveal;this.cues();this.clips.start(this.skip?undefined:b.clip);this.text();const prior=b.dialogue?.mode==='duo'?this.scene.beats.find(p=>p.id===b.dialogue?.retain):this.scene.beats[this.index-1];if(b.choices)this.showChoices(b.choices);this.bubbles.show(b.text,b.speaker,b.text&&prior?.speaker&&prior.text?{speaker:prior.speaker,name:prior.speakerName??this.scene.actors.find(a=>a.id===prior.speaker)?.name??'',text:prior.text}:undefined);}
+  this.$('.spatial-count').textContent=`${b.group??index+1} / ${Math.max(...this.scene.beats.map(b=>b.group??this.scene.beats.length))}`;for(const a of this.scene.actors)this.stage.setFocus(a.id,b.focusIds?b.focusIds.includes(a.id):!b.speaker||a.id===b.speaker);this.$('.spatial-dialogue b').textContent=b.speakerName??this.scene.actors.find(a=>a.id===b.speaker)?.name??'';this.$('.spatial-dialogue').hidden=!b.text;this.$('.spatial-next').hidden=!!b.text||!!b.timedCut||!!b.clickReveal||!!b.choices;this.cues();this.clips.start(this.skip?undefined:b.clip);this.text();const prior=b.dialogue?.mode==='duo'?this.scene.beats.find(p=>p.id===b.dialogue?.retain):this.scene.beats[this.index-1];if(b.choices)this.showChoices(b.choices);this.bubbles.show(b.text,b.speaker,b.text&&prior?.speaker&&prior.text?{speaker:prior.speaker,name:prior.speakerName??this.scene.actors.find(a=>a.id===prior.speaker)?.name??'',text:prior.text}:undefined);}
  private text(){const b=this.scene.beats[this.index];const parts=b.text.match(/[^、。！？]+[、。！？]*/g)||[b.text];const elapsed=this.elapsed-(b.lead??0);const wasHidden=this.$('.spatial-dialogue').hidden;this.$('.spatial-dialogue').hidden=!b.text||(elapsed<0&&!this.forceText&&!this.skip);if(wasHidden&&!this.$('.spatial-dialogue').hidden)this.bubbles.reveal();if(!this.$('.spatial-dialogue').hidden&&!this.skip&&!this.logOpen&&!document.hidden&&(!b.clip?.syncAudio||(this.clips.playbackMs??1)>0))this.voice.start();if(b.captionCues && !this.forceText && !this.skip){
    const clock=(b.clip ? this.clips.playbackMs : this.voice.playbackMs) ?? elapsed;
    this.$('.spatial-dialogue span').textContent=b.captionCues.filter(cue=>cue.at<=clock).map(cue=>cue.text).join('');

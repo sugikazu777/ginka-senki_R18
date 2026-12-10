@@ -56,6 +56,7 @@ export function labEvent(e: LogEntry, statKeys: readonly string[], hpAfter: numb
     case 'levelup': return { type: 'levelUp', unit: e.unit, level: e.lv, gains: Object.fromEntries(statKeys.map((k, i) => [k, e.gains[i] ?? 0])) };
     case 'heal': return { type: 'healed', unit: e.unit, target: e.tgt, amount: e.amt, targetHp: hpAfter, source: e.src };
     case 'potion': return { type: 'itemUsed', unit: e.unit, item: 'potion', amount: e.amt };
+    case 'supply': return { type: 'itemUsed', unit: e.unit, item: 'supply', amount: e.amt };
     case 'action': return { type: 'actionEnded', unit: e.unit, action: e.kind, moved: e.moved };
     case 'turn': return { type: 'phaseStarted', side: 'ally', round: e.t };
     case 'enemyPhase': return { type: 'phaseStarted', side: 'enemy', round: e.t };
@@ -74,6 +75,8 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
 
   const unit = (id: string): Unit | undefined => st.units.find((u) => u.uid === id);
   const canAct = (u: Unit | undefined): u is Unit => !!u && !st.result && st.phase === 'player' && u.team === 'player' && u.alive && !u.acted;
+  /** (x,y) に立った味方が補給を受けられる荷馬車(隣接していて、補給が残っているもの)。無ければ undefined */
+  const supplier = (x: number, y: number): Unit | undefined => st.units.find((w) => w.alive && w.team === 'neutral' && (w.supplies ?? 0) > 0 && C.dist(x, y, w.x, w.y) === 1);
   const at = <T>(u: Unit, p: Pos, f: () => T): T => { const ox = u.x, oy = u.y; u.x = p.x; u.y = p.y; try { return f(); } finally { u.x = ox; u.y = oy; } };
 
   /** 合法でなければ理由を返す。合法なら null */
@@ -93,6 +96,8 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
       case 'skill': return t && C.healTargets(st, u, to.x, to.y).includes(t) ? null : `${u.uid} は ${cmd.target} を回復できない`;
       case 'item': return u.potions! > 0 && u.hp < u.maxhp ? null : `${u.uid} は傷薬を使えない`;
       case 'seize': return at(u, to, () => C.canSeize(st, u)) ? null : `${u.uid} は制圧できない`;
+      case 'supply': return u.hp < u.maxhp && supplier(to.x, to.y) ? null : `${u.uid} は補給を受けられない`;
+      default: return `このルールセットに ${(cmd as Command).type} はない`;
     }
   }
 
@@ -104,7 +109,7 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
     for (let i = entries.length - 1; i >= 0; i--) {
       const e = entries[i];
       if (e.type === 'heal') { after[i] = hp.get(e.tgt)!; hp.set(e.tgt, after[i] - e.amt); }
-      else if (e.type === 'potion') hp.set(e.unit, hp.get(e.unit)! - e.amt);
+      else if (e.type === 'potion' || e.type === 'supply') hp.set(e.unit, hp.get(e.unit)! - e.amt);
       else if (e.type === 'levelup') hp.set(e.unit, hp.get(e.unit)! - e.gains[0]);
       else if (e.type === 'strike') hp.set(e.tgt, e.hp + (e.hit ? e.dmg : 0));
     }
@@ -158,6 +163,12 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
     else if (a.type === 'skill') C.doHeal(st, u, unit(a.target!)!);
     else if (a.type === 'item') C.usePotion(st, u);
     else if (a.type === 'seize') st.seized = true;
+    else if (a.type === 'supply') {
+      // 荷馬車からの補給。戦闘ごとの回数は荷馬車が持つ(supplies)。乱数は使わない
+      const w = supplier(u.x, u.y)!, amt = Math.min(w.supplyHeal ?? 0, u.maxhp - u.hp);
+      u.hp += amt; w.supplies = (w.supplies ?? 0) - 1;
+      st.log.push({ type: 'supply', t: st.turn, unit: u.uid, from: w.uid, amt });
+    }
     C.endAction(st, u, a.type === 'skill' ? 'heal' : a.type === 'item' ? 'potion' : a.type, moved);
     u.acted = true;
     settle();
@@ -177,6 +188,7 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
         if (u.weapon.type === 'staff') for (const t of C.healTargets(st, u, n.x, n.y)) out.push({ type: 'skill', unit: u.uid, to, target: t.uid });
         else for (const e of foes) if (C.inRange(u.weapon, C.dist(n.x, n.y, e.x, e.y))) out.push({ type: 'attack', unit: u.uid, to, target: e.uid });
         if (u.potions! > 0 && u.hp < u.maxhp) out.push({ type: 'item', unit: u.uid, to });
+        if (u.hp < u.maxhp && supplier(n.x, n.y)) out.push({ type: 'supply', unit: u.uid, to });
         if (at(u, to, () => C.canSeize(st, u))) out.push({ type: 'seize', unit: u.uid, to });
         out.push({ type: 'wait', unit: u.uid, to });
       }
@@ -191,7 +203,7 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
       round: st.turn, phase: st.phase === 'player' ? 'ally' : 'enemy',
       result: st.result ? RESULT[st.result] ?? 'timeout' : null, outcome: st.result ? `${st.stage.objective}:${st.result}` : null,
       width: st.w, height: st.h, tiles,
-      units: st.units.map((u) => ({ id: u.uid, side: u.team === 'player' ? 'ally' as const : 'enemy' as const, name: u.name, x: u.x, y: u.y, hp: u.hp, maxHp: u.maxhp, onField: u.alive, acted: u.acted, detail: clone(u) as unknown as Record<string, unknown> })),
+      units: st.units.map((u) => ({ id: u.uid, side: u.team === 'enemy' ? 'enemy' as const : 'ally' as const, name: u.name, x: u.x, y: u.y, hp: u.hp, maxHp: u.maxhp, onField: u.alive, acted: u.acted, detail: clone(u) as unknown as Record<string, unknown> })),
       pendingMove: null, prompt: null,
       flags: { bossDefeated: st.bossDefeated, seized: !!st.seized }, counters: {},
       canUndo: false,

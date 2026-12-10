@@ -1,69 +1,81 @@
+/**
+ * 第1話 リリアライト・装備手入れ室(翌朝)(台本 v2)。本文は lilia-light.json、v1 の台本は lilia-light.v1.json に残してある。
+ * 選択肢は A・B のどちらも選べる。選んだ値は choice フラグとして保存し、A1〜A4 / B1〜B12 のどちらかが流れる。
+ */
 import rows from './lilia-light.json';
 import { SpatialPlayer } from '../adv/spatial/player';
-import type { Beat, Cue } from '../adv/spatial/types';
+import type { Cue } from '../adv/spatial/types';
+import { buildBeats, type ScriptRow } from './scriptV2';
+import { flagOverride, normalizeRouteFlags, type RouteFlags } from './routeFlags';
+import { load, store } from './progress';
 import '../adv/returnMenu.css';
 import './style.css';
 
 import bgm03 from '../../assets/events/ep01-post-road/BGM-03_Claude_20261205-1.mp3?url';
-import bgm06 from '../../assets/events/ep01-lilia-light/BGM-06_Claude_20261205-1.mp3?url';
-import bgm10 from '../../assets/events/ep01-pre-road/BGM-10_Claude_20261204-1.mp3?url';
-const music: Record<string, string> = {
-  'BGM-03': bgm03,
-  'BGM-06': bgm06,
-  'BGM-10': bgm10,
-};
 const effects = import.meta.glob<string>('../../assets/events/ep01-lilia-light/SE-*_Claude_20261210-*.wav', {
   eager: true, query: '?url', import: 'default',
 });
 const soundFiles = Object.fromEntries(Object.entries(effects).map(([path, url]) =>
   [path.split('/').pop()!.split('_')[0], url]));
-
-const voices = import.meta.glob('../../assets/events/ep01-lilia-light/VO_*.wav', {
+const files = import.meta.glob('../../assets/events/ep01-lilia-light/*.{webp,wav}', {
   eager: true, query: '?url', import: 'default',
 }) as Record<string, string>;
 
-const files = import.meta.glob('../../assets/events/ep01-lilia-light/*.webp', {
-  eager: true, query: '?url', import: 'default',
-}) as Record<string, string>;
-const pictures = new Map(Object.entries(files).map(([path, url]) =>
-  [Number(path.match(/-No(\d+)_GPT_/)![1]), url] as const));
+export type LiliaLightOptions = {
+  /** 表示条件に使うフラグ。選択肢を選ぶと choice が書き換わる */
+  flags: RouteFlags;
+  /** choice を保存する */
+  save: () => void;
+};
+/** 呼び出し側が進行データを持っていない時(プレビューなど)は、保存データを直接読み書きする */
+function standalone(): LiliaLightOptions {
+  const flags = flagOverride(location.search) ?? normalizeRouteFlags(load()?.routeFlags);
+  return {
+    flags,
+    save() {
+      const s = load();
+      if (!s) return;
+      s.routeFlags = { ...normalizeRouteFlags(s.routeFlags), choice: flags.choice };
+      store(s);
+    },
+  };
+}
 
-export async function playLiliaLight(): Promise<boolean> {
-  const name = localStorage.getItem('ginka.playerName') || '従者';
-  let image = pictures.get(1)!;
-  const beats: Beat[] = [];
-  for (const row of rows) {
-    if ([42, 43, 44].includes(row.no)) continue;
-    image = pictures.get(row.no === 71 ? 1 : row.no === 73 ? 67 : row.no) ?? image;
-    const speaker = row.role.startsWith('従者') ? name : row.role === 'リリア' ? row.role : '';
-    let text = row.text.replaceAll('【プレイヤー名】', name);
-    if (row.no === 1) text = text.slice(4, -1);
-    if (row.role === 'SE' || row.no === 41) text = '';
-    const actions: Cue[] = [];
-    if (row.music) actions.push({at: 0, action: {type: 'musicTrack', src: music[row.music]}});
-    if (row.no === 10) actions.push({at: 0, action: {type: 'silenceMusicNow'}});
-    if (row.volume !== undefined) actions.push({at: 0, action: {type: 'bgm', level: row.volume}});
-    for (const [i, id] of (row.effects ?? []).entries()) {
-      if (id === 'SE-105') actions.push({at: 0, action: {type: 'ambience', sound: id}});
-      else actions.push({at: i * (row.no === 2 ? 1700 : 480), action: {type: 'sound', value: id}});
-    }
-    beats.push({
-      id: 'lilia-light-' + row.no, group: row.no, image, speakerName: speaker, text,
-      duration: Math.max(2400, text.length * 95),
-      voice: row.voiceFile && row.voiceMs ? {
-        src: voices['../../assets/events/ep01-lilia-light/' + row.voiceFile],
-        durationMs: row.voiceMs,
-      } : undefined,
-      choices: row.no === 41 ? rows.filter(r => r.role === '選択肢').map(r => ({
-        text: r.text.replace(/^選択肢[AB]：/, ''), disabled: r.no === 42, sound: r.effects?.[0],
-      })) : undefined,
-      actions,
-    });
-  }
+/**
+ * 画像の差し替え(docs/ep01-lilia-v2/image-map.csv で「専用画像なし」とある12行を目視で確認した結果)。
+ * 行11(従者の台詞): 指定の No11 は、従者の手がリリアの肩の留め具に触れている絵。リリアが留め具を頼むのは行14なので、
+ * 頼まれる前に手が伸びて見える。前後の行10・12と同じ No13(手の写らない同じ構図)にする
+ */
+const swapped: Record<string, string> = { 11: 'ST-01_EX-02-No13_GPT_20261208-3.webp' };
+/**
+ * 新規画像 NEW-09(蜂蜜菓子を割る手)が届くまでの仮画像。B9・B10 の直前の行(B8)は手当て中の絵なので、
+ * 「肩当てを着け直すと」に近い、手当てのあとに両手で物を差し出している絵を出す。行4は直前の行の画像
+ */
+const provisional: Record<string, string> = { B9: 'ST-03_EX-13-No66_GPT_20261208-3.webp', B10: 'ST-03_EX-13-No66_GPT_20261208-3.webp' };
+
+export async function playLiliaLight(options: LiliaLightOptions = standalone()): Promise<boolean> {
+  const { flags, save } = options;
+  const playerName = localStorage.getItem('ginka.playerName')?.trim() || '従者';
+  const script = (rows as ScriptRow[]).map(row => swapped[row.no] ? { ...row, image: swapped[row.no] } : row);
+  const beats = buildBeats(script, {
+    prefix: 'light2-', flags, playerName, provisional,
+    url: (dir, file) => files['../../assets/events/' + dir + '/' + file],
+    cues(row) {
+      const cues: Cue[] = [];
+      // 場面の頭: v1 と同じ曲と、手入れ室の環境音
+      if (row.no === 1) cues.push({ at: 0, action: { type: 'bgm', level: 0.85 } }, { at: 0, action: { type: 'ambience', sound: 'SE-105' } });
+      return cues;
+    },
+    onChoice(flag, value) {
+      if (flag !== 'choice' || (value !== 'A' && value !== 'B')) return;
+      flags.choice = value;
+      save();
+    },
+  });
   return new Promise(resolve => {
     const player = new SpatialPlayer({
-      title: '第1話　リリアライト · 装備手入れ室', background: beats[0].image!, actors: [], beats, music: music['BGM-03'], soundFiles,
-    }, {onClose: () => resolve(false), onEnd: () => resolve(true), onContinue: () => resolve(true)});
+      title: '第1話　リリアライト · 装備手入れ室', background: beats[0].image!, actors: [], beats, music: bgm03, soundFiles,
+    }, { onClose: () => resolve(false), onEnd: () => resolve(true), onContinue: () => resolve(true) });
     player.root.classList.add('episode-one', 'pre-road');
     player.root.querySelector('.spatial-loading')!.textContent = '装備手入れ室を読み込み中…';
   });

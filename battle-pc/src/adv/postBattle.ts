@@ -12,13 +12,15 @@ const handlers=new Map<ReturnEventId,ReturnEventHandler>();
 /** Register a future optional scene without changing battle code. Unimplemented events never launch. */
 export function registerReturnEvent(id:ReturnEventId,handler:ReturnEventHandler){handlers.set(id,handler)}
 export function availableReturnEvents(after:string){return (Object.keys(returnEvents) as ReturnEventId[]).filter(id=>returnEvents[id].after===after&&handlers.has(id))}
-export const playLiliaLight=async()=>(await import('../ep01/lilia-light')).playLiliaLight();
-registerReturnEvent('lilia-light',playLiliaLight);
+export const playLiliaLight=async(options?:import('../ep01/lilia-light').LiliaLightOptions)=>(await import('../ep01/lilia-light')).playLiliaLight(options);
+registerReturnEvent('lilia-light',()=>playLiliaLight());
 export const playLiliaPrivate=async()=>(await import('../ep01/lilia-private')).playLiliaPrivate();
 registerReturnEvent('lilia-night-02',playLiliaPrivate);
 export type Destination = {id:string;place:string;requires?:string;play:()=>Promise<boolean>};
 export function afterDinnerMenu(){
- return chooseDestination(availableReturnEvents('stage1-dinner').map(id=>({
+ // 私室は ?private=1 の時だけ行き先に出す
+ const privateRoom=new URLSearchParams(location.search).get('private')==='1';
+ return chooseDestination(availableReturnEvents('stage1-dinner').filter(id=>privateRoom||id!=='lilia-night-02').map(id=>({
   id,place:id==='lilia-night-02'?'リリアの私室':returnEvents[id].title,play:()=>handlers.get(id)!(true)
  })));
 }

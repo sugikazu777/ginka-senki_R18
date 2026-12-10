@@ -1,44 +1,37 @@
+/**
+ * 第1話 戦闘後・帰宿(台本 v2)。本文は post-road.json、v1 の台本は post-road.v1.json に残してある。
+ * 表示条件つきの行(when)は、戦闘で立ったフラグで切り替わる。曲は場面の頭で v1 と同じものを鳴らす。
+ */
 import rows from './post-road.json';
-import type {Beat, Cue, SpatialScene} from '../adv/spatial/types';
+import type {Cue, SpatialScene} from '../adv/spatial/types';
+import {buildBeats, type ScriptRow} from './scriptV2';
+import {defaultRouteFlags, type RouteFlags} from './routeFlags';
 
 const media = import.meta.glob('../../assets/events/{ep01-post-road,ep01-pre-road}/*', {
   eager: true, query: '?url', import: 'default',
 }) as Record<string, string>;
-function url(file: string) {
-  const key = file.startsWith('../') ? file.slice(3) : 'ep01-post-road/' + file;
-  return media['../../assets/events/' + key];
-}
+const url = (dir: string, file: string) => media['../../assets/events/' + dir + '/' + file];
+const bgm03 = 'BGM-03_Claude_20261205-1.mp3', bgm06 = 'BGM-06_Claude_20261205-1.mp3';
 
-const wagonStops = [...rows.filter(row => row.no > 43 && row.no < 49).map(row => row.start!), 20];
+/** 場面の頭の曲。序場・帰り道・夕食は BGM-03、夜の玄関と夜の帳簿は BGM-06(v1 の同じ場面と同じ) */
+const heads: Record<number, string> = {1: bgm03, 21: bgm03, 34: bgm03, 47: bgm06, 53: bgm06};
 
-export function postRoadScene(): SpatialScene {
-  const soundFiles: Record<string, string> = {};
-  const titles = [1, 35, 40, 61, 70, 78];
+/**
+ * 新規画像(NEW-07 帳簿、NEW-08 菓子缶)が届くまでの仮画像。第四場は夜の食堂の隅なので、
+ * 直前の行(夜の玄関)ではなく、同じ食堂の背景を出す。ほかの新規画像の行は、直前の行の画像
+ */
+const diningAtNight = 'BG-02-No71_GPT_20261208-1.webp';
+const provisional = Object.fromEntries([53, 54, 55, 56, 57, 58, 59, 60].map(no => [no, diningAtNight]));
+
+export function postRoadScene(flags: RouteFlags = defaultRouteFlags()): SpatialScene {
   const playerName = localStorage.getItem('ginka.playerName')?.trim() || '従者';
-  const letterVoice = localStorage.getItem('ginka.ep01.letterVoice') !== 'off';
-  let location = '';
-  const beats: Beat[] = rows.map(row => {
-    if (titles.includes(row.no)) location = row.text;
-    const actions: Cue[] = [];
-    if (row.music) actions.push({at: 0, action: {type: 'musicTrack', src: url(row.music)}});
-    for (const [i, name] of (row.effects ?? []).entries()) {
-      if (!name) continue;
-      const id = name.split('/').pop()!.split('_')[0];
-      soundFiles[id] = url(name);
-      actions.push({at: i * 300, action: {type: 'sound', value: id}});
-    }
-    if (row.no === 34) actions.push({at: 0, action: {type: 'fade', opacity: 1, duration: 600}});
-    if (row.no === 35) actions.push({at: 0, action: {type: 'fade', opacity: 0, duration: 450}});
-    return {
-      id: 'post-' + row.no, group: Math.floor(row.no), text: row.text.replace('【プレイヤー名】', () => playerName), image: url(row.image), location, actions,
-      captionCues: row.no === 63 && !letterVoice ? undefined : row.captionCues,
-      speakerName: row.speaker, speaker: row.speaker || undefined,
-      clip: row.clip ? {src: url(row.clip), startAt: row.start, allowManualPlay: true, syncAudio: true, audible: row.audio,
-        cutEnds: row.no >= 43 && row.no < 49 ? wagonStops : undefined} : undefined,
-      voice: row.voice && (row.no !== 63 || letterVoice) ? {src: url(row.voice), durationMs: row.voiceMs!} : undefined,
-      timedCut: row.no === 12 || !!row.clip || !row.text || titles.includes(row.no),
-      duration: row.duration ?? Math.max(1600, row.text.length * 80, (row.voiceMs ?? 0) + 400),
-    };
+  const beats = buildBeats(rows as ScriptRow[], {
+    prefix: 'post2-', flags, playerName, url, provisional,
+    cues(row) {
+      const track = heads[row.no as number], cues: Cue[] = [];
+      if (track) cues.push({at: 0, action: {type: 'musicTrack', src: url('ep01-post-road', track)!}}, {at: 0, action: {type: 'bgm', level: 1}});
+      return cues;
+    },
   });
-  return {title: '第1話　戦闘後・帰宿', background: beats[0].image!, music: url(rows[0].music!), actors: [], beats, soundFiles};
+  return {title: '第1話　戦闘後・帰宿', background: beats[0].image!, music: url('ep01-post-road', bgm03), actors: [], beats, soundFiles: {}};
 }
