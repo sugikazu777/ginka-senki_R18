@@ -3,7 +3,7 @@
     "no": 1,
     "text": "第一場『ひとりきりの朝と、王都の噂』",
     "effects": [
-      "SE-21_Claude_20261204-1.wav"
+      "SE-21_Claude_20261210-1.wav"
     ],
     "image": "BG-01_GPT_20261204-1.webp"
   },
@@ -11,7 +11,7 @@
     "no": 2,
     "text": "",
     "effects": [
-      "SE-22_Claude_20261204-1.wav"
+      "SE-22_Claude_20261210-1.wav"
     ],
     "image": "BG-01_GPT_20261204-1.webp",
     "video": "BG-01_Claude_20261205-1.mp4",
@@ -22,7 +22,7 @@
     "no": 3,
     "text": "",
     "effects": [
-      "SE-01_Claude_20261204-1.wav"
+      "SE-01-No03_Claude_20261210-1.wav"
     ],
     "image": "BG-01_GPT_20261204-1.webp"
   },
@@ -32,7 +32,7 @@
     "speaker": "リリア",
     "voice": "VO_EP01PRE_01_Claude_20261204-4.wav",
     "effects": [
-      "SE-23_Claude_20261204-1.wav"
+      "SE-23_Claude_20261210-1.wav"
     ],
     "image": "ST-01_GPT_20261204-4.webp",
     "voiceMs": 6430
@@ -41,7 +41,7 @@
     "no": 5,
     "text": "白銀の胸当てに身を包み、凛と背筋を伸ばしたリリアは、朝食の蜂蜜パンを半分だけ口に含むと、もう腰を浮かせていた。まだ副隊長のローザも王都に残っており、ベルナ駐屯部隊の実務はすべて二十歳のリリアひとりの肩にかかっている。",
     "effects": [
-      "SE-24_Claude_20261204-1.wav"
+      "SE-24_Claude_20261210-1.wav"
     ],
     "image": "ST-01_GPT_20261204-4.webp"
   },
@@ -51,7 +51,7 @@
     "speaker": "女将",
     "voice": "VO_EP01PRE_02_Claude_20261204-17.wav",
     "effects": [
-      "SE-25_Claude_20261204-1.wav"
+      "SE-25_Claude_20261210-1.wav"
     ],
     "image": "ST-12_GPT_20261204-7.webp",
     "voiceMs": 9720
@@ -86,7 +86,7 @@
     "speaker": "リリア",
     "voice": "VO_EP01PRE_05_Claude_20261204-2.wav",
     "effects": [
-      "SE-26_Claude_20261204-1.wav"
+      "SE-26_Claude_20261210-1.wav"
     ],
     "image": "EX-14_GPT_20261204-2.webp",
     "voiceMs": 7520
@@ -106,7 +106,7 @@
     "speaker": "リリア",
     "voice": "VO_EP01PRE_07_Claude_20261204-3.wav",
     "effects": [
-      "SE-27_Claude_20261204-1.wav"
+      "SE-27_Claude_20261210-1.wav"
     ],
     "image": "EX-15_GPT_20261204-2.webp",
     "voiceMs": 11330
@@ -115,8 +115,8 @@
     "no": 13,
     "text": "",
     "effects": [
-      "SE-02_Claude_20261204-1.wav",
-      "SE-20_Claude_20261204-1.wav"
+      "SE-02-No13_Claude_20261210-1.wav",
+      "SE-20_Claude_20261210-1.wav"
     ],
     "image": "BG-03_GPT_20261204-1.webp"
   },
@@ -124,7 +124,7 @@
     "no": 14,
     "text": "石畳へ踏み出したリリアは、思わず自分の白い頬へそっと指先を当てた。「少し危ないかもしれない」という女将の冗談めかした言葉が、なぜか胸の奥に小さな波紋を残していた。",
     "effects": [
-      "SE-28_Claude_20261204-1.wav"
+      "SE-28_Claude_20261210-1.wav"
     ],
     "image": "EX-02_GPT_20261204-3.webp"
   },
@@ -132,7 +132,7 @@
     "no": 15,
     "text": "第二場『花畑の街道と、朝の風』",
     "effects": [
-      "SE-29_Claude_20261204-1.wav"
+      "SE-29_Claude_20261210-1.wav"
     ],
     "image": "BG-05_GPT_20261204-1.webp"
   },
@@ -140,7 +140,7 @@
     "no": 16,
     "text": "",
     "effects": [
-      "SE-30_Claude_20261204-1.wav"
+      "SE-30_Claude_20261210-1.wav"
     ],
     "image": "BG-05_GPT_20261204-1.webp"
   },
@@ -157,7 +157,7 @@
     "no": 18,
     "text": "リリアは街道の端へ片膝をついてかがみ込み、土に残った荷馬車の轍と、それを覆うような大きな獣の足跡を指先で確かめた。",
     "effects": [
-      "SE-31_Claude_20261204-1.wav"
+      "SE-31_Claude_20261210-1.wav"
     ],
     "image": "CG-24_GPT_20261204-1.webp"
   },
@@ -165,7 +165,7 @@
     "no": 19,
     "text": "見晴らしのよい丘を、朝の爽やかな風が吹き抜けていく。前かがみになった角度と風のいたずらで、白銀の腰当ての下に揺れるプリーツスカートの裾がふわりと浮き、引き締まった白い太ももの奥と、清らかな白い下着のラインが朝陽の下で無防備に覗いている。——けれど、昨夜従者の荷馬車が通ったばかりの轍と獣の跡を読み解くことに集中しているリリアは、その隙にまったく気づいていない。",
     "effects": [
-      "SE-32_Claude_20261204-1.wav"
+      "SE-32_Claude_20261210-1.wav"
     ],
     "image": "CG-17_MUSE_20261204-1.webp",
     "video": "CG-17_Claude_20261205-1.mp4",
@@ -178,7 +178,7 @@
     "speaker": "リリア",
     "voice": "VO_EP01PRE_09_Claude_20261204-3.wav",
     "effects": [
-      "SE-33_Claude_20261204-1.wav"
+      "SE-33_Claude_20261210-1.wav"
     ],
     "image": "EX-01_No20_GPT_20261205-7.webp",
     "voiceMs": 10750
@@ -193,7 +193,7 @@
     "no": 22,
     "text": "",
     "effects": [
-      "SE-34_Claude_20261204-1.wav"
+      "SE-34_Claude_20261210-1.wav"
     ],
     "image": "BG-15_GPT_20261204-1.webp"
   },
@@ -218,7 +218,7 @@
     "speaker": "リリア",
     "voice": "VO_EP01PRE_11_Claude_20261204-3.wav",
     "effects": [
-      "SE-35_Claude_20261204-1.wav"
+      "SE-35_Claude_20261210-1.wav"
     ],
     "image": "EX-01_No25_GPT_20261204-1.webp",
     "voiceMs": 2820
@@ -227,8 +227,8 @@
     "no": 26,
     "text": "とっさに剣の柄へ手を掛けたリリアの目の前へ、緑のショートマントを翻したが、小屋の屋根からひょいと飛び降りてきた。着地の反動と朝の風で短いスカートがふわりと舞い上がり、健康的な白い太ももの奥に白い下着が一瞬だけちらりと覗く。はそんなことなど気にする素振りも見せず、悪戯っぽく緑の瞳を細めて笑った。",
     "effects": [
-      "SE-15_Claude_20261204-1.wav",
-      "SE-36_Claude_20261204-1.wav"
+      "SE-15_Claude_20261210-1.wav",
+      "SE-36_Claude_20261210-1.wav"
     ],
     "image": "CG-18_No26_GPT_20261204-1.webp",
     "video": "CG-18_No26_style_preset_video_20261204-5.mp4",
@@ -258,7 +258,7 @@
     "speaker": "ミーナ",
     "voice": "VO_EP01PRE_14_Claude_20261204-2.wav",
     "effects": [
-      "SE-37_Claude_20261204-1.wav"
+      "SE-37_Claude_20261210-1.wav"
     ],
     "image": "ST-05_No29_GPT_20261204-1.webp",
     "voiceMs": 18350
@@ -267,7 +267,7 @@
     "no": 30,
     "text": "ミーナは興味津々といった様子で、リリアのすぐ目の前まで音もなく歩み寄ってきた。朝の丘を駆け回ってきた直後なのか、彼女の薄手の白いブラウスは汗を吸ってわずかに肌へ張り付き、襟元の隙間から鎖骨と柔らかな胸の膨らみが艶めかしく透けて見えている。草原の草いきれと女の甘い汗の匂いが、ふわりとリリアの鼻先をくすぐった。",
     "effects": [
-      "SE-38_Claude_20261204-1.wav"
+      "SE-38_Claude_20261210-1.wav"
     ],
     "image": "ST-07_No30_GPT_20261204-5.webp",
     "video": "ST-07_Claude_20261205-1.mp4",
@@ -289,7 +289,7 @@
     "speaker": "リリア",
     "voice": "VO_EP01PRE_16_Claude_20261204-2.wav",
     "effects": [
-      "SE-39_Claude_20261204-1.wav"
+      "SE-39_Claude_20261210-1.wav"
     ],
     "image": "EX-02_No32_GPT_20261204-1.webp",
     "voiceMs": 14180
@@ -318,7 +318,7 @@
     "speaker": "ミーナ",
     "voice": "VO_EP01PRE_19_Claude_20261204-2.wav",
     "effects": [
-      "SE-40_Claude_20261204-1.wav"
+      "SE-40_Claude_20261210-1.wav"
     ],
     "image": "EX-18_No35_GPT_20261204-1.webp",
     "voiceMs": 30490,
@@ -339,7 +339,7 @@
     "speaker": "ミーナ",
     "voice": "VO_EP01PRE_21_Claude_20261204-2.wav",
     "effects": [
-      "SE-41_Claude_20261204-1.wav"
+      "SE-41_Claude_20261210-1.wav"
     ],
     "image": "ST-05_No37_GPT_20261204-1.webp",
     "voiceMs": 21030
@@ -359,7 +359,7 @@
     "speaker": "ミーナ",
     "voice": "VO_EP01PRE_23_Claude_20261204-2.wav",
     "effects": [
-      "SE-42_Claude_20261204-1.wav"
+      "SE-42_Claude_20261210-1.wav"
     ],
     "image": "EX-19_No39_GPT_20261204-2.webp",
     "voiceMs": 8540
@@ -374,7 +374,7 @@
     "no": 41,
     "text": "",
     "effects": [
-      "SE-43_Claude_20261204-1.wav"
+      "SE-43_Claude_20261210-1.wav"
     ],
     "image": "BG-06_No41_GPT_20261204-1.webp"
   },
@@ -382,7 +382,7 @@
     "no": 42,
     "text": "",
     "effects": [
-      "SE-14_Claude_20261204-1.wav"
+      "SE-14_Claude_20261210-1.wav"
     ],
     "image": "BG-06_No42_GPT_20261204-1.webp"
   },
@@ -392,7 +392,7 @@
     "speaker": "ミーナ",
     "voice": "VO_EP01PRE_24_Claude_20261204-3.wav",
     "effects": [
-      "SE-44_Claude_20261204-1.wav"
+      "SE-44_Claude_20261210-1.wav"
     ],
     "image": "EX-19_No43_GPT_20261204-1.webp",
     "voiceMs": 9050
@@ -401,8 +401,8 @@
     "no": 44,
     "text": "ミーナがリリアの細い手首を掴み、街道脇の小さな小屋の軒下——積み上げられた薪と壁のあいだの狭い陰へ、グイッと引き込んだ。大人二人が隠れるにはあまりに狭い空間。バランスを崩したリリアが壁へ背中を預けた瞬間、そのすぐ正面へミーナの華奢な身体が覆いかぶさるように滑り込んでくる。",
     "effects": [
-      "SE-04_Claude_20261204-1.wav",
-      "SE-18_Claude_20261204-1.wav"
+      "SE-04-No44_Claude_20261210-1.wav",
+      "SE-18_Claude_20261210-1.wav"
     ],
     "image": "EX-19_No43_GPT_20261204-1.webp",
     "video": "No44_style_preset_video_20261204-3.mp4",
@@ -414,7 +414,7 @@
     "speaker": "リリア",
     "voice": "VO_EP01PRE_25_Claude_20261204-3.wav",
     "effects": [
-      "SE-45_Claude_20261204-1.wav"
+      "SE-45_Claude_20261210-1.wav"
     ],
     "image": "No45_GPT_20261204-1.webp",
     "voiceMs": 4500
@@ -432,7 +432,7 @@
     "no": 47,
     "text": "",
     "effects": [
-      "SE-46_Claude_20261204-1.wav"
+      "SE-46_Claude_20261210-1.wav"
     ],
     "image": "CG-19_No47-48_GPT_20261204-1.webp"
   },
@@ -440,7 +440,7 @@
     "no": 48,
     "text": "互いの呼吸が首筋と頬に直接かかるほどの至近距離。汗ばんだ薄手のブラウス越しに、ミーナの柔らかな胸の膨らみがリリアの腕と胸元にむにゅりと押し当たり、身を屈めた二人のスカートの裾が絡み合うように重なっている。",
     "effects": [
-      "SE-47_Claude_20261204-1.wav"
+      "SE-47_Claude_20261210-1.wav"
     ],
     "image": "CG-19_No47-48_GPT_20261204-1.webp",
     "video": "CG-19_Claude_20261204-1.mp4",
@@ -478,7 +478,7 @@
     "no": 52,
     "text": "熱い吐息と、濡れたような声の囁き合い。耳たぶまで真っ赤に染めながらも、リリアは鷹の影が頭上を通り過ぎた一瞬を見逃さず、凛とした隊長の目を取り戻して剣の柄を握り直した。",
     "effects": [
-      "SE-48_Claude_20261204-1.wav"
+      "SE-48_Claude_20261210-1.wav"
     ],
     "image": "No52_GPT_20261204-1.webp"
   },
@@ -497,7 +497,7 @@
     "speaker": "ミーナ",
     "voice": "VO_EP01PRE_31_Claude_20261204-2.wav",
     "effects": [
-      "SE-49_Claude_20261204-1.wav"
+      "SE-49_Claude_20261210-1.wav"
     ],
     "image": "ST-14_No54_GPT_20261204-1.webp",
     "voiceMs": 11770
@@ -508,7 +508,7 @@
     "speaker": "リリア",
     "voice": "VO_EP01PRE_32_Claude_20261204-3.wav",
     "effects": [
-      "SE-16_Claude_20261204-2.wav"
+      "SE-16_Claude_20261210-1.wav"
     ],
     "image": "CG-21_ST-13_No55_GPT_20261204-1.webp",
     "voiceMs": 1190,
@@ -520,7 +520,7 @@
     "no": 56,
     "text": "",
     "effects": [
-      "SE-17_Claude_20261204-1.wav"
+      "SE-17_Claude_20261210-1.wav"
     ],
     "image": "CG-21_ST-13_No55_GPT_20261204-1.webp"
   }

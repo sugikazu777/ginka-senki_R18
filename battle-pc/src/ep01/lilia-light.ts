@@ -7,34 +7,16 @@ import './style.css';
 import bgm03 from '../../assets/events/ep01-post-road/BGM-03_Claude_20261205-1.mp3?url';
 import bgm06 from '../../assets/events/ep01-lilia-light/BGM-06_Claude_20261205-1.mp3?url';
 import bgm10 from '../../assets/events/ep01-pre-road/BGM-10_Claude_20261204-1.mp3?url';
-import se01 from '../../assets/events/ep01-pre-road/SE-01_Claude_20261204-1.wav?url';
-import se02 from '../../assets/events/ep01-pre-road/SE-02_Claude_20261204-1.wav?url';
-import se06 from '../../assets/events/ep01-post-road/SE-06_Claude_20261204-1.wav?url';
-import se07 from '../../assets/events/ep01-lilia-light/SE-07_Claude_20261208-1.wav?url';
-import se08 from '../../assets/events/ep01-post-road/SE-08_Claude_20261205-1.wav?url';
-import se105 from '../../assets/events/ep01-lilia-light/SE-105_Claude_20261208-1.wav?url';
-import se19 from '../../assets/events/ep01-lilia-light/SE-19_Claude_20261204-1.wav?url';
-import se46 from '../../assets/events/ep01-pre-road/SE-46_Claude_20261204-1.wav?url';
-import se81 from '../../assets/events/ep01-lilia-light/SE-81_Claude_20261208-1.wav?url';
-import se82 from '../../assets/events/ep01-lilia-light/SE-82_Claude_20261208-1.wav?url';
-
 const music: Record<string, string> = {
   'BGM-03': bgm03,
   'BGM-06': bgm06,
   'BGM-10': bgm10,
 };
-const soundFiles: Record<string, string> = {
-  'SE-01': se01,
-  'SE-02': se02,
-  'SE-06': se06,
-  'SE-07': se07,
-  'SE-08': se08,
-  'SE-105': se105,
-  'SE-19': se19,
-  'SE-46': se46,
-  'SE-81': se81,
-  'SE-82': se82,
-};
+const effects = import.meta.glob<string>('../../assets/events/ep01-lilia-light/SE-*_Claude_20261210-*.wav', {
+  eager: true, query: '?url', import: 'default',
+});
+const soundFiles = Object.fromEntries(Object.entries(effects).map(([path, url]) =>
+  [path.split('/').pop()!.split('_')[0], url]));
 
 const voices = import.meta.glob('../../assets/events/ep01-lilia-light/VO_*.wav', {
   eager: true, query: '?url', import: 'default',
