@@ -32,8 +32,8 @@
     "no": 4,
     "text": "「ふぅーっ……！　いやぁ、危なかったー！　あの牙の赤い大狼、最後の一撃が重すぎてちょっと肝が冷えたよ……」",
     "speaker": "ミーナ",
-    "voice": "VO_EP01POST_PRE01_Claude_20261209-1.wav",
-    "voiceMs": 11200,
+    "voice": "VO_EP01POST_PRE01_Claude_20261210-1.wav",
+    "voiceMs": 15580,
     "image": "ST-07-No04_GPT_20261205-3.webp",
     "effects": [
       "SE-08_Claude_20261205-1.wav"
@@ -54,16 +54,16 @@
     "text": "「……っ！　み、ミーナ、いくら周りに誰もいないからといって、そのような格好で座り込んでは……！」",
     "speaker": "リリア",
     "image": "EX-02-No06_GPT_20261205-1.webp",
-    "voice": "VO_EP01POST_PRE02_Claude_20261209-1.wav",
-    "voiceMs": 8440
+    "voice": "VO_EP01POST_PRE02_Claude_20261210-1.wav",
+    "voiceMs": 8800
   },
   {
     "no": 7,
     "text": "「んー？　だってすごく暑かったんだもん。ほら、背中まで汗びっしょり……」",
     "speaker": "ミーナ",
     "image": "CG-49-No07_GPT_20261205-1.webp",
-    "voice": "VO_EP01POST_PRE03_Claude_20261209-1.wav",
-    "voiceMs": 6630
+    "voice": "VO_EP01POST_PRE03_Claude_20261210-1.wav",
+    "voiceMs": 7770
   },
   {
     "no": 8,
@@ -76,8 +76,8 @@
     "text": "「リリアだって、首筋にすごい汗かいてるよ？　ほら、銀髪が首に張りついちゃってる」",
     "speaker": "ミーナ",
     "image": "ST-07-No09_GPT_20261205-1.webp",
-    "voice": "VO_EP01POST_PRE04_Claude_20261209-1.wav",
-    "voiceMs": 7400
+    "voice": "VO_EP01POST_PRE04_Claude_20261210-1.wav",
+    "voiceMs": 8340
   },
   {
     "no": 10,
@@ -91,35 +91,35 @@
     "text": "「っ……！　み、ミーナ……っ」",
     "speaker": "リリア",
     "image": "CG-50-No11_GPT_20261209-1.webp",
-    "voice": "VO_EP01POST_PRE05_Claude_20261209-1.wav",
-    "voiceMs": 2930
+    "voice": "VO_EP01POST_PRE05_Claude_20261210-1.wav",
+    "voiceMs": 2810
   },
   {
     "no": 12,
     "text": "「わ、ほんとだ、すごい熱気。……しかも鎧の下から、なんだかすごくいい匂いがするんだけど？　石鹸と、女の子の甘い汗の匂いっていうか……」",
     "speaker": "ミーナ",
     "image": "CG-50-No12_GPT_20261209-1.webp",
-    "voice": "VO_EP01POST_PRE06_Claude_20261209-1_No12前半.wav",
-    "voiceMs": 11220,
-    "duration": 11220
+    "voice": "VO_EP01POST_PRE06_Claude_20261210-1_No12前半.wav",
+    "voiceMs": 11800,
+    "duration": 11800
   },
   {
     "no": 12.5,
     "text": "「わ、ほんとだ、すごい熱気。……しかも鎧の下から、なんだかすごくいい匂いがするんだけど？　石鹸と、女の子の甘い汗の匂いっていうか……」",
     "speaker": "ミーナ",
     "image": "MV_EP01POST_01B-No12-14_後半.webp",
-    "clip": "MV_EP01POST_01B-No12-14_後半_音声20261209.mp4",
+    "clip": "MV_EP01POST_01B-No12-14_後半_音声20261210.mp4",
     "start": 0,
-    "duration": 3100,
+    "duration": 5316,
     "audio": true
   },
   {
     "no": 13,
     "text": "「っ……！　な、なにを急に首筋に触れて、妙なことをおっしゃるのですか……っ！」",
     "speaker": "リリア",
-    "clip": "MV_EP01POST_01B-No12-14_後半_音声20261209.mp4",
-    "start": 3.1,
-    "duration": 13000,
+    "clip": "MV_EP01POST_01B-No12-14_後半_音声20261210.mp4",
+    "start": 5.316,
+    "duration": 10784,
     "audio": true,
     "image": "MV_EP01POST_01B-No12-14_後半.webp"
   },
@@ -127,7 +127,7 @@
     "no": 14,
     "text": "ミーナの指先が鎖骨のすぐ上をなぞるたび、リリアの背中がびくりと小さく跳ね、耳たぶまでみるみる鮮やかな朱に染まっていく。戦いの高揚がまだ冷めきらない身体に、同性の柔らかくて熱い指先と吐息が直接触れ、胸の奥が奇妙に熱く疼いていた。",
     "speaker": "",
-    "clip": "MV_EP01POST_01B-No12-14_後半_音声20261209.mp4",
+    "clip": "MV_EP01POST_01B-No12-14_後半_音声20261210.mp4",
     "start": 16.1,
     "duration": 1125,
     "audio": true,
@@ -137,8 +137,8 @@
     "no": 15,
     "text": "「……ほら、もう離れてください。無茶をしてはいけませんよ、ミーナ。飛鷹が急降下してきたとき、あなたが前に出すぎたときは本当にヒヤッとしましたから」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_PRE08_Claude_20261209-2.wav",
-    "voiceMs": 13270,
+    "voice": "VO_EP01POST_PRE08_Claude_20261210-1.wav",
+    "voiceMs": 13240,
     "image": "ST-01-No15_GPT_20261205-1.webp",
     "music": "BGM-03_Claude_20261205-1.mp3",
     "effects": [
@@ -149,16 +149,16 @@
     "no": 16,
     "text": "「それ、隊長さんもでしょ？　一人で突っ込むつもりだったくせに！」",
     "speaker": "ミーナ",
-    "voice": "VO_EP01POST_PRE09_Claude_20261209-1.wav",
-    "voiceMs": 5440,
+    "voice": "VO_EP01POST_PRE09_Claude_20261210-1.wav",
+    "voiceMs": 6200,
     "image": "ST-07-No16_GPT_20261205-2.webp"
   },
   {
     "no": 17,
     "text": "「……それは、そうですね」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_PRE10_Claude_20261209-1.wav",
-    "voiceMs": 2490,
+    "voice": "VO_EP01POST_PRE10_Claude_20261210-1.wav",
+    "voiceMs": 2240,
     "image": "EX-13-No17_GPT_20261205-1.webp"
   },
   {
@@ -174,8 +174,8 @@
     "no": 19,
     "text": "「ありがとうございます。……ミーナ。先ほどの援護、本当に助かりました」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_PRE11_Claude_20261209-1.wav",
-    "voiceMs": 7290,
+    "voice": "VO_EP01POST_PRE11_Claude_20261210-1.wav",
+    "voiceMs": 7659,
     "image": "ST-01_EX-01-No19_二人バストアップ_GPT_20261209-1.webp",
     "effects": [
       "../ep01-pre-road/SE-20_Claude_20261204-1.wav"
@@ -185,24 +185,24 @@
     "no": 20,
     "text": "「ん？」",
     "speaker": "ミーナ",
-    "voice": "VO_EP01POST_PRE12_Claude_20261209-1.wav",
-    "voiceMs": 770,
+    "voice": "VO_EP01POST_PRE12_Claude_20261210-1.wav",
+    "voiceMs": 880,
     "image": "ST-07_EX-05-No20_二人バストアップ_GPT_20261209-1.webp"
   },
   {
     "no": 21,
     "text": "「弓の腕だけでなく、周りのこともよく見ていて……空の飛鷹を牽制してくれたおかげで、私は迷わず前に出られました。あなたが一緒にいてくれて、本当に心強かったです」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_PRE13_Claude_20261209-2.wav",
-    "voiceMs": 16330,
+    "voice": "VO_EP01POST_PRE13_Claude_20261210-1.wav",
+    "voiceMs": 16980,
     "image": "ST-01_EX-13-No21_二人バストアップ_GPT_20261209-1.webp"
   },
   {
     "no": 22,
     "text": "「……えっ？　……な、なに急に！」",
     "speaker": "ミーナ",
-    "voice": "VO_EP01POST_PRE14_Claude_20261209-1.wav",
-    "voiceMs": 3030,
+    "voice": "VO_EP01POST_PRE14_Claude_20261210-1.wav",
+    "voiceMs": 4510,
     "image": "ST-07_EX-06-No22_二人バストアップ_GPT_20261209-1.webp",
     "effects": [
       "../ep01-pre-road/SE-46_Claude_20261204-1.wav",
@@ -213,16 +213,16 @@
     "no": 23,
     "text": "「えっ？　私、何かおかしなことを……？」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_PRE15_Claude_20261209-1.wav",
-    "voiceMs": 4350,
+    "voice": "VO_EP01POST_PRE15_Claude_20261210-1.wav",
+    "voiceMs": 3629,
     "image": "EX-14-No23_二人バストアップ_GPT_20261209-1.webp"
   },
   {
     "no": 24,
     "text": "「ち、違うって！　もう、そういうの、急に真顔で言わないでよ！」",
     "speaker": "ミーナ",
-    "voice": "VO_EP01POST_PRE16_Claude_20261209-1.wav",
-    "voiceMs": 6230,
+    "voice": "VO_EP01POST_PRE16_Claude_20261210-1.wav",
+    "voiceMs": 7540,
     "image": "ST-07_EX-06-No24_二人バストアップ_GPT_20261209-1.webp",
     "effects": [
       "SE-08_Claude_20261205-1.wav"
@@ -238,16 +238,16 @@
     "no": 26,
     "text": "「……ふふ。どうやら、からかわれっぱなしというわけでもないようですね」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_PRE17_Claude_20261209-1.wav",
-    "voiceMs": 6210,
+    "voice": "VO_EP01POST_PRE17_Claude_20261210-1.wav",
+    "voiceMs": 5750,
     "image": "ST-01_EX-13-No26_二人バストアップ_GPT_20261209-1.webp"
   },
   {
     "no": 27,
     "text": "「うぅ……隊長さんってば、たまに天然でそういうこと言うから油断できないんだよなぁ……」",
     "speaker": "ミーナ",
-    "voice": "VO_EP01POST_PRE18_Claude_20261209-1.wav",
-    "voiceMs": 7640,
+    "voice": "VO_EP01POST_PRE18_Claude_20261210-1.wav",
+    "voiceMs": 8330,
     "image": "ST-07_EX-06-No27_二人バストアップ_GPT_20261209-1.webp"
   },
   {
@@ -263,39 +263,39 @@
     "no": 29,
     "text": "「……ねえ、隊長さん。この辺の街道も森も、まだ知らないこと多いでしょ？」",
     "speaker": "ミーナ",
-    "voice": "VO_EP01POST_PRE19_Claude_20261209-1.wav",
-    "voiceMs": 6450,
+    "voice": "VO_EP01POST_PRE19_Claude_20261210-1.wav",
+    "voiceMs": 6680,
     "image": "ST-07_EX-05-No29_二人バストアップ_GPT_20261209-1.webp"
   },
   {
     "no": 30,
     "text": "「……ええ。正直に言えば、そのとおりです」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_PRE20_Claude_20261209-1.wav",
-    "voiceMs": 4250,
+    "voice": "VO_EP01POST_PRE20_Claude_20261210-1.wav",
+    "voiceMs": 4810,
     "image": "ST-01_EX-01-No30_二人バストアップ_GPT_20261209-1.webp"
   },
   {
     "no": 31,
     "text": "「じゃあさ、これからも時々、案内してあげてもいいよ！　……ほら、一人で行ったらまた無茶しそうだしね」",
     "speaker": "ミーナ",
-    "voice": "VO_EP01POST_PRE21_Claude_20261209-1.wav",
-    "voiceMs": 8650,
+    "voice": "VO_EP01POST_PRE21_Claude_20261210-1.wav",
+    "voiceMs": 10560,
     "image": "ST-07_EX-05-No31_二人バストアップ_GPT_20261209-1.webp"
   },
   {
     "no": 32,
     "text": "「本当ですか？　それはとても助かります。……では、まずはお約束通り、《銀の小鹿亭》で温かい夕食をご馳走させてくださいね」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_PRE22_Claude_20261209-1.wav",
-    "voiceMs": 12890,
+    "voice": "VO_EP01POST_PRE22_Claude_20261210-1.wav",
+    "voiceMs": 11574,
     "image": "ST-01_EX-13-No32_二人バストアップ_GPT_20261209-1.webp"
   },
   {
     "no": 33,
     "text": "「やった！　《銀の小鹿亭》のシチュー、ずっと食べてみたかったんだよね！　ほら、急ごっ、リリア！」",
     "speaker": "ミーナ",
-    "clip": "MV_EP01POST_03_20261207-1_音声20261209.mp4",
+    "clip": "MV_EP01POST_03_20261207-1_音声20261210.mp4",
     "start": 0,
     "duration": 10125,
     "audio": true,
@@ -334,8 +334,8 @@
     "no": 37,
     "text": "「ふぅーっ、お腹すいた！　リリア、私先に女将さんにシチュー残ってるか聞いてくるね！」",
     "speaker": "ミーナ",
-    "voice": "VO_EP01POST_01_Claude_20261209-1.wav",
-    "voiceMs": 7660,
+    "voice": "VO_EP01POST_01_Claude_20261210-1.wav",
+    "voiceMs": 8430,
     "image": "ST-06-No37_GPT_20261207-1.webp",
     "effects": [
       "SE-52_Claude_20261205-1.wav"
@@ -345,8 +345,8 @@
     "no": 38,
     "text": "「あ、ミーナ、走っては――もう。……あら？　騎士団の紋章がついた木箱ですね。あの、そちらの荷物が――あっ！」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_02_Claude_20261209-1.wav",
-    "voiceMs": 13890,
+    "voice": "VO_EP01POST_02_Claude_20261210-1.wav",
+    "voiceMs": 16340,
     "image": "ST-01-No38_GPT_20261207-4.webp"
   },
   {
@@ -384,7 +384,7 @@
     "no": 43,
     "text": "声を上げるより早く、青年がリリアの肩と腰へ腕を回し、とっさに自分の胸元へ引き寄せて庇う。傾いた荷物は青年の空いた片手で受け止められ、事なきを得た。",
     "speaker": "",
-    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261209.mp4",
+    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261210.mp4",
     "start": 0,
     "duration": 650,
     "audio": true,
@@ -395,7 +395,7 @@
     "no": 44,
     "text": "「っ……！　あ、ありがとうございます……！」",
     "speaker": "リリア",
-    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261209.mp4",
+    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261210.mp4",
     "start": 0.65,
     "duration": 4900,
     "audio": true,
@@ -405,7 +405,7 @@
     "no": 45,
     "text": "荷物が落ち着いたあとも、二人の距離はすぐには離れなかった。普段は凛と背筋を伸ばすリリアが、青年の腕の中にすっぽり収まり、見上げると鼻先が触れそうなほど近い。",
     "speaker": "",
-    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261209.mp4",
+    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261210.mp4",
     "start": 5.55,
     "duration": 450,
     "audio": true,
@@ -415,7 +415,7 @@
     "no": 46,
     "text": "（……っ、思ったよりずっと華奢だ。鎧越しでは分からなかったけれど、腕の中でこんなに小さく、柔らかくて……それに、すごく綺麗な顔をしている）",
     "speaker": "青年（モノローグ）",
-    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261209.mp4",
+    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261210.mp4",
     "start": 6.0,
     "duration": 1375,
     "audio": true,
@@ -425,7 +425,7 @@
     "no": 47,
     "text": "青年は自分の腕の中にいるリリアの横顔と銀髪に一瞬だけ目を奪われ、言葉がほんの半拍遅れる。その視線の熱に気づいたリリアの頬が、ふわりと色づいた。",
     "speaker": "",
-    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261209.mp4",
+    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261210.mp4",
     "start": 7.375,
     "duration": 1525,
     "audio": true,
@@ -435,9 +435,9 @@
     "no": 48,
     "text": "「……あの。もう、荷物は大丈夫ですので……」",
     "speaker": "リリア",
-    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261209.mp4",
+    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261210.mp4",
     "start": 8.9,
-    "duration": 5975,
+    "duration": 5200,
     "audio": true,
     "image": "MV_EP01POST_06.webp"
   },
@@ -445,9 +445,9 @@
     "no": 48.5,
     "text": "「その、少しだけ、近いような……」",
     "speaker": "リリア",
-    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261209.mp4",
-    "start": 14.875,
-    "duration": 5125,
+    "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261210.mp4",
+    "start": 14.1,
+    "duration": 5900,
     "audio": true,
     "image": "MV_EP01POST_06.webp"
   },
@@ -482,8 +482,8 @@
     "no": 52,
     "text": "「……っ！　な、なにを急にそんな真顔でおっしゃるのですか……！」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_09_Claude_20261209-1.wav",
-    "voiceMs": 5170,
+    "voice": "VO_EP01POST_09_Claude_20261210-1.wav",
+    "voiceMs": 5140,
     "image": "MV_EP01POST_07-No52_GPT_20261207-2.webp"
   },
   {
@@ -499,8 +499,8 @@
     "no": 54,
     "text": "「……いえ、お怪我はありません。……ただ、その……先ほどのことは、中にいる友人には、どうか内緒にしていただけますか」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_10_Claude_20261209-1.wav",
-    "voiceMs": 12360,
+    "voice": "VO_EP01POST_10_Claude_20261210-1.wav",
+    "voiceMs": 14370,
     "image": "MV_EP01POST_07-No54_GPT_20261208-2.webp"
   },
   {
@@ -513,8 +513,8 @@
     "no": 56,
     "text": "「……私とあなただけの、秘密ですからね」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_12_Claude_20261209-1.wav",
-    "voiceMs": 3610,
+    "voice": "VO_EP01POST_12_Claude_20261210-1.wav",
+    "voiceMs": 4730,
     "image": "MV_EP01POST_07-No56_GPT_20261208-2.webp"
   },
   {
@@ -531,8 +531,8 @@
     "no": 58,
     "text": "「リリアー、シチューあったよ！　……あれ、どうしたの？　顔、真っ赤じゃん！」",
     "speaker": "ミーナ",
-    "voice": "VO_EP01POST_13_Claude_20261209-1.wav",
-    "voiceMs": 6390,
+    "voice": "VO_EP01POST_13_Claude_20261210-1.wav",
+    "voiceMs": 9170,
     "image": "MV_EP01POST_08-No58_GPT_20261208-1.webp",
     "music": "BGM-03_Claude_20261205-1.mp3",
     "effects": [
@@ -543,8 +543,8 @@
     "no": 59,
     "text": "「っ！？　な、何でもありません！　……ところで、あなたは王都からいらしたのですか？」",
     "speaker": "リリア",
-    "voice": "VO_EP01POST_14_Claude_20261209-1.wav",
-    "voiceMs": 8370,
+    "voice": "VO_EP01POST_14_Claude_20261210-1.wav",
+    "voiceMs": 8560,
     "image": "MV_EP01POST_08-No59_GPT_20261208-2.webp",
     "effects": [
       "SE-61_Claude_20261205-1.wav"
