@@ -218,7 +218,7 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previe
   const previousNumber=n===8?6:n-1;
   const hasPrevious=n!==1&&n!==5&&n!==previewStart;
   const player=new SpatialPlayer(staged,{previousScene:hasPrevious?()=>{
-   if(n===10 && !previewStart){s.scene=5;s.line=999+postRoadScene().beats.slice(-1)[0].group!;run();return}
+   if(n===10 && !previewStart){s.scene=5;s.line=1059;run();return}
    const previous=previousNumber>=8?innScene(previousNumber-7,actor):episodeOneScene(previousNumber,landingReview,replyReview,returnVersion);
    const last=previous.beats.map(beat=>!!beat.text).lastIndexOf(true);
    s.scene=previousNumber;s.line=previousNumber===3?dialogue[2].findIndex(line=>line.id===previous.beats[last].id):Math.max(0,last);
@@ -253,7 +253,7 @@ export function startEpisode(resume:boolean, previewStart?:2|3|5|8|11|12, previe
   }
   const previewEnd=previewStart===11?11:previewStart===8||previewStart===12?12:returnVersion?6:previewStart===5?5:3;
   if(previewStart && s.scene===previewEnd){title.hidden=false;return}
-  if(s.scene===5 && s.line>=1000){s.scene=10;s.line=0;if(!previewStart)store(s);run();return}
+  if(s.scene===5 && s.line>=1000){s.townVisits=[];store(s);void visitTown();return}
   if(s.scene===1 && s.preRoadVersion===1)s.scene=4;
   s.line=0;if(s.scene===6){s.scene=8}else if(s.scene===4){s.minaTemporaryAlly=true;s.scene=7}else s.scene++;if(!previewStart)store(s);run()}
  run();
