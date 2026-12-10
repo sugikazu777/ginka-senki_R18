@@ -6,7 +6,7 @@
     "image": "BG-24-No02_GPT_20261205-1.webp",
     "music": "BGM-03_Claude_20261205-1.mp3",
     "effects": [
-      "../ep01-pre-road/SE-20_Claude_20261204-1.wav"
+      "SE-20-No01_Claude_20261210-1.wav"
     ]
   },
   {
@@ -15,7 +15,7 @@
     "speaker": "",
     "image": "BG-24-No02_GPT_20261205-1.webp",
     "effects": [
-      "../ep01-pre-road/SE-20_Claude_20261204-1.wav"
+      "SE-20-No02_Claude_20261210-1.wav"
     ]
   },
   {
@@ -24,8 +24,8 @@
     "speaker": "",
     "image": "BG-24-No02_GPT_20261205-1.webp",
     "effects": [
-      "SE-63_Claude_20261205-1.wav",
-      "SE-64_Claude_20261205-1.wav"
+      "SE-63_Claude_20261210-1.wav",
+      "SE-64_Claude_20261210-1.wav"
     ]
   },
   {
@@ -36,7 +36,7 @@
     "voiceMs": 15580,
     "image": "ST-07-No04_GPT_20261205-3.webp",
     "effects": [
-      "SE-08_Claude_20261205-1.wav"
+      "SE-08-No04_Claude_20261210-1.wav"
     ]
   },
   {
@@ -46,7 +46,7 @@
     "image": "CG-48-No05_GPT_20261209-1.webp",
     "music": "../ep01-pre-road/BGM-04_Claude_20261204-1.mp3",
     "effects": [
-      "SE-08_Claude_20261205-1.wav"
+      "SE-08-No05_Claude_20261210-1.wav"
     ]
   },
   {
@@ -192,7 +192,7 @@
     "image": "ST-01-No15_GPT_20261205-1.webp",
     "music": "BGM-03_Claude_20261205-1.mp3",
     "effects": [
-      "SE-06_Claude_20261204-1.wav"
+      "SE-06-No15_Claude_20261210-1.wav"
     ]
   },
   {
@@ -217,7 +217,7 @@
     "speaker": "",
     "image": "BG-24-No18_GPT_20261205-1.webp",
     "effects": [
-      "SE-06_Claude_20261204-1.wav"
+      "SE-06-No18_Claude_20261210-1.wav"
     ]
   },
   {
@@ -228,7 +228,7 @@
     "voiceMs": 7659,
     "image": "ST-01_EX-01-No19_二人バストアップ_GPT_20261209-1.webp",
     "effects": [
-      "../ep01-pre-road/SE-20_Claude_20261204-1.wav"
+      "SE-20-No19_Claude_20261210-1.wav"
     ]
   },
   {
@@ -255,8 +255,8 @@
     "voiceMs": 4510,
     "image": "ST-07_EX-06-No22_二人バストアップ_GPT_20261209-1.webp",
     "effects": [
-      "../ep01-pre-road/SE-46_Claude_20261204-1.wav",
-      "../ep01-pre-road/SE-22_Claude_20261204-1.wav"
+      "SE-46-No22_Claude_20261210-1.wav",
+      "../ep01-pre-road/SE-22_Claude_20261210-1.wav"
     ]
   },
   {
@@ -275,7 +275,7 @@
     "voiceMs": 7540,
     "image": "ST-07_EX-06-No24_二人バストアップ_GPT_20261209-1.webp",
     "effects": [
-      "SE-08_Claude_20261205-1.wav"
+      "SE-08-No24_Claude_20261210-1.wav"
     ]
   },
   {
@@ -306,7 +306,7 @@
     "speaker": "",
     "image": "CG_EP01POST_28-No28_二人バストアップ_GPT_20261209-1.webp",
     "effects": [
-      "SE-08_Claude_20261205-1.wav"
+      "SE-08-No28_Claude_20261210-1.wav"
     ]
   },
   {
@@ -384,7 +384,7 @@
     "image": "MV_EP01POST_03.webp",
     "music": "BGM-03_Claude_20261205-1.mp3",
     "effects": [
-      "../ep01-pre-road/SE-20_Claude_20261204-1.wav"
+      "SE-20-No34_Claude_20261210-1.wav"
     ]
   },
   {
@@ -394,7 +394,7 @@
     "image": "MV_EP01POST_03.webp",
     "music": "BGM-03_Claude_20261205-1.mp3",
     "effects": [
-      "SE-50_Claude_20261205-1.wav"
+      "SE-50_Claude_20261210-1.wav"
     ]
   },
   {
@@ -403,7 +403,7 @@
     "speaker": "",
     "image": "BG-03-No36_GPT_20261207-1.webp",
     "effects": [
-      "SE-51_Claude_20261205-1.wav"
+      "SE-51_Claude_20261210-1.wav"
     ]
   },
   {
@@ -414,7 +414,7 @@
     "voiceMs": 8430,
     "image": "ST-06-No37_GPT_20261207-1.webp",
     "effects": [
-      "SE-52_Claude_20261205-1.wav"
+      "SE-52_Claude_20261210-1.wav"
     ]
   },
   {
@@ -431,7 +431,7 @@
     "speaker": "",
     "image": "ST-01-No38_GPT_20261207-4.webp",
     "effects": [
-      "SE-53_Claude_20261205-1.wav"
+      "SE-53_Claude_20261210-1.wav"
     ]
   },
   {
@@ -447,7 +447,7 @@
     "speaker": "",
     "image": "MV_EP01POST_05-No41_GPT_20261207-1.webp",
     "effects": [
-      "SE-54_Claude_20261205-1.wav"
+      "SE-54_Claude_20261210-1.wav"
     ]
   },
   {
@@ -575,7 +575,7 @@
     "speaker": "青年",
     "image": "MV_EP01POST_06-end.webp",
     "effects": [
-      "SE-56_Claude_20261205-1.wav"
+      "SE-56_Claude_20261210-1.wav"
     ]
   },
   {
@@ -584,7 +584,7 @@
     "speaker": "",
     "image": "MV_EP01POST_07-No50_GPT_20261207-1.webp",
     "effects": [
-      "SE-57_Claude_20261205-1.wav"
+      "SE-57_Claude_20261210-1.wav"
     ]
   },
   {
@@ -593,7 +593,7 @@
     "speaker": "青年",
     "image": "MV_EP01POST_07-No51_GPT_20261207-4.webp",
     "effects": [
-      "SE-58_Claude_20261205-1.wav"
+      "SE-58_Claude_20261210-1.wav"
     ]
   },
   {
@@ -610,7 +610,7 @@
     "speaker": "",
     "image": "MV_EP01POST_07-No53_GPT_20261208-2.webp",
     "effects": [
-      "SE-59_Claude_20261205-1.wav"
+      "SE-59_Claude_20261210-1.wav"
     ]
   },
   {
@@ -642,7 +642,7 @@
     "image": "BG-03-No36_GPT_20261207-1.webp",
     "music": "../ep01-pre-road/BGM-10_Claude_20261204-1.mp3",
     "effects": [
-      "../ep01-pre-road/SE-02_Claude_20261204-1.wav"
+      "SE-02-No57_Claude_20261210-1.wav"
     ]
   },
   {
@@ -654,7 +654,7 @@
     "image": "MV_EP01POST_08-No58_GPT_20261208-1.webp",
     "music": "BGM-03_Claude_20261205-1.mp3",
     "effects": [
-      "SE-60_Claude_20261205-1.wav"
+      "SE-60_Claude_20261210-1.wav"
     ]
   },
   {
@@ -665,7 +665,7 @@
     "voiceMs": 8560,
     "image": "MV_EP01POST_08-No59_GPT_20261208-2.webp",
     "effects": [
-      "SE-61_Claude_20261205-1.wav"
+      "SE-61_Claude_20261210-1.wav"
     ]
   },
   {
@@ -674,7 +674,7 @@
     "speaker": "青年",
     "image": "ST-09-No60_GPT_20261208-1.webp",
     "effects": [
-      "SE-62_Claude_20261205-1.wav"
+      "SE-62_Claude_20261210-1.wav"
     ]
   },
   {
@@ -696,7 +696,7 @@
     "speaker": "ローザ（手紙）",
     "image": "UI-ローザ紹介状-No63_GPT_20261208-1.webp",
     "effects": [
-      "SE-91_Claude_20261205-1.wav"
+      "SE-91_Claude_20261210-1.wav"
     ],
     "voice": "VO_EP01POST_16_Claude_20261210-1.wav",
     "voiceMs": 17680,
@@ -765,7 +765,7 @@
     "speaker": "",
     "image": "MV_EP01POST_09-No66_GPT_20261208-2.webp",
     "effects": [
-      "SE-92_Claude_20261205-1.wav"
+      "SE-92_Claude_20261210-1.wav"
     ]
   },
   {
@@ -780,7 +780,7 @@
     "speaker": "ミーナ",
     "image": "ST-06-No68_GPT_20261208-2.webp",
     "effects": [
-      "SE-65_Claude_20261205-1.wav"
+      "SE-65_Claude_20261210-1.wav"
     ],
     "voice": "VO_EP01POST_19_Claude_20261210-1.wav",
     "voiceMs": 6900,
@@ -843,7 +843,7 @@
     "image": "BG-02-No71_GPT_20261208-1.webp",
     "duration": 1500,
     "effects": [
-      "SE-66_Claude_20261205-1.wav"
+      "SE-66_Claude_20261210-1.wav"
     ]
   },
   {
@@ -852,7 +852,7 @@
     "speaker": "従者",
     "image": "MV_EP01POST_10-No72_GPT_20261208-1.webp",
     "effects": [
-      "../ep01-pre-road/SE-01_Claude_20261204-1.wav"
+      "SE-01-No72_Claude_20261210-1.wav"
     ]
   },
   {
@@ -861,7 +861,7 @@
     "speaker": "",
     "image": "MV_EP01POST_10-No73_GPT_20261208-13.webp",
     "effects": [
-      "SE-67_Claude_20261205-1.wav"
+      "SE-67_Claude_20261210-1.wav"
     ]
   },
   {
@@ -892,7 +892,7 @@
     "speaker": "ミーナ",
     "image": "MV_EP01POST_11-No75_GPT_20261208-1.webp",
     "effects": [
-      "SE-68_Claude_20261205-1.wav"
+      "SE-68_Claude_20261210-1.wav"
     ],
     "voice": "VO_EP01POST_23_Claude_20261210-1.wav",
     "voiceMs": 15930,
@@ -975,7 +975,7 @@
     "speaker": "ミーナ",
     "image": "MV_EP01POST_11-No77_GPT_20261208-1.webp",
     "effects": [
-      "SE-69_Claude_20261205-1.wav"
+      "SE-69_Claude_20261210-1.wav"
     ],
     "voice": "VO_EP01POST_25_Claude_20261210-3.wav",
     "voiceMs": 7280,
@@ -1012,7 +1012,7 @@
     "image": "BG-04-No79_GPT_20261208-1.webp",
     "duration": 1500,
     "effects": [
-      "SE-70_Claude_20261205-1.wav"
+      "SE-70_Claude_20261210-1.wav"
     ]
   },
   {
@@ -1021,7 +1021,7 @@
     "speaker": "ミーナ",
     "image": "MV_EP01POST_12-No80_GPT_20261208-1.webp",
     "effects": [
-      "SE-71_Claude_20261205-1.wav"
+      "SE-71_Claude_20261210-1.wav"
     ],
     "voice": "VO_EP01POST_26_Claude_20261210-1.wav",
     "voiceMs": 4570,
@@ -1064,7 +1064,7 @@
     "speaker": "",
     "image": "MV_EP01POST_12-No82_GPT_20261208-3.webp",
     "effects": [
-      "SE-72_Claude_20261205-1.wav"
+      "SE-72_Claude_20261210-1.wav"
     ]
   },
   {
@@ -1127,7 +1127,7 @@
     "speaker": "",
     "image": "MV_EP01POST_13-No86_GPT_20261208-1.webp",
     "effects": [
-      "SE-08_Claude_20261205-1.wav"
+      "SE-08-No86_Claude_20261210-1.wav"
     ]
   },
   {
@@ -1215,7 +1215,7 @@
     "image": "MV_EP01POST_14-No90_GPT_20261208-1.webp",
     "music": "BGM-06_Claude_20261205-1.mp3",
     "effects": [
-      "SE-73_Claude_20261205-1.wav"
+      "SE-73_Claude_20261210-1.wav"
     ]
   }
 ]
