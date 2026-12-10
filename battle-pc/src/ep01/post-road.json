@@ -96,40 +96,90 @@
   },
   {
     "no": 12,
-    "text": "「わ、ほんとだ、すごい熱気。……しかも鎧の下から、なんだかすごくいい匂いがするんだけど？　石鹸と、女の子の甘い汗の匂いっていうか……」",
+    "text": "「わ、ほんとだ、すごい熱気。……しかも鎧の下から、なんだか",
     "speaker": "ミーナ",
     "image": "CG-50-No12_GPT_20261209-1.webp",
     "voice": "VO_EP01POST_PRE06_Claude_20261210-1_No12前半.wav",
-    "voiceMs": 11800,
-    "duration": 11800
+    "voiceMs": 8190,
+    "duration": 8190,
+    "captionCues": [
+      {
+        "at": 0,
+        "text": "「わ、"
+      },
+      {
+        "at": 1000,
+        "text": "ほんとだ、"
+      },
+      {
+        "at": 2150,
+        "text": "すごい熱気。"
+      },
+      {
+        "at": 4650,
+        "text": "……しかも鎧の下から、"
+      },
+      {
+        "at": 7180,
+        "text": "なんだか"
+      }
+    ]
   },
   {
     "no": 12.5,
-    "text": "「わ、ほんとだ、すごい熱気。……しかも鎧の下から、なんだかすごくいい匂いがするんだけど？　石鹸と、女の子の甘い汗の匂いっていうか……」",
+    "text": "すごくいい匂いがするんだけど？　石鹸と、女の子の甘い汗の匂いっていうか……」",
     "speaker": "ミーナ",
     "image": "MV_EP01POST_01B-No12-14_後半.webp",
     "clip": "MV_EP01POST_01B-No12-14_後半_音声20261210.mp4",
     "start": 0,
-    "duration": 5316,
-    "audio": true
+    "duration": 10430,
+    "audio": true,
+    "captionCues": [
+      {
+        "at": 0,
+        "text": "すごくいい匂いがするんだけど？　"
+      },
+      {
+        "at": 3400,
+        "text": "石鹸と、"
+      },
+      {
+        "at": 5490,
+        "text": "女の子の甘い汗の匂いっていうか……」"
+      }
+    ]
   },
   {
     "no": 13,
     "text": "「っ……！　な、なにを急に首筋に触れて、妙なことをおっしゃるのですか……っ！」",
     "speaker": "リリア",
     "clip": "MV_EP01POST_01B-No12-14_後半_音声20261210.mp4",
-    "start": 5.316,
-    "duration": 10784,
+    "start": 10.43,
+    "duration": 6320,
     "audio": true,
-    "image": "MV_EP01POST_01B-No12-14_後半.webp"
+    "image": "MV_EP01POST_01B-No12-14_後半.webp",
+    "captionCues": [
+      {
+        "at": 0,
+        "text": "「っ……！　"
+      },
+      {
+        "at": 320,
+        "text": "な、なにを急に首筋に触れて、"
+      },
+      {
+        "at": 4040,
+        "text": "妙なことをおっしゃるのですか……っ！」"
+      }
+    ]
   },
   {
     "no": 14,
     "text": "ミーナの指先が鎖骨のすぐ上をなぞるたび、リリアの背中がびくりと小さく跳ね、耳たぶまでみるみる鮮やかな朱に染まっていく。戦いの高揚がまだ冷めきらない身体に、同性の柔らかくて熱い指先と吐息が直接触れ、胸の奥が奇妙に熱く疼いていた。",
     "speaker": "",
     "clip": "MV_EP01POST_01B-No12-14_後半_音声20261210.mp4",
-    "start": 16.1,
-    "duration": 1125,
+    "start": 16.75,
+    "duration": 475,
     "audio": true,
     "image": "MV_EP01POST_01B-No12-14_後半.webp"
   },
@@ -299,7 +349,33 @@
     "start": 0,
     "duration": 10125,
     "audio": true,
-    "image": "MV_EP01POST_03.webp"
+    "image": "MV_EP01POST_03.webp",
+    "captionCues": [
+      {
+        "at": 0,
+        "text": "「やった！　"
+      },
+      {
+        "at": 3100,
+        "text": "《銀の小鹿亭》のシチュー、"
+      },
+      {
+        "at": 5070,
+        "text": "ずっと食べてみたかったんだよね！　"
+      },
+      {
+        "at": 7330,
+        "text": "ほら、"
+      },
+      {
+        "at": 8100,
+        "text": "急ごっ、"
+      },
+      {
+        "at": 8770,
+        "text": "リリア！」"
+      }
+    ]
   },
   {
     "no": 34,
@@ -399,7 +475,21 @@
     "start": 0.65,
     "duration": 4900,
     "audio": true,
-    "image": "MV_EP01POST_06.webp"
+    "image": "MV_EP01POST_06.webp",
+    "captionCues": [
+      {
+        "at": 0,
+        "text": "「っ……！　"
+      },
+      {
+        "at": 1460,
+        "text": "あ、"
+      },
+      {
+        "at": 3150,
+        "text": "ありがとうございます……！」"
+      }
+    ]
   },
   {
     "no": 45,
@@ -427,7 +517,7 @@
     "speaker": "",
     "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261210.mp4",
     "start": 7.375,
-    "duration": 1525,
+    "duration": 2875,
     "audio": true,
     "image": "MV_EP01POST_06.webp"
   },
@@ -436,20 +526,48 @@
     "text": "「……あの。もう、荷物は大丈夫ですので……」",
     "speaker": "リリア",
     "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261210.mp4",
-    "start": 8.9,
-    "duration": 5200,
+    "start": 10.25,
+    "duration": 4850,
     "audio": true,
-    "image": "MV_EP01POST_06.webp"
+    "image": "MV_EP01POST_06.webp",
+    "captionCues": [
+      {
+        "at": 0,
+        "text": "「……あの。"
+      },
+      {
+        "at": 950,
+        "text": "もう、"
+      },
+      {
+        "at": 2000,
+        "text": "荷物は大丈夫ですので……」"
+      }
+    ]
   },
   {
     "no": 48.5,
     "text": "「その、少しだけ、近いような……」",
     "speaker": "リリア",
     "clip": "MV_EP01POST_06-No43-48_high_20261207-22_カット1仮声同期_音声20261210.mp4",
-    "start": 14.1,
-    "duration": 5900,
+    "start": 15.1,
+    "duration": 4900,
     "audio": true,
-    "image": "MV_EP01POST_06.webp"
+    "image": "MV_EP01POST_06.webp",
+    "captionCues": [
+      {
+        "at": 0,
+        "text": "「その、"
+      },
+      {
+        "at": 1760,
+        "text": "少しだけ、"
+      },
+      {
+        "at": 3200,
+        "text": "近いような……」"
+      }
+    ]
   },
   {
     "no": 49,

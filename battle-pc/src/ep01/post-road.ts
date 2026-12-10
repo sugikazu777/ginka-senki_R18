@@ -28,6 +28,7 @@ export function postRoadScene(): SpatialScene {
     if (row.no === 35) actions.push({at: 0, action: {type: 'fade', opacity: 0, duration: 450}});
     return {
       id: 'post-' + row.no, group: Math.floor(row.no), text: row.text, image: url(row.image), location, actions,
+      captionCues: row.captionCues,
       speakerName: row.speaker, speaker: row.speaker || undefined,
       clip: row.clip ? {src: url(row.clip), startAt: row.start, allowManualPlay: true, syncAudio: true, audible: row.audio,
         cutEnds: row.no >= 43 && row.no < 49 ? wagonStops : undefined} : undefined,
