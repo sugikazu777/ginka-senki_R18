@@ -216,7 +216,7 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#22",
   "newAsset": null,
-  "when": "liliaPotion || liliaWounded",
+  "when": "liliaPotion || suppliedBy==lilia",
   "voice": null,
   "voiceMs": null,
   "voiceTodo": true
@@ -230,7 +230,7 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#22",
   "newAsset": null,
-  "when": "!(liliaPotion || liliaWounded)",
+  "when": "!(liliaPotion || suppliedBy==lilia)",
   "voice": null,
   "voiceMs": null,
   "voiceTodo": true
