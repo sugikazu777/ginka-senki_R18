@@ -21,7 +21,11 @@ const heads: Record<number, string> = {1: bgm03, 21: bgm03, 34: bgm03, 47: bgm06
  * 直前の行(夜の玄関)ではなく、同じ食堂の背景を出す。ほかの新規画像の行は、直前の行の画像
  */
 const diningAtNight = 'BG-02-No71_GPT_20261208-1.webp';
-const provisional = Object.fromEntries([53, 54, 55, 56, 57, 58, 59, 60].map(no => [no, diningAtNight]));
+const provisional: Record<string, string> = {
+  ...Object.fromEntries([53, 54, 55, 56, 57, 58, 59, 60].map(no => [no, diningAtNight])),
+  // 爪痕の荷台(NEW-05)が届くまでは、荷馬車と従者が写っている絵で代える
+  20: 'ST-09-No67_GPT_20261208-1.webp',
+};
 
 export function postRoadScene(flags: RouteFlags = defaultRouteFlags()): SpatialScene {
   const playerName = localStorage.getItem('ginka.playerName')?.trim() || '従者';

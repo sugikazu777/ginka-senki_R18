@@ -494,25 +494,29 @@ header button .art-icon { margin-right:4px; }
 
 /* ---- 第1話: 戦闘中の会話(戦闘を止めない短い吹き出し。顔アイコン+台詞) ---- */
 #battle-talk {
-  position:absolute; left:50%; top:74px; transform:translateX(-50%); z-index:40;
-  width:min(720px, 62%); pointer-events:none;
+  position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); z-index:40;
+  width:min(900px, 72%); pointer-events:none;
 }
+/* 右下の詳細欄と同じ大きさの立ち絵を左に、台詞を中央に大きく出す */
 .battle-bubble {
-  display:grid; grid-template-columns:58px minmax(0,1fr); gap:12px; align-items:center;
-  padding:8px 16px 8px 10px; border:1px solid #d6bf86; border-radius:6px;
-  background:rgb(16 30 48 / 86%); color:#f6ecd8; box-shadow:0 4px 14px #0b121a88;
-  animation:battle-bubble-in .22s ease-out both;
+  position:relative; min-height:128px; padding:16px 34px 20px 236px; box-sizing:border-box;
+  display:flex; flex-direction:column; justify-content:center;
+  border:2px solid #d6bf86; border-radius:8px;
+  background:linear-gradient(180deg, rgb(20 36 58 / 93%), rgb(11 22 38 / 95%)); color:#f6ecd8;
+  box-shadow:0 14px 44px #05090dcc, inset 0 0 0 1px #ffffff14;
+  animation:battle-bubble-in .26s ease-out both;
 }
 .battle-bubble.leaving { animation:battle-bubble-out .22s ease-in both; }
 .battle-bubble img {
-  width:58px; height:58px; border-radius:50%; border:1px solid #d6bf86; background:#22364a;
-  object-fit:cover; object-position:50% 12%;
+  position:absolute; left:4px; bottom:0; width:218px; height:230px;
+  object-fit:contain; object-position:50% 100%;
+  filter:drop-shadow(4px 0 6px #101d34a0);
 }
-.battle-bubble img.wagon-face { object-fit:contain; object-position:center; padding:5px; box-sizing:border-box; }
-.battle-bubble b { display:block; font:600 14px/1.3 var(--battle-ui-font, sans-serif); color:#ebcf91; letter-spacing:.04em; }
-.battle-bubble p { margin:1px 0 0; font:18px/1.45 var(--battle-ui-font, sans-serif); text-shadow:0 1px 3px #101922; }
-@keyframes battle-bubble-in { from { opacity:0; translate:0 -8px; } to { opacity:1; translate:0 0; } }
-@keyframes battle-bubble-out { from { opacity:1; } to { opacity:0; translate:0 -6px; } }
+.battle-bubble img.wagon-face { left:34px; bottom:10px; width:164px; height:112px; object-position:center; }
+.battle-bubble b { display:block; font:600 18px/1.3 var(--battle-ui-font, sans-serif); color:#ebcf91; letter-spacing:.08em; }
+.battle-bubble p { margin:6px 0 0; font:27px/1.5 var(--battle-ui-font, sans-serif); text-shadow:0 2px 4px #101922; }
+@keyframes battle-bubble-in { from { opacity:0; translate:0 14px; } to { opacity:1; translate:0 0; } }
+@keyframes battle-bubble-out { from { opacity:1; } to { opacity:0; translate:0 -8px; } }
 @media (prefers-reduced-motion: reduce) { .battle-bubble, .battle-bubble.leaving { animation-duration:1ms; } }
 
 /* ---- ゲーム内の確認表示(待機の確認) ---- */
