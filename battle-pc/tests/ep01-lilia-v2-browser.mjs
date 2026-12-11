@@ -152,6 +152,40 @@ async function room(name, flags, yes, no) {
 }
 
 const cases = {
+  async ledgerContinuity() {
+    for (const [name, routeFlags, used] of [
+      ['potion', {liliaPotion: true}, true],
+      ['wagon', {suppliedBy: 'lilia'}, true],
+      ['woundOnly', {liliaWounded: true}, false],
+      ['minaWagon', {suppliedBy: 'mina'}, false],
+      ['neither', {}, false],
+    ]) {
+      const {page, errors, close} = await open('/chapter01.html?resume=ep01', {
+        scene: 5, line: 1050, scriptVersion: 2, preRoadVersion: 1,
+        collaborators: [], rules: 'ginka_v7', minaMet: true, routeFlags,
+      });
+      try {
+        const post = used ? '55' : '56', light = used ? '17' : '18';
+        const start = await runScene(page, {until: 'post2-' + post});
+        const visible = text => page.locator('.spatial-root:visible').getByText(text, {exact: false}).first().waitFor();
+        await visible(used ? '夕暮れの街道で、怪我はないと答えた、あの声を思い出す。' : '俺は小さく息を吐いた。');
+        const end = await runScene(page);
+        const ledger = rows(start.seq.concat(end.seq.slice(1)), 'post2-');
+        assert.deepEqual(ledger.slice(ledger.indexOf('54')), ['54', post, ...range(57, 60)]);
+        await page.locator('dialog.berna-return[open] button').filter({hasText: '装備手入れ室'}).click();
+        const morning = await runScene(page, {until: 'light2-' + light});
+        await visible(used ? '昨夜、傷薬が一つ減っていました' : '肩に、打ち身があります');
+        const next = await runScene(page, {until: 'light2-19'});
+        const room = rows(morning.seq.concat(next.seq.slice(1)), 'light2-');
+        assert.deepEqual(room.slice(-2), [light, '19']);
+        has(room, ['1', light], [used ? '18' : '17']);
+        assert.deepEqual(errors, []);
+        console.log(name, 'POST-' + post, 'LIGHT-' + light);
+      } finally {
+        await close();
+      }
+    }
+  },
   intact: () => postRoad('1-intact', '', {12: 'post12', 56: 'ledger56'}, ['12', '56'], ['13', '14', '20', '55']),
   wounded: () => postRoad('2-wounded', 'liliaWounded,liliaPotion', {13: 'post13', 14: 'post14', 55: 'ledger55'}, ['13', '14', '55'], ['12', '20', '56']),
   wagonLost: () => postRoad('3-wagonlost', 'wagonLost', {20: 'post20'}, ['12', '20', '56'], ['13', '14', '55']),
@@ -295,10 +329,10 @@ const cases = {
     assert.ok(withPrivate.some(t => t.includes('私室')), withPrivate.join(' / '));
     await page.goto(base + '/chapter01.html?resume=ep01');
     await page.locator('dialog.berna-return[open] button').filter({hasText: '装備手入れ室'}).click();
-    // 装備手入れ室: 無傷・傷薬なし → 行18。B を選ぶ
+    // 装備手入れ室: リリアが荷馬車で補給 → 行17。B を選ぶ
     const light = await runScene(page, {choose: (choices) => choices.some(c => c.includes('装備手入れ室') || c.includes('食堂')) ? null : 'B'});
     const lightRows = rows(light.seq, 'light2-');
-    has(lightRows, ['18', 'B1', 'B12'], ['17', 'A1']);
+    has(lightRows, ['17', 'B1', 'B12'], ['18', 'A1']);
     one = await saved(page);
     assert.equal(one.routeFlags.choice, 'B');
     assert.deepEqual(errors, []);

@@ -80,7 +80,7 @@ test('負傷(liliaWounded, liliaPotion): 戦闘後は行13・14・帳簿は行55
   assert.ok(l.includes('17') && !l.includes('18'));
   // 片方だけでも筋が通る: 傷薬を使っていない負傷は帳簿が合う。補給を受けたのがリリアなら帳簿は合わない
   assert.ok(shown(post, flags({ liliaWounded: true })).includes('56'));
-  assert.ok(shown(light, flags({ liliaWounded: true })).includes('17'));
+  assert.ok(shown(light, flags({ liliaWounded: true })).includes('18'));
   assert.ok(shown(post, flags({ suppliedBy: 'lilia' })).includes('55'));
   assert.ok(shown(post, flags({ suppliedBy: 'mina' })).includes('56'));
 });
