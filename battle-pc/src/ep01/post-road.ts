@@ -2,6 +2,7 @@
  * 第1話 戦闘後・帰宿(台本 v2)。本文は post-road.json、v1 の台本は post-road.v1.json に残してある。
  * 表示条件つきの行(when)は、戦闘で立ったフラグで切り替わる。曲は場面の頭で v1 と同じものを鳴らす。
  */
+import { sceneEffects } from './adoptedAudio';
 import rows from './post-road.json';
 import type {Cue, SpatialScene} from '../adv/spatial/types';
 import {buildBeats, type ScriptRow} from './scriptV2';
@@ -37,5 +38,5 @@ export function postRoadScene(flags: RouteFlags = defaultRouteFlags()): SpatialS
       return cues;
     },
   });
-  return {title: '第1話　戦闘後・帰宿', background: beats[0].image!, music: url('ep01-post-road', bgm03), actors: [], beats, soundFiles: {}};
+  return {title: '第1話　戦闘後・帰宿', background: beats[0].image!, music: url('ep01-post-road', bgm03), actors: [], beats, soundFiles: sceneEffects(rows)};
 }

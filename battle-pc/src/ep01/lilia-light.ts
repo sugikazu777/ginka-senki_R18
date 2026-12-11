@@ -2,6 +2,7 @@
  * 第1話 リリアライト・装備手入れ室(翌朝)(台本 v2)。本文は lilia-light.json、v1 の台本は lilia-light.v1.json に残してある。
  * 選択肢は A・B のどちらも選べる。選んだ値は choice フラグとして保存し、A1〜A4 / B1〜B12 のどちらかが流れる。
  */
+import { sceneEffects } from './adoptedAudio';
 import rows from './lilia-light.json';
 import { SpatialPlayer } from '../adv/spatial/player';
 import type { Cue } from '../adv/spatial/types';
@@ -64,6 +65,7 @@ export async function playLiliaLight(options: LiliaLightOptions = standalone()):
       const cues: Cue[] = [];
       // 場面の頭: v1 と同じ曲と、手入れ室の環境音
       if (row.no === 1) cues.push({ at: 0, action: { type: 'bgm', level: 0.85 } }, { at: 0, action: { type: 'ambience', sound: 'SE-105' } });
+      if (row.no === 20) cues.push({ at: 0, action: { type: 'bgm', level: 0 } });
       return cues;
     },
     onChoice(flag, value) {
@@ -74,7 +76,7 @@ export async function playLiliaLight(options: LiliaLightOptions = standalone()):
   });
   return new Promise(resolve => {
     const player = new SpatialPlayer({
-      title: '第1話　リリアライト · 装備手入れ室', background: beats[0].image!, actors: [], beats, music: bgm03, soundFiles,
+      title: '第1話　リリアライト · 装備手入れ室', background: beats[0].image!, actors: [], beats, music: bgm03, soundFiles: {...soundFiles, ...sceneEffects(rows)},
     }, { onClose: () => resolve(false), onEnd: () => resolve(true), onContinue: () => resolve(true) });
     player.root.classList.add('episode-one', 'pre-road');
     player.root.querySelector('.spatial-loading')!.textContent = '装備手入れ室を読み込み中…';

@@ -195,12 +195,12 @@ const cases = {
   async preRoad() {
     const {page, errors, close} = await open('/chapter01.html?preview=pre-road');
     await page.locator('#episode-begin').click();
-    const {seq, provisional} = await runScene(page, {shots: {'road2-10': 'pre-row10-provisional', 'road2-17': 'pre-row17', 'road2-38': 'pre-row38'}});
+    const {seq, provisional} = await runScene(page, {shots: {'road2-10': 'pre-row10-adopted', 'road2-17': 'pre-row17', 'road2-38': 'pre-row38'}});
     const shown = rows(seq, 'road2-');
     assert.deepEqual(shown, range(1, 38));
-    assert.deepEqual(rows(provisional, 'road2-'), ['10']);
+    assert.deepEqual(rows(provisional, 'road2-'), []);
     assert.deepEqual(errors, []);
-    results.preRoad = {rows: shown.join(' '), provisional: '10'};
+    results.preRoad = {rows: shown.join(' '), provisional: ''};
     await close();
   },
 

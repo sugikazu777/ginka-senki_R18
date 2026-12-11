@@ -34,9 +34,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#4",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-003_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 6870,
+  "voiceTodo": false
  },
  {
   "no": 4,
@@ -47,9 +47,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#6",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-004_VO-OKAMI_MUSE_20261211-02.wav",
+  "voiceMs": 6500,
+  "voiceTodo": false
  },
  {
   "no": 5,
@@ -60,9 +60,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#7",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-005_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 9900,
+  "voiceTodo": false
  },
  {
   "no": 6,
@@ -73,9 +73,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#9",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-006_VO-OKAMI_MUSE_20261211-02.wav",
+  "voiceMs": 17250,
+  "voiceTodo": false
  },
  {
   "no": 7,
@@ -86,9 +86,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#10",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-007_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 6240,
+  "voiceTodo": false
  },
  {
   "no": 8,
@@ -99,9 +99,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#11",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-008_VO-OKAMI_MUSE_20261211-02.wav",
+  "voiceMs": 15260,
+  "voiceTodo": false
  },
  {
   "no": 9,
@@ -112,22 +112,23 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#10",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-009_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 4970,
+  "voiceTodo": false
  },
  {
   "no": 10,
   "kind": "line",
   "speaker": "",
   "text": "戸口へ向かう途中、リリアは食堂の棚の菓子缶にちらりと目をやった。蓋の下には、市場で買った蜂蜜ケーキが隠してある。――戻ったら、一切れ。誰にも言っていない、隊長の小さな約束事だった。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-01",
-  "newAsset": "NEW-01",
+  "image": "EP01_PRE-010_NEW-01_GPT_20261211-01.webp",
+  "imageDir": "ep01-pre-road",
+  "imageRef": "EP01_PRE-010_NEW-01",
+  "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_PRE-010_SE-V2-01_MUSE_20261211-01.wav"
  },
  {
   "no": 11,
@@ -138,9 +139,10 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#13",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-011_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 1390,
+  "voiceTodo": false,
+  "effect": "EP01_PRE-011_SE-V2-02_MUSE_20261211-01.wav"
  },
  {
   "no": 12,
@@ -164,9 +166,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#17",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-013_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 4550,
+  "voiceTodo": false
  },
  {
   "no": 14,
@@ -190,9 +192,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#20",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-015_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 3240,
+  "voiceTodo": false
  },
  {
   "no": 16,
@@ -229,9 +231,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#25",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-018_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 2540,
+  "voiceTodo": false
  },
  {
   "no": 19,
@@ -244,7 +246,8 @@
   "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_PRE-019_SE-V2-03_MUSE_20261211-01.wav"
  },
  {
   "no": 20,
@@ -255,9 +258,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#27",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-020_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 7130,
+  "voiceTodo": false
  },
  {
   "no": 21,
@@ -268,9 +271,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#28",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-021_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 6472,
+  "voiceTodo": false
  },
  {
   "no": 22,
@@ -281,9 +284,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#29",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-022_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 15570,
+  "voiceTodo": false
  },
  {
   "no": 23,
@@ -294,9 +297,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#36",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-023_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 10480,
+  "voiceTodo": false
  },
  {
   "no": 24,
@@ -307,9 +310,10 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#35",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-024_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 18940,
+  "voiceTodo": false,
+  "music": "EP01_PRE-024_BGM-V2-01_MUSE_20261211-01.mp3"
  },
  {
   "no": 25,
@@ -320,9 +324,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#35",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-025_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 16660,
+  "voiceTodo": false
  },
  {
   "no": 26,
@@ -333,9 +337,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#36",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-026_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 6340,
+  "voiceTodo": false
  },
  {
   "no": 27,
@@ -346,9 +350,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#37",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-027_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 11708,
+  "voiceTodo": false
  },
  {
   "no": 28,
@@ -359,9 +363,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#33",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-028_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 11480,
+  "voiceTodo": false
  },
  {
   "no": 29,
@@ -372,9 +376,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#34",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-029_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 4143,
+  "voiceTodo": false
  },
  {
   "no": 30,
@@ -385,9 +389,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#39",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-030_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 6630,
+  "voiceTodo": false
  },
  {
   "no": 31,
@@ -413,7 +417,8 @@
   "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_PRE-032_SE-V2-04_MUSE_20261211-01.wav"
  },
  {
   "no": 33,
@@ -424,9 +429,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#46",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-033_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 7620,
+  "voiceTodo": false
  },
  {
   "no": 34,
@@ -450,9 +455,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#52",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-035_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 930,
+  "voiceTodo": false
  },
  {
   "no": 36,
@@ -463,9 +468,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#53",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-036_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 6450,
+  "voiceTodo": false
  },
  {
   "no": 37,
@@ -476,9 +481,9 @@
   "imageDir": "ep01-pre-road",
   "imageRef": "①#54",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_PRE-037_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 8830,
+  "voiceTodo": false
  },
  {
   "no": 38,
@@ -491,6 +496,7 @@
   "newAsset": null,
   "voice": "VO_EP01PRE_32_Claude_20261204-3.wav",
   "voiceMs": 1190,
-  "voiceTodo": false
+  "voiceTodo": false,
+  "effect": "EP01_PRE-038_SE-V2-05_MUSE_20261211-01.wav"
  }
 ]

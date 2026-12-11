@@ -12,11 +12,14 @@
 import type { Beat, Cue } from '../adv/spatial/types';
 import { evaluateWhen, type RouteFlags } from './routeFlags';
 
+import { audioUrl } from './adoptedAudio';
+
 export type ScriptRow = {
   no: number | string; kind: string; speaker: string; text: string;
   /** 新規画像の行(newAsset)は image / imageDir が null。届くまでは近い既存画像を出す */
   image: string | null; imageDir: string | null; imageRef?: string; newAsset?: string | null; when?: string;
   voice?: string | null; voiceMs?: number | null; voiceTodo?: boolean;
+  music?: string; effect?: string; ambience?: string;
   choices?: { id: string; text: string }[]; setsFlag?: string;
 };
 
@@ -63,8 +66,13 @@ export function buildBeats(rows: readonly ScriptRow[], o: BuildOptions): Beat[] 
     const image = arrived ?? o.url(shown.dir, shown.file);
     if (!image) throw new Error(`台本 ${o.prefix}${row.no}: 画像 ${shown.dir}/${shown.file} がない`);
     const name = row.speaker === '従者' ? o.playerName : row.speaker;
-    const voice = row.voice && row.voiceMs ? o.url(shown.dir, row.voice) : undefined;
+    const voice = row.voice && row.voiceMs ? (audioUrl(row.voice) ?? o.url(shown.dir, row.voice)) : undefined;
     if (row.voice && !voice) throw new Error(`台本 ${o.prefix}${row.no}: 音声 ${shown.dir}/${row.voice} がない`);
+    const actions = o.cues?.(row) ?? [];
+    if (row.music) actions.push({ at: 0, action: { type: 'musicTrack', src: audioUrl(row.music) } },
+      { at: 0, action: { type: 'bgm', level: 1 } });
+    if (row.ambience) actions.push({ at: 0, action: { type: 'ambience', sound: row.ambience.replace(/\.wav$/, '') } });
+    if (row.effect) actions.push({ at: 0, action: { type: 'sound', value: row.effect.replace(/\.wav$/, '') } });
     const text = choice ? '' : row.text;
     return {
       id: o.prefix + row.no, group: index + 1, image, location: location || undefined, text,
@@ -75,7 +83,7 @@ export function buildBeats(rows: readonly ScriptRow[], o: BuildOptions): Beat[] 
       provisional: !!row.newAsset && !arrived,
       skip: row.when ? () => !evaluateWhen(row.when, o.flags) : undefined,
       choices: choice ? row.choices!.map((c) => ({ text: c.text, onPick: () => o.onChoice?.(row.setsFlag ?? 'choice', c.id) })) : undefined,
-      actions: o.cues?.(row) ?? [],
+      actions,
     };
   });
 }

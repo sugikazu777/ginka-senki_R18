@@ -10,7 +10,8 @@
   "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": false
+  "voiceTodo": false,
+  "ambience": "EP01_POST-001_SE-V2-06_MUSE_20261211-01.wav"
  },
  {
   "no": 2,
@@ -21,9 +22,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#4",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-002_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 8910,
+  "voiceTodo": false
  },
  {
   "no": 3,
@@ -43,13 +44,14 @@
   "kind": "line",
   "speaker": "",
   "text": "その一歩目で、ぱちん、と乾いた音がした。戦いで傷んでいた左肩の革紐が切れ、肩当てが外れて土に落ちる。肌着の白い肩が、夕陽の下にあらわになった。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-02",
-  "newAsset": "NEW-02",
+  "image": "EP01_POST-004_NEW-02_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-004_NEW-02",
+  "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_POST-004_SE-V2-07_MUSE_20261211-01.wav"
  },
  {
   "no": 5,
@@ -60,22 +62,23 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#6",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-005_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 1210,
+  "voiceTodo": false
  },
  {
   "no": 6,
   "kind": "line",
   "speaker": "",
   "text": "荷台の陰から出てきた青年は、それを見た瞬間、迷わず背を向けた。何も言わずに、肩越しに一枚の布だけを差し出す。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-03",
-  "newAsset": "NEW-03",
+  "image": "EP01_POST-006_NEW-03_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-006_NEW-03",
+  "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_POST-006_SE-V2-08_MUSE_20261211-01.wav"
  },
  {
   "no": 7,
@@ -86,32 +89,32 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#9",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-007_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 2540,
+  "voiceTodo": false
  },
  {
   "no": 8,
   "kind": "line",
   "speaker": "ミーナ",
   "text": "「リリア、じっとしてて。こういうの得意なんだ」",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-04",
-  "newAsset": "NEW-04",
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "image": "EP01_POST-008_NEW-04_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-008_NEW-04",
+  "newAsset": null,
+  "voice": "EP01_POST-008_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 12530,
+  "voiceTodo": false
  },
  {
   "no": 9,
   "kind": "line",
   "speaker": "",
   "text": "ミーナの指が、切れた革紐を手早く結び合わせていく。軽口の多い弓使いの、意外なほど器用な手つきだった。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-04",
-  "newAsset": "NEW-04",
+  "image": "EP01_POST-008_NEW-04_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-008_NEW-04",
+  "newAsset": null,
   "voice": null,
   "voiceMs": null,
   "voiceTodo": true
@@ -125,18 +128,18 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#15",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-010_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 7300,
+  "voiceTodo": false
  },
  {
   "no": 11,
   "kind": "line",
   "speaker": "青年",
   "text": "「失礼いたしました。……お怪我は」",
-  "image": "ST-09-No60_GPT_20261208-1.webp",
+  "image": "EP01_POST-011_NEW-11_GPT_20261211-01.webp",
   "imageDir": "ep01-post-road",
-  "imageRef": "②#60",
+  "imageRef": "EP01_POST-011_NEW-11",
   "newAsset": null,
   "voice": null,
   "voiceMs": null,
@@ -152,9 +155,9 @@
   "imageRef": "②#17",
   "newAsset": null,
   "when": "!liliaWounded",
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-012_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 6620,
+  "voiceTodo": false
  },
  {
   "no": 13,
@@ -166,18 +169,18 @@
   "imageRef": "②#17",
   "newAsset": null,
   "when": "liliaWounded",
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-013_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 1140,
+  "voiceTodo": false
  },
  {
   "no": 14,
   "kind": "line",
   "speaker": "",
   "text": "ほんの半拍、答えが遅れた。その声がわずかに固いことに、青年は気づいたようだった。けれど何も言わず、懐から一通の手紙を取り出した。",
-  "image": "ST-09-No60_GPT_20261208-1.webp",
+  "image": "EP01_POST-011_NEW-11_GPT_20261211-01.webp",
   "imageDir": "ep01-post-road",
-  "imageRef": "②#60",
+  "imageRef": "EP01_POST-011_NEW-11",
   "newAsset": null,
   "when": "liliaWounded",
   "voice": null,
@@ -189,9 +192,9 @@
   "kind": "line",
   "speaker": "青年",
   "text": "「ベルナ駐屯部隊のリリア隊長でいらっしゃいますか。ローザ副隊長より、こちらをお預かりしております」",
-  "image": "ST-09-No60_GPT_20261208-1.webp",
+  "image": "EP01_POST-015_NEW-12_GPT_20261211-01.webp",
   "imageDir": "ep01-post-road",
-  "imageRef": "②#60",
+  "imageRef": "EP01_POST-015_NEW-12",
   "newAsset": null,
   "voice": null,
   "voiceMs": null,
@@ -206,31 +209,31 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#63",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-016_VO-ROSA_MUSE_20261211-02.wav",
+  "voiceMs": 22430,
+  "voiceTodo": false
  },
  {
   "no": 17,
   "kind": "line",
   "speaker": "リリア",
   "text": "「……料理、だけは？」",
-  "image": "MV_EP01POST_09-No65_GPT_20261208-2.webp",
+  "image": "EP01_POST-017_NEW-13_GPT_20261211-01.webp",
   "imageDir": "ep01-post-road",
-  "imageRef": "②#65",
+  "imageRef": "EP01_POST-017_NEW-13",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-017_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 2250,
+  "voiceTodo": false
  },
  {
   "no": 18,
   "kind": "line",
   "speaker": "従者",
   "text": "「……副隊長は、正直な方ですので」",
-  "image": "ST-09-No67_GPT_20261208-1.webp",
+  "image": "EP01_POST-018_NEW-14_GPT_20261211-01.webp",
   "imageDir": "ep01-post-road",
-  "imageRef": "②#67",
+  "imageRef": "EP01_POST-018_NEW-14",
   "newAsset": null,
   "voice": null,
   "voiceMs": null,
@@ -241,23 +244,23 @@
   "kind": "line",
   "speaker": "ミーナ",
   "text": "「あはっ！　なにそれ、気になる！」",
-  "image": "ST-06-No68_GPT_20261208-2.webp",
+  "image": "EP01_POST-019_NEW-15_GPT_20261211-01.webp",
   "imageDir": "ep01-post-road",
-  "imageRef": "②#68",
+  "imageRef": "EP01_POST-019_NEW-15",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-019_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 6920,
+  "voiceTodo": false
  },
  {
   "no": 20,
   "kind": "line",
   "speaker": "",
   "text": "荷台の側板は、狼の爪で深くえぐられていた。従者は黙ってそれを撫で、積み荷の数だけを確かめた。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-05",
-  "newAsset": "NEW-05",
+  "image": "EP01_POST-020_NEW-05_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-020_NEW-05",
+  "newAsset": null,
   "when": "wagonLost",
   "voice": null,
   "voiceMs": null,
@@ -274,7 +277,8 @@
   "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": false
+  "voiceTodo": false,
+  "ambience": "EP01_POST-021_SE-V2-09_MUSE_20261211-01.wav"
  },
  {
   "no": 22,
@@ -298,9 +302,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#19",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-023_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 8360,
+  "voiceTodo": false
  },
  {
   "no": 24,
@@ -324,9 +328,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#21",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-025_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 8829,
+  "voiceTodo": false
  },
  {
   "no": 26,
@@ -389,9 +393,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#26",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-030_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 7120,
+  "voiceTodo": false
  },
  {
   "no": 31,
@@ -402,9 +406,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#27",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-031_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 8760,
+  "voiceTodo": false
  },
  {
   "no": 32,
@@ -415,9 +419,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#29",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-032_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 18260,
+  "voiceTodo": false
  },
  {
   "no": 33,
@@ -428,9 +432,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#32",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-033_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 9260,
+  "voiceTodo": false
  },
  {
   "no": 34,
@@ -443,7 +447,8 @@
   "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": false
+  "voiceTodo": false,
+  "ambience": "EP01_POST-034_SE-V2-10_MUSE_20261211-01.wav"
  },
  {
   "no": 35,
@@ -454,22 +459,23 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#72",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-035_VO-OKAMI_MUSE_20261211-02.wav",
+  "voiceMs": 14080,
+  "voiceTodo": false
  },
  {
   "no": 36,
   "kind": "line",
   "speaker": "",
   "text": "皿の上には、黒い塊がいくつか並んでいた。かろうじて、元が芋だったことだけは分かる。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-06",
-  "newAsset": "NEW-06",
+  "image": "EP01_POST-036_NEW-06_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-036_NEW-06",
+  "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_POST-036_SE-V2-11_MUSE_20261211-01.wav"
  },
  {
   "no": 37,
@@ -480,9 +486,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#75",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-037_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 3270,
+  "voiceTodo": false
  },
  {
   "no": 38,
@@ -506,9 +512,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#72",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-039_VO-OKAMI_MUSE_20261211-02.wav",
+  "voiceMs": 8030,
+  "voiceTodo": false
  },
  {
   "no": 40,
@@ -532,9 +538,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#76",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-041_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 10760,
+  "voiceTodo": false
  },
  {
   "no": 42,
@@ -558,9 +564,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#72",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-043_VO-OKAMI_MUSE_20261211-02.wav",
+  "voiceMs": 6380,
+  "voiceTodo": false
  },
  {
   "no": 44,
@@ -571,9 +577,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#76",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-044_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 5390,
+  "voiceTodo": false
  },
  {
   "no": 45,
@@ -584,9 +590,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#77",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-045_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 9050,
+  "voiceTodo": false
  },
  {
   "no": 46,
@@ -612,7 +618,8 @@
   "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": false
+  "voiceTodo": false,
+  "ambience": "EP01_POST-047_SE-V2-12_MUSE_20261211-01.wav"
  },
  {
   "no": 48,
@@ -623,9 +630,10 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#80",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-048_VO-MINA_MUSE_20261211-02.wav",
+  "voiceMs": 10030,
+  "voiceTodo": false,
+  "effect": "EP01_POST-048_SE-V2-13_MUSE_20261211-01.wav"
  },
  {
   "no": 49,
@@ -662,9 +670,9 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#87",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_POST-051_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 13810,
+  "voiceTodo": false
  },
  {
   "no": 52,
@@ -684,36 +692,38 @@
   "kind": "title",
   "speaker": "",
   "text": "第四場『夜の帳簿』",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-07",
-  "newAsset": "NEW-07",
+  "image": "EP01_POST-053_NEW-07_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-053_NEW-07",
+  "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": false
+  "voiceTodo": false,
+  "ambience": "EP01_POST-053_SE-V2-14_MUSE_20261211-01.wav"
  },
  {
   "no": 54,
   "kind": "line",
   "speaker": "",
   "text": "皆が寝静まったあと、俺は食堂の隅で今日の出納を締めた。積み荷、矢、止血布、傷薬。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-07",
-  "newAsset": "NEW-07",
+  "image": "EP01_POST-053_NEW-07_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-053_NEW-07",
+  "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_POST-054_SE-V2-15_MUSE_20261211-01.wav"
  },
  {
   "no": 55,
   "kind": "line",
   "speaker": "",
   "text": "傷薬が、一つ足りない。使ったのは隊長だ。夕暮れの街道で、怪我はないと答えた、あの声を思い出す。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-07",
-  "newAsset": "NEW-07",
+  "image": "EP01_POST-053_NEW-07_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-053_NEW-07",
+  "newAsset": null,
   "when": "liliaPotion || suppliedBy==lilia",
   "voice": null,
   "voiceMs": null,
@@ -724,10 +734,10 @@
   "kind": "line",
   "speaker": "",
   "text": "数は合っていた。俺は小さく息を吐いた。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-07",
-  "newAsset": "NEW-07",
+  "image": "EP01_POST-053_NEW-07_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-053_NEW-07",
+  "newAsset": null,
   "when": "!(liliaPotion || suppliedBy==lilia)",
   "voice": null,
   "voiceMs": null,
@@ -738,23 +748,24 @@
   "kind": "line",
   "speaker": "",
   "text": "帳簿を閉じかけて、手が止まる。備品棚の菓子缶。帳簿の上では空のはずの缶から、ほのかに蜂蜜の匂いがした。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-08",
-  "newAsset": "NEW-08",
+  "image": "EP01_POST-057_NEW-08_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-057_NEW-08",
+  "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_PRE-010_SE-V2-01_MUSE_20261211-01.wav"
  },
  {
   "no": 58,
   "kind": "line",
   "speaker": "",
   "text": "蓋の下には、きれいに包まれた蜂蜜ケーキが半分。ひと口ぶんずつ、律儀に切り分けた跡がある。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-08",
-  "newAsset": "NEW-08",
+  "image": "EP01_POST-057_NEW-08_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-057_NEW-08",
+  "newAsset": null,
   "voice": null,
   "voiceMs": null,
   "voiceTodo": true
@@ -764,10 +775,10 @@
   "kind": "line",
   "speaker": "",
   "text": "誰のものかは、夕食で菓子を見た時の、あの目の輝きで分かった。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-08",
-  "newAsset": "NEW-08",
+  "image": "EP01_POST-057_NEW-08_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-057_NEW-08",
+  "newAsset": null,
   "voice": null,
   "voiceMs": null,
   "voiceTodo": true
@@ -777,12 +788,13 @@
   "kind": "line",
   "speaker": "",
   "text": "俺は帳簿に何も書き足さなかった。代わりに、手をつけずに持ち帰った自分の分の蜂蜜菓子を、缶の中にそっと置いた。――これは備品ではない。報告の義務も、ない。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-08",
-  "newAsset": "NEW-08",
+  "image": "EP01_POST-057_NEW-08_GPT_20261211-01.webp",
+  "imageDir": "ep01-post-road",
+  "imageRef": "EP01_POST-057_NEW-08",
+  "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_PRE-010_SE-V2-01_MUSE_20261211-01.wav"
  }
 ]

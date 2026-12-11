@@ -3,6 +3,7 @@ import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView } from '../s01/proje
 import {usesLab, defaultRules} from './encounter';
 import {stableHash} from '../engine/battle/api';
 import {den, hollowReviewEngine} from './hollowReview';
+import {audioUrl} from '../ep01/adoptedAudio';
 import {battleLines, beginBattleFlags, eastRoadEngine, isWagon, recordBattleEvents, wagonOf, type BattleLine} from './eastRoad';
 import {normalizeRouteFlags} from '../ep01/routeFlags';
 import wagonArt from '../../assets/images/collections/tactical-battle/v2/prop-cart.webp?url';
@@ -1063,9 +1064,15 @@ async function play() {
       copy.append(textElement('b', servant ? playerName : line.speaker), textElement('p', line.text));
       bubble.append(face, copy);
       talkBox.replaceChildren(bubble);
-      // 2〜3秒で消える(長い台詞ほど長く出す)
-      const shown = Math.min(3000, Math.max(2000, 1300 + line.text.length * 50));
+      const audio = line.voice ? new Audio(audioUrl(line.voice)) : undefined;
+      if (audio) {
+        audio.volume = .8;
+        bubble.append(audio);
+        void audio.play().catch(() => {});
+      }
+      const shown = Math.max((line.voiceMs ?? 0) + 350, Math.min(3000, Math.max(2000, 1300 + line.text.length * 50)));
       setTimeout(() => {
+        audio?.pause();
         bubble.classList.add('leaving');
         setTimeout(() => { bubble.remove(); resolve(); }, 220);
       }, shown);

@@ -23,7 +23,8 @@
   "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_LIGHT-002_SE-V2-16_MUSE_20261211-01.wav"
  },
  {
   "no": 3,
@@ -34,22 +35,23 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#5",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-003_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 7450,
+  "voiceTodo": false
  },
  {
   "no": 4,
   "kind": "line",
   "speaker": "",
   "text": "包みの中には、昨夜の蜂蜜菓子がひとつ。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-09",
-  "newAsset": "NEW-09",
+  "image": "EP01_LIGHT-004_NEW-09_GPT_20261211-01.webp",
+  "imageDir": "ep01-lilia-light",
+  "imageRef": "EP01_LIGHT-004_NEW-09",
+  "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_LIGHT-004_SE-V2-17_MUSE_20261211-01.wav"
  },
  {
   "no": 5,
@@ -60,9 +62,9 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#6",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-005_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 6585,
+  "voiceTodo": false
  },
  {
   "no": 6,
@@ -86,9 +88,9 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#7",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-007_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 2320,
+  "voiceTodo": false
  },
  {
   "no": 8,
@@ -125,9 +127,9 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#13",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-010_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 13390,
+  "voiceTodo": false
  },
  {
   "no": 11,
@@ -151,9 +153,9 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#13",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-012_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 6940,
+  "voiceTodo": false
  },
  {
   "no": 13,
@@ -177,9 +179,9 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#9",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-014_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 5704,
+  "voiceTodo": false
  },
  {
   "no": 15,
@@ -192,7 +194,8 @@
   "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_LIGHT-015_SE-V2-18_MUSE_20261211-01.wav"
  },
  {
   "no": 16,
@@ -244,9 +247,9 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#23",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-019_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 2270,
+  "voiceTodo": false
  },
  {
   "no": 20,
@@ -259,7 +262,8 @@
   "newAsset": null,
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_LIGHT-020_SE-V2-19_MUSE_20261211-01.wav"
  },
  {
   "no": 21,
@@ -283,9 +287,9 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#41",
   "newAsset": null,
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-022_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 4110,
+  "voiceTodo": false
  },
  {
   "no": 23,
@@ -334,9 +338,9 @@
   "imageRef": "③#29",
   "newAsset": null,
   "when": "choice==A",
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-A01_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 7190,
+  "voiceTodo": false
  },
  {
   "no": "A2",
@@ -362,9 +366,9 @@
   "imageRef": "③#69",
   "newAsset": null,
   "when": "choice==A",
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-A03_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 6800,
+  "voiceTodo": false
  },
  {
   "no": "A4",
@@ -378,7 +382,8 @@
   "when": "choice==A",
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_LIGHT-A04_SE-V2-20_MUSE_20261211-01.wav"
  },
  {
   "no": "B1",
@@ -390,9 +395,9 @@
   "imageRef": "③#35",
   "newAsset": null,
   "when": "choice==B",
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-B01_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 3160,
+  "voiceTodo": false
  },
  {
   "no": "B2",
@@ -418,9 +423,9 @@
   "imageRef": "③#49",
   "newAsset": null,
   "when": "choice==B",
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-B03_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 2410,
+  "voiceTodo": false
  },
  {
   "no": "B4",
@@ -434,7 +439,8 @@
   "when": "choice==B",
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "music": "EP01_LIGHT-B04_BGM-V2-02_MUSE_20261211-04.mp3"
  },
  {
   "no": "B5",
@@ -446,9 +452,9 @@
   "imageRef": "③#52",
   "newAsset": null,
   "when": "choice==B",
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-B05_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 2490,
+  "voiceTodo": false
  },
  {
   "no": "B6",
@@ -460,9 +466,9 @@
   "imageRef": "③#61",
   "newAsset": null,
   "when": "choice==B",
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-B06_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 7910,
+  "voiceTodo": false
  },
  {
   "no": "B7",
@@ -488,37 +494,38 @@
   "imageRef": "③#59",
   "newAsset": null,
   "when": "choice==B",
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-B08_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 3039,
+  "voiceTodo": false
  },
  {
   "no": "B9",
   "kind": "line",
   "speaker": "",
   "text": "肩当てを着け直すと、リリアは懐から布包みを取り出した。蜂蜜菓子を二つに割り、片方を俺の手に乗せる。",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-09",
-  "newAsset": "NEW-09",
+  "image": "EP01_LIGHT-B09_NEW-10_GPT_20261211-01.webp",
+  "imageDir": "ep01-lilia-light",
+  "imageRef": "EP01_LIGHT-B09_NEW-10",
+  "newAsset": null,
   "when": "choice==B",
   "voice": null,
   "voiceMs": null,
-  "voiceTodo": true
+  "voiceTodo": true,
+  "effect": "EP01_LIGHT-B09_SE-V2-21_MUSE_20261211-01.wav"
  },
  {
   "no": "B10",
   "kind": "line",
   "speaker": "リリア",
   "text": "「共犯の、証です。……今度は、焦がさずに食べてくださいね」",
-  "image": null,
-  "imageDir": null,
-  "imageRef": "NEW-09",
-  "newAsset": "NEW-09",
+  "image": "EP01_LIGHT-B09_NEW-10_GPT_20261211-01.webp",
+  "imageDir": "ep01-lilia-light",
+  "imageRef": "EP01_LIGHT-B09_NEW-10",
+  "newAsset": null,
   "when": "choice==B",
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-B10_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 7040,
+  "voiceTodo": false
  },
  {
   "no": "B11",
@@ -530,9 +537,9 @@
   "imageRef": "③#69",
   "newAsset": null,
   "when": "choice==B",
-  "voice": null,
-  "voiceMs": null,
-  "voiceTodo": true
+  "voice": "EP01_LIGHT-B11_VO-LILIA_MUSE_20261211-02.wav",
+  "voiceMs": 1380,
+  "voiceTodo": false
  },
  {
   "no": "B12",

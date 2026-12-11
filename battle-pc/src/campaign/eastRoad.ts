@@ -90,9 +90,9 @@ export function eastRoadEngine(config: Config, opts: { tile?: { x: number; y: nu
 }
 
 // ---------- 戦闘中の会話とフラグ ----------
-export type BattleLine = { trigger: string; speaker: string; text: string };
+export type BattleLine = { trigger: string; speaker: string; text: string; voice?: string; voiceMs?: number };
 /** 発火条件ごとの台詞(battleStart は2行)。本文は battle-events.json のまま */
-export const battleLines = (trigger: string): BattleLine[] => script.events.filter((e) => e.trigger === trigger).map(({ trigger: t, speaker, text }) => ({ trigger: t, speaker, text }));
+export const battleLines = (trigger: string): BattleLine[] => script.events.filter((e) => e.trigger === trigger);
 export const BATTLE_TRIGGERS: readonly string[] = [...new Set(script.events.map((e) => e.trigger))];
 
 /**

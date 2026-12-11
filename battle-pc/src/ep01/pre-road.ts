@@ -2,6 +2,7 @@
  * 第1話 戦闘前・街道(台本 v2)。本文は pre-road.json、v1 の台本は pre-road.v1.json に残してある。
  * 曲と環境音は、場面の頭で v1 と同じものを鳴らす(行ごとの効果音は付けていない)。
  */
+import { sceneEffects } from './adoptedAudio';
 import rows from './pre-road.json';
 import type {Cue, SpatialScene} from '../adv/spatial/types';
 import {buildBeats, type ScriptRow} from './scriptV2';
@@ -39,5 +40,5 @@ export function preRoadScene(flags: RouteFlags = defaultRouteFlags()): SpatialSc
   // 最後の「――参ります！」のあと、戦闘へ切り替わる前に暗転する
   beats[beats.length - 1].actions.push({at: 900, action: {type: 'fade', opacity: 1, duration: 500}});
   return {title: '第1話　戦闘前・街道', background: beats[0].image!, music: music('01'), actors: [], beats,
-    soundFiles: Object.fromEntries(ambience.map(id => [id, url(id + '_Claude_20261210-1.wav')]))};
+    soundFiles: {...sceneEffects(rows), ...Object.fromEntries(ambience.map(id => [id, url(id + '_Claude_20261210-1.wav')]))}};
 }

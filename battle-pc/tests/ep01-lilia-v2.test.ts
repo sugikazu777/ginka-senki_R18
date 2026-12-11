@@ -114,9 +114,9 @@ test('本文・話者・行の順番は、支給された台本(docs/ep01-lilia-
   for (const e of battleScript.events) assert.ok(md.includes(e.text), '台本に無い戦闘中の台詞: ' + e.text);
   // 音声が付くのは、支給された台本で voice が指定された行だけ
   const voiced = (script: unknown) => rowsOf(script).filter(r => r.voice && r.voiceMs).map(r => r.no);
-  assert.deepEqual(voiced(pre), [17, 38]);
-  assert.deepEqual(voiced(post), [24, 26, 27, 28, 49]);
-  assert.deepEqual(voiced(light), []);
+  assert.deepEqual(voiced(pre), [3, 4, 5, 6, 7, 8, 9, 11, 13, 15, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 33, 35, 36, 37, 38]);
+  assert.deepEqual(voiced(post), [2, 5, 7, 8, 10, 12, 13, 16, 17, 19, 23, 24, 25, 26, 27, 28, 30, 31, 32, 33, 35, 37, 39, 41, 43, 44, 45, 48, 49, 51]);
+  assert.deepEqual(voiced(light), [3, 5, 7, 10, 12, 14, 19, 22, "A1", "A3", "B1", "B3", "B5", "B6", "B8", "B10", "B11"]);
 });
 
 // ---------- 戦闘 ----------
