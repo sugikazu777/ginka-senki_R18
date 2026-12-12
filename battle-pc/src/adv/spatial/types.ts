@@ -7,7 +7,7 @@ export type Action=
  | {type:'fade';opacity:number;duration:number}
  | {type:'ambience';sound?:string}
  | {type:'musicTrack';src:string}
- | {type:'bgm';level:number}
+ | {type:'bgm';level:number;fadeMs?:number}
  | {type:'silenceMusicNow'}
  | {type:'propState';id:string;state:string}
  | {type:'move'|'enter';id:string;x:number;y:number;duration:number;from?:{x:number;y:number}}

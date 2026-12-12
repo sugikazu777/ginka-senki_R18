@@ -102,7 +102,7 @@ export interface BaseStage {
 export interface CharDef extends Omit<ConfigChar, 'weapons'> { lv: number; skill: PassiveId | null; skillName: string; skillDesc: string; weapons: Weapon[] }
 export interface BossDef extends BaseBoss { }
 export interface EnemyClassDef extends BaseEnemyClass { powBonus?: number[] }
-export interface StageDef extends Omit<BaseStage, 'players' | 'objective' | 'turns' | 'enemies' | 'reinforce'>, ConfigStage { join: string[] }
+export interface StageDef extends Omit<BaseStage, 'players' | 'objective' | 'turns' | 'enemies' | 'reinforce'>, ConfigStage { join: string[]; enemyBlock?: {x:number;y:number} }
 
 export interface GameData {
   CFG: Config;

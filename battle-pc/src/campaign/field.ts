@@ -2,6 +2,7 @@ import {idleMapFrame, mapSpriteHeight, feetAnchorY, motionAtlases} from '../s01/
 import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView } from '../s01/projection';
 import {usesLab, defaultRules} from './encounter';
 import {stableHash} from '../engine/battle/api';
+import {battleCues, defenseLine} from '../ep02/defense';
 import {den, hollowReviewEngine} from './hollowReview';
 import {audioUrl} from '../ep01/adoptedAudio';
 import {battleLines, beginBattleFlags, eastRoadEngine, isWagon, recordBattleEvents, wagonOf, type BattleLine} from './eastRoad';
@@ -98,7 +99,7 @@ async function play() {
     progress.labSnapshot.defHash === stableHash({cfg:baseEngine.cfg, map:baseEngine.data.STAGES[1].map});
   const defendHollow = stage === 1 && !legacyHollow;
   // 第1話は、荷馬車(戦わない味方)を足したエンジンで進める
-  const campaignEngine = defendHollow ? hollowReviewEngine(baseEngine.cfg) : stage === 0 ? eastRoadEngine(baseEngine.cfg) : baseEngine;
+  const campaignEngine = defendHollow ? hollowReviewEngine(baseEngine.cfg,two?.storyVersion?two:undefined) : stage === 0 ? eastRoadEngine(baseEngine.cfg) : baseEngine;
   // リリアルートのフラグと、この戦闘でもう表示した会話(どちらも進行データと一緒に保存する)
   const flags = normalizeRouteFlags(one?.routeFlags);
   const seen = new Set<string>(one?.battleEvents ?? []);
@@ -131,7 +132,7 @@ async function play() {
   let positioned = false;
   const board = el('board'),
     commands = el('commands');
-  const names = (u: Unit) => isWagon(u) ? u.name : actorName(u, enemyIdleArt.get(u.id)?.name);
+  const names = (u: Unit) => two?.storyVersion && u.boss ? '銀爪の迅狼' : isWagon(u) ? u.name : actorName(u, enemyIdleArt.get(u.id)?.name);
   const at = (p: Pos) => ({
     x: (p.x + p.y - (battle.raw().w + battle.raw().h - 2) / 2) * CELL_X,
     y: (p.y - p.x + (battle.raw().w - battle.raw().h) / 2) * CELL_Y,
@@ -157,7 +158,11 @@ async function play() {
     el('defeat').textContent = '敗北　窪みへの侵入／味方全滅';
     el('notice').textContent = '倒木の親子を守り、戦場の敵を全滅させてください。';
   }
-  root.addEventListener('pointerdown', () => bgm.unlock(), { once: true });
+  if(two?.storyVersion){
+    el('objective').textContent='勝利　銀爪の迅狼を退ける';
+    el('notice').textContent=two.herbSide?'苦い草で'+(two.herbSide==='A'?'正面の合流点':'南の獣道')+'を塞ぎました。':'銀爪の迅狼を退け、小獣の親子を守ってください。';
+  }
+  root.addEventListener('pointerdown', () => {if(!two?.muted) bgm.unlock()}, { once: true });
   addEventListener('pagehide', () => bgm.dispose());
   const panel = el('intel-panel');
   const pages = ['conditions','intel','units'] as const;
@@ -648,6 +653,10 @@ async function play() {
         const mark = document.createElement('small');
         mark.textContent = terrainMark[tile.id] ?? '';
         cell.append(mark);
+        if(s.stage.enemyBlock?.x===x && s.stage.enemyBlock.y===y){
+          cell.title+='　苦い草（狼は通行不可）';
+          cell.classList.add('herb-block');
+        }
         cell.onclick = event => {
           if (event.detail === 0 && !busy && !s.result) clickCell({ x, y });
         };
@@ -927,7 +936,10 @@ async function play() {
           ).finished;
         if (e.defeated) {
           // 頭目は討伐ではなく撃退: 群れを率いて、森(盤面の東の外)へ退いていく
-          if (stage === 0 && u.boss && !reduced) {
+          if(two?.storyVersion && u.team==='enemy'){
+            el('notice').textContent=names(u)+'は森へ退いた。';
+            if(!reduced)await node.animate([{opacity:1},{opacity:0,translate:'85px -32px'}],{duration:420}).finished;
+          }else if (stage === 0 && u.boss && !reduced) {
             el('notice').textContent = names(u) + 'は、群れを率いて森へ退いていった。';
             await node.animate(
               [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: (6 * CELL_X) + 'px ' + (-6 * CELL_Y) + 'px' }],
@@ -954,7 +966,8 @@ async function play() {
       (e) => e.type === 'healed' && e.source === 'staff',
     );
     const treatment = two && healed && !two.ch2_battle_healed;
-    if (two && healed) two.ch2_battle_healed = true;
+    if (two && !two.storyVersion && healed) two.ch2_battle_healed = true;
+    const lines=two?.storyVersion ? battleCues(two,result.events,find('lilia')?.maxhp??0) : [];
     const talk = stage === 0 && !artReview ? recordBattleEvents(campaignEngine, battle.raw(), result.events, seen, flags) : [];
     save();
     const footer = root.querySelector('footer')!;
@@ -983,6 +996,7 @@ async function play() {
       else if (stage === 0 && fallen.boss) log.push(names(fallen) + 'は、群れを率いて森へ退いた');
     }
     say(talk);
+    narrate(lines);
     if (log.length && !battle.raw().result)
       el('notice').textContent = log.join(' ／ ');
     for (const e of result.events)
@@ -1010,7 +1024,7 @@ async function play() {
       }
     busy = false;
     footer.inert = false;
-    if (!artReview && treatment && !battle.raw().result && parent !== window)
+    if (!two?.storyVersion && !artReview && treatment && !battle.raw().result && parent !== window)
       parent.postMessage('ep02:treatment', location.origin);
   }
   function finish() {
@@ -1037,7 +1051,15 @@ async function play() {
   function retry() {
     battle = startBattle();
     actor = inspected = target = destination = undefined;
-    if (two) two.ch2_battle_healed = false;
+    if (two) {
+      two.ch2_battle_healed=false;
+      two.belowHalf=false;
+      two.battleEvents=[];
+      generation++;
+      talkBox.querySelector('audio')?.pause();
+      talkBox.replaceChildren();
+      talking=Promise.resolve();
+    }
     save();
     el('notice').textContent = '再挑戦します。';
     render();
@@ -1050,7 +1072,12 @@ async function play() {
   root.append(talkBox);
   const playerName = localStorage.getItem('ginka.playerName')?.trim() || '従者';
   let talking = Promise.resolve();
-  function showLine(line: BattleLine) {
+  let generation=0;
+  function narrate(lines:number[]){
+    const token=generation;
+    for(const n of lines)talking=talking.then(()=>token===generation?showLine(defenseLine(n)):undefined);
+  }
+  function showLine(line: BattleLine & {portrait?:string}) {
     return new Promise<void>(resolve => {
       const servant = line.speaker === '従者';
       const bubble = document.createElement('div');
@@ -1062,9 +1089,12 @@ async function play() {
       face.className = servant ? 'wagon-face' : '';
       const copy = document.createElement('div');
       copy.append(textElement('b', servant ? playerName : line.speaker), textElement('p', line.text));
-      bubble.append(face, copy);
+      if(line.portrait)face.src=line.portrait;
+      if(line.speaker==='システム')bubble.style.paddingLeft='34px';
+      else bubble.append(face);
+      bubble.append(copy);
       talkBox.replaceChildren(bubble);
-      const audio = line.voice ? new Audio(audioUrl(line.voice)) : undefined;
+      const audio = line.voice && !two?.muted ? new Audio(two?.storyVersion?line.voice:audioUrl(line.voice)) : undefined;
       if (audio) {
         audio.volume = .8;
         bubble.append(audio);
@@ -1083,6 +1113,11 @@ async function play() {
   }
   /** 戦闘開始時の会話(一戦闘につき一度) */
   function opening() {
+    if(two?.storyVersion && !battle.raw().result){
+      narrate(battleCues(two,[],0,true));
+      save();
+      return;
+    }
     if (stage !== 0 || artReview || battle.raw().result || seen.has('battleStart') || !wagonOf(battle.raw())) return;
     seen.add('battleStart');
     save();

@@ -534,3 +534,9 @@ dialog.field-confirm button {
 }
 dialog.field-confirm button.accept { background:#3a5674; border-color:#ead09e; }
 dialog.field-confirm button:is(:hover, :focus-visible) { background:#46678a; outline:2px solid #ead09e; outline-offset:1px; }
+
+.herb-block::after {
+  content:"苦い草";
+  display:block;color:#fffad0;background:#243f21e8;border:1px solid #dfcb82;
+  border-radius:1em;padding:2px 6px;font:bold 15px sans-serif;pointer-events:none;
+}
