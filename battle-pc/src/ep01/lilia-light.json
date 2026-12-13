@@ -35,8 +35,8 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#5",
   "newAsset": null,
-  "voice": "EP01_LIGHT-003_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 7450,
+  "voice": "EP01_LIGHT-003_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 8400,
   "voiceTodo": false
  },
  {
@@ -62,8 +62,8 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "EP01_LIGHT-005_ST-01+EX-03",
   "newAsset": null,
-  "voice": "EP01_LIGHT-005_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 6585,
+  "voice": "EP01_LIGHT-005_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 5840,
   "voiceTodo": false
  },
  {
@@ -88,8 +88,8 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "EP01_LIGHT-007_LEDGER-QUESTION",
   "newAsset": null,
-  "voice": "EP01_LIGHT-007_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 2320,
+  "voice": "EP01_LIGHT-007_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 3030,
   "voiceTodo": false
  },
  {
@@ -127,8 +127,8 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "EP01_LIGHT-009_ST-01+EX-02",
   "newAsset": null,
-  "voice": "EP01_LIGHT-010_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 13390,
+  "voice": "EP01_LIGHT-010_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 12490,
   "voiceTodo": false
  },
  {
@@ -153,8 +153,8 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "EP01_LIGHT-012_SHY-SMILE",
   "newAsset": null,
-  "voice": "EP01_LIGHT-012_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 6940,
+  "voice": "EP01_LIGHT-012_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 7020,
   "voiceTodo": false
  },
  {
@@ -179,8 +179,8 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#9",
   "newAsset": null,
-  "voice": "EP01_LIGHT-014_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 5704,
+  "voice": "EP01_LIGHT-014_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 6780,
   "voiceTodo": false
  },
  {
@@ -247,8 +247,8 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#23",
   "newAsset": null,
-  "voice": "EP01_LIGHT-019_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 2270,
+  "voice": "EP01_LIGHT-019_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 3095,
   "voiceTodo": false
  },
  {
@@ -287,8 +287,8 @@
   "imageDir": "ep01-lilia-light",
   "imageRef": "③#41",
   "newAsset": null,
-  "voice": "EP01_LIGHT-022_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 4110,
+  "voice": "EP01_LIGHT-022_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 4630,
   "voiceTodo": false
  },
  {
@@ -338,8 +338,8 @@
   "imageRef": "③#29",
   "newAsset": null,
   "when": "choice==A",
-  "voice": "EP01_LIGHT-A01_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 7190,
+  "voice": "EP01_LIGHT-A01_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 9350,
   "voiceTodo": false
  },
  {
@@ -366,8 +366,8 @@
   "imageRef": "EP01_LIGHT-A03_ST-03+EX-04",
   "newAsset": null,
   "when": "choice==A",
-  "voice": "EP01_LIGHT-A03_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 6800,
+  "voice": "EP01_LIGHT-A03_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 5510,
   "voiceTodo": false
  },
  {
@@ -395,8 +395,8 @@
   "imageRef": "③#35",
   "newAsset": null,
   "when": "choice==B",
-  "voice": "EP01_LIGHT-B01_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 3160,
+  "voice": "EP01_LIGHT-B01_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 2650,
   "voiceTodo": false
  },
  {
@@ -423,8 +423,8 @@
   "imageRef": "③#49",
   "newAsset": null,
   "when": "choice==B",
-  "voice": "EP01_LIGHT-B03_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 2410,
+  "voice": "EP01_LIGHT-B03_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 1220,
   "voiceTodo": false
  },
  {
@@ -452,8 +452,8 @@
   "imageRef": "③#52",
   "newAsset": null,
   "when": "choice==B",
-  "voice": "EP01_LIGHT-B05_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 2490,
+  "voice": "EP01_LIGHT-B05_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 2770,
   "voiceTodo": false
  },
  {
@@ -466,8 +466,8 @@
   "imageRef": "③#61",
   "newAsset": null,
   "when": "choice==B",
-  "voice": "EP01_LIGHT-B06_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 7910,
+  "voice": "EP01_LIGHT-B06_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 7930,
   "voiceTodo": false
  },
  {
@@ -494,8 +494,8 @@
   "imageRef": "③#59",
   "newAsset": null,
   "when": "choice==B",
-  "voice": "EP01_LIGHT-B08_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 3039,
+  "voice": "EP01_LIGHT-B08_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 3939,
   "voiceTodo": false
  },
  {
@@ -523,8 +523,8 @@
   "imageRef": "EP01_LIGHT-B09_NEW-10",
   "newAsset": null,
   "when": "choice==B",
-  "voice": "EP01_LIGHT-B10_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 7040,
+  "voice": "EP01_LIGHT-B10_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 6530,
   "voiceTodo": false
  },
  {
@@ -537,8 +537,8 @@
   "imageRef": "EP01_LIGHT-B11_WARM-FAREWELL",
   "newAsset": null,
   "when": "choice==B",
-  "voice": "EP01_LIGHT-B11_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 1380,
+  "voice": "EP01_LIGHT-B11_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 1420,
   "voiceTodo": false
  },
  {

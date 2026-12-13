@@ -22,8 +22,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#4",
   "newAsset": null,
-  "voice": "EP01_POST-002_VO-MINA_MUSE_20261211-02.wav",
-  "voiceMs": 8910,
+  "voice": "EP01_POST-002_VO-MINA_Claude_20261212-01.wav",
+  "voiceMs": 14640,
   "voiceTodo": false
  },
  {
@@ -62,8 +62,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "EP01_POST-005_EX-02",
   "newAsset": null,
-  "voice": "EP01_POST-005_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 1210,
+  "voice": "EP01_POST-005_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 1230,
   "voiceTodo": false
  },
  {
@@ -89,8 +89,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "EP01_POST-007_ST-07",
   "newAsset": null,
-  "voice": "EP01_POST-007_VO-MINA_MUSE_20261211-02.wav",
-  "voiceMs": 2540,
+  "voice": "EP01_POST-007_VO-MINA_Claude_20261212-01.wav",
+  "voiceMs": 2230,
   "voiceTodo": false
  },
  {
@@ -102,8 +102,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "EP01_POST-008_NEW-04",
   "newAsset": null,
-  "voice": "EP01_POST-008_VO-MINA_MUSE_20261211-02.wav",
-  "voiceMs": 12530,
+  "voice": "EP01_POST-008_VO-MINA_Claude_20261212-01.wav",
+  "voiceMs": 5960,
   "voiceTodo": false
  },
  {
@@ -128,8 +128,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#15",
   "newAsset": null,
-  "voice": "EP01_POST-010_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 7300,
+  "voice": "EP01_POST-010_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 7230,
   "voiceTodo": false
  },
  {
@@ -155,8 +155,8 @@
   "imageRef": "②#17",
   "newAsset": null,
   "when": "!liliaWounded",
-  "voice": "EP01_POST-012_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 6620,
+  "voice": "EP01_POST-012_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 5370,
   "voiceTodo": false
  },
  {
@@ -169,8 +169,8 @@
   "imageRef": "②#17",
   "newAsset": null,
   "when": "liliaWounded",
-  "voice": "EP01_POST-013_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 1140,
+  "voice": "EP01_POST-013_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 1350,
   "voiceTodo": false
  },
  {
@@ -209,8 +209,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#63",
   "newAsset": null,
-  "voice": "EP01_POST-016_VO-ROSA_MUSE_20261211-02.wav",
-  "voiceMs": 22430,
+  "voice": "EP01_POST-016_VO-ROSA_Claude_20261212-01.wav",
+  "voiceMs": 23570,
   "voiceTodo": false
  },
  {
@@ -222,8 +222,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "EP01_POST-017_NEW-13",
   "newAsset": null,
-  "voice": "EP01_POST-017_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 2250,
+  "voice": "EP01_POST-017_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 2410,
   "voiceTodo": false
  },
  {
@@ -248,8 +248,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "EP01_POST-019_NEW-15",
   "newAsset": null,
-  "voice": "EP01_POST-019_VO-MINA_MUSE_20261211-02.wav",
-  "voiceMs": 6920,
+  "voice": "EP01_POST-019_VO-MINA_Claude_20261212-01.wav",
+  "voiceMs": 3760,
   "voiceTodo": false
  },
  {
@@ -302,8 +302,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#19",
   "newAsset": null,
-  "voice": "EP01_POST-023_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 8360,
+  "voice": "EP01_POST-023_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 6900,
   "voiceTodo": false
  },
  {
@@ -315,8 +315,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#20",
   "newAsset": null,
-  "voice": "VO_EP01POST_PRE12_Claude_20261210-1.wav",
-  "voiceMs": 880,
+  "voice": "EP01_POST-024_VO-EP01POST-PRE12_Claude_20261212-01.wav",
+  "voiceMs": 850,
   "voiceTodo": false
  },
  {
@@ -328,8 +328,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#21",
   "newAsset": null,
-  "voice": "EP01_POST-025_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 8829,
+  "voice": "EP01_POST-025_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 11620,
   "voiceTodo": false
  },
  {
@@ -341,8 +341,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#22",
   "newAsset": null,
-  "voice": "VO_EP01POST_PRE14_Claude_20261210-1.wav",
-  "voiceMs": 4510,
+  "voice": "EP01_POST-026_VO-EP01POST-PRE14_Claude_20261212-01.wav",
+  "voiceMs": 3820,
   "voiceTodo": false
  },
  {
@@ -354,8 +354,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#23",
   "newAsset": null,
-  "voice": "VO_EP01POST_PRE15_Claude_20261210-1.wav",
-  "voiceMs": 3629,
+  "voice": "EP01_POST-027_VO-EP01POST-PRE15_Claude_20261212-01.wav",
+  "voiceMs": 3410,
   "voiceTodo": false
  },
  {
@@ -367,8 +367,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#24",
   "newAsset": null,
-  "voice": "VO_EP01POST_PRE16_Claude_20261210-1.wav",
-  "voiceMs": 7540,
+  "voice": "EP01_POST-028_VO-EP01POST-PRE16_Claude_20261212-01.wav",
+  "voiceMs": 5310,
   "voiceTodo": false
  },
  {
@@ -393,8 +393,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#26",
   "newAsset": null,
-  "voice": "EP01_POST-030_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 7120,
+  "voice": "EP01_POST-030_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 8640,
   "voiceTodo": false
  },
  {
@@ -406,8 +406,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#27",
   "newAsset": null,
-  "voice": "EP01_POST-031_VO-MINA_MUSE_20261211-02.wav",
-  "voiceMs": 8760,
+  "voice": "EP01_POST-031_VO-MINA_Claude_20261212-01.wav",
+  "voiceMs": 8590,
   "voiceTodo": false
  },
  {
@@ -419,8 +419,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#29",
   "newAsset": null,
-  "voice": "EP01_POST-032_VO-MINA_MUSE_20261211-02.wav",
-  "voiceMs": 18260,
+  "voice": "EP01_POST-032_VO-MINA_Claude_20261212-01.wav",
+  "voiceMs": 16230,
   "voiceTodo": false
  },
  {
@@ -432,8 +432,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#32",
   "newAsset": null,
-  "voice": "EP01_POST-033_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 9260,
+  "voice": "EP01_POST-033_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 9290,
   "voiceTodo": false
  },
  {
@@ -459,8 +459,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "EP01_POST-035_MV-EP01POST-10",
   "newAsset": null,
-  "voice": "EP01_POST-035_VO-OKAMI_MUSE_20261211-02.wav",
-  "voiceMs": 14080,
+  "voice": "EP01_POST-035_VO-OKAMI_Claude_20261212-01.wav",
+  "voiceMs": 11300,
   "voiceTodo": false
  },
  {
@@ -486,8 +486,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "EP01_POST-037_MV-EP01POST-11",
   "newAsset": null,
-  "voice": "EP01_POST-037_VO-MINA_MUSE_20261211-02.wav",
-  "voiceMs": 3270,
+  "voice": "EP01_POST-037_VO-MINA_Claude_20261212-01.wav",
+  "voiceMs": 2720,
   "voiceTodo": false
  },
  {
@@ -512,8 +512,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "EP01_POST-039_INNKEEPER-REPLY",
   "newAsset": null,
-  "voice": "EP01_POST-039_VO-OKAMI_MUSE_20261211-02.wav",
-  "voiceMs": 8030,
+  "voice": "EP01_POST-039_VO-OKAMI_Claude_20261212-01.wav",
+  "voiceMs": 8670,
   "voiceTodo": false
  },
  {
@@ -538,8 +538,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "EP01_POST-041_LILIA-LAUGH",
   "newAsset": null,
-  "voice": "EP01_POST-041_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 10760,
+  "voice": "EP01_POST-041_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 13030,
   "voiceTodo": false
  },
  {
@@ -564,8 +564,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "EP01_POST-043_HONEY-CAKES",
   "newAsset": null,
-  "voice": "EP01_POST-043_VO-OKAMI_MUSE_20261211-02.wav",
-  "voiceMs": 6380,
+  "voice": "EP01_POST-043_VO-OKAMI_Claude_20261212-01.wav",
+  "voiceMs": 7270,
   "voiceTodo": false
  },
  {
@@ -577,8 +577,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#76",
   "newAsset": null,
-  "voice": "EP01_POST-044_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 5390,
+  "voice": "EP01_POST-044_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 5410,
   "voiceTodo": false
  },
  {
@@ -590,8 +590,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#77",
   "newAsset": null,
-  "voice": "EP01_POST-045_VO-MINA_MUSE_20261211-02.wav",
-  "voiceMs": 9050,
+  "voice": "EP01_POST-045_VO-MINA_Claude_20261212-01.wav",
+  "voiceMs": 11040,
   "voiceTodo": false
  },
  {
@@ -630,8 +630,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "EP01_POST-048_MV-EP01POST-12",
   "newAsset": null,
-  "voice": "EP01_POST-048_VO-MINA_MUSE_20261211-02.wav",
-  "voiceMs": 10030,
+  "voice": "EP01_POST-048_VO-MINA_Claude_20261212-01.wav",
+  "voiceMs": 11080,
   "voiceTodo": false,
   "effect": "EP01_POST-048_SE-V2-13_MUSE_20261211-01.wav"
  },
@@ -644,8 +644,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "②#81",
   "newAsset": null,
-  "voice": "VO_EP01POST_27_Claude_20261210-2.wav",
-  "voiceMs": 2730,
+  "voice": "EP01_POST-049_VO-EP01POST-27_Claude_20261212-01.wav",
+  "voiceMs": 2250,
   "voiceTodo": false
  },
  {
@@ -670,8 +670,8 @@
   "imageDir": "ep01-post-road",
   "imageRef": "EP01_POST-051_MV-EP01POST-13",
   "newAsset": null,
-  "voice": "EP01_POST-051_VO-LILIA_MUSE_20261211-02.wav",
-  "voiceMs": 13810,
+  "voice": "EP01_POST-051_VO-LILIA_Claude_20261212-01.wav",
+  "voiceMs": 11780,
   "voiceTodo": false
  },
  {

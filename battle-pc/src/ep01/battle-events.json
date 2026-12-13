@@ -25,8 +25,8 @@
    "text": "「荷馬車は民家の脇！　狼をあそこに近づけないで！」",
    "setsFlag": null,
    "once": true,
-   "voice": "EP01_BATTLE-001_VO-MINA_MUSE_20261211-02.wav",
-   "voiceMs": 4323
+   "voice": "EP01_BATTLE-001_VO-MINA_Claude_20261212-01.wav",
+   "voiceMs": 4510
   },
   {
    "trigger": "battleStart",
@@ -51,8 +51,8 @@
    "text": "「助かります。そこから動かないでください」",
    "setsFlag": null,
    "once": true,
-   "voice": "EP01_BATTLE-004_VO-LILIA_MUSE_20261211-02.wav",
-   "voiceMs": 4510
+   "voice": "EP01_BATTLE-004_VO-LILIA_Claude_20261212-01.wav",
+   "voiceMs": 3210
   },
   {
    "trigger": "wagonFirstHit",
@@ -61,8 +61,8 @@
    "text": "「荷馬車には、近づけさせません！」",
    "setsFlag": "wagonHit",
    "once": true,
-   "voice": "EP01_BATTLE-005_VO-LILIA_MUSE_20261211-02.wav",
-   "voiceMs": 3014
+   "voice": "EP01_BATTLE-005_VO-LILIA_Claude_20261212-01.wav",
+   "voiceMs": 2230
   },
   {
    "trigger": "liliaBelowHalf",
@@ -71,8 +71,8 @@
    "text": "「……まだ、大丈夫です」",
    "setsFlag": "liliaWounded",
    "once": true,
-   "voice": "EP01_BATTLE-006_VO-LILIA_MUSE_20261211-02.wav",
-   "voiceMs": 3380
+   "voice": "EP01_BATTLE-006_VO-LILIA_Claude_20261212-01.wav",
+   "voiceMs": 2912
   },
   {
    "trigger": "liliaBelowHalfMinaNear",
@@ -81,8 +81,8 @@
    "text": "「全然大丈夫な顔じゃないって！」",
    "setsFlag": null,
    "once": true,
-   "voice": "EP01_BATTLE-007_VO-MINA_MUSE_20261211-02.wav",
-   "voiceMs": 3060
+   "voice": "EP01_BATTLE-007_VO-MINA_Claude_20261212-01.wav",
+   "voiceMs": 2690
   },
   {
    "trigger": "minaEndsInThreat",
@@ -91,8 +91,8 @@
    "text": "「平気平気！　当たらなきゃいいんだから」",
    "setsFlag": "minaRash",
    "once": true,
-   "voice": "EP01_BATTLE-008_VO-MINA_MUSE_20261211-02.wav",
-   "voiceMs": 3780
+   "voice": "EP01_BATTLE-008_VO-MINA_Claude_20261212-01.wav",
+   "voiceMs": 4070
   },
   {
    "trigger": "bossFirstFortHeal",
@@ -109,8 +109,8 @@
    "text": "「空はもう大丈夫！　隊長さん、前だけ見て！」",
    "setsFlag": null,
    "once": true,
-   "voice": "EP01_BATTLE-010_VO-MINA_MUSE_20261211-02.wav",
-   "voiceMs": 4520
+   "voice": "EP01_BATTLE-010_VO-MINA_Claude_20261212-01.wav",
+   "voiceMs": 4730
   },
   {
    "trigger": "bossDefeated",
@@ -119,8 +119,8 @@
    "text": "「……退きなさい。ここは、人の通る道です」",
    "setsFlag": null,
    "once": true,
-   "voice": "EP01_BATTLE-011_VO-LILIA_MUSE_20261211-02.wav",
-   "voiceMs": 4380
+   "voice": "EP01_BATTLE-011_VO-LILIA_Claude_20261212-01.wav",
+   "voiceMs": 3660
   }
  ],
  "flagsOnEnd": [
