@@ -43,12 +43,6 @@ function standalone(): LiliaLightOptions {
 }
 
 /**
- * 画像の差し替え(docs/ep01-lilia-v2/image-map.csv で「専用画像なし」とある12行を目視で確認した結果)。
- * 行11(従者の台詞): 指定の No11 は、従者の手がリリアの肩の留め具に触れている絵。リリアが留め具を頼むのは行14なので、
- * 頼まれる前に手が伸びて見える。前後の行10・12と同じ No13(手の写らない同じ構図)にする
- */
-const swapped: Record<string, string> = { 11: 'ST-01_EX-02-No13_GPT_20261208-3.webp' };
-/**
  * 新規画像 NEW-09(蜂蜜菓子を割る手)が届くまでの仮画像。B9・B10 の直前の行(B8)は手当て中の絵なので、
  * 「肩当てを着け直すと」に近い、手当てのあとに両手で物を差し出している絵を出す。行4は直前の行の画像
  */
@@ -57,7 +51,7 @@ const provisional: Record<string, string> = { B9: 'ST-03_EX-13-No66_GPT_20261208
 export async function playLiliaLight(options: LiliaLightOptions = standalone()): Promise<boolean> {
   const { flags, save } = options;
   const playerName = localStorage.getItem('ginka.playerName')?.trim() || '従者';
-  const script = (rows as ScriptRow[]).map(row => swapped[row.no] ? { ...row, image: swapped[row.no] } : row);
+  const script = rows as ScriptRow[];
   const beats = buildBeats(script, {
     prefix: 'light2-', flags, playerName, provisional,
     url: (dir, file) => files['../../assets/events/' + dir + '/' + file],
