@@ -90,7 +90,7 @@ export function createCore(S: GameData) {
     if (b) {
       const s = b.stats;
       return {
-        uid, id: cid, team: 'enemy', name: b.name, cls: b.cls, sprite: cid, portrait: cid, boss: true,
+        uid, id: cid, team: 'enemy', name: b.name, cls: b.cls, sprite: b.sprite || cid, portrait: b.sprite || cid, boss: true,
         lv: b.lv, exp: 0, maxhp: s[0], hp: s[0], pow: s[1], skl: s[2], spd: s[3], def: s[4], res: s[5],
         mov: b.mov, weapon: enemyWeapon(b.weapon), ...(milestone() && {bonus: 0}), armor: !!b.armor, ai: aiName, x, y, acted: false, alive: true,
       };

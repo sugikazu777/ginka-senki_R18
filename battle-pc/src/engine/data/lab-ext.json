@@ -1,0 +1,645 @@
+{
+  "source": "lab/ginka-slg-lab-v0.3.0/js/data_ext.js(tools/lab/sync-ext.mjs が書き出す。手で書き換えない)",
+  "note": "会話文(intro/outro/pre/death)は含めない",
+  "WEAPONS": {
+    "fang": {
+      "name": "牙",
+      "type": "fang",
+      "mt": 6,
+      "hit": 90,
+      "crit": 10,
+      "rmin": 1,
+      "rmax": 1,
+      "magic": false
+    }
+  },
+  "ENEMY_CLASSES": {
+    "cavalry": {
+      "name": "騎兵",
+      "sprite": "soldier",
+      "base": [21, 5, 5, 7, 5, 1],
+      "grow": [0.8, 0.45, 0.4, 0.45, 0.35, 0.15],
+      "mov": 7,
+      "weapons": ["lance0", "lance1"]
+    },
+    "sniper": {
+      "name": "狙撃兵",
+      "sprite": "archer",
+      "base": [18, 4, 8, 6, 3, 2],
+      "grow": [0.65, 0.45, 0.55, 0.45, 0.25, 0.2],
+      "mov": 5,
+      "weapons": ["bow1", "longbow"]
+    },
+    "berserker": {
+      "name": "狂戦士",
+      "sprite": "bandit",
+      "base": [26, 7, 3, 6, 2, 0],
+      "grow": [0.95, 0.55, 0.3, 0.4, 0.2, 0.05],
+      "mov": 5,
+      "weapons": ["axe0", "axe1"]
+    },
+    "sorcerer": {
+      "name": "呪術師",
+      "sprite": "mage",
+      "base": [18, 6, 6, 6, 2, 7],
+      "grow": [0.6, 0.5, 0.45, 0.4, 0.15, 0.45],
+      "mov": 5,
+      "weapons": ["dark1", "hex"]
+    },
+    "knight": {
+      "name": "黒鉄騎士",
+      "sprite": "armor",
+      "base": [26, 7, 6, 3, 11, 3],
+      "grow": [0.9, 0.5, 0.4, 0.25, 0.5, 0.2],
+      "mov": 4,
+      "weapons": ["sword1", "sword2"],
+      "armor": true
+    },
+    "wolf": {
+      "name": "魔狼",
+      "sprite": "wolf",
+      "base": [20, 5, 7, 10, 2, 1],
+      "grow": [0.7, 0.45, 0.5, 0.6, 0.2, 0.1],
+      "mov": 6,
+      "weapons": ["fang", "fang"]
+    }
+  },
+  "BOSSES": {
+    "greta": {
+      "name": "グレタ",
+      "cls": "山岳猟兵長",
+      "lv": 14,
+      "stats": [44, 16, 16, 13, 9, 7],
+      "mov": 5,
+      "weapon": "longbow",
+      "sprite": "ceres"
+    },
+    "odile": {
+      "name": "オディール",
+      "cls": "沼の呪術師",
+      "lv": 15,
+      "stats": [44, 16, 14, 12, 7, 15],
+      "mov": 5,
+      "weapon": "hex",
+      "sprite": "morgana"
+    },
+    "margit": {
+      "name": "マルギット",
+      "cls": "旧都総督",
+      "lv": 17,
+      "stats": [56, 16, 13, 7, 20, 8],
+      "mov": 4,
+      "weapon": "blacklance",
+      "armor": true,
+      "sprite": "ingrid"
+    },
+    "sieglinde": {
+      "name": "ジークリンデ",
+      "cls": "黒鉄騎兵長",
+      "lv": 18,
+      "stats": [52, 17, 17, 15, 13, 9],
+      "mov": 7,
+      "weapon": "lance2",
+      "sprite": "vera"
+    },
+    "elvira": {
+      "name": "エルヴィラ",
+      "cls": "黒鉄の摂政",
+      "lv": 21,
+      "stats": [72, 22, 21, 16, 17, 17],
+      "mov": 5,
+      "weapon": "ruin",
+      "sprite": "helga"
+    }
+  },
+  "STAGES": [
+    {
+      "title": "霧の渡し",
+      "objective": "rout",
+      "bg": "town",
+      "paint": false,
+      "stdLv": 12,
+      "map": ["..F....WW..F....", ".F.....WW.....H.", "....r..WW..F....", "rrrrrrrBBrrrrr..", "....F..WW...F...", ".F.....WW.......", "....F..WW..F..F.", "rrrrrrrBBrrrrrrr", ".......WW...H...", ".F..F..WW.....F.", ".......WW..F...."],
+      "players": [
+        [1, 5],
+        [0, 5],
+        [0, 6],
+        [2, 5],
+        [1, 4],
+        [2, 6]
+      ],
+      "enemies": [
+        ["cavalry", 11, 10, 3, "c"],
+        ["cavalry", 11, 10, 7, "c"],
+        ["soldier", 11, 9, 3, "g"],
+        ["soldier", 11, 9, 7, "g"],
+        ["archer", 11, 11, 2, "g"],
+        ["archer", 11, 11, 8, "g"],
+        ["mage", 12, 12, 5, "g"],
+        ["merc", 12, 13, 3, "g"],
+        ["merc", 12, 13, 7, "g"],
+        ["armor", 12, 14, 5, "g"],
+        ["cavalry", 12, 15, 5, "g"]
+      ],
+      "reinforce": [
+        {
+          "turn": 5,
+          "units": [
+            ["cavalry", 12, 15, 3, "c"],
+            ["cavalry", 12, 15, 7, "c"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "山間の隘路",
+      "objective": "boss",
+      "bg": "gate",
+      "paint": false,
+      "stdLv": 13,
+      "map": ["MMMMM...MMMMMMMM", "MMM....F...MMMMM", "M...rrrr.F..MM.M", "..rrr..rr...M..M", "rrr.F...rrr..O.M", "..M..M....rrrr..", "M....MM.F...r..M", "MM.F...M....r.MM", "MMM..F..M...rrMM", "MMMM.....MM..MMM", "MMMMMM.MMMMMMMMM"],
+      "players": [
+        [1, 4],
+        [0, 4],
+        [0, 3],
+        [2, 4],
+        [1, 3],
+        [1, 5]
+      ],
+      "enemies": [
+        ["sniper", 12, 5, 5, "g"],
+        ["sniper", 12, 6, 6, "g"],
+        ["sniper", 13, 7, 7, "g"],
+        ["berserker", 12, 7, 3, "c"],
+        ["berserker", 12, 8, 2, "c"],
+        ["soldier", 13, 10, 3, "g"],
+        ["archer", 13, 11, 6, "g"],
+        ["merc", 13, 12, 5, "g"],
+        ["armor", 13, 12, 4, "g"],
+        ["mage", 13, 14, 3, "g"],
+        ["berserker", 13, 12, 7, "g"],
+        ["knight", 13, 14, 4, "g"],
+        ["sniper", 13, 14, 5, "g"],
+        ["greta", 0, 13, 4, "b"]
+      ],
+      "reinforce": [
+        {
+          "turn": 4,
+          "units": [
+            ["berserker", 13, 6, 10, "c"],
+            ["berserker", 12, 5, 9, "c"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "廃村の籠城",
+      "objective": "survive",
+      "turns": 10,
+      "bg": "village",
+      "paint": false,
+      "stdLv": 14,
+      "map": ["..F.....r...F...", ".F..H...r.H..F..", "........r.......", "....####_###....", ".H..#__O___#..H.", "rrrr________rrrr", ".H..#___O__#..H.", "....###_####....", ".......r........", ".F..H..r..H..F..", "..F....r....F..."],
+      "players": [
+        [5, 5],
+        [7, 4],
+        [7, 5],
+        [10, 5],
+        [8, 5],
+        [8, 6]
+      ],
+      "enemies": [
+        ["berserker", 13, 1, 5, "c"],
+        ["soldier", 13, 0, 4, "c"],
+        ["cavalry", 13, 0, 6, "c"],
+        ["cavalry", 13, 15, 5, "c"],
+        ["merc", 13, 14, 4, "c"],
+        ["archer", 13, 15, 3, "c"],
+        ["sniper", 13, 8, 0, "c"],
+        ["mage", 13, 5, 1, "c"],
+        ["soldier", 14, 7, 10, "c"],
+        ["armor", 14, 6, 9, "c"]
+      ],
+      "reinforce": [
+        {
+          "turn": 2,
+          "units": [
+            ["cavalry", 13, 0, 5, "c"],
+            ["cavalry", 13, 0, 6, "c"]
+          ]
+        },
+        {
+          "turn": 3,
+          "units": [
+            ["berserker", 14, 8, 0, "c"],
+            ["soldier", 14, 7, 10, "c"]
+          ]
+        },
+        {
+          "turn": 4,
+          "units": [
+            ["sniper", 14, 15, 4, "c"],
+            ["archer", 14, 0, 3, "c"]
+          ]
+        },
+        {
+          "turn": 5,
+          "units": [
+            ["merc", 14, 15, 5, "c"],
+            ["merc", 14, 15, 6, "c"]
+          ]
+        },
+        {
+          "turn": 6,
+          "units": [
+            ["cavalry", 14, 0, 5, "c"],
+            ["mage", 14, 8, 0, "c"]
+          ]
+        },
+        {
+          "turn": 7,
+          "units": [
+            ["berserker", 14, 15, 5, "c"],
+            ["berserker", 14, 7, 10, "c"]
+          ]
+        },
+        {
+          "turn": 8,
+          "units": [
+            ["soldier", 15, 0, 5, "c"],
+            ["soldier", 15, 15, 5, "c"]
+          ]
+        },
+        {
+          "turn": 9,
+          "units": [
+            ["cavalry", 15, 15, 6, "c"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "沼沢地の魔女",
+      "objective": "boss",
+      "bg": "forest",
+      "paint": false,
+      "stdLv": 15,
+      "map": ["FFF..FF..WWW..FF", "F...F...WW...F.F", "..W....F...F....", ".WW..F...WW..F..", "...F...WWW...O..", "..F..F..W..F....", ".....WW....F..W.", ".F.....F..WW....", "..WW.F...F....F.", "F......WW...F...", "FF..F.....FF..FF"],
+      "players": [
+        [1, 5],
+        [0, 5],
+        [0, 4],
+        [2, 4],
+        [1, 6],
+        [2, 6]
+      ],
+      "enemies": [
+        ["wolf", 14, 6, 2, "c"],
+        ["wolf", 14, 7, 6, "c"],
+        ["wolf", 14, 6, 8, "c"],
+        ["sorcerer", 16, 10, 5, "g"],
+        ["sorcerer", 16, 11, 2, "g"],
+        ["sorcerer", 16, 13, 6, "g"],
+        ["archer", 15, 9, 7, "g"],
+        ["merc", 15, 12, 6, "g"],
+        ["berserker", 15, 11, 8, "g"],
+        ["mage", 15, 14, 2, "g"],
+        ["armor", 15, 12, 4, "g"],
+        ["wolf", 15, 13, 8, "g"],
+        ["odile", 0, 13, 4, "b"]
+      ],
+      "reinforce": [
+        {
+          "turn": 3,
+          "units": [
+            ["wolf", 14, 0, 10, "c"],
+            ["wolf", 14, 2, 10, "c"]
+          ]
+        },
+        {
+          "turn": 6,
+          "units": [
+            ["wolf", 15, 3, 0, "c"],
+            ["wolf", 15, 4, 0, "c"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "旧王都の奪回",
+      "objective": "seize",
+      "bg": "town",
+      "paint": false,
+      "stdLv": 16,
+      "map": ["....H..W...#####", ".H.....W..H#__T#", "....rrrBrrr#___#", "....r..W..r.___#", "rrrrr..W..rrrr_.", "....r..W....H.r.", ".F..r..WW.....r.", "....rrrBBrrrrrr.", "..H....WW...F...", ".....WWW..H...F.", "F....WW........."],
+      "players": [
+        [1, 4],
+        [0, 4],
+        [0, 5],
+        [2, 4],
+        [1, 5],
+        [1, 3]
+      ],
+      "enemies": [
+        ["knight", 17, 7, 2, "g"],
+        ["knight", 17, 8, 7, "g"],
+        ["sniper", 17, 9, 1, "g"],
+        ["sniper", 17, 10, 8, "g"],
+        ["sorcerer", 17, 11, 5, "g"],
+        ["cavalry", 17, 10, 4, "c"],
+        ["cavalry", 17, 11, 7, "c"],
+        ["cavalry", 17, 13, 6, "c"],
+        ["merc", 17, 12, 6, "g"],
+        ["soldier", 17, 9, 5, "g"],
+        ["berserker", 16, 4, 8, "c"],
+        ["armor", 18, 13, 3, "g"],
+        ["knight", 18, 12, 2, "g"],
+        ["mage", 18, 13, 1, "g"],
+        ["margit", 0, 14, 1, "b"]
+      ],
+      "reinforce": [
+        {
+          "turn": 4,
+          "units": [
+            ["cavalry", 16, 1, 10, "c"],
+            ["cavalry", 16, 2, 10, "c"]
+          ]
+        },
+        {
+          "turn": 7,
+          "units": [
+            ["knight", 17, 15, 4, "c"],
+            ["soldier", 17, 15, 5, "c"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "夜襲の森",
+      "objective": "rout",
+      "bg": "forest",
+      "paint": false,
+      "stdLv": 17,
+      "map": ["FFFF.FFF..FFFFFF", "FF....FF.F..FFFF", "F..FF....FF...FF", "..FFF.F.F..F..F.", "....F..F...FF...", ".F....F..F....F.", "....F...FF..F...", "..FF.F.....F.FF.", "F...FF.F.F...FFF", "FF.....FFF..FFFF", "FFFF.FFFF..FFFFF"],
+      "players": [
+        [1, 5],
+        [0, 4],
+        [0, 5],
+        [2, 5],
+        [1, 4],
+        [2, 6]
+      ],
+      "enemies": [
+        ["wolf", 18, 6, 2, "g"],
+        ["wolf", 18, 7, 6, "g"],
+        ["wolf", 19, 10, 4, "g"],
+        ["wolf", 19, 12, 8, "g"],
+        ["merc", 19, 9, 1, "g"],
+        ["merc", 19, 11, 6, "g"],
+        ["sniper", 19, 11, 2, "g"],
+        ["sniper", 19, 13, 5, "g"],
+        ["sniper", 19, 9, 9, "g"],
+        ["berserker", 18, 8, 8, "c"],
+        ["berserker", 19, 6, 9, "c"],
+        ["sorcerer", 19, 14, 3, "g"],
+        ["sorcerer", 19, 5, 0, "g"],
+        ["knight", 20, 13, 6, "g"]
+      ],
+      "reinforce": [
+        {
+          "turn": 3,
+          "units": [
+            ["wolf", 18, 2, 9, "c"],
+            ["wolf", 18, 3, 9, "c"]
+          ]
+        },
+        {
+          "turn": 4,
+          "units": [
+            ["berserker", 19, 0, 0, "c"],
+            ["berserker", 19, 0, 10, "c"]
+          ]
+        },
+        {
+          "turn": 5,
+          "units": [
+            ["merc", 19, 4, 0, "c"],
+            ["merc", 19, 4, 10, "c"]
+          ]
+        },
+        {
+          "turn": 7,
+          "units": [
+            ["wolf", 19, 15, 5, "c"],
+            ["wolf", 19, 15, 4, "c"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "黒鉄の大橋",
+      "objective": "boss",
+      "bg": "gate",
+      "paint": false,
+      "stdLv": 19,
+      "map": ["..F..WWWWWW..F..", ".....WWWWWW.....", ".F...WWWWWW..F..", ".....WWWWWW.....", "rrrrrBBBBBBrrrrr", ".....WWWWWW..O..", "..F..WWWWWW.....", ".....WWWWWW..F..", "rrrrrBBBBBBrrrrr", ".F...WWWWWW.....", ".....WWWWWW..F.."],
+      "players": [
+        [1, 6],
+        [0, 5],
+        [0, 6],
+        [2, 5],
+        [1, 5],
+        [2, 6]
+      ],
+      "enemies": [
+        ["knight", 19, 10, 4, "g"],
+        ["knight", 19, 10, 8, "g"],
+        ["sniper", 19, 12, 3, "g"],
+        ["sniper", 19, 12, 7, "g"],
+        ["cavalry", 19, 13, 4, "c"],
+        ["cavalry", 19, 14, 8, "c"],
+        ["cavalry", 20, 15, 6, "g"],
+        ["sorcerer", 20, 14, 2, "g"],
+        ["sorcerer", 20, 14, 9, "g"],
+        ["armor", 20, 11, 5, "g"],
+        ["berserker", 19, 12, 6, "g"],
+        ["sieglinde", 0, 13, 5, "b"]
+      ],
+      "reinforce": [
+        {
+          "turn": 3,
+          "units": [
+            ["cavalry", 19, 0, 0, "c"],
+            ["cavalry", 19, 0, 10, "c"]
+          ]
+        },
+        {
+          "turn": 6,
+          "units": [
+            ["berserker", 20, 15, 4, "c"],
+            ["berserker", 20, 15, 8, "c"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "北壁の要塞",
+      "objective": "survive",
+      "turns": 12,
+      "bg": "fort",
+      "paint": false,
+      "stdLv": 20,
+      "map": ["########..MMMMMM", "#______#....MM.M", "#_O____#..F...MM", "#_______rrrr...M", "#______#..F.rrrr", "#___O__#....F...", "#______#..M.....", "#_______rrrr....", "#_O____#..F..rrr", "#______#...MM...", "########..MMMMMM"],
+      "players": [
+        [5, 5],
+        [2, 2],
+        [4, 5],
+        [6, 3],
+        [3, 6],
+        [6, 7]
+      ],
+      "enemies": [
+        ["knight", 19, 11, 3, "c"],
+        ["cavalry", 19, 12, 4, "c"],
+        ["berserker", 19, 11, 7, "c"],
+        ["cavalry", 19, 13, 8, "c"],
+        ["sniper", 20, 14, 2, "c"],
+        ["sorcerer", 20, 14, 6, "c"],
+        ["soldier", 19, 9, 0, "c"],
+        ["soldier", 19, 9, 10, "c"]
+      ],
+      "reinforce": [
+        {
+          "turn": 2,
+          "units": [
+            ["cavalry", 19, 15, 4, "c"],
+            ["knight", 20, 15, 7, "c"]
+          ]
+        },
+        {
+          "turn": 3,
+          "units": [
+            ["berserker", 20, 8, 0, "c"],
+            ["berserker", 20, 8, 10, "c"]
+          ]
+        },
+        {
+          "turn": 4,
+          "units": [
+            ["sniper", 20, 15, 3, "c"],
+            ["sorcerer", 20, 15, 8, "c"]
+          ]
+        },
+        {
+          "turn": 5,
+          "units": [
+            ["cavalry", 20, 15, 4, "c"],
+            ["cavalry", 20, 15, 7, "c"],
+            ["wolf", 20, 9, 0, "c"]
+          ]
+        },
+        {
+          "turn": 6,
+          "units": [
+            ["knight", 21, 15, 3, "c"],
+            ["mage", 20, 15, 8, "c"]
+          ]
+        },
+        {
+          "turn": 7,
+          "units": [
+            ["wolf", 20, 8, 0, "c"],
+            ["wolf", 20, 8, 10, "c"]
+          ]
+        },
+        {
+          "turn": 8,
+          "units": [
+            ["berserker", 20, 15, 4, "c"],
+            ["sniper", 20, 15, 8, "c"]
+          ]
+        },
+        {
+          "turn": 9,
+          "units": [
+            ["cavalry", 20, 15, 7, "c"],
+            ["soldier", 20, 9, 10, "c"]
+          ]
+        },
+        {
+          "turn": 10,
+          "units": [
+            ["knight", 20, 15, 4, "c"],
+            ["sorcerer", 20, 15, 8, "c"]
+          ]
+        },
+        {
+          "turn": 11,
+          "units": [
+            ["berserker", 20, 15, 4, "c"],
+            ["wolf", 20, 9, 10, "c"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "終焉の玉座",
+      "objective": "seize",
+      "bg": "castle",
+      "paint": false,
+      "stdLv": 22,
+      "map": ["################", "#___#__T__#____#", "#_O_#_____#_O__#", "#___##_#_##____#", "#______________#", "##_##__#_#__##_#", "#______#_#_____#", "#_##_______##__#", "#______O_______#", "#___##___##____#", "#######__#######"],
+      "players": [
+        [7, 9],
+        [8, 9],
+        [7, 10],
+        [6, 9],
+        [8, 10],
+        [6, 8]
+      ],
+      "enemies": [
+        ["knight", 20, 6, 3, "g"],
+        ["knight", 20, 8, 3, "g"],
+        ["sniper", 20, 2, 2, "g"],
+        ["sniper", 20, 12, 2, "g"],
+        ["sorcerer", 20, 5, 1, "g"],
+        ["sorcerer", 20, 9, 1, "g"],
+        ["cavalry", 20, 3, 6, "c"],
+        ["cavalry", 20, 12, 6, "c"],
+        ["berserker", 20, 2, 8, "g"],
+        ["berserker", 20, 13, 8, "g"],
+        ["wolf", 20, 4, 4, "g"],
+        ["wolf", 20, 11, 4, "g"],
+        ["armor", 20, 8, 6, "g"],
+        ["mage", 20, 13, 1, "g"],
+        ["merc", 20, 1, 1, "g"],
+        ["knight", 21, 7, 2, "g"],
+        ["sorcerer", 20, 13, 4, "g"],
+        ["elvira", 0, 7, 1, "b"]
+      ],
+      "reinforce": [
+        {
+          "turn": 4,
+          "units": [
+            ["cavalry", 20, 7, 10, "c"],
+            ["knight", 20, 8, 10, "c"]
+          ]
+        },
+        {
+          "turn": 6,
+          "units": [
+            ["berserker", 21, 7, 10, "c"],
+            ["wolf", 21, 8, 10, "c"]
+          ]
+        },
+        {
+          "turn": 8,
+          "units": [
+            ["sniper", 21, 7, 10, "c"],
+            ["sorcerer", 21, 8, 10, "c"]
+          ]
+        }
+      ]
+    }
+  ]
+}

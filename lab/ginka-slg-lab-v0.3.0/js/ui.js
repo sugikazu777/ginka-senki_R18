@@ -108,7 +108,7 @@
     mapCanvas = document.createElement('canvas'); mapCanvas.width = WW; mapCanvas.height = WH;
     const c = mapCanvas.getContext('2d'); c.imageSmoothingQuality = 'high';
     // 地形と背景が一体になった一枚絵(assets/maps)があればそれを敷き、進入できるマスにだけ枠線を引く
-    const painted = IMG.map[st.stage.bg];
+    const painted = st.stage.paint === false ? null : IMG.map[st.stage.bg]; // v0.4.0: 追加の話(paint: false)は地形をタイルで描く
     if (painted) {
       statics = [];
       c.drawImage(painted, 0, 0, WW, WH);

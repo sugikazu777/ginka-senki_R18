@@ -299,7 +299,7 @@ console.log('v0.3.1: レベル別の能力値(levelStats)・ginka_v7');
   const v6 = () => K.preset('ginka_v6'), v7 = () => K.preset('ginka_v7');
   const v6file = JSON.parse(fs.readFileSync(path.join(root, 'configs', 'ginka_patch_v6.json'), 'utf8'));
   const v7file = JSON.parse(fs.readFileSync(path.join(root, 'configs', 'ginka_patch_v7.json'), 'utf8'));
-  ok(K.validate(v7()).ok && K.DEFAULT_PRESET === 'ginka_v7', 'ginka_v7 が検証を通り、画面の既定のプリセットになっている');
+  ok(K.validate(v7()).ok, 'ginka_v7 が検証を通る(v0.4.0 から、画面の既定は全15話の ginka_v8)');
   ok(JSON.stringify(v7file.chars) === JSON.stringify(v7().chars), 'js/preset_v7.js は configs/ginka_patch_v7.json と同じ内容');
   {
     const strip = (c) => { const o = JSON.parse(JSON.stringify(c)); for (const k of ['label', 'basedOn', 'derivedFrom', 'preset']) delete o[k]; delete o.chars.lilia.levelStats; delete o.chars.mina.levelStats; return JSON.stringify(o); };
@@ -331,6 +331,67 @@ console.log('v0.3.1: レベル別の能力値(levelStats)・ginka_v7');
   }
   const bad = (edit) => !K.validate((() => { const c = v7(); edit(c); return c; })()).ok;
   ok(bad((c) => { c.chars.mina.levelStats = { 1: [19, 11, 8, 7, 4, 2] }; }) && bad((c) => { c.chars.mina.levelStats = { 2: [20, 11, 8] }; }) && bad((c) => { c.chars.mina.levelStats = { 2: [0, 11, 8, 8, 4, 2] }; }) && bad((c) => { c.chars.mina.levelStats = { x: [20, 11, 8, 8, 4, 2] }; }) && bad((c) => { c.chars.mina.levelStats = [1]; }), 'levelStats の誤り(基準レベル以下・6個でない・HP 0・レベルが数でない・配列)を検証で止める');
+  K.apply(K.preset('ginka_base'));
+}
+
+console.log('v0.4.0: 全15話(追加の話・敵兵種・ボス)・ginka_v8');
+{
+  const fs = require('fs');
+  const v7 = () => K.preset('ginka_v7'), v8 = () => K.preset('ginka_v8');
+  const v7file = JSON.parse(fs.readFileSync(path.join(root, 'configs', 'ginka_patch_v7.json'), 'utf8'));
+  const v8file = JSON.parse(fs.readFileSync(path.join(root, 'configs', 'ginka_patch_v8.json'), 'utf8'));
+  const v8v = K.validate(v8());
+  ok(v8v.ok && K.DEFAULT_PRESET === 'ginka_v8', 'ginka_v8 が検証を通り、画面の既定のプリセットになっている', v8v.errors);
+  ok(JSON.stringify(v8file.stages) === JSON.stringify(v8().stages) && JSON.stringify(v8file.chars) === JSON.stringify(v8().chars), 'js/preset_v8.js は configs/ginka_patch_v8.json と同じ内容');
+  {
+    // 第1話〜第6話の配置・味方・ルールは v7 のまま。違うのは話の追加・最大レベル・追加の敵・傷薬の数(追加の話のぶん)だけ
+    const strip = (c) => { const o = JSON.parse(JSON.stringify(c)); for (const k of ['label', 'title', 'basedOn', 'derivedFrom', 'preset']) delete o[k]; o.stages = o.stages.slice(0, 6); o.rules.potionCount = o.rules.potionCount.slice(0, 6); delete o.exp.maxLv; for (const k of Object.keys(S.EXT.ENEMY_CLASSES)) delete o.enemyClasses[k]; for (const k of Object.keys(S.EXT.BOSSES)) delete o.bosses[k]; return JSON.stringify(o); };
+    ok(strip(v8file) === strip(v7file), 'ginka_v8 の第1話〜第6話は ginka_v7 と同じ');
+    ok(v8file.stages.length === 15 && v8file.rules.potionCount.length === 15 && v8file.exp.maxLv === 30, 'ginka_v8 は全15話・傷薬15話ぶん・最大Lv30');
+  }
+  K.apply(v8());
+  ok(S.STAGES.length === 15 && S.STAGES.slice(6).every((s, i) => s.title === S.EXT.STAGES[i].title && s.paint === false && s.map.length === S.MAP_H && s.map.every((r) => r.length === S.MAP_W)), '追加の9話が 16×11 の地形で読み込まれ、一枚絵を敷かない');
+  ok(['cavalry', 'sniper', 'berserker', 'sorcerer', 'knight', 'wolf'].every((k) => S.ENEMY_CLASSES[k]) && ['greta', 'odile', 'margit', 'sieglinde', 'elvira'].every((k) => S.BOSSES[k]) && S.WEAPONS.fang, '追加の敵兵種・ボス・武器が使える');
+  {
+    const levels = S.STAGES.map((s) => { const lv = s.enemies.concat(...s.reinforce.map((r) => r.units)).filter((e) => !S.BOSSES[e[0]]).map((e) => e[1]); return lv.reduce((a, b) => a + b, 0) / lv.length; });
+    ok(levels.slice(5).every((v, i, a) => i === 0 || v >= a[i - 1]), '第6話から先、雑兵(増援を含む)の平均レベルは話ごとに下がらない', levels.map((v) => v.toFixed(1)));
+    ok(S.STAGES.slice(6).every((s, i, a) => i === 0 || s.stdLv > a[i - 1].stdLv) && S.STAGES[6].stdLv > S.STAGES[5].stdLv, '標準レベル(章別テスト)は第7話から1話ごとに上がる', S.STAGES.map((s) => s.stdLv));
+    const objectives = S.STAGES.slice(6).map((s) => s.objective);
+    ok(['rout', 'boss', 'survive', 'seize'].every((o) => objectives.includes(o)), '追加の話に4種類の勝利条件がそろっている', objectives);
+  }
+  for (let i = 6; i < 15; i++) {
+    const r = C.standardRoster(i), st = C.createBattle(i, r, 1), ps = st.units.filter((u) => u.team === 'player'), es = st.units.filter((u) => u.team === 'enemy');
+    ok(ps.length === 6 && es.length === S.STAGES[i].enemies.length && es.every((u) => C.terrain(st, u.x, u.y).cost < 99), `第${i + 1}話: 6人が出撃し、敵 ${es.length} 体が配置される`);
+  }
+  {
+    const st = C.createBattle(7, C.standardRoster(7), 1), g = st.units.find((u) => u.id === 'greta'), sn = st.units.find((u) => u.id === 'sniper');
+    ok(g && g.name === 'グレタ' && g.sprite === 'ceres' && g.boss && g.weapon.rmax === 3, '追加のボスは名前と既存の絵(sprite)と武器を持つ', g && [g.name, g.sprite, g.weapon.name]);
+    ok(sn && sn.weapon.name === '氷雨の長弓' && sn.weapon.rmin === 2 && sn.weapon.rmax === 3 && sn.pow === Math.round(12 + 0.45 * 11), '狙撃兵は第3話以降、射程2〜3の長弓を使う', sn && [sn.weapon.name, sn.pow]);
+    const w = C.createBattle(9, C.standardRoster(9), 1).units.find((u) => u.id === 'wolf');
+    ok(w && w.weapon.name === '牙' && w.mov === 6 && w.sprite === 'wolf', '魔狼は牙で戦い、移動6');
+  }
+  ok(K.apply(v8()).exp.maxLv === 30 && C.statsAt('lilia', 30).every((v, i) => v > C.statsAt('lilia', 20)[i] || S.CHARS.lilia.grow[i] < 10), 'Lv20 から先も固定成長で能力値が伸びる', [C.statsAt('lilia', 20), C.statsAt('lilia', 30)]);
+  {
+    // 6話の設定は、追加データがあっても従来どおり(追加の兵種・武器は使えない)
+    K.apply(v7());
+    ok(S.STAGES.length === 6 && !S.ENEMY_CLASSES.wolf && !S.BOSSES.greta && !S.WEAPONS.fang, '6話の設定では、追加の話・敵・武器は出てこない');
+    const bad = (cfg) => !K.validate(cfg).ok;
+    ok(bad((() => { const c = v7(); c.stages[1].enemies.push(['wolf', 3, 5, 5, 'c']); return c; })()), '6話の設定で追加の兵種を使うと拒否');
+    ok(bad((() => { const c = v8(); c.stages.push(JSON.parse(JSON.stringify(c.stages[14]))); c.rules.potionCount.push(0); return c; })()), '16話以上は拒否');
+    ok(bad((() => { const c = v8(); c.rules.potionCount.pop(); return c; })()), '傷薬の数が話数と合わないと拒否');
+    const short = K.validate((() => { const c = v8(); c.stages = c.stages.slice(0, 9); c.rules.potionCount = c.rules.potionCount.slice(0, 9); return c; })());
+    ok(short.ok, '途中の話まで(第9話まで)の設定も使える', short.errors);
+  }
+  {
+    // 通し: 15話ぶんのシードで同じ結果になる(再現性)
+    const run = () => { K.apply(v8()); const roster = []; C.joinRoster(roster, 0); const st = C.createBattle(12, C.standardRoster(12), 99); return JSON.stringify(st.units.map((u) => [u.uid, u.hp, u.pow, u.x, u.y])); };
+    ok(run() === run(), '追加の話もシードで再現できる');
+  }
+  {
+    const out = sim('--config', path.join(root, 'configs', 'ginka_patch_v8.json'), '--stage', '15', '--n', '2', '--seed', '5', '--ai', 'B', '--json');
+    const j = JSON.parse(out.slice(out.indexOf('{')));
+    ok(j.stages && j.stages[0] && j.stages[0].stage === 15 && j.stages[0].played === 2, 'シミュレーションで第15話を動かせる');
+  }
   K.apply(K.preset('ginka_base'));
 }
 

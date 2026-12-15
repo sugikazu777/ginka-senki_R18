@@ -30,7 +30,7 @@ const json = JSON.stringify(cfg, null, 2) + '\n';
 fs.writeFileSync(path.join(root, 'configs', 'ginka_patch_v7.json'), json);
 const js = `// v7 の設定(プリセット ginka_v7)。tools/build_v7.js が作る。手で書き換えない(正本は configs/ginka_patch_v7.json)。
 (function (G) {
-  G.SRPG.Config.registerPreset('ginka_v7', 'ginka_v7 — v6 + 最初のレベルアップの見直し(現行)', ${JSON.stringify(cfg)}, true);
+  G.SRPG.Config.registerPreset('ginka_v7', 'ginka_v7 — v6 + 最初のレベルアップの見直し(6話)', ${JSON.stringify(cfg)});
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 `;
 fs.writeFileSync(path.join(root, 'js', 'preset_v7.js'), js);

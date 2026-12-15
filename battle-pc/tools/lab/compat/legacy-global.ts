@@ -32,6 +32,7 @@ export function createLegacyGlobal(): LegacyGlobal {
       S.BOSSES = engine.data.BOSSES;
       S.ENEMY_CLASSES = engine.data.ENEMY_CLASSES;
       S.STAGES = engine.data.STAGES;
+      S.WEAPONS = engine.data.WEAPONS; // 追加の話を含む設定では、追加の武器(牙)を含む
       return engine.cfg;
     },
   };

@@ -1,7 +1,7 @@
 /**
- * 共通エンジンが、LAB v0.3 系の設定 ginka_v6・ginka_v7 で、LAB(lab/ginka-slg-lab-v0.3.0/)と同じ結果になることの検査。
+ * 共通エンジンが、LAB v0.3 系の設定 ginka_v6・ginka_v7 と、v0.4.0 の ginka_v8(全15話)で、LAB(lab/ginka-slg-lab-v0.3.0/)と同じ結果になることの検査。
  *
- *  - 全6話を、章別(標準ロスター)と通し(引き継ぎあり)の両方で動かし、戦闘の記録を1文字ずつ比べる
+ *  - 全話(v6・v7 は6話、v8 は追加の9話を含む15話)を、章別(標準ロスター)と通し(引き継ぎあり)の両方で動かし、戦闘の記録を1文字ずつ比べる
  *  - 節目の加算(第3話・第5話)と、ミーナ「狙撃」・ローザ「見切り」が実際に使われた試行が含まれることも確かめる
  *  - ginka_v7 では、レベル別の能力値(levelStats。リリア・ミーナの Lv2〜5)を通っていることも確かめる
  *
@@ -19,7 +19,8 @@ const LAB_DIR = fileURLToPath(new URL('../../lab/ginka-slg-lab-v0.3.0', import.m
 const DEEP: [number, number][] = [[20261130, 5], [20261130, 15], [1, 19]];
 const same = (a: string, b: string, what: string) => { const d = firstDiff(a, b); assert.equal(d, null, `${what}\n${d}`); };
 
-for (const name of ['ginka_v6', 'ginka_v7']) {
+for (const name of ['ginka_v6', 'ginka_v7', 'ginka_v8']) {
+  const NS = name === 'ginka_v8' ? 15 : 6;
   const cfg = () => readConfig(name.replace('ginka_', 'ginka_patch_') + '.json', path.join(LAB_DIR, 'configs'));
   const both = () => {
     const ref = loadReference(LAB_DIR), port = loadPort();
@@ -38,15 +39,16 @@ for (const name of ['ginka_v6', 'ginka_v7']) {
     for (const id of ['lilia', 'mina']) for (let lv = 1; lv <= 8; lv++) same(ref.core.statsAt(id, lv).join(), port.core.statsAt(id, lv).join(), `${id} Lv${lv} の能力値`);
   });
 
-  test(`${name}: 章別の戦闘(全6話)が LAB と一致する`, () => {
+  test(`${name}: 章別の戦闘(全${NS}話)が LAB と一致する`, () => {
     const { ref, port } = both();
+    assert.equal(port.STAGES.length, NS);
     let battles = 0;
-    for (let stage = 0; stage < 6; stage++) for (let k = 0; k < 6; k++) {
+    for (let stage = 0; stage < NS; stage++) for (let k = 0; k < 6; k++) {
       const seed = 1000 + stage * 97 + k * 13, pick = 7000 + stage * 31 + k;
       same(playChapter(ref, stage, seed, pick).text, playChapter(port, stage, seed, pick).text, `第${stage + 1}話 seed ${seed}`);
       battles++;
     }
-    assert.equal(battles, 36);
+    assert.equal(battles, NS * 6);
   });
 
   test(`${name}: 通し(引き継ぎあり)の戦闘が LAB と一致し、節目の加算と固有スキルを通っている`, () => {

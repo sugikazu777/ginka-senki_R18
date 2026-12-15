@@ -24,8 +24,10 @@ export const CONFIG_FILES = ['ginka_patch_v3_fable_020.json', 'ginka_patch_v5_ch
 export function loadReference(directory = REF_DIR): S {
   const sandbox: Record<string, unknown> = { console };
   vm.createContext(sandbox);
-  for (const f of ['data', 'config', 'core', 'lab']) {
+  // data_ext.js は LAB v0.4.0 から(第7話〜の追加データ)。v0.2.0 の原本には無い
+  for (const f of ['data', 'data_ext', 'config', 'core', 'lab']) {
     const file = path.join(directory, 'js', f + '.js');
+    if (f === 'data_ext' && !fs.existsSync(file)) continue;
     vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
   }
   return (sandbox as any).SRPG;

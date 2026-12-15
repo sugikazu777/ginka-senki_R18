@@ -41,7 +41,7 @@ for (let i = 0; i < args.length; i++) {
 function fail(msg) { console.error(msg); process.exit(1); }
 if (!Number.isInteger(opt.n) || opt.n < 1) fail('--n は1以上の整数');
 if (!Number.isInteger(opt.seed)) fail('--seed は整数');
-if (opt.stage !== undefined && !(Number.isInteger(opt.stage) && opt.stage >= 1 && opt.stage <= S.BASE.STAGES.length)) fail(`--stage は 1〜${S.BASE.STAGES.length}`);
+if (opt.stage !== undefined && !(Number.isInteger(opt.stage) && opt.stage >= 1 && opt.stage <= S.Config.NSTAGE_MAX)) fail(`--stage は 1〜${S.Config.NSTAGE_MAX}`); // v0.4.0: 設定の話数は、設定を読んだ後でも確かめる
 if (!['A', 'B'].includes(opt.ai)) fail('--ai は A か B');
 if (opt.review !== undefined && !opt.out) fail('--review には --out DIR が必要です');
 
@@ -97,6 +97,7 @@ function runStage(idx, roster, seed, mode) {
 
 // ---------- 試行 ----------
 const NS = S.STAGES.length;
+if (opt.stage !== undefined && opt.stage > NS) fail(`--stage は 1〜${NS}(この設定は全${NS}話)`);
 // 試行・章ごとに独立したシード。章別と通しで同じ式を使う
 const seedFor = (trial, stage) => (Math.imul(opt.seed | 0, 1000003) + trial * 101 + stage * 7919) >>> 0;
 const battles = []; // {trial, stage, seed, result, turns, summary, endRoster}
