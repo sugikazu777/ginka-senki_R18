@@ -30,12 +30,14 @@ import { normalizeBattle, toJsonLines } from '../balance/events.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 /** 味方AIの名前と実装。simple=Fable 版の簡易AI(AI-A の移植)/ b=AI-B(バランス検証の基準。LAB v0.2.0-aiB の原本の写し)/
- *  b-growth=AI-B 育成版(育成の強さは環境変数 GINKA_AI_GROWTH)/ b-guard=AI-B 大盾版(大盾の隣接の守りを使う。環境変数 GINKA_AI_GUARD_*)/ claude=AI-Claude(LAB の原本。遅い) */
+ *  b-growth=AI-B 育成版(育成の強さは環境変数 GINKA_AI_GROWTH)/ b-guard=AI-B 大盾版(大盾の隣接の守りを使う。環境変数 GINKA_AI_GUARD_*)/
+ *  b-human=AI-B 人間版(育成・大盾・増援・待ち構え・ミス。tools/balance/ai/ai_b_human.cjs)/ claude=AI-Claude(LAB の原本。遅い) */
 const AIS: Record<string, string> = {
   simple: 'simple', a: 'simple',
   b: path.join(here, 'reference/lab-v0.2.0-aiB/tools/ai/ai_b.js'),
   'b-growth': path.join(here, '../balance/ai/ai_b_growth.cjs'),
   'b-guard': path.join(here, '../balance/ai/ai_b_guard.cjs'),
+  'b-human': path.join(here, '../balance/ai/ai_b_human.cjs'),
   claude: path.join(here, 'reference/lab-v0.2.0/tools/ai/ai_claude.js'),
 };
 const args = process.argv.slice(2);
@@ -68,6 +70,20 @@ const aiFile = AIS[opt.ai.toLowerCase()] ?? path.resolve(opt.ai);
 if (aiFile === 'simple') ai = createSimpleAi(engine);
 else ai = createRequire(import.meta.url)(aiFile)(S, {});
 const NS = engine.data.STAGES.length;
+// 撤退したらやり直す(人がリセットして遊び直すことの模擬)。GINKA_AI_RESET = 1戦闘あたりのやり直しの上限(既定 0 = やり直さない)。
+// GINKA_AI_RESET_ON = retreat(既定。だれかが撤退したら)/ lose(負け・時間切れの時だけ)。やり直しはシードを変えて同じロスターから始め、
+// 最後に受け入れた戦闘だけを記録する(やり直した回数は summary の attempts に残す)。0 なら今までと1バイトも変わらない。
+const RESET = Number(process.env.GINKA_AI_RESET || 0), RESET_ON = process.env.GINKA_AI_RESET_ON || 'retreat';
+if (!Number.isInteger(RESET) || RESET < 0) fail('GINKA_AI_RESET は 0 以上の整数');
+if (!['retreat', 'lose'].includes(RESET_ON)) fail('GINKA_AI_RESET_ON は retreat / lose');
+const attemptsLog: { stage: number; attempts: number }[] = [];
+function play(idx: number, roster: RosterEntry[], seed: number, mode: string): BattleState {
+  for (let k = 0; ; k++) {
+    const st = runStage(engine, idx, roster, k ? (seed ^ Math.imul(k, 0x9e3779b1)) >>> 0 : seed, mode, ai.playerTurn);
+    const bad = st.result !== 'win' || (RESET_ON === 'retreat' && st.units.some((u) => u.team === 'player' && !u.alive));
+    if (!RESET || !bad || k >= RESET) { if (RESET) attemptsLog.push({ stage: idx + 1, attempts: k + 1 }); return st; }
+  }
+}
 if (opt.stage !== undefined && !(Number.isInteger(opt.stage) && opt.stage >= 1 && opt.stage <= NS)) fail(`--stage は 1〜${NS}`);
 
 // ---------- 試行 ----------
@@ -86,18 +102,18 @@ const t0 = Date.now();
 for (let t = opt.from; t < opt.from + opt.n; t++) {
   if (opt.stage !== undefined) {
     const idx = opt.stage - 1, seed = seedFor(opt.seed, t, idx), roster = engine.core.standardRoster(idx);
-    record(t, idx, seed, runStage(engine, idx, roster, seed, 'sim-chapter', ai.playerTurn), JSON.parse(JSON.stringify(roster)));
+    record(t, idx, seed, play(idx, roster, seed, 'sim-chapter'), JSON.parse(JSON.stringify(roster)));
   } else if (opt.allStages) {
     for (let idx = 0; idx < NS; idx++) {
       const seed = seedFor(opt.seed, t, idx), roster = engine.core.standardRoster(idx);
-      record(t, idx, seed, runStage(engine, idx, roster, seed, 'sim-chapter', ai.playerTurn), JSON.parse(JSON.stringify(roster)));
+      record(t, idx, seed, play(idx, roster, seed, 'sim-chapter'), JSON.parse(JSON.stringify(roster)));
     }
   } else {
     const roster: RosterEntry[] = []; let failStage = 0, perfect = true;
     for (let idx = 0; idx < NS; idx++) {
       engine.core.joinRoster(roster, idx);
       const seed = seedFor(opt.seed, t, idx), start = JSON.parse(JSON.stringify(roster));
-      const st = runStage(engine, idx, roster, seed, 'sim-campaign', ai.playerTurn);
+      const st = play(idx, roster, seed, 'sim-campaign');
       const row = record(t, idx, seed, st, start);
       if (Object.values(row.summary.perChar).some((p) => !p.aliveEnd)) perfect = false;
       if (st.result !== 'win') { failStage = idx + 1; break; }
@@ -148,6 +164,7 @@ const summary = {
     failedAt: Array.from({ length: NS }, (_, i) => campaigns.filter((c) => c.failStage === i + 1).length),
   } : null,
   stages, wallMs, node: process.version,
+  ...(RESET ? { reset: { max: RESET, on: RESET_ON, attempts: Array.from({ length: NS }, (_, i) => { const a = attemptsLog.filter((x) => x.stage === i + 1); return a.length ? r2(avg(a.map((x) => x.attempts))) : null; }), totalAttempts: attemptsLog.reduce((s2, x) => s2 + x.attempts, 0), battles: attemptsLog.length } } : {}),
 };
 
 // ---------- 出力 ----------
