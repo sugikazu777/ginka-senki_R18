@@ -20,12 +20,11 @@
 - **作りが大きく変わる実験は Git のブランチで行う。** 採用ならマージ、不採用ならブランチを捨てる。
 - 数値だけの変更(敵の数・能力値・配置・成長率など)は、エンジンに触らず設定 JSON(と LAB の `js/data_ext.js`)で行う。
 
-### 今の例外: LAB の戦闘コード
+### LAB の画面も共通エンジンで動く(v0.5.0)
 
-LAB の画面は、まだ LAB 自身の戦闘コード(`js/core.js`・`js/config.js` など)で動いている。共通エンジンと同じ結果になることは `npm test`(`tests/engine-lab-v03-parity.test.ts`)で確かめている。
-
-- LAB の画面を共通エンジンの上で動かすように切り替えるまでは、LAB に戦闘の変更を入れるときは、共通エンジンにも同じ変更を入れて一致検査を通す。
-- 切り替えた後は、LAB の戦闘コードは照合用の原本として凍結し、書き換えない。
+- LAB の画面は `js/engine.bundle.js`(共通エンジンを画面用にまとめたもの)で動く。エンジンを変えたら battle-pc で `npm run lab:bundle` を実行して作り直す(作り直していないと `npm test` が止める)。
+- LAB 自身の戦闘コード(`js/config.js`・`js/core.js`・`js/lab.js`)は照合用の原本として凍結した。書き換えると `npm test` が止める。LAB の `tools/`(`sim.js`・`test.js` など)はこの原本で動くので、新しいルールのスイッチは知らない。新しいルールを使う設定は、battle-pc のシミュレーターで測る。
+- 画面だけのデータ(立ち絵・背景・会話の文・ボスの台詞)は `js/data.js`・`js/data_ext.js` にある。追加の話の地形・配置を変えたら、battle-pc で `node tools/lab/sync-ext.mjs` と `npm run lab:bundle` を実行する。
 
 ## 3. 測る: `npm run balance:run`
 
