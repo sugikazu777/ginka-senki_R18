@@ -321,7 +321,9 @@ header button .art-icon { margin-right:4px; }
   font-family:var(--battle-ui-font);
 }
 
-#battle-hud #cards .card:disabled { opacity:1; cursor:default; }
+#battle-hud #cards .card:disabled { opacity:1; cursor:default; background:#091422aa; }
+#battle-hud #cards .card:disabled :is(.portrait, .role-emblem) { filter:grayscale(1) brightness(.4); }
+#battle-hud #cards .card:disabled .health { color:#f3dcc1; font-weight:bold; }
 
 #battle-hud #party {
   display:grid; grid-template-columns:minmax(0,985px) minmax(220px,1fr); gap:10px;
