@@ -130,7 +130,7 @@
       case "banner":
         return `周囲${p.range}マスの味方の命中・回避+${p.value}`;
       case "shield":
-        return `${p.chance}%の確率${p.magicChance !== void 0 ? `(魔法は${p.magicChance}%)` : ""}で受けるダメージを${p.reduce}%軽減`;
+        return `${p.chance}%の確率${p.magicChance !== void 0 ? `(魔法は${p.magicChance}%)` : ""}で受けるダメージを${p.reduce}%軽減${p.adjDef ? `。隣接する味方の守備+${p.adjDef}` : ""}`;
       case "prayer":
         return `自軍ターン開始時、隣接する味方のHPを${p.heal}回復`;
       case "snipeCrit":
@@ -445,6 +445,7 @@
             c.passive = Object.assign({}, pd, c.passive);
             Object.keys(pd).forEach((k) => num(c.passive, k, 0, 100, `${w}.passive`));
             if (c.passive.id === "shield" && c.passive.magicChance !== void 0) num(c.passive, "magicChance", 0, 100, `${w}.passive`);
+            if (c.passive.id === "shield" && c.passive.adjDef !== void 0) num(c.passive, "adjDef", 0, 99, `${w}.passive`);
           }
         }
       }
@@ -873,6 +874,15 @@
       const l = lord(st), p = l && passive(l, "banner");
       return p && l.alive && dist(x, y, l.x, l.y) <= p.range ? p.value : 0;
     }
+    function guard(st, u) {
+      let best = 0;
+      for (const g of st.units) {
+        if (g === u || !g.alive || g.team !== u.team) continue;
+        const p = passive(g, "shield");
+        if (p && p.adjDef && dist(u.x, u.y, g.x, g.y) === 1) best = Math.max(best, p.adjDef);
+      }
+      return best;
+    }
     function strike(st, a, d, ax, ay, initiating) {
       var _a, _b, _c, _d;
       const r = R(), w = a.weapon, aP = a.team === "player";
@@ -880,7 +890,7 @@
       const tt = terrain(st, d.x, d.y);
       const focus = passive(a, "focus"), snipe = passive(a, "snipe"), keen = passive(a, "crit");
       const atk = atkBase(a) + tri + (focus && initiating ? focus.value : 0);
-      const mit = (w.magic ? d.res : d.def) + tt.def;
+      const mit = (w.magic ? d.res : d.def + guard(st, d)) + tt.def;
       const dmg = Math.max(0, atk - mit);
       let hit = w.hit + a.skl * 2 + tri * 15 + aura(st, a, ax, ay) + (snipe && initiating ? snipe.value : 0);
       hit -= d.spd * 2 + tt.avo + aura(st, d, d.x, d.y) + ((_b = (_a = passive(d, "evade")) == null ? void 0 : _a.value) != null ? _b : 0);

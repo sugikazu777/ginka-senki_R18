@@ -49,3 +49,28 @@ test('説明文と入力検査', () => {
   const bad = json(V8); bad.chars.fiona.passive.magicChance = 120;
   const v = validate(bad); assert.equal(v.ok, false); assert.match(v.errors.join('\n'), /magicChance/);
 });
+
+// 大盾の守り(passive.adjDef): 第6話の盤面で、リリアへの攻撃の予測ダメージを比べる
+function dmgToLilia(adjDef: number | undefined, opts: { magic?: boolean; adjacent?: boolean; target?: string } = {}): number {
+  const cfg = json(V8); if (adjDef !== undefined) cfg.chars.fiona.passive.adjDef = adjDef;
+  const C = createEngine(cfg).core as any;
+  const st = C.createBattle(5, C.standardRoster(5), 7);
+  const f = st.units.find((u: any) => u.id === 'fiona'), t = st.units.find((u: any) => u.id === (opts.target ?? 'lilia')), e = st.units.find((u: any) => u.team === 'enemy');
+  e.weapon = { ...e.weapon, magic: !!opts.magic }; e.pow = 60;
+  if (t !== f) { f.x = t.x + (opts.adjacent === false ? 3 : 1); f.y = t.y; }
+  return C.forecast(st, e, t).a.dmg;
+}
+
+test('adjDef を設定しなければ、隣にいても守備は変わらない(今までどおり)', () => {
+  assert.equal(dmgToLilia(undefined), dmgToLilia(0));
+});
+
+test('adjDef: 大盾を持つ味方の隣では物理の攻撃に守備が加算される(魔法・離れた味方・本人には付かない)', () => {
+  assert.equal(dmgToLilia(undefined) - dmgToLilia(3), 3);
+  assert.equal(dmgToLilia(undefined, { magic: true }) - dmgToLilia(3, { magic: true }), 0);
+  assert.equal(dmgToLilia(undefined, { adjacent: false }) - dmgToLilia(3, { adjacent: false }), 0);
+  assert.equal(dmgToLilia(undefined, { target: 'fiona' }) - dmgToLilia(3, { target: 'fiona' }), 0);
+  assert.equal(passiveDesc({ id: 'shield', chance: 30, magicChance: 80, reduce: 50, adjDef: 3 }), '30%の確率(魔法は80%)で受けるダメージを50%軽減。隣接する味方の守備+3');
+  const bad = json(V8); bad.chars.fiona.passive.adjDef = -1;
+  assert.equal(validate(bad).ok, false);
+});

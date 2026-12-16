@@ -23,7 +23,8 @@ export interface BaseWeapon { name: string; type: WeaponType; mt: number; hit: n
 export interface Weapon extends BaseWeapon { crmin: number; crmax: number }
 
 // magicChance: 大盾(shield)が魔法の攻撃を受けた時の発動率%。省くと chance と同じ(今までどおり)
-export interface Passive { id: PassiveId; name?: string; range?: number; value?: number; chance?: number; magicChance?: number; reduce?: number; heal?: number }
+// adjDef: 大盾(shield)を持つユニットに隣接する味方の守備への加算。省くと 0(今までどおり)
+export interface Passive { id: PassiveId; name?: string; range?: number; value?: number; chance?: number; magicChance?: number; adjDef?: number; reduce?: number; heal?: number }
 
 // ---------- 設定(JSON) ----------
 export interface Rules {
