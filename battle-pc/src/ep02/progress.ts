@@ -4,6 +4,12 @@ import type { HollowBattle } from './battle';
 import type { Segment } from './script';
 import type {BattleProgress} from '../campaign/encounter';
 export type Progress = BattleProgress & {
+  storyVersion?: 2;
+  firstChoice?: 'A'|'B'|null;
+  herbSide?: 'A'|'B';
+  belowHalf?: boolean;
+  battleEvents?: number[];
+  muted?: boolean;
   scene: number;
   line: number;
   mode: 'adv' | 'battle' | 'event' | 'clear';

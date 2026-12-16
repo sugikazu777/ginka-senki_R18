@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { campaignEngine, gameId } from '../src/campaign/encounter';
 import { hollowReviewEngine } from '../src/campaign/hollowReview';
+import { eastRoadEngine } from '../src/campaign/eastRoad';
 import { restoreLabBattle } from '../src/engine/battle';
 import { createSimpleAi } from '../tools/lab/ai/simple';
 import { loadReference } from '../tools/lab/parity/harness';
@@ -20,7 +21,8 @@ const p = await browser.newPage({ viewport: { width: 1280, height: 760 } });
 await p.emulateMedia({ reducedMotion: 'reduce' });
 const errors: string[] = [];
 p.on('pageerror', (e) => errors.push(e.message));
-p.on('dialog', (d) => d.accept());
+// 待機の確認はゲーム内の表示になった。ブラウザの確認ダイアログが出たら失敗にする
+p.on('dialog', (d) => { errors.push('native dialog: ' + d.message()); void d.dismiss(); });
 await p.addInitScript(`if(location.pathname.endsWith('campaign-battle.html')){
   const original=crypto.getRandomValues.bind(crypto);
   crypto.getRandomValues=(a)=>a instanceof Uint32Array && a.length===1?a.fill(307):original(a);
@@ -39,7 +41,7 @@ await p.addInitScript(() => {
   }).observe(document, {childList:true, subtree:true});
 });
 async function play(stage: number) {
-  const engine = stage === 1 ? hollowReviewEngine(campaignEngine.cfg) : campaignEngine;
+  const engine = stage === 1 ? hollowReviewEngine(campaignEngine.cfg) : eastRoadEngine(campaignEngine.cfg);
   const key = 'ginka.ep0' + (stage + 1) + '.v1';
   const save = () =>
     p.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);

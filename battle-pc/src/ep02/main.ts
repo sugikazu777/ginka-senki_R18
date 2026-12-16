@@ -7,14 +7,15 @@ import { HollowBattle } from './battle';
 import { makeScene } from './scene';
 import { initial, load, store, type Progress } from './progress';
 import type { Segment } from './script';
-import { forest, porch } from './art';
+import { asset, episodeScene } from './story';
+import {load as firstChapter} from '../ep01/progress';
 const title = document.querySelector<HTMLElement>('#episode-title')!;
 const host = document.querySelector<HTMLElement>('#defense')!;
 const resume = document.querySelector<HTMLButtonElement>('#resume')!;
 let state: Progress = load() ?? initial(),
   game = new HollowBattle();
 
-let muted = false,
+let muted = state.muted ?? false,
   automatic = false;
 function save() {
   if (!state.rules && (state.battle || state.mode === 'battle' || state.mode === 'event'))
@@ -24,7 +25,7 @@ function save() {
 function menu() {
   title.style.backgroundImage =
     'linear-gradient(90deg,#101e21ed,transparent),url(' +
-    (state.mode === 'clear' ? porch : forest) +
+    (asset(state.mode === 'clear' ? 'EP02_S06-050_CG-42' : 'EP02_S01-002_CG-01')) +
     ')';
   host.replaceChildren();
   host.hidden = true;
@@ -45,7 +46,7 @@ function startBattle(skipGuide = false) {
   if(!state.rules)state.battle = game.snapshot();
   delete state.labSnapshot;delete state.labGrowth;delete state.labRounds;
   state.ch2_battle_healed = false;
-  if (skipGuide) {
+  if (skipGuide || state.storyVersion) {
     state.mode = 'battle';
     save();
     board();
@@ -65,7 +66,7 @@ function showStory() {
   host.hidden = true;
   host.replaceChildren();
   title.hidden = true;
-  const scene = makeScene(
+  const scene = state.storyVersion ? episodeScene(state, save) : makeScene(
     state.scene,
     state.ch2_battle_healed,
     state.mode === 'event' ? state.event : 'story',
@@ -110,7 +111,7 @@ function showStory() {
     previousScene:state.mode==='adv' && state.scene>1 && state.scene!==5 ? ()=>{
       automatic=false;
       state.scene--;
-      const previous=makeScene(state.scene,state.ch2_battle_healed,'story');
+      const previous=state.storyVersion ? episodeScene(state,save) : makeScene(state.scene,state.ch2_battle_healed,'story');
       state.line=Math.max(0,previous.beats.map(beat=>!!beat.text).lastIndexOf(true));
       showStory();
     }:undefined,
@@ -129,10 +130,12 @@ function showStory() {
   if (muted) control('sound').click();
   p.root.addEventListener('click', () => {
     muted = control('sound').getAttribute('aria-pressed') === 'true';
+    if (muted !== !!state.muted) { state.muted=muted; save(); }
     automatic =
       control('auto').getAttribute('aria-pressed') === 'true' &&
       control('skip').getAttribute('aria-pressed') !== 'true';
   });
+  if(state.storyVersion) p.root.classList.add('episode-cg');
   p.root.classList.add('episode-two', 'scene-' + state.scene);
   p.root.querySelector('.spatial-background')!.setAttribute('alt', scene.title);
   p.root.querySelector('.spatial-loading')!.textContent =
@@ -165,7 +168,10 @@ window.addEventListener('message', e=>{
 });
 function newChapter(): Progress {
   const progress = initial();
-  if (!new URLSearchParams(location.search).has('battle')) {
+  if (new URLSearchParams(location.search).get('battle')!=='old') {
+    progress.storyVersion=2;
+    progress.firstChoice=firstChapter()?.routeFlags?.choice??null;
+    progress.muted=muted;
     progress.rules = rulesForChapterStart(new CampaignStore(localStorage).load().state, 1);
   }
   return progress;

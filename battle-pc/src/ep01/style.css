@@ -84,3 +84,10 @@
 
 /* Hold on Lilia until Mina lands; omit the foreground figure on the right. */
 .pre-road[data-beat="road-25"] .spatial-world > img:first-child { object-view-box: inset(4% 22% 18% 0); }
+
+/* 新規画像が届くまでの仮の画像(台本 v2 の newAsset)。届いて assets/events/<場面>/ に置くと消える */
+.spatial-root[data-provisional]::after {
+  content: "仮"; position: absolute; right: 1rem; top: 3.4rem; z-index: 60; pointer-events: none;
+  padding: .05rem .5rem; font: 600 .8rem/1.5 system-ui, sans-serif; letter-spacing: .1em;
+  color: #f4e6c2; background: #141c26cc; border: 1px solid #c9a96a; border-radius: .2rem;
+}
