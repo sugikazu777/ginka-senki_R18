@@ -49,11 +49,13 @@ const git = (...a: string[]) => execFileSync('git', a, { cwd: PC, encoding: 'utf
 const WATCH = ['src/engine', 'tools/lab/sim.ts', 'tools/lab/ai', 'tools/lab/compat', 'tools/lab/reference', 'tools/balance'];
 const dirty = git('status', '--porcelain', '--', ...WATCH);
 if (dirty && !args.includes('--allow-dirty')) fail(`中止: エンジン・シミュレーター・AI にコミットしていない変更があります(--allow-dirty で記録はできます)\n${dirty}`);
+// 改行コードを LF にそろえてから計る(Windows の作業コピーは CRLF になることがあり、OS で値が変わらないように)
+const textSha = (f: string) => sha(fs.readFileSync(f).toString('latin1').replace(/\r\n/g, '\n'));
 function treeSha(dir: string): string { // フォルダの中身(相対パスと中身)のハッシュ値
   const files: string[] = [];
   const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else files.push(p); } };
   walk(dir); files.sort();
-  return sha(files.map((f) => `${path.relative(dir, f).replaceAll('\\', '/')}\0${sha(fs.readFileSync(f))}`).join('\n'));
+  return sha(files.map((f) => `${path.relative(dir, f).replaceAll('\\', '/')}\0${textSha(f)}`).join('\n'));
 }
 const AI_FILES: Record<string, string[]> = {
   simple: ['tools/lab/ai/simple.ts'], a: ['tools/lab/ai/simple.ts'],
@@ -78,11 +80,11 @@ const run = {
   run_id: runId, experiment: exp, condition: cond, label: arg('--label') ?? null, note: arg('--note') ?? null,
   source: 'experiment', generated_at: new Date().toISOString(), seconds: Math.round((Date.now() - t0) / 100) / 10,
   mode: summary.mode, stage: summary.stage, trials: n, seed,
-  ai: { name: ai, id_in_summary: summary.ai, name_in_summary: summary.aiName, env: aiEnv, implementation_sha256: Object.fromEntries(AI_FILES[ai].map((f) => [f, sha(fs.readFileSync(path.join(PC, f)))])) },
-  config: { file: path.relative(PC, path.resolve(config)).replaceAll('\\', '/'), file_sha256: sha(fs.readFileSync(config)), content_sha256: sha(fs.readFileSync(path.join(staging, 'config.json'))), preset: summary.preset, basedOn: summary.basedOn },
+  ai: { name: ai, id_in_summary: summary.ai, name_in_summary: summary.aiName, env: aiEnv, implementation_sha256: Object.fromEntries(AI_FILES[ai].map((f) => [f, textSha(path.join(PC, f))])) },
+  config: { file: path.relative(PC, path.resolve(config)).replaceAll('\\', '/'), file_sha256: textSha(config), content_sha256: textSha(path.join(staging, 'config.json')), preset: summary.preset, basedOn: summary.basedOn },
   engine: {
     name: 'common-engine(battle-pc/src/engine)', commit: git('rev-parse', 'HEAD'), uncommitted_changes: dirty ? dirty.split('\n') : [],
-    code_sha256: treeSha(path.join(PC, 'src/engine')), simulator_sha256: sha(fs.readFileSync(path.join(PC, 'tools/lab/sim.ts'))), node: process.version,
+    code_sha256: treeSha(path.join(PC, 'src/engine')), simulator_sha256: textSha(path.join(PC, 'tools/lab/sim.ts')), node: process.version,
   },
   result: { clearRate: summary.campaign?.clearRate ?? null, perfectClearRate: summary.campaign?.perfectClearRate ?? null, stages: summary.stages.map((s: { stage: number; winRate: number; perfectWinRate: number }) => ({ stage: s.stage, winRate: s.winRate, perfectWinRate: s.perfectWinRate })) },
   command: ['npm run balance:run --', ...args],
