@@ -15,6 +15,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import { checkEvents, type EventRow } from '../tools/balance/events.ts';
+import { legacyComparable } from '../tools/lab/parity/harness.ts';
 
 const PC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LAB = path.resolve(PC, '../lab/ginka-slg-lab-v0.3.0');
@@ -31,8 +32,11 @@ const read = (d: string, f: string) => fs.readFileSync(path.join(d, f), 'utf8');
 
 test('lab:sim --ai b は LAB の tools/sim.js --ai B と同じ結果(ginka_v8・全15話の通し)', () => {
   const pc = path.join(tmp, 'pc'), lab = path.join(tmp, 'lab');
-  sim('--config', V8, '--ai', 'b', '--n', '2', '--seed', '11', '--out', pc, '--events');
-  const r = node(['tools/sim.js', '--config', 'configs/ginka_patch_v8.json', '--ai', 'B', '--n', '2', '--seed', '11', '--out', lab], LAB);
+  // 凍結した LAB のコードは大盾の新しい設定を知らないので、外した v8 で比べる
+  const v8 = path.join(tmp, 'v8-legacy.json');
+  fs.writeFileSync(v8, JSON.stringify(legacyComparable(JSON.parse(fs.readFileSync(V8, 'utf8')))));
+  sim('--config', v8, '--ai', 'b', '--n', '2', '--seed', '11', '--out', pc, '--events');
+  const r = node(['tools/sim.js', '--config', v8, '--ai', 'B', '--n', '2', '--seed', '11', '--out', lab], LAB);
   assert.equal(r.code, 0, r.err);
   assert.equal(read(pc, 'trials.csv'), read(lab, 'trials.csv'));
   // chars.csv は、LAB の列(先頭の23列)のあとに共通エンジンの列が続く。LAB の列はすべて同じ

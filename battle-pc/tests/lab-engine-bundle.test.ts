@@ -66,7 +66,9 @@ test('画面と同じ順で読み込むと、共通エンジンの SRPG がそ�
 
 test('同じ設定・シード・AI-B なら、LAB 自身の戦闘コードと同じ戦闘ログになる(第1話・第7話・第13話・第15話)', () => {
   const run = (S: any, stageIdx: number, seed: number) => {
-    const C = S.core; S.Config.apply(S.Config.validate(S.Config.preset('ginka_v8')).cfg);
+    // 凍結した LAB のコードは大盾の新しい設定(magicChance・adjDef・adjRes)を知らないので、外して比べる
+    const cfg = S.Config.preset('ginka_v8'); for (const k of ['magicChance', 'adjDef', 'adjRes']) delete cfg.chars.fiona.passive[k];
+    const C = S.core; S.Config.apply(S.Config.validate(cfg).cfg);
     const AI = aiB(S), roster = C.standardRoster(stageIdx), st = C.createBattle(stageIdx, roster, seed);
     S.lab.begin(st, roster, 'test');
     for (let guard = 0; guard < 60 && !C.outcome(st); guard++) {
