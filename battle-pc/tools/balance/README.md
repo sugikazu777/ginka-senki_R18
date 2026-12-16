@@ -15,6 +15,7 @@
 | `events.ts` / `record-hook.ts` | B-2 Phase 1: イベントログ |
 | `rerun-verify.ts` / `documented-runs.ts` | B-2 Phase 2・3: 過去の実行の再生成と照合 |
 | `ai/ai_b_growth.cjs` | AI-B 育成版 |
+| `ai/ai_b_guard.cjs` | AI-B 大盾版(バランス検証の基準) |
 
 ## B-1: 既存の記録の取り込み
 
@@ -128,11 +129,20 @@ node --import tsx tools/balance/rerun-verify.ts --documented lab-aiAB__campaign_
 | `original-bytes` | 原本の記録(元の試行データ)と、バイト単位で一致(Phase 2) |
 | `document-aggregates` | 元の試行データは無い。既存の文書の集計値と一致(Phase 3)。`reproduces` は `null`、`regenerates` に条件の ID |
 
+## 味方の自動プレイAI: AI-B 大盾版(`ai/ai_b_guard.cjs`。2026-12-17 から基準)
+
+AI-B に、大盾の「隣接する味方の守備・魔防」(`passive.adjDef` / `adjRes`)を正しく見積もり、使いに行く手を足したもの。`npm run balance:run` で `--ai` を省くとこれになる。**検証専用で、製品の敵 AI とは別物。**
+
+- 原本の AI-B は、敵の攻撃の計算結果を使い回すキーに守りの値が入っておらず、同じターンの中で味方が隣に入っても(フィオナが離れても)評価が変わらなかった。大盾の発動率も、魔法への発動率(`magicChance`)を見ていなかった。
+- 足すもの(環境変数で切り替え): `GINKA_AI_GUARD_EVAL`(既定 1。上の2つを直す)/ `GINKA_AI_GUARD_FIRST`(既定 1。大盾の持ち主をそのターンの最初に動かす)/ `GINKA_AI_GUARD_BONUS`(既定 0。持ち主の隣のマスへの加点)。
+- 隣接の守りがない設定(v8 より前の設定など)では、既定のままでも AI-B と完全に同じ結果になる(テストで確認)。それまでの AI-B の記録とは、隣接の守りがある設定でだけ比べられない。
+- 基準に替えた理由と測定: ginka-balance-data の `experiments/shield4/README.md`。
+
 ## 味方の自動プレイAI: AI-B 育成版(`ai/ai_b_growth.cjs`)
 
 AI-B(SLG LAB v0.2.0-aiB の `tools/ai/ai_b.js`)は、経験値や育成を考えずに手を選ぶ。人間は、レベルの遅れている味方にとどめを譲るなど、成長の格差を是正する方向で動くことが多い。その打ち方に近づけた別の AI。**検証専用で、製品の敵 AI とは別物。**
 
-**バランス検証の基準は AI-B。** 育成版は、重要な判断の時に「育成を意識して動かしても結論が変わらないか」を確かめるために使う。AI を変えると難易度の数値が大きく変わる(通し攻略率で 10 ポイント以上)ので、AI が違う結果どうしは、同じ表で比べない。
+**バランス検証の基準は AI-B 大盾版(下の節)。** 育成版は、重要な判断の時に「育成を意識して動かしても結論が変わらないか」を確かめるために使う。AI を変えると難易度の数値が大きく変わる(通し攻略率で 10 ポイント以上)ので、AI が違う結果どうしは、同じ表で比べない。
 
 - AI-B の原本は `tools/lab/reference/lab-v0.2.0-aiB/` に複製してあり、書き換えない(`SHA256SUMS.txt` で照合)。育成版は、原本を読み込んで決まった場所に差分を当ててから動かす。
 - 足す項(`growth` は育成の強さ):

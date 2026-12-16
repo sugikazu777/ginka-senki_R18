@@ -2,7 +2,7 @@
  * シミュレーションを1回動かして、バランス分析用データのフォルダへ記録する(開発用。製品のビルドには含まれない)。
  *
  * 使い方(battle-pc/ で):
- *   npm run balance:run -- --exp <実験ID> --cond <条件ID> --config <設定.json> [--ai b] [--stage N|all] [--n 100] [--seed 1]
+ *   npm run balance:run -- --exp <実験ID> --cond <条件ID> --config <設定.json> [--ai b-guard] [--stage N|all] [--n 100] [--seed 1]
  *                          [--label 説明] [--note メモ] [--events] [--root C:/Projects/ginka-balance-data] [--allow-dirty]
  *
  * - 動かすのは共通エンジンのシミュレーター(tools/lab/sim.ts)だけ。LAB の写しや、エンジンを差し替えるフックは使わない。
@@ -27,7 +27,7 @@ const fail = (m: string, code = 1): never => { console.error(m); process.exit(co
 
 const ROOT = path.resolve(arg('--root') ?? process.env.GINKA_BALANCE_DATA ?? 'C:/Projects/ginka-balance-data');
 const exp = arg('--exp'), cond = arg('--cond'), config = arg('--config');
-const ai = (arg('--ai', 'b') as string).toLowerCase(), stage = arg('--stage'), n = Number(arg('--n', '100')), seed = Number(arg('--seed', '1'));
+const ai = (arg('--ai', 'b-guard') as string).toLowerCase(), stage = arg('--stage'), n = Number(arg('--n', '100')), seed = Number(arg('--seed', '1'));
 const ID = /^[a-z0-9][a-z0-9_-]*$/i;
 if (!exp || !ID.test(exp)) fail('--exp <実験ID>(英数字・_・-)が必要です');
 if (!cond || !ID.test(cond)) fail('--cond <条件ID>(英数字・_・-)が必要です');
