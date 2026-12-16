@@ -14,6 +14,7 @@ Fable版SRPG試作『リリウム・サーガ』を土台に、『銀花戦記�
 v0.2.0 までの設定は、この版でも同じ結果になります(比較用なので、名前はセリアのままです)。
 
 **v0.5.0 の変更**: 画面の戦闘を、本編と共通の戦闘エンジン(`battle-pc/src/engine`)で動かすようにしました(`js/engine.bundle.js`。battle-pc で `npm run lab:bundle` が作る)。遊び方・設定・結果は v0.4.0 と同じです(同じ設定・シードなら戦闘ログが1文字も変わらないことを battle-pc の `npm test` で確かめています)。
+通しプレイを最後まで攻略した時の見出しは、15話の設定では「全15話 クリア」になります(6話の設定は原版どおり「第一部 クリア」)。
 LAB 自身の戦闘コード(`js/config.js`・`js/core.js`・`js/lab.js`)は照合用の原本として凍結し、書き換えません。ルールを試すときは共通エンジンにスイッチを足し、シミュレーションは battle-pc の `npm run balance:run` で記録します。手順は [docs/BALANCE-WORKFLOW.md](../../docs/BALANCE-WORKFLOW.md)。
 
 バランス調整は、原則としてコードを触らず設定JSON(`presets/*.json` を元に編集 → 「設定 → JSON」で読込、または `node tools/sim.js --config`)だけで行えます。項目は [docs/CONFIG.md](docs/CONFIG.md) を参照してください。

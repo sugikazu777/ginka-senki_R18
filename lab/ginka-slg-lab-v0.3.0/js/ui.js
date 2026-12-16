@@ -674,7 +674,9 @@
     if (last) {
       if (storyOn()) await playScene(S.ENDING, 'ending');
       try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* noop */ }
-      showResult('第一部 クリア', '', `全${S.STAGES.length}話を通しで攻略しました。　${info}`, partyHtml(sum), [['タイトルへ', toTitle, true]]); return;
+      // 見出し: 6話の設定は原版どおり「第一部 クリア」。15話の設定(v0.4.0〜)は話の数を出す
+      const heading = S.STAGES.length > 6 ? `全${S.STAGES.length}話 クリア` : '第一部 クリア';
+      showResult(heading, '', `全${S.STAGES.length}話を通しで攻略しました。　${info}`, partyHtml(sum), [['タイトルへ', toTitle, true]]); return;
     }
     stageIdx++; save();
     showResult(`第${n}話 クリア`, '', `自動セーブしました。次は 第${stageIdx + 1}話「${S.STAGES[stageIdx].title}」　${info}`, partyHtml(sum), [['次の話へ', () => startStage(), true], ['タイトルへ', toTitle]]);
