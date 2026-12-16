@@ -212,13 +212,13 @@ export function createCore(S: GameData) {
     const l = lord(st), p = l && passive(l, 'banner');
     return p && l.alive && dist(x, y, l.x, l.y) <= p.range! ? p.value! : 0;
   }
-  // 大盾の守り: 大盾(adjDef を設定したもの)を持つ味方が隣にいれば、守備に加算(本人には付かない。複数いても大きい方だけ)
-  function guard(st: BattleState, u: Unit): number {
+  // 大盾の守り: 大盾(adjDef / adjRes を設定したもの)を持つ味方が隣にいれば、守備 / 魔防に加算(本人には付かない。複数いても大きい方だけ)
+  function guard(st: BattleState, u: Unit, key: 'adjDef' | 'adjRes'): number {
     let best = 0;
     for (const g of st.units) {
       if (g === u || !g.alive || g.team !== u.team) continue;
-      const p = passive(g, 'shield');
-      if (p && p.adjDef && dist(u.x, u.y, g.x, g.y) === 1) best = Math.max(best, p.adjDef);
+      const p = passive(g, 'shield'), v = p ? p[key] : 0;
+      if (v && dist(u.x, u.y, g.x, g.y) === 1) best = Math.max(best, v);
     }
     return best;
   }
@@ -230,7 +230,7 @@ export function createCore(S: GameData) {
     const tt = terrain(st, d.x, d.y);
     const focus = passive(a, 'focus'), snipe = passive(a, 'snipe'), keen = passive(a, 'crit');
     const atk = atkBase(a) + tri + (focus && initiating ? focus.value! : 0);
-    const mit = (w.magic ? d.res : d.def + guard(st, d)) + tt.def;
+    const mit = (w.magic ? d.res + guard(st, d, 'adjRes') : d.def + guard(st, d, 'adjDef')) + tt.def;
     const dmg = Math.max(0, atk - mit);
     let hit = w.hit + a.skl * 2 + tri * 15 + aura(st, a, ax, ay) + (snipe && initiating ? snipe.value! : 0);
     hit -= d.spd * 2 + tt.avo + aura(st, d, d.x, d.y) + (passive(d,'evade')?.value ?? 0);
