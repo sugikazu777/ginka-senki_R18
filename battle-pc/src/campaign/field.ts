@@ -3,6 +3,7 @@ import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView } from '../s01/proje
 import {usesLab, defaultRules} from './encounter';
 import {stableHash} from '../engine/battle/api';
 import {battleCues, defenseLine} from '../ep02/defense';
+import {artHeight, boardPadding, raisedBoard} from './raisedBoard';
 import {den, hollowReviewEngine} from './hollowReview';
 import {audioUrl} from '../ep01/adoptedAudio';
 import {battleLines, beginBattleFlags, eastRoadEngine, isWagon, recordBattleEvents, wagonOf, type BattleLine} from './eastRoad';
@@ -50,8 +51,8 @@ import floatingGarden from '../../assets/images/collections/tactical-battle/east
 const stage: Episode =
   new URLSearchParams(location.search).get('story') === 'ep02' ? 1 : 0;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
-const hollowReview = stage === 1 && new URLSearchParams(location.search).get('art') === 'hollow-den';
 const art = new URLSearchParams(location.search).get('art');
+const hollowReview = stage === 1 && (art === 'hollow-den' || art === 'floating-hollow');
 const floatingBackdrops = new Map([
   ['floating-garden', floatingGarden],
   ['floating-castle', floatingCastle],
@@ -61,7 +62,7 @@ const floatingBackdrop = floatingBackdrops.get(art ?? '');
 const floatingReview = stage === 0 && floatingBackdrop !== undefined;
 const artReview = hollowReview || floatingReview;
 const one: ReturnType<typeof loadOne> = floatingReview ? {...initialOne(),scene:7,rules:defaultRules} : stage === 0 ? loadOne() : null,
-  two: ReturnType<typeof loadTwo> = hollowReview ? {...initialTwo(),mode:'battle',rules:defaultRules} : stage === 1 ? loadTwo() : null;
+  two: ReturnType<typeof loadTwo> = hollowReview ? {...initialTwo(),mode:'battle',rules:defaultRules,storyVersion:art==='floating-hollow'?2:undefined} : stage === 1 ? loadTwo() : null;
 const state = one ?? two;
 const root = document.querySelector<HTMLElement>('#field')!;
 const el = (id: string) => document.getElementById(id)!;
@@ -142,7 +143,7 @@ async function play() {
   root.classList.toggle('illustrated-farm', illustratedFarm || defendHollow);
   if (stage === 0) document.title = '銀花戦記 — ' + title;
   root.querySelector('h1')!.textContent = '第' + (stage + 1) + '話　' + title;
-  const reviewBackdrop = hollowReview
+  const reviewBackdrop = art === 'hollow-den'
     ? (new URLSearchParams(location.search).get('detail') === 'original' ? hollowArt : hollowTrail)
     : hollowArtHD;
   root.style.backgroundImage = illustratedFarm || defendHollow ? 'url("' + (defendHollow ? reviewBackdrop : (floatingBackdrop ?? floatingValley)) + '")' :
@@ -338,8 +339,9 @@ async function play() {
   world.className = 'board-world';
   world.style.setProperty('--battle-scenery', root.style.backgroundImage);
   const fittedValley = illustratedFarm && (floatingBackdrop ?? floatingValley) === floatingValley;
-  root.classList.toggle('corner-frame-preview', fittedValley);
-  if (fittedValley) {
+  const floatingHollow = defendHollow && art !== 'hollow-den';
+  root.classList.toggle('corner-frame-preview', fittedValley || floatingHollow);
+  if (fittedValley || floatingHollow) {
     root.style.backgroundImage = 'url("' + valleyScenery + '")';
     root.style.backgroundSize = 'cover';
     board.style.backgroundColor = 'transparent';
@@ -347,7 +349,7 @@ async function play() {
   board.append(world);
   for (const [key,url] of Object.entries(generatedTiles)) world.style.setProperty('--tile-'+key, 'url('+url+')');
   board.title = '左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。';
-  const minZoom = 0.5;
+  const minZoom = floatingHollow ? 0.3 : 0.5;
   let zoom = 1;
   // pan is the screen position of the middle of the LAB grid, in field pixels.
   let centerX = board.clientWidth / 2;
@@ -378,6 +380,17 @@ async function play() {
   // Use the deployment definition so loading a mid-battle save never shifts the ground.
   const ground = document.createElement('div');
   ground.className = 'farm-ground';
+  // Anchor the terrain and the playable grid to the same point in the painting.
+  const hollow = {x:464.5,y:494.8,dx:43.5,dy:30.8};
+  if (floatingHollow) {
+    const {x,y,dx,dy} = hollow;
+    const {w,h} = battle.raw();
+    const terrain = await raisedBoard(reviewBackdrop,w,h,x-(den.x+den.y)*dx,y-(den.y-den.x)*dy,dx,dy);
+    ground.style.background = 'none';
+    Object.assign(terrain.style,{position:'absolute',width:'100%',height:(1+2*boardPadding/artHeight)*100+'%',top:-boardPadding/artHeight*100+'%'});
+    ground.append(terrain);
+    ground.classList.add('raised-hollow');
+  }
   // Outline of the raised board and its two exposed soil faces on the painted master.
   if (fittedValley) ground.style.clipPath = 'polygon(14.82815% 57.12320%, 55.67288% 5.83614%, 85.17185% 42.87680%, 85.17185% 45.46939%, 44.32712% 96.75645%, 14.82815% 59.71580%)';
   if (!stage && !illustratedFarm) for (const y of [-1,0,1]) for (const x of [-1,0,1]) {
@@ -388,8 +401,8 @@ async function play() {
   function registerFarm() {
     if (defendHollow) {
       // Register the hollow mouth in the supplied 1672 × 941 painting to its defense cell.
-      const p = at(den), sx = CELL_X / 43.5, sy = CELL_Y / 30.8;
-      Object.assign(ground.style, {width:1672*sx+'px',height:941*sy+'px',left:p.x-464.5*sx+'px',top:p.y-494.8*sy+'px'});
+      const p = at(den), sx = CELL_X / hollow.dx, sy = CELL_Y / hollow.dy;
+      Object.assign(ground.style, {width:1672*sx+'px',height:941*sy+'px',left:p.x-hollow.x*sx+'px',top:p.y-hollow.y*sy+'px'});
       return;
     }
     if (illustratedFarm) {
@@ -420,9 +433,9 @@ async function play() {
   const partyLead = battle.raw().units.find(u => u.team === 'player' && u.alive);
   if (defendHollow) {
     const inspectDen = new URLSearchParams(location.search).get('zoom') === '100';
-    changeZoom(inspectDen ? 1 : 0.55);
-    const focus = inspectDen ? at(den) : {x:0,y:0};
-    camera({x:centerX-focus.x*scale(),y:250-focus.y*scale()});
+    changeZoom(inspectDen || floatingHollow ? 1 : 0.55);
+    const focus = inspectDen ? at(den) : floatingHollow ? at({x:2,y:3}) : {x:0,y:0};
+    camera({x:centerX-focus.x*scale(),y:(floatingHollow && !inspectDen ? 290 : 250)-focus.y*scale()});
   } else if (illustratedFarm) {
     changeZoom(fittedValley ? 0.6 : 0.5);
     camera({x:centerX,y:305});
@@ -967,7 +980,7 @@ async function play() {
     );
     const treatment = two && healed && !two.ch2_battle_healed;
     if (two && !two.storyVersion && healed) two.ch2_battle_healed = true;
-    const lines=two?.storyVersion ? battleCues(two,result.events,find('lilia')?.maxhp??0) : [];
+    const lines=!artReview && two?.storyVersion ? battleCues(two,result.events,find('lilia')?.maxhp??0) : [];
     const talk = stage === 0 && !artReview ? recordBattleEvents(campaignEngine, battle.raw(), result.events, seen, flags) : [];
     save();
     const footer = root.querySelector('footer')!;
@@ -1113,7 +1126,7 @@ async function play() {
   }
   /** 戦闘開始時の会話(一戦闘につき一度) */
   function opening() {
-    if(two?.storyVersion && !battle.raw().result){
+    if(!artReview && two?.storyVersion && !battle.raw().result){
       narrate(battleCues(two,[],0,true));
       save();
       return;
