@@ -13,6 +13,7 @@
 | `ai/simple.ts` | Fable 版の簡易AI(LAB `tools/sim.js` の `playerTurn` の移植) |
 | `compat/legacy-global.ts` | LAB 互換層。エンジンの上に LAB と同じ形のグローバル `SRPG` を載せ、LAB のツールと味方AIを書き換えずに動かす |
 | `compat/hook.ts` | LAB 原本のツールが `js/data.js` などを読み込むところを横取りして、互換層を渡す読み込みフック |
+| `browser/` | LAB の画面用に共通エンジンをまとめる(`npm run lab:bundle` → `lab/ginka-slg-lab-v0.3.0/js/engine.bundle.js`)。`lab-engine.ts` が入口。`tests/lab-engine-bundle.test.ts` が、作り直し忘れ・画面が使う関数・LAB の原本との戦闘ログの一致・原本の凍結を確かめる |
 | `sync-ext.mjs` | LAB v0.4.0 の追加データ(`lab/ginka-slg-lab-v0.3.0/js/data_ext.js`。第7話〜第15話・追加の敵)から、エンジンが読む `src/engine/data/lab-ext.json` を書き出す。`tests/lab-15-stages.test.ts` が中身の一致を確かめる |
 | `parity/harness.ts` | 原本と移植を同じ手順で動かして突き合わせる部品(`tests/engine-lab-parity.test.ts` が使う) |
 | `parity/coverage.ts` | 一致検査がどの種類の出来事を何回踏んでいるかを数える |

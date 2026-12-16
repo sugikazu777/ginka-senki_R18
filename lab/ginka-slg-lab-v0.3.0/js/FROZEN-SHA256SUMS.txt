@@ -1,0 +1,5 @@
+# SLG LAB 自身の戦闘コード(照合用の原本)。v0.5.0 から画面は共通エンジン(engine.bundle.js)で動き、これらは書き換えない。
+# 戦闘の変更は battle-pc/src/engine へ入れる(docs/BALANCE-WORKFLOW.md)。battle-pc の tests/lab-engine-bundle.test.ts が照合する。
+8c92e6e0ddd3c96dacd24e4c4c48711674b1d955114b4ae764a739258a5a841d  config.js
+4fc172b002eaee76d0f54c0c7b15c2270c17aa8d5114b6c5d6f9ccf811077a78  core.js
+41c1b609b18e2802f79d0a247d9944090524ffeef4cf98e2d3e82119c125d496  lab.js
