@@ -1,9 +1,11 @@
+import { bridgeReviewEngine } from '../src/campaign/bridgeReview';
 import { fileURLToPath } from 'node:url';
 import { firstDiff, loadReference, loadPort, playChapter } from '../tools/lab/parity/harness';
 import preset from '../../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v6.json';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  campaignEngine,
   engineFor,
   rulesForChapterStart,
   openEncounter,
@@ -234,4 +236,21 @@ test('defeat and retry discard tentative growth and preserve the initial roster'
       .units.filter((u) => u.team === 'player')
       .every((u) => u.lv === 1 && u.exp === 0),
   );
+});
+
+test('古橋の試遊は本編の地形を変えず、8ターンの防衛と味方全滅を判定する', () => {
+  const original = [...campaignEngine.data.STAGES[2].map];
+  const {core} = bridgeReviewEngine(campaignEngine.cfg);
+  const battle = core.createBattle(2, core.standardRoster(2), 1);
+  assert.deepEqual(campaignEngine.data.STAGES[2].map, original);
+  assert.equal(core.terrain(battle, 7, 4).name, '古橋');
+  assert.deepEqual(battle.units.filter(u => u.team === 'player').map(u => u.id).sort(),
+    ['eris', 'fiona', 'lilia', 'mina']);
+  battle.turn = 8;
+  assert.equal(core.outcome(battle), null);
+  battle.turn = 9;
+  assert.equal(core.outcome(battle), 'win');
+  battle.turn = 7;
+  for (const unit of battle.units) if (unit.team === 'player') unit.alive = false;
+  assert.equal(core.outcome(battle), 'lose');
 });
