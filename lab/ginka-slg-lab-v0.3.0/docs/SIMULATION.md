@@ -1,5 +1,7 @@
 # 自動シミュレーション
 
+> **2026-12-16 から、記録に残すシミュレーションは共通エンジン(`battle-pc/`)で行います。** 手順は [docs/BALANCE-WORKFLOW.md](../../../docs/BALANCE-WORKFLOW.md)(`npm run balance:run` / `balance:report`)。この `tools/sim.js` は、LAB の画面と同じ戦闘コードで手早く試すためのもので、結果は共通エンジンの AI-B と同じになります。
+
 `tools/sim.js` は、ブラウザと同じ `js/data.js` `js/config.js` `js/core.js` `js/lab.js` を読み込んで自動対戦します(Node.js があれば動きます。追加インストール不要)。
 
 ```

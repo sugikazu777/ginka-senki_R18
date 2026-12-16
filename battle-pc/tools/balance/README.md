@@ -5,6 +5,17 @@
 
 データは、リポジトリの外の専用フォルダ `C:\Projects\ginka-balance-data\` に置きます(構成はそのフォルダの `README.md`)。
 
+**新しく測るときの手順は [docs/BALANCE-WORKFLOW.md](../../../docs/BALANCE-WORKFLOW.md)。** シミュレーションは共通エンジンの `tools/lab/sim.ts` だけで動かし、`run.ts`(`npm run balance:run`)で `experiments/<実験ID>/runs/` へ記録し、`report.ts`(`npm run balance:report`)で一覧と比較の表を出す。下の B-1・B-2 は、過去の記録の取り込みと再生成の道具。
+
+| 道具 | 内容 |
+| --- | --- |
+| `run.ts` | シミュレーションを1回動かして、条件の記録(`run.json`)と一緒に保存する。上書きしない。エンジンなどにコミットしていない変更があれば記録しない |
+| `report.ts` | 記録の一覧(`--list`)と、話ごとの比較の表(Markdown) |
+| `import-originals.mjs` | B-1: 受け取った原本の取り込み |
+| `events.ts` / `record-hook.ts` | B-2 Phase 1: イベントログ |
+| `rerun-verify.ts` / `documented-runs.ts` | B-2 Phase 2・3: 過去の実行の再生成と照合 |
+| `ai/ai_b_growth.cjs` | AI-B 育成版 |
+
 ## B-1: 既存の記録の取り込み
 
 ```sh

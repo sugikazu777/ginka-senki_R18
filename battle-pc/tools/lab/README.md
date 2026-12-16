@@ -33,7 +33,9 @@ npm test
 npm run lab:parity -- --extra --report tools/lab/parity/RESULT-phase1.md
 npm run lab:parity -- --quick        # 30秒ほどの確認用
 
-# シミュレーション
+# シミュレーション(試すだけ。結果を残すときは npm run balance:run。docs/BALANCE-WORKFLOW.md)
+npm run lab:sim -- --config ../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v8.json --ai b --n 100 --seed 11            # AI-B(バランス検証の基準)で通し
+npm run lab:sim -- --config ../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v8.json --ai b --n 100 --seed 11 --stage all  # 全話を章別で
 npm run lab:sim -- --config src/engine/data/lab/ginka_patch_v3_fable_020.json --n 25 --seed 307 --out out/v3
 npm run lab:sim -- --config src/engine/data/lab/ginka_patch_v5_challenge.json --ai claude --n 5 --seed 307
 npm run lab:sim -- --preset ginka_base --stage 3 --n 100 --seed 4
@@ -51,5 +53,6 @@ node --import tsx --import ./tools/lab/compat/hook.ts tools/lab/reference/lab-v0
 
 ## 味方AIの接続(現状)
 
+- `--ai` は名前で選べます: `simple`(Fable 版の簡易AI)/ `b`(AI-B。バランス検証の基準。`reference/lab-v0.2.0-aiB/` の原本)/ `b-growth`(AI-B 育成版)/ `claude`(AI-Claude)。AI-B の結果は LAB の `tools/sim.js --ai B` と同じです(`tests/balance-run.test.ts`)。
 - LAB 形式のAI(`module.exports = (S, opts) => ({ id, name, playerTurn(st) })`)は、`sim.ts --ai FILE` でそのまま動きます。AI は互換層の `S.core` を通して盤面を直接進めます。
 - 互換層は LAB との一致検査のためのものです。本編固有のルールに対応する合法手 API(エンジンが合法性を判定する形)は Phase 2 以降で追加し、AI はそちらへ移します。
