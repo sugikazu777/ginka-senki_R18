@@ -797,6 +797,8 @@
       return st;
     }
     function moveCost(st, u, x, y) {
+      const block = st.stage.enemyBlock;
+      if (u.team === "enemy" && block && block.x === x && block.y === y) return Infinity;
       const t = terrain(st, x, y);
       if (t.cost >= 99 || t.noArmor && u.armor) return Infinity;
       return t.cost;
