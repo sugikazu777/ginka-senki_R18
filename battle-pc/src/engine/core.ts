@@ -295,7 +295,8 @@ export function createCore(S: GameData) {
         ev.crit = roll() * 100 < s.crit;
         ev.dmg = ev.crit ? s.critDmg : s.dmg;
         const sh = R().shieldPassive && passive(tgt, 'shield');
-        if (sh && ev.dmg > 0 && roll() * 100 < sh.chance!) { ev.shield = true; ev.dmg = Math.floor((ev.dmg * (100 - sh.reduce!)) / 100); }
+        const shChance = sh ? (att.weapon.magic && sh.magicChance !== undefined ? sh.magicChance : sh.chance!) : 0; // 魔法には別の発動率(設定した時だけ)
+        if (sh && ev.dmg > 0 && roll() * 100 < shChance) { ev.shield = true; ev.dmg = Math.floor((ev.dmg * (100 - sh.reduce!)) / 100); }
         ev.dmg = Math.min(ev.dmg, tgt.hp);
         tgt.hp -= ev.dmg;
         if (ev.dmg > 0) dealt.set(att, true);

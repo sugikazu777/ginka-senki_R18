@@ -64,7 +64,7 @@ export function passiveDesc(p: Passive | null | undefined): string {
   if (!p) return '';
   switch (p.id) {
     case 'banner': return `周囲${p.range}マスの味方の命中・回避+${p.value}`;
-    case 'shield': return `${p.chance}%の確率で受けるダメージを${p.reduce}%軽減`;
+    case 'shield': return `${p.chance}%の確率${p.magicChance !== undefined ? `(魔法は${p.magicChance}%)` : ''}で受けるダメージを${p.reduce}%軽減`;
     case 'prayer': return `自軍ターン開始時、隣接する味方のHPを${p.heal}回復`;
     case 'snipeCrit': return `自分から攻撃した時、必殺+${p.value}`;
     case 'evade': return `敵から攻撃された時、敵の命中−${p.value}`;
@@ -263,7 +263,7 @@ export function validate(input: unknown): ValidateResult {
         oneOf(wp, 'type', ['sword', 'lance', 'axe', 'bow', 'magic', 'staff'], ww); int(wp, 'mt', 0, 99, ww); int(wp, 'hit', 0, 200, ww); int(wp, 'crit', 0, 100, ww); wp.magic = !!wp.magic;
         if (wp.range) range(wp.range, `${ww}.range`); if (wp.counter) range(wp.counter, `${ww}.counter`);
       });
-      if (c.passive) { const pd = PASSIVE_DEFAULTS[c.passive.id as PassiveId]; if (!pd) E(`${w}.passive.id は ${Object.keys(r.weaponMight === undefined ? legacyPassives : PASSIVE_DEFAULTS).join(' / ')} のいずれか`); else { c.passive = Object.assign({}, pd, c.passive); Object.keys(pd).forEach((k) => num(c.passive, k, 0, 100, `${w}.passive`)); } }
+      if (c.passive) { const pd = PASSIVE_DEFAULTS[c.passive.id as PassiveId]; if (!pd) E(`${w}.passive.id は ${Object.keys(r.weaponMight === undefined ? legacyPassives : PASSIVE_DEFAULTS).join(' / ')} のいずれか`); else { c.passive = Object.assign({}, pd, c.passive); Object.keys(pd).forEach((k) => num(c.passive, k, 0, 100, `${w}.passive`)); if (c.passive.id === 'shield' && c.passive.magicChance !== undefined) num(c.passive, 'magicChance', 0, 100, `${w}.passive`); } }
     }
     if (lords !== 1) E(`主人公(lord: true)は1人だけにしてください(現在 ${lords} 人)`);
     const lord = ids.find((id) => cfg.chars[id] && cfg.chars[id].lord);

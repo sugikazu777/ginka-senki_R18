@@ -130,7 +130,7 @@
       case "banner":
         return `周囲${p.range}マスの味方の命中・回避+${p.value}`;
       case "shield":
-        return `${p.chance}%の確率で受けるダメージを${p.reduce}%軽減`;
+        return `${p.chance}%の確率${p.magicChance !== void 0 ? `(魔法は${p.magicChance}%)` : ""}で受けるダメージを${p.reduce}%軽減`;
       case "prayer":
         return `自軍ターン開始時、隣接する味方のHPを${p.heal}回復`;
       case "snipeCrit":
@@ -444,6 +444,7 @@
           else {
             c.passive = Object.assign({}, pd, c.passive);
             Object.keys(pd).forEach((k) => num(c.passive, k, 0, 100, `${w}.passive`));
+            if (c.passive.id === "shield" && c.passive.magicChance !== void 0) num(c.passive, "magicChance", 0, 100, `${w}.passive`);
           }
         }
       }
@@ -959,7 +960,8 @@
           ev.crit = roll() * 100 < s.crit;
           ev.dmg = ev.crit ? s.critDmg : s.dmg;
           const sh = R().shieldPassive && passive(tgt, "shield");
-          if (sh && ev.dmg > 0 && roll() * 100 < sh.chance) {
+          const shChance = sh ? att.weapon.magic && sh.magicChance !== void 0 ? sh.magicChance : sh.chance : 0;
+          if (sh && ev.dmg > 0 && roll() * 100 < shChance) {
             ev.shield = true;
             ev.dmg = Math.floor(ev.dmg * (100 - sh.reduce) / 100);
           }
