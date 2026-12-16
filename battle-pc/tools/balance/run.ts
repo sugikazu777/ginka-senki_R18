@@ -88,6 +88,7 @@ const run = {
     name: 'common-engine(battle-pc/src/engine)', commit: git('rev-parse', 'HEAD'), uncommitted_changes: dirty ? dirty.split('\n') : [],
     code_sha256: treeSha(path.join(PC, 'src/engine')), simulator_sha256: textSha(path.join(PC, 'tools/lab/sim.ts')), node: process.version,
   },
+  playtime: fs.existsSync(path.join(staging, 'playtime.json')) ? (({ params, campaign, stages }) => ({ params, campaign, stages }))(JSON.parse(fs.readFileSync(path.join(staging, 'playtime.json'), 'utf8'))) : null,
   result: { clearRate: summary.campaign?.clearRate ?? null, perfectClearRate: summary.campaign?.perfectClearRate ?? null, stages: summary.stages.map((s: { stage: number; winRate: number; perfectWinRate: number }) => ({ stage: s.stage, winRate: s.winRate, perfectWinRate: s.perfectWinRate })) },
   command: ['npm run balance:run --', ...args],
 };
