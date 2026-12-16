@@ -13,6 +13,7 @@
 | `ai/simple.ts` | Fable 版の簡易AI(LAB `tools/sim.js` の `playerTurn` の移植) |
 | `compat/legacy-global.ts` | LAB 互換層。エンジンの上に LAB と同じ形のグローバル `SRPG` を載せ、LAB のツールと味方AIを書き換えずに動かす |
 | `compat/hook.ts` | LAB 原本のツールが `js/data.js` などを読み込むところを横取りして、互換層を渡す読み込みフック |
+| `sync-ext.mjs` | LAB v0.4.0 の追加データ(`lab/ginka-slg-lab-v0.3.0/js/data_ext.js`。第7話〜第15話・追加の敵)から、エンジンが読む `src/engine/data/lab-ext.json` を書き出す。`tests/lab-15-stages.test.ts` が中身の一致を確かめる |
 | `parity/harness.ts` | 原本と移植を同じ手順で動かして突き合わせる部品(`tests/engine-lab-parity.test.ts` が使う) |
 | `parity/coverage.ts` | 一致検査がどの種類の出来事を何回踏んでいるかを数える |
 | `parity/full-check.ts` | 全量の一致検査(下記) |
@@ -32,10 +33,13 @@ npm test
 npm run lab:parity -- --extra --report tools/lab/parity/RESULT-phase1.md
 npm run lab:parity -- --quick        # 30秒ほどの確認用
 
-# シミュレーション
+# シミュレーション(試すだけ。結果を残すときは npm run balance:run。docs/BALANCE-WORKFLOW.md)
+npm run lab:sim -- --config ../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v8.json --ai b --n 100 --seed 11            # AI-B(バランス検証の基準)で通し
+npm run lab:sim -- --config ../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v8.json --ai b --n 100 --seed 11 --stage all  # 全話を章別で
 npm run lab:sim -- --config src/engine/data/lab/ginka_patch_v3_fable_020.json --n 25 --seed 307 --out out/v3
 npm run lab:sim -- --config src/engine/data/lab/ginka_patch_v5_challenge.json --ai claude --n 5 --seed 307
 npm run lab:sim -- --preset ginka_base --stage 3 --n 100 --seed 4
+npm run lab:sim -- --config ../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v8.json --ai claude --n 10 --seed 307   # 全15話(LAB v0.4.0)
 
 # 原本のツールを、書き換えずにエンジンの上で動かす
 node --import tsx --import ./tools/lab/compat/hook.ts tools/lab/reference/lab-v0.2.0/tools/sim.js --n 20 --seed 1
@@ -49,5 +53,6 @@ node --import tsx --import ./tools/lab/compat/hook.ts tools/lab/reference/lab-v0
 
 ## 味方AIの接続(現状)
 
+- `--ai` は名前で選べます: `simple`(Fable 版の簡易AI)/ `b`(AI-B。バランス検証の基準。`reference/lab-v0.2.0-aiB/` の原本)/ `b-growth`(AI-B 育成版)/ `claude`(AI-Claude)。AI-B の結果は LAB の `tools/sim.js --ai B` と同じです(`tests/balance-run.test.ts`)。
 - LAB 形式のAI(`module.exports = (S, opts) => ({ id, name, playerTurn(st) })`)は、`sim.ts --ai FILE` でそのまま動きます。AI は互換層の `S.core` を通して盤面を直接進めます。
 - 互換層は LAB との一致検査のためのものです。本編固有のルールに対応する合法手 API(エンジンが合法性を判定する形)は Phase 2 以降で追加し、AI はそちらへ移します。

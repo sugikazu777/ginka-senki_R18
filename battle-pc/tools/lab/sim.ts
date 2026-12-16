@@ -6,12 +6,15 @@
  *   node --import tsx tools/lab/sim.ts --preset ginka_base --stage 3 --n 100 --seed 4
  *
  *   --config FILE | --preset NAME   設定(JSON)またはプリセット(既定: ginka_base)
- *   --stage N                       第N話だけを標準ロスターで試行(章別)。省略すると第1話から通し
+ *   --stage N | all                 第N話だけを標準ロスターで試行(章別)。all は全話を1話ずつ章別で試行。省略すると第1話から通し
  *   --n N --seed N --from K         試行数・シード・開始試行番号(シードの式は LAB と同じ)
- *   --ai simple | claude | FILE     味方の自動プレイAI。simple=Fable 版の簡易AI(既定)、claude=AI-Claude(LAB の原本を互換層で実行)、
- *                                   FILE=LAB 形式のAI(module.exports = (S, opts) => ({ playerTurn }))
+ *   --ai NAME | FILE                味方の自動プレイAI(下の AIS の名前)。FILE=LAB 形式のAI(module.exports = (S, opts) => ({ playerTurn }))
+ *                                   **バランス検証の基準は b(AI-B)。** AI が違う結果どうしは同じ表で比べない
  *   --out DIR                       summary.json / trials.csv / chars.csv / rosters.csv / config.json を書き出す
+ *   --events                        全戦闘のイベントログ(tools/balance/events.ts の形)を DIR/events.jsonl.gz に書き出す(--out が必要)
  *   --json                          集計を JSON で標準出力へ
+ *
+ * 結果を残すときは、これを直接使わずに tools/balance/run.ts(npm run balance:run)で、バランス分析用データのフォルダへ記録する。
  *
  * trials.csv と chars.csv の先頭の列は LAB の tools/sim.js と同じ。その後ろに、行動回数・レベルアップ回数・役割などの列を足している。
  */
@@ -21,22 +24,33 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PRESETS, preset, runStage, seedFor, validate, type BattleState, type BattleSummary, type CharStats, type Engine, type PlayerTurn, type RosterEntry } from '../../src/engine/index.ts';
 import { createLegacyGlobal } from './compat/legacy-global.ts';
+import zlib from 'node:zlib';
 import { createSimpleAi } from './ai/simple.ts';
+import { normalizeBattle, toJsonLines } from '../balance/events.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+/** 味方AIの名前と実装。simple=Fable 版の簡易AI(AI-A の移植)/ b=AI-B(バランス検証の基準。LAB v0.2.0-aiB の原本の写し)/
+ *  b-growth=AI-B 育成版(育成の強さは環境変数 GINKA_AI_GROWTH)/ claude=AI-Claude(LAB の原本。遅い) */
+const AIS: Record<string, string> = {
+  simple: 'simple', a: 'simple',
+  b: path.join(here, 'reference/lab-v0.2.0-aiB/tools/ai/ai_b.js'),
+  'b-growth': path.join(here, '../balance/ai/ai_b_growth.cjs'),
+  claude: path.join(here, 'reference/lab-v0.2.0/tools/ai/ai_claude.js'),
+};
 const args = process.argv.slice(2);
-const opt: { preset: string; config?: string; stage?: number; n: number; seed: number; from: number; ai: string; out?: string; json?: boolean } = { preset: 'ginka_base', n: 100, seed: 1, from: 0, ai: 'simple' };
+const opt: { preset: string; config?: string; stage?: number; allStages?: boolean; n: number; seed: number; from: number; ai: string; out?: string; json?: boolean; events?: boolean } = { preset: 'ginka_base', n: 100, seed: 1, from: 0, ai: 'simple' };
 const fail = (m: string): never => { console.error(m); process.exit(1); };
 for (let i = 0; i < args.length; i++) {
   const a = args[i], next = () => (i + 1 < args.length ? args[++i] : fail(`${a} に値がありません`));
-  if (a === '--preset') opt.preset = next(); else if (a === '--config') opt.config = next(); else if (a === '--stage') opt.stage = Number(next());
+  if (a === '--preset') opt.preset = next(); else if (a === '--config') opt.config = next(); else if (a === '--stage') { const v = next(); if (v === 'all') opt.allStages = true; else opt.stage = Number(v); }
   else if (a === '--n') opt.n = Number(next()); else if (a === '--seed') opt.seed = Number(next()); else if (a === '--from') opt.from = Number(next());
-  else if (a === '--ai') opt.ai = next(); else if (a === '--out') opt.out = next(); else if (a === '--json') opt.json = true;
+  else if (a === '--ai') opt.ai = next(); else if (a === '--out') opt.out = next(); else if (a === '--json') opt.json = true; else if (a === '--events') opt.events = true;
   else fail(`不明な引数: ${a}`);
 }
 if (!Number.isInteger(opt.n) || opt.n < 1) fail('--n は1以上の整数');
 if (!Number.isInteger(opt.seed)) fail('--seed は整数');
 if (!Number.isInteger(opt.from) || opt.from < 0) fail('--from は0以上の整数');
+if (opt.events && !opt.out) fail('--events には --out DIR が必要です');
 
 let raw: unknown;
 if (opt.config) { const j = JSON.parse(fs.readFileSync(opt.config, 'utf8').replace(/^﻿/, '')); raw = j.config && j.kind ? j.config : j; }
@@ -49,15 +63,14 @@ const S = createLegacyGlobal();
 S.Config.apply(chk.cfg);
 const engine: Engine = S.engine();
 let ai: { id?: string; name?: string; playerTurn: PlayerTurn };
-if (opt.ai === 'simple') ai = createSimpleAi(engine);
-else {
-  const file = opt.ai === 'claude' ? path.join(here, 'reference/lab-v0.2.0/tools/ai/ai_claude.js') : path.resolve(opt.ai);
-  ai = createRequire(import.meta.url)(file)(S, {});
-}
+const aiFile = AIS[opt.ai.toLowerCase()] ?? path.resolve(opt.ai);
+if (aiFile === 'simple') ai = createSimpleAi(engine);
+else ai = createRequire(import.meta.url)(aiFile)(S, {});
 const NS = engine.data.STAGES.length;
 if (opt.stage !== undefined && !(Number.isInteger(opt.stage) && opt.stage >= 1 && opt.stage <= NS)) fail(`--stage は 1〜${NS}`);
 
 // ---------- 試行 ----------
+const events: Buffer[] = [];
 interface Row { trial: number; stage: number; seed: number; result: string; turns: number; summary: BattleSummary; actions: Record<string, Record<string, number>>; start: RosterEntry[]; st: BattleState }
 const battles: Row[] = [], campaigns: { trial: number; cleared: boolean; failStage: number; perfect: boolean }[] = [];
 const KINDS = ['attack', 'heal', 'potion', 'seize', 'wait'] as const;
@@ -65,6 +78,7 @@ function record(trial: number, idx: number, seed: number, st: BattleState, start
   const actions: Row['actions'] = {};
   for (const e of st.log) if (e.type === 'action') { const a = (actions[e.unit] = actions[e.unit] || Object.fromEntries(KINDS.map((k) => [k, 0]))); a[e.kind]++; }
   const row = { trial, stage: idx + 1, seed, result: st.result as string, turns: st.turn, summary: engine.lab.aggregate(st), actions, start, st };
+  if (opt.events) events.push(Buffer.from(toJsonLines(normalizeBattle(st).map((e) => ({ ...e, trial })))));
   battles.push(row); return row;
 }
 const t0 = Date.now();
@@ -72,6 +86,11 @@ for (let t = opt.from; t < opt.from + opt.n; t++) {
   if (opt.stage !== undefined) {
     const idx = opt.stage - 1, seed = seedFor(opt.seed, t, idx), roster = engine.core.standardRoster(idx);
     record(t, idx, seed, runStage(engine, idx, roster, seed, 'sim-chapter', ai.playerTurn), JSON.parse(JSON.stringify(roster)));
+  } else if (opt.allStages) {
+    for (let idx = 0; idx < NS; idx++) {
+      const seed = seedFor(opt.seed, t, idx), roster = engine.core.standardRoster(idx);
+      record(t, idx, seed, runStage(engine, idx, roster, seed, 'sim-chapter', ai.playerTurn), JSON.parse(JSON.stringify(roster)));
+    }
   } else {
     const roster: RosterEntry[] = []; let failStage = 0, perfect = true;
     for (let idx = 0; idx < NS; idx++) {
@@ -121,8 +140,8 @@ for (let n = 1; n <= NS; n++) {
 const summary = {
   kind: 'ginka-engine-sim', engine: 'battle-pc/src/engine (Phase 1: LAB v0.2.0 互換)', preset: engine.cfg.preset, basedOn: engine.cfg.basedOn || null,
   configFile: opt.config ? path.basename(opt.config) : null, ai: ai.id || opt.ai, aiName: ai.name || opt.ai,
-  mode: opt.stage !== undefined ? 'chapter' : 'campaign', stage: opt.stage || null, trials: opt.n, fromTrial: opt.from, seed: opt.seed,
-  campaign: opt.stage === undefined ? {
+  mode: opt.allStages ? 'chapter-all' : opt.stage !== undefined ? 'chapter' : 'campaign', stage: opt.stage || null, trials: opt.n, fromTrial: opt.from, seed: opt.seed,
+  campaign: opt.stage === undefined && !opt.allStages ? {
     cleared: campaigns.filter((c) => c.cleared).length, clearRate: r2((campaigns.filter((c) => c.cleared).length / opt.n) * 100),
     perfectClear: campaigns.filter((c) => c.perfect).length, perfectClearRate: r2((campaigns.filter((c) => c.perfect).length / opt.n) * 100),
     failedAt: Array.from({ length: NS }, (_, i) => campaigns.filter((c) => c.failStage === i + 1).length),
@@ -148,9 +167,10 @@ if (opt.out) {
   }
   fs.writeFileSync(path.join(opt.out, 'chars.csv'), cl.join('\n') + '\n');
   fs.writeFileSync(path.join(opt.out, 'rosters.csv'), rl.join('\n') + '\n');
+  if (opt.events) fs.writeFileSync(path.join(opt.out, 'events.jsonl.gz'), zlib.gzipSync(Buffer.concat(events)));
 }
 if (opt.json) { console.log(JSON.stringify(summary, null, 2)); process.exit(0); }
-console.log(`AI: ${summary.aiName}  設定: ${summary.configFile || summary.preset}  モード: ${summary.mode === 'chapter' ? `章別(第${opt.stage}話)` : '通し'}  試行: ${opt.n}  シード: ${opt.seed}  実行 ${(wallMs / 1000).toFixed(1)}s`);
+console.log(`AI: ${summary.aiName}  設定: ${summary.configFile || summary.preset}  モード: ${summary.mode === 'chapter' ? `章別(第${opt.stage}話)` : summary.mode === 'chapter-all' ? '章別(全話)' : '通し'}  試行: ${opt.n}  シード: ${opt.seed}  実行 ${(wallMs / 1000).toFixed(1)}s`);
 if (summary.campaign) console.log(`通し攻略率: ${summary.campaign.clearRate}%(${summary.campaign.cleared}/${opt.n})  全章無撤退: ${summary.campaign.perfectClearRate}%  敗退した話: ${summary.campaign.failedAt.map((v, i) => `第${i + 1}話 ${v}`).join(' / ')}`);
 for (const s of stages) {
   console.log(`\n第${s.stage}話「${s.title}」 到達 ${s.played}  勝率 ${s.winRate}%  全員生存 ${s.perfectWinRate}%  勝利時 平均${s.avgTurnsOnWin}T`);

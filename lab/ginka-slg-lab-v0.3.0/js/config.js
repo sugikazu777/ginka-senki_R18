@@ -3,14 +3,23 @@
 (function (G) {
   const S = G.SRPG;
   const K = (S.Config = {});
-  K.APP_VERSION = '0.3.1';
+  K.APP_VERSION = '0.4.0';
   K.SCHEMA = 1;
-  K.STORE_KEY = 'ginka_slg_lab_config_v031'; // v0.3.0: キャラクターIDが変わった(celia → rosa)ので、旧版の保存内容とは分ける。v0.3.1: 既定のプリセットを ginka_v7 にしたので、保存内容を分ける
+  K.STORE_KEY = 'ginka_slg_lab_config_v040'; // v0.3.0: キャラクターIDが変わった(celia → rosa)ので、旧版の保存内容とは分ける。v0.3.1: 既定のプリセットを ginka_v7 にしたので、保存内容を分ける。v0.4.0: 既定を15話の ginka_v8 にしたので分ける
   const clone = (o) => JSON.parse(JSON.stringify(o));
   K.clone = clone;
 
   S.BASE = { CHARS: clone(S.CHARS), STAGES: S.STAGES, BOSSES: clone(S.BOSSES), ENEMY_CLASSES: clone(S.ENEMY_CLASSES) };
   const NSTAGE = S.BASE.STAGES.length;
+  // v0.4.0: 追加の話(第7話〜)と、そこで初めて出る敵兵種・ボス・武器(js/data_ext.js)。
+  // 設定の stages が NSTAGE 個を超える時だけ使う。NSTAGE 個の設定は、追加データの有無にかかわらず従来と同じ結果になる
+  if (!S.EXT && typeof module !== 'undefined') require('./data_ext.js');
+  const EXT = S.EXT || { WEAPONS: {}, ENEMY_CLASSES: {}, BOSSES: {}, STAGES: [] };
+  const NMAX = NSTAGE + EXT.STAGES.length;
+  const BASE_WEAPONS = S.WEAPONS, ALL_WEAPONS = Object.assign({}, S.WEAPONS, EXT.WEAPONS);
+  K.NSTAGE = NSTAGE; K.NSTAGE_MAX = NMAX;
+  K.extended = (cfg) => !!cfg && Array.isArray(cfg.stages) && cfg.stages.length > NSTAGE && cfg.stages.length <= NMAX;
+  K.baseStage = (i) => (i < NSTAGE ? S.BASE.STAGES[i] : EXT.STAGES[i - NSTAGE]); // 第 i+1 話の地形・題名・背景
 
   // ---------- 既定値 ----------
   K.DEFAULT_RULES = {
@@ -102,6 +111,8 @@
   }
   function origBosses() { const o = {}; for (const [id, b] of Object.entries(S.BASE.BOSSES)) o[id] = { lv: b.lv, stats: b.stats.slice(), mov: b.mov, weapon: b.weapon }; return o; }
   function origClasses() { const o = {}; for (const [id, c] of Object.entries(S.BASE.ENEMY_CLASSES)) o[id] = { base: c.base.slice(), grow: c.grow.slice(), mov: c.mov, weapons: c.weapons.slice() }; return o; }
+  function extBosses() { const o = {}; for (const [id, b] of Object.entries(EXT.BOSSES)) o[id] = { lv: b.lv, stats: b.stats.slice(), mov: b.mov, weapon: b.weapon }; return o; }
+  function extClasses() { const o = {}; for (const [id, c] of Object.entries(EXT.ENEMY_CLASSES)) o[id] = { base: c.base.slice(), grow: c.grow.slice(), mov: c.mov, weapons: c.weapons.slice() }; return o; }
 
   function presetOrig() {
     return {
@@ -192,6 +203,7 @@
     cfg.rules = Object.assign(clone(K.DEFAULT_RULES), cfg.rules || {});
     cfg.exp = Object.assign(clone(K.DEFAULT_EXP), cfg.exp || {});
     const r = cfg.rules, x = cfg.exp;
+    const ext = K.extended(cfg), N = ext ? cfg.stages.length : NSTAGE, WP = ext ? ALL_WEAPONS : BASE_WEAPONS; // v0.4.0: 話数と使える武器
     const oneOf = (obj, k, list, where) => { if (!list.includes(obj[k])) E(`${where}.${k} は ${list.join(' / ')} のいずれか(現在: ${JSON.stringify(obj[k])})`); };
     const bool = (obj, k, where) => { if (typeof obj[k] !== 'boolean') E(`${where}.${k} は true / false`); };
     const int = (obj, k, lo, hi, where) => { if (!isInt(obj[k]) || obj[k] < lo || obj[k] > hi) E(`${where}.${k} は ${lo}〜${hi} の整数(現在: ${JSON.stringify(obj[k])})`); };
@@ -203,7 +215,7 @@
     const bonusList = (obj, n, where) => { if (obj.powBonus === undefined) return; if (!Array.isArray(obj.powBonus) || obj.powBonus.length !== n || obj.powBonus.some((v) => !isInt(v) || v < 0 || v > 99)) E(`${where}.powBonus は 0〜99 の整数 ${n} 個(節目ごとの攻撃力の加算)`); };
     oneOf(r, 'growth', ['random', 'fixed'], 'rules'); oneOf(r, 'lose', ['lord', 'all'], 'rules'); oneOf(r, 'story', ['orig', 'none'], 'rules');
     int(r, 'potionHeal', 0, 99, 'rules');
-    if (!Array.isArray(r.potionCount) || r.potionCount.length !== NSTAGE) E(`rules.potionCount は ${NSTAGE} 個の配列`);
+    if (!Array.isArray(r.potionCount) || r.potionCount.length !== N) E(`rules.potionCount は ${N} 個の配列`);
     else r.potionCount.forEach((v, i) => { if (!isInt(v) || v < 0 || v > 9) E(`rules.potionCount[${i}] は 0〜9 の整数`); });
     ['killBase', 'killMin', 'killMax', 'bossBonus', 'hitBase', 'hitMin', 'hitMax', 'miss', 'heal'].forEach((k) => int(x, k, 0, 999, 'exp'));
     ['killLvCoef', 'hitLvCoef'].forEach((k) => num(x, k, 0, 50, 'exp'));
@@ -227,7 +239,7 @@
         c.cls = c.cls || ''; c.asset = c.asset || id; c.lord = !!c.lord; c.armor = !!c.armor; if (c.lord) lords++;
         c.zoc = c.zoc === undefined ? c.origId === 'brigitte' : !!c.zoc; // ZOC の持ち主。旧JSONでは盾役(原版 brigitte=銀花戦記 fiona)
         if (c.joinExp === undefined) c.joinExp = 0; if (c.baseLv === undefined) c.baseLv = c.joinLv;
-        int(c, 'joinStage', 1, NSTAGE, w); int(c, 'joinLv', 1, x.maxLv, w); int(c, 'joinExp', 0, 99, w); int(c, 'baseLv', 1, x.maxLv, w); int(c, 'mov', 1, 15, w);
+        int(c, 'joinStage', 1, N, w); int(c, 'joinLv', 1, x.maxLv, w); int(c, 'joinExp', 0, 99, w); int(c, 'baseLv', 1, x.maxLv, w); int(c, 'mov', 1, 15, w);
         if (isInt(c.joinLv) && isInt(c.baseLv) && c.baseLv > c.joinLv) E(`${w}.baseLv(能力値の基準レベル)が joinLv(加入時レベル)を超えています`);
         for (const k of ['base', 'grow']) {
           if (!Array.isArray(c[k]) || c[k].length !== 6) { E(`${w}.${k} は [HP, 攻撃, 技, 速さ, 防御, 魔防] の6個`); continue; }
@@ -258,29 +270,29 @@
     }
 
     // 敵データ
-    cfg.bosses = Object.assign(origBosses(), cfg.bosses || {});
-    cfg.enemyClasses = Object.assign(origClasses(), cfg.enemyClasses || {});
+    cfg.bosses = Object.assign(origBosses(), ext ? extBosses() : {}, cfg.bosses || {});
+    cfg.enemyClasses = Object.assign(origClasses(), ext ? extClasses() : {}, cfg.enemyClasses || {});
     const stat6 = (a, where) => { if (!Array.isArray(a) || a.length !== 6 || a.some((v) => !isNum(v) || v < 0)) E(`${where} は6個の数値`); };
     for (const [id, b] of Object.entries(cfg.bosses)) {
-      if (!S.BASE.BOSSES[id]) { E(`bosses.${id}: 未知のボスID`); continue; }
+      if (!S.BASE.BOSSES[id] && !(ext && EXT.BOSSES[id])) { E(`bosses.${id}: 未知のボスID`); continue; }
       stat6(b.stats, `bosses.${id}.stats`); int(b, 'lv', 1, 99, `bosses.${id}`); int(b, 'mov', 0, 15, `bosses.${id}`);
-      if (!S.WEAPONS[b.weapon]) E(`bosses.${id}.weapon: 未知の武器 ${b.weapon}`);
+      if (!WP[b.weapon]) E(`bosses.${id}.weapon: 未知の武器 ${b.weapon}`);
     }
     for (const [id, c] of Object.entries(cfg.enemyClasses)) {
-      if (!S.BASE.ENEMY_CLASSES[id]) { E(`enemyClasses.${id}: 未知の兵種`); continue; }
+      if (!S.BASE.ENEMY_CLASSES[id] && !(ext && EXT.ENEMY_CLASSES[id])) { E(`enemyClasses.${id}: 未知の兵種`); continue; }
       stat6(c.base, `enemyClasses.${id}.base`); stat6(c.grow, `enemyClasses.${id}.grow`); int(c, 'mov', 0, 15, `enemyClasses.${id}`);
-      if (!Array.isArray(c.weapons) || c.weapons.length !== 2 || c.weapons.some((k) => !S.WEAPONS[k])) E(`enemyClasses.${id}.weapons は既存の武器ID 2個`);
+      if (!Array.isArray(c.weapons) || c.weapons.length !== 2 || c.weapons.some((k) => !WP[k])) E(`enemyClasses.${id}.weapons は既存の武器ID 2個`);
       bonusList(c, 2, `enemyClasses.${id}`);
     }
 
-    // ステージ(地形・背景は原版固定。配置と条件だけ設定できる)
-    if (!Array.isArray(cfg.stages) || cfg.stages.length !== NSTAGE) E(`stages は ${NSTAGE} 個の配列`);
+    // ステージ(地形・背景は原版固定。配置と条件だけ設定できる)。v0.4.0: NSTAGE 個、または追加の話を含めて NMAX 個まで
+    if (!Array.isArray(cfg.stages) || (cfg.stages.length !== NSTAGE && !ext)) E(Array.isArray(cfg.stages) && cfg.stages.length > NMAX ? `stages は ${NMAX} 個までの配列` : `stages は ${NSTAGE} 個の配列`);
     else if (cfg.chars) cfg.stages.forEach((sc, i) => {
-      const w = `stages[${i}](第${i + 1}話)`, map = S.BASE.STAGES[i].map;
+      const w = `stages[${i}](第${i + 1}話)`, map = K.baseStage(i).map;
       if (!sc || typeof sc !== 'object') { E(`${w} が不正`); return; }
       oneOf(sc, 'objective', ['rout', 'boss', 'survive', 'seize'], w);
       if (sc.objective === 'survive') int(sc, 'turns', 1, 99, w);
-      if (sc.stdLv === undefined) sc.stdLv = [1, 3, 5, 7, 9, 11][i]; int(sc, 'stdLv', 1, x.maxLv, w);
+      if (sc.stdLv === undefined) sc.stdLv = i < NSTAGE ? [1, 3, 5, 7, 9, 11][i] : K.baseStage(i).stdLv; int(sc, 'stdLv', 1, x.maxLv, w);
       sc.reinforce = sc.reinforce || [];
       const seen = new Set();
       const pos = (px, py, what, unique) => {
@@ -326,9 +338,13 @@
         weapons: c.weapons.map((w) => { const r = w.range || c.range, cr = w.counter || c.counter; return { name: w.name, type: w.type, mt: w.mt, hit: w.hit, crit: w.crit, magic: !!w.magic, rmin: r[0], rmax: r[1], crmin: cr[0], crmax: cr[1] }; }),
       });
     }
+    const ext = K.extended(cfg); // v0.4.0: 追加の話を含む設定だけ、追加の兵種・ボス・武器を使う
+    S.WEAPONS = ext ? ALL_WEAPONS : BASE_WEAPONS;
     S.BOSSES = {}; for (const [id, b] of Object.entries(S.BASE.BOSSES)) S.BOSSES[id] = Object.assign({}, b, cfg.bosses[id]);
+    if (ext) for (const [id, b] of Object.entries(EXT.BOSSES)) S.BOSSES[id] = Object.assign({}, clone(b), cfg.bosses[id]);
     S.ENEMY_CLASSES = {}; for (const [id, c] of Object.entries(S.BASE.ENEMY_CLASSES)) S.ENEMY_CLASSES[id] = Object.assign({}, c, cfg.enemyClasses[id]);
-    S.STAGES = S.BASE.STAGES.map((s, i) => Object.assign({}, s, cfg.stages[i], { join: cfg.order.filter((id) => cfg.chars[id].joinStage === i + 1) }));
+    if (ext) for (const [id, c] of Object.entries(EXT.ENEMY_CLASSES)) S.ENEMY_CLASSES[id] = Object.assign({}, clone(c), cfg.enemyClasses[id]);
+    S.STAGES = cfg.stages.map((sc, i) => Object.assign({}, K.baseStage(i), sc, { join: cfg.order.filter((id) => cfg.chars[id].joinStage === i + 1) }));
     return cfg;
   };
 
@@ -348,5 +364,5 @@
   K.store = function (cfg) { try { G.localStorage.setItem(K.STORE_KEY, JSON.stringify(cfg)); return true; } catch (e) { return false; } };
 
   K.apply(K.preset('ginka_base'));
-  if (typeof module !== 'undefined') { module.exports = K; require('./preset_v6.js'); require('./preset_v7.js'); } // ブラウザでは index.html が preset_v6.js・preset_v7.js を読み込む
+  if (typeof module !== 'undefined') { module.exports = K; require('./preset_v6.js'); require('./preset_v7.js'); require('./preset_v8.js'); } // ブラウザでは index.html が preset_v6.js・preset_v7.js・preset_v8.js を読み込む
 })(typeof globalThis !== 'undefined' ? globalThis : window);

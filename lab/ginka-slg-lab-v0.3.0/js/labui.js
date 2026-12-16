@@ -109,7 +109,7 @@
       return `<div class="lab-sec"><h3>${esc(c.name)}<small>${esc(id)}・${esc(c.cls)}・第${c.joinStage}話加入 Lv${c.joinLv}(基準 Lv${c.baseLv})${c.lord ? '・主人公' : ''}</small></h3>
         <div class="lab-grid">${STAT.map((n, i) => num(`${b}.base.${i}`, i === 1 ? '攻撃基礎値' : n, i === 0 ? 1 : 0, i === 0 ? 999 : 99)).join('')}${num(`${b}.mov`, '移動力', 1, 15)}</div>
         <div class="lab-grid">${work.rules.weaponMight === 'milestone'
-    ? ['第1〜2話', '第3〜4話', '第5〜6話'].map((t, i) => num(`${b}.powBonus.${i}`, `節目の加算 ${t}`, 0, 99)).join('')
+    ? ['第1〜2話', '第3〜4話', `第5〜${work.stages.length}話`].map((t, i) => num(`${b}.powBonus.${i}`, `節目の加算 ${t}`, 0, 99)).join('')
     : c.weapons.map((w, i) => num(`${b}.weapons.${i}.mt`, `威力${i + 1} ${w.name}`, 0, 99)).join('')}</div>
         <div class="lab-grid">${num(`${b}.range.0`, '能動射程 最小', 1, 9)}${num(`${b}.range.1`, '能動射程 最大', 1, 9)}${num(`${b}.counter.0`, '反撃射程 最小', 1, 9)}${num(`${b}.counter.1`, '反撃射程 最大', 1, 9)}</div>
         <div class="lab-sub">${ov.length ? `※ ${esc(ov.join(' / '))}。上の射程を変更すると全段階に同じ値が入ります。<br>` : ''}成長率% [${c.grow.join(', ')}]${p ? `・パッシブ「${esc(p.name || p.id)}」${esc(K.passiveDesc(p))}` : ''}${c.weapons[0].type === 'staff' ? '・杖の「能動射程」は回復の届く距離' : ''}</div></div>`;
@@ -144,7 +144,7 @@
       if (type === 'num') return `<label class="lab-rule">${head}<input type="number" inputmode="decimal" data-p="${p}" value="${esc(r[k])}" min="${a}" max="${b}" step="${step || 1}"></label>`;
       return `<label class="lab-rule">${head}<select data-p="${p}">${type.map(([v, t]) => `<option value="${v}" ${r[k] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
     }).join('');
-    const pot = `<div class="lab-rule"><span>傷薬の所持数(1人あたり)<small>第1話〜第6話</small></span><div class="lab-six">${r.potionCount.map((v, i) => `<input type="number" inputmode="numeric" data-p="rules.potionCount.${i}" value="${esc(v)}" min="0" max="9" title="第${i + 1}話">`).join('')}</div></div>`;
+    const pot = `<div class="lab-rule"><span>傷薬の所持数(1人あたり)<small>第1話〜第${r.potionCount.length}話</small></span><div class="lab-six">${r.potionCount.map((v, i) => `<input type="number" inputmode="numeric" data-p="rules.potionCount.${i}" value="${esc(v)}" min="0" max="9" title="第${i + 1}話">`).join('')}</div></div>`;
     return `<div class="lab-sec"><h3>戦闘ルール</h3>${rows}${pot}</div><div class="lab-note">MP・固有技は未実装です。経験値の計算式(exp)、敵の能力値・配置・増援・勝利条件(stages / bosses / enemyClasses)は「JSON」タブで編集できます。</div>`;
   }
 

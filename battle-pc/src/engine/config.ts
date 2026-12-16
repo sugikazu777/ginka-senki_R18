@@ -4,14 +4,22 @@
  *  - グローバルな S を書き換えず、buildGameData(cfg) が実行時データを返す
  *  - ブラウザ保存(loadStored / store)は持たない
  */
-import { BASE } from './base-data';
-import type { BaseStage, CharDef, Config, ConfigBoss, ConfigChar, ConfigEnemyClass, ConfigStage, ExpRules, GameData, Passive, PassiveId, Rules } from './types';
+import { BASE, EXT } from './base-data';
+import type { BaseStage, BaseWeapon, CharDef, Config, ConfigBoss, ConfigChar, ConfigEnemyClass, ConfigStage, ExpRules, GameData, Passive, PassiveId, Rules, StageDef } from './types';
 
 export const APP_VERSION = '0.2.0';
 export const SCHEMA = 1;
 
 export const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o));
 const NSTAGE = BASE.STAGES.length;
+// LAB v0.4.0: 追加の話(第7話〜)と追加の敵(base-data.ts の EXT)。設定の stages が NSTAGE 個を超える時だけ使う。
+// NSTAGE 個の設定は、追加データの有無にかかわらず従来(LAB v0.2.0 / v0.3.1)と同じ結果・同じ検証メッセージになる
+export const NSTAGE_MAX = NSTAGE + EXT.STAGES.length;
+const ALL_WEAPONS: Record<string, BaseWeapon> = Object.assign({}, BASE.WEAPONS, EXT.WEAPONS);
+/** 追加の話を含む設定か(stages が NSTAGE 個を超え、NSTAGE_MAX 個以下) */
+export const extended = (cfg: unknown): boolean => { const st = (cfg as { stages?: unknown } | null)?.stages; return Array.isArray(st) && st.length > NSTAGE && st.length <= NSTAGE_MAX; };
+/** 第 i+1 話の地形・題名・背景 */
+export const baseStage = (i: number): Omit<BaseStage, 'join'> & { join?: string[]; stdLv?: number } => (i < NSTAGE ? BASE.STAGES[i] : EXT.STAGES[i - NSTAGE]);
 
 // ---------- 既定値 ----------
 export const DEFAULT_RULES: Rules = {
@@ -103,6 +111,8 @@ function origStages(): ConfigStage[] {
   });
 }
 function origBosses(): Record<string, ConfigBoss> { const o: Record<string, ConfigBoss> = {}; for (const [id, b] of Object.entries(BASE.BOSSES)) o[id] = { lv: b.lv, stats: b.stats.slice(), mov: b.mov, weapon: b.weapon }; return o; }
+function extBosses(): Record<string, ConfigBoss> { const o: Record<string, ConfigBoss> = {}; for (const [id, b] of Object.entries(EXT.BOSSES)) o[id] = { lv: b.lv, stats: b.stats.slice() as ConfigBoss['stats'], mov: b.mov, weapon: b.weapon }; return o; }
+function extClasses(): Record<string, ConfigEnemyClass> { const o: Record<string, ConfigEnemyClass> = {}; for (const [id, c] of Object.entries(EXT.ENEMY_CLASSES)) o[id] = { base: c.base.slice() as ConfigEnemyClass['base'], grow: c.grow.slice() as ConfigEnemyClass['grow'], mov: c.mov, weapons: c.weapons.slice() }; return o; }
 function origClasses(): Record<string, ConfigEnemyClass> { const o: Record<string, ConfigEnemyClass> = {}; for (const [id, c] of Object.entries(BASE.ENEMY_CLASSES)) o[id] = { base: c.base.slice(), grow: c.grow.slice(), mov: c.mov, weapons: c.weapons.slice() }; return o; }
 
 function presetOrig(): Config {
@@ -205,7 +215,8 @@ export function validate(input: unknown): ValidateResult {
   num(r, 'critMult', 1, 10, 'rules'); oneOf(r, 'critOrder', ['after', 'before'], 'rules');
   oneOf(r, 'growth', ['random', 'fixed'], 'rules'); oneOf(r, 'lose', ['lord', 'all'], 'rules'); oneOf(r, 'story', ['orig', 'none'], 'rules');
   int(r, 'potionHeal', 0, 99, 'rules');
-  if (!Array.isArray(r.potionCount) || r.potionCount.length !== NSTAGE) E(`rules.potionCount は ${NSTAGE} 個の配列`);
+  const ext = extended(cfg), N = ext ? cfg.stages.length : NSTAGE, WP = ext ? ALL_WEAPONS : BASE.WEAPONS; // LAB v0.4.0: 話数と使える武器
+  if (!Array.isArray(r.potionCount) || r.potionCount.length !== N) E(`rules.potionCount は ${N} 個の配列`);
   else r.potionCount.forEach((v: unknown, i: number) => { if (!isInt(v) || v < 0 || v > 9) E(`rules.potionCount[${i}] は 0〜9 の整数`); });
   ['killBase', 'killMin', 'killMax', 'bossBonus', 'hitBase', 'hitMin', 'hitMax', 'miss', 'heal'].forEach((k) => int(x, k, 0, 999, 'exp'));
   ['killLvCoef', 'hitLvCoef'].forEach((k) => num(x, k, 0, 50, 'exp'));
@@ -230,7 +241,7 @@ export function validate(input: unknown): ValidateResult {
       c.cls = c.cls || ''; c.asset = c.asset || id; c.lord = !!c.lord; c.armor = !!c.armor; if (c.lord) lords++;
       c.zoc = c.zoc === undefined ? c.origId === 'brigitte' : !!c.zoc; // ZOC の持ち主。旧JSONでは盾役(原版 brigitte=銀花戦記 fiona)
       if (c.joinExp === undefined) c.joinExp = 0; if (c.baseLv === undefined) c.baseLv = c.joinLv;
-      int(c, 'joinStage', 1, NSTAGE, w); int(c, 'joinLv', 1, x.maxLv, w); int(c, 'joinExp', 0, 99, w); int(c, 'baseLv', 1, x.maxLv, w); int(c, 'mov', 1, 15, w);
+      int(c, 'joinStage', 1, N, w); int(c, 'joinLv', 1, x.maxLv, w); int(c, 'joinExp', 0, 99, w); int(c, 'baseLv', 1, x.maxLv, w); int(c, 'mov', 1, 15, w);
       if (isInt(c.joinLv) && isInt(c.baseLv) && c.baseLv > c.joinLv) E(`${w}.baseLv(能力値の基準レベル)が joinLv(加入時レベル)を超えています`);
       if (c.levelStats !== undefined) { // LAB v0.3.1: レベル別の能力値(固定成長の式の代わり)
         if (!c.levelStats || typeof c.levelStats !== 'object' || Array.isArray(c.levelStats)) E(`${w}.levelStats は { "Lv": [HP, 攻撃, 技, 速さ, 防御, 魔防] } の形`);
@@ -260,29 +271,29 @@ export function validate(input: unknown): ValidateResult {
   }
 
   // 敵データ
-  cfg.bosses = Object.assign(origBosses(), cfg.bosses || {});
-  cfg.enemyClasses = Object.assign(origClasses(), cfg.enemyClasses || {});
+  cfg.bosses = Object.assign(origBosses(), ext ? extBosses() : {}, cfg.bosses || {});
+  cfg.enemyClasses = Object.assign(origClasses(), ext ? extClasses() : {}, cfg.enemyClasses || {});
   const stat6 = (a: unknown, where: string) => { if (!Array.isArray(a) || a.length !== 6 || a.some((v) => !isNum(v) || v < 0)) E(`${where} は6個の数値`); };
   for (const [id, b] of Object.entries(cfg.bosses as Record<string, Loose>)) {
-    if (!BASE.BOSSES[id]) { E(`bosses.${id}: 未知のボスID`); continue; }
+    if (!BASE.BOSSES[id] && !(ext && EXT.BOSSES[id])) { E(`bosses.${id}: 未知のボスID`); continue; }
     stat6(b.stats, `bosses.${id}.stats`); int(b, 'lv', 1, 99, `bosses.${id}`); int(b, 'mov', 0, 15, `bosses.${id}`);
-    if (!BASE.WEAPONS[b.weapon]) E(`bosses.${id}.weapon: 未知の武器 ${b.weapon}`);
+    if (!WP[b.weapon]) E(`bosses.${id}.weapon: 未知の武器 ${b.weapon}`);
   }
   for (const [id, c] of Object.entries(cfg.enemyClasses as Record<string, Loose>)) {
     bonusList(c, 2, `enemyClasses.${id}`);
-    if (!BASE.ENEMY_CLASSES[id]) { E(`enemyClasses.${id}: 未知の兵種`); continue; }
+    if (!BASE.ENEMY_CLASSES[id] && !(ext && EXT.ENEMY_CLASSES[id])) { E(`enemyClasses.${id}: 未知の兵種`); continue; }
     stat6(c.base, `enemyClasses.${id}.base`); stat6(c.grow, `enemyClasses.${id}.grow`); int(c, 'mov', 0, 15, `enemyClasses.${id}`);
-    if (!Array.isArray(c.weapons) || c.weapons.length !== 2 || c.weapons.some((k: string) => !BASE.WEAPONS[k])) E(`enemyClasses.${id}.weapons は既存の武器ID 2個`);
+    if (!Array.isArray(c.weapons) || c.weapons.length !== 2 || c.weapons.some((k: string) => !WP[k])) E(`enemyClasses.${id}.weapons は既存の武器ID 2個`);
   }
 
   // ステージ(地形・背景は原版固定。配置と条件だけ設定できる)
-  if (!Array.isArray(cfg.stages) || cfg.stages.length !== NSTAGE) E(`stages は ${NSTAGE} 個の配列`);
+  if (!Array.isArray(cfg.stages) || (cfg.stages.length !== NSTAGE && !ext)) E(Array.isArray(cfg.stages) && cfg.stages.length > NSTAGE_MAX ? `stages は ${NSTAGE_MAX} 個までの配列` : `stages は ${NSTAGE} 個の配列`);
   else if (cfg.chars) cfg.stages.forEach((sc: Loose, i: number) => {
-    const w = `stages[${i}](第${i + 1}話)`, map = BASE.STAGES[i].map;
+    const w = `stages[${i}](第${i + 1}話)`, map = baseStage(i).map;
     if (!sc || typeof sc !== 'object') { E(`${w} が不正`); return; }
     oneOf(sc, 'objective', ['rout', 'boss', 'survive', 'seize'], w);
     if (sc.objective === 'survive') int(sc, 'turns', 1, 99, w);
-    if (sc.stdLv === undefined) sc.stdLv = [1, 3, 5, 7, 9, 11][i]; int(sc, 'stdLv', 1, x.maxLv, w);
+    if (sc.stdLv === undefined) sc.stdLv = i < NSTAGE ? [1, 3, 5, 7, 9, 11][i] : baseStage(i).stdLv; int(sc, 'stdLv', 1, x.maxLv, w);
     sc.reinforce = sc.reinforce || [];
     const seen = new Set<string>();
     const pos = (px: unknown, py: unknown, what: string, unique: boolean) => {
@@ -326,11 +337,14 @@ export function buildGameData(input: unknown): GameData {
       weapons: c.weapons.map((w) => { const r = w.range || c.range, cr = w.counter || c.counter; return { name: w.name, type: w.type, mt: w.mt, hit: w.hit, crit: w.crit, magic: !!w.magic, rmin: r[0], rmax: r[1], crmin: cr[0], crmax: cr[1] }; }),
     });
   }
+  const ext = extended(cfg); // LAB v0.4.0: 追加の話を含む設定だけ、追加の兵種・ボス・武器を使う
   const BOSSES: GameData['BOSSES'] = {}; for (const [id, b] of Object.entries(BASE.BOSSES)) BOSSES[id] = Object.assign({}, b, cfg.bosses[id]);
+  if (ext) for (const [id, b] of Object.entries(EXT.BOSSES)) BOSSES[id] = Object.assign({}, clone(b), cfg.bosses[id]);
   const ENEMY_CLASSES: GameData['ENEMY_CLASSES'] = {}; for (const [id, c] of Object.entries(BASE.ENEMY_CLASSES)) ENEMY_CLASSES[id] = Object.assign({}, c, cfg.enemyClasses[id]);
-  const STAGES = BASE.STAGES.map((s: BaseStage, i) => Object.assign({}, s, cfg.stages[i], { join: cfg.order.filter((id) => cfg.chars[id].joinStage === i + 1) }));
+  if (ext) for (const [id, c] of Object.entries(EXT.ENEMY_CLASSES)) ENEMY_CLASSES[id] = Object.assign({}, clone(c), cfg.enemyClasses[id]);
+  const STAGES = cfg.stages.map((sc, i) => Object.assign({}, baseStage(i), sc, { join: cfg.order.filter((id) => cfg.chars[id].joinStage === i + 1) })) as StageDef[];
   return {
-    CFG: cfg, MAP_W: BASE.MAP_W, MAP_H: BASE.MAP_H, TERRAIN: BASE.TERRAIN, WEAPONS: BASE.WEAPONS,
+    CFG: cfg, MAP_W: BASE.MAP_W, MAP_H: BASE.MAP_H, TERRAIN: BASE.TERRAIN, WEAPONS: ext ? ALL_WEAPONS : BASE.WEAPONS,
     STAT_NAMES: BASE.STAT_NAMES, STAT_KEYS: BASE.STAT_KEYS,
     CHAR_ORDER: cfg.order.slice(), CHARS, BOSSES, ENEMY_CLASSES, STAGES,
   };

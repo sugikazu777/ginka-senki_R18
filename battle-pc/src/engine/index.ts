@@ -31,7 +31,7 @@ export function createEngine(config: unknown): Engine {
 
 export * from './types';
 export { BASE } from './base-data';
-export { APP_VERSION, SCHEMA, DEFAULT_RULES, DEFAULT_EXP, PRESETS, PRESET_LABELS, ORIG_TO_GINKA, preset, validate, buildGameData, passiveDesc, clone } from './config';
+export { APP_VERSION, SCHEMA, DEFAULT_RULES, DEFAULT_EXP, PRESETS, PRESET_LABELS, ORIG_TO_GINKA, preset, validate, buildGameData, passiveDesc, clone, NSTAGE_MAX, extended, baseStage } from './config';
 export { createCore, makeRng, key, dist, triangle, type Core } from './core';
 export { createLab, type Lab, type BattleSummary, type CharStats } from './lab';
 export { seedFor, enemyPhase, nextTurn, runStage, runCampaign, TURN_GUARD, type PlayerTurn, type CampaignRun, type CampaignBattle } from './campaign';

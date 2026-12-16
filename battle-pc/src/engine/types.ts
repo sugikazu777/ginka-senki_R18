@@ -9,7 +9,8 @@ export type Stat6 = number[];
 export type Team = 'player' | 'enemy';
 /** 盤面のユニットの陣営。neutral は戦わない味方(第1話の荷馬車)。行動順に入らず、勝敗判定にも数えない */
 export type UnitTeam = Team | 'neutral';
-export type WeaponType = 'sword' | 'lance' | 'axe' | 'bow' | 'magic' | 'staff';
+/** fang(牙)は追加の敵(魔狼)だけが使う。味方の武器には使えない(設定の検証で止める) */
+export type WeaponType = 'sword' | 'lance' | 'axe' | 'bow' | 'magic' | 'staff' | 'fang';
 export type Objective = 'rout' | 'boss' | 'survive' | 'seize';
 export type EnemyAiCode = 'c' | 'g' | 'b';
 export type EnemyAi = 'charge' | 'guard' | 'boss';
@@ -89,13 +90,15 @@ export interface Config {
 // ---------- 基礎データ(data.js) ----------
 export interface BaseChar { name: string; cls: string; lv: number; base: Stat6; grow: Stat6; mov: number; weapons: string[]; skill: PassiveId; skillName: string; skillDesc: string; lord?: boolean; armor?: boolean }
 export interface BaseEnemyClass { name: string; sprite: string; base: Stat6; grow: Stat6; mov: number; weapons: string[]; armor?: boolean }
-export interface BaseBoss { name: string; cls: string; lv: number; stats: Stat6; mov: number; weapon: string; armor?: boolean }
+export interface BaseBoss { name: string; cls: string; lv: number; stats: Stat6; mov: number; weapon: string; armor?: boolean; /** 表示に使う絵(追加のボスは既存の絵を流用)。無ければボスID */ sprite?: string }
 export interface BaseStage {
   title: string; objective: Objective; turns?: number; bg: string; map: string[];
   /** 原版の初期位置(加入順の配列) */
   players: [number, number][];
   join: string[];
   enemies: EnemySpec[]; reinforce: ReinforceSpec[];
+  /** false なら一枚絵のマップを敷かない(追加の話。LAB の画面だけが使う) */
+  paint?: boolean;
 }
 
 // ---------- 実行時データ(config.js の K.apply が組み立てるもの) ----------
