@@ -30,11 +30,12 @@ import { normalizeBattle, toJsonLines } from '../balance/events.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 /** 味方AIの名前と実装。simple=Fable 版の簡易AI(AI-A の移植)/ b=AI-B(バランス検証の基準。LAB v0.2.0-aiB の原本の写し)/
- *  b-growth=AI-B 育成版(育成の強さは環境変数 GINKA_AI_GROWTH)/ claude=AI-Claude(LAB の原本。遅い) */
+ *  b-growth=AI-B 育成版(育成の強さは環境変数 GINKA_AI_GROWTH)/ b-guard=AI-B 大盾版(大盾の隣接の守りを使う。環境変数 GINKA_AI_GUARD_*)/ claude=AI-Claude(LAB の原本。遅い) */
 const AIS: Record<string, string> = {
   simple: 'simple', a: 'simple',
   b: path.join(here, 'reference/lab-v0.2.0-aiB/tools/ai/ai_b.js'),
   'b-growth': path.join(here, '../balance/ai/ai_b_growth.cjs'),
+  'b-guard': path.join(here, '../balance/ai/ai_b_guard.cjs'),
   claude: path.join(here, 'reference/lab-v0.2.0/tools/ai/ai_claude.js'),
 };
 const args = process.argv.slice(2);

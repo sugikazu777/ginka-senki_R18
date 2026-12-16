@@ -38,7 +38,7 @@ if (stage !== undefined && stage !== 'all' && !/^\d+$/.test(stage)) fail('--stag
 
 const mode = stage === undefined ? 'campaign' : stage === 'all' ? 'chapters' : `stage${stage}`;
 const aiTag = ai.replace(/[^a-z0-9-]/g, '');
-if (!aiTag) fail('--ai は名前(simple / b / b-growth / claude)で指定します。記録にはファイルの AI は使えません');
+if (!aiTag) fail('--ai は名前(simple / b / b-growth / b-guard / claude)で指定します。記録にはファイルの AI は使えません');
 const runId = `${exp}__${cond}__ai${aiTag}__${mode}__seed${seed}__n${n}`;
 const expDir = path.join(ROOT, 'experiments', exp), dest = path.join(expDir, 'runs', runId);
 if (fs.existsSync(dest)) fail(`中止: ${runId} はすでにあります(上書きしない)`, 2);
@@ -61,6 +61,7 @@ const AI_FILES: Record<string, string[]> = {
   simple: ['tools/lab/ai/simple.ts'], a: ['tools/lab/ai/simple.ts'],
   b: ['tools/lab/reference/lab-v0.2.0-aiB/tools/ai/ai_b.js'],
   'b-growth': ['tools/lab/reference/lab-v0.2.0-aiB/tools/ai/ai_b.js', 'tools/balance/ai/ai_b_growth.cjs'],
+  'b-guard': ['tools/lab/reference/lab-v0.2.0-aiB/tools/ai/ai_b.js', 'tools/balance/ai/ai_b_guard.cjs'],
   claude: ['tools/lab/reference/lab-v0.2.0/tools/ai/ai_claude.js'],
 };
 if (!AI_FILES[ai]) fail(`不明な AI: ${ai}(${Object.keys(AI_FILES).join(' / ')})`);
