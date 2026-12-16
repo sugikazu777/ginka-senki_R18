@@ -17,6 +17,8 @@ export const PLAYTIME_DEFAULTS = {
   thinkWait: 3,
   /** 戦闘開始時に盤面と勝利条件を確かめる時間(1戦闘に1回) */
   survey: 30,
+  /** やり直した戦闘で盤面を見る時間(盤面と敵の配置はもう知っている) */
+  surveyRetry: 10,
   /** 移動の演出(平均の歩数 × 1マス 0.44 秒) */
   move: 3 * 0.44,
   /** 1回の攻撃(反撃・追撃を含めて1回ずつ)の演出: 攻撃 0.96 秒 + 被弾の点滅 0.22 秒 */
@@ -48,15 +50,17 @@ export function playtimeParams(env = process.env.GINKA_AI_PLAYTIME): PlaytimePar
 
 export interface BattleTime { think: number; anim: number; overhead: number; total: number }
 
-/** 1戦闘(やり直しは含まない)の仮想プレイ時間(秒) */
-export function battleTime(st: BattleState, p: PlaytimeParams): BattleTime {
-  let think = p.survey, anim = 0, overhead = p.battle;
+/** 1戦闘(やり直しは含まない)の仮想プレイ時間(秒)。
+ *  untilRetreat: 最初の撤退までで数える(撤退した時点でやり直す人は、その戦闘を最後まで遊ばない)。retry: やり直した戦闘(盤面を見る時間が短い) */
+export function battleTime(st: BattleState, p: PlaytimeParams, o: { untilRetreat?: boolean; retry?: boolean } = {}): BattleTime {
+  let think = o.retry ? p.surveyRetry : p.survey, anim = 0, overhead = p.battle;
   const team = new Map(st.units.map((u) => [u.uid, u.team]));
   // 生きている敵: 最初からいる敵 + 増援 − 倒した敵(敵フェイズごとに数える)
   const rein = new Set<string>();
   for (const e of st.log) if (e.type === 'reinforce') for (const u of e.units) rein.add(u);
   const alive = new Set(st.units.filter((u) => u.team === 'enemy' && !rein.has(u.uid)).map((u) => u.uid));
   for (const e of st.log) {
+    if (o.untilRetreat && e.type === 'retreat') break;
     switch (e.type) {
       case 'turn': overhead += p.phase; break;
       case 'enemyPhase': overhead += p.phase; anim += alive.size * p.enemyMove; break;

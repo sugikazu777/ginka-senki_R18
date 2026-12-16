@@ -85,8 +85,10 @@ function play(idx: number, roster: RosterEntry[], seed: number, mode: string): B
   let incl = 0;
   for (let k = 0; ; k++) {
     const st = runStage(engine, idx, roster, k ? (seed ^ Math.imul(k, 0x9e3779b1)) >>> 0 : seed, mode, ai.playerTurn);
-    const bt = battleTime(st, PT); incl += bt.total + (k ? PT.restart : 0); lastTime = { battle: bt, incl, attempts: k + 1 };
     const bad = st.result !== 'win' || (RESET_ON === 'retreat' && st.units.some((u) => u.team === 'player' && !u.alive));
+    // やり直す戦闘は、撤退した時点で投げ出す(retreat の時)。受け入れた戦闘は最後まで
+    const quit = !!RESET && bad && k < RESET && RESET_ON === 'retreat';
+    const bt = battleTime(st, PT, { untilRetreat: quit, retry: k > 0 }); incl += bt.total + (k ? PT.restart : 0); lastTime = { battle: bt, incl, attempts: k + 1 };
     if (!RESET || !bad || k >= RESET) { if (RESET) attemptsLog.push({ stage: idx + 1, attempts: k + 1 }); return st; }
   }
 }

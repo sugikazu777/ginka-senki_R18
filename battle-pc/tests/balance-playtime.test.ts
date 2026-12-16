@@ -35,6 +35,21 @@ test('仮想プレイ時間: 記録から、考える時間・演出・切り替
   assert.equal(t.total, t.think + t.anim + t.overhead);
 });
 
+test('仮想プレイ時間: 撤退でやり直す戦闘は最初の撤退まで。やり直した戦闘は盤面を見る時間が短い', () => {
+  const st = {
+    units: [{ uid: 'mina', team: 'player' }, { uid: 'wolf#1', team: 'enemy' }],
+    log: [
+      { type: 'turn', t: 1 }, { type: 'action', t: 1, unit: 'mina', kind: 'wait', moved: true }, { type: 'enemyPhase', t: 1 },
+      { type: 'strike', t: 1, att: 'wolf#1', tgt: 'mina', kill: true }, { type: 'retreat', t: 1, unit: 'mina', by: 'wolf#1' },
+      { type: 'turn', t: 2 }, { type: 'enemyPhase', t: 2 }, { type: 'turn', t: 3 },
+    ],
+  } as unknown as BattleState;
+  const p = PLAYTIME_DEFAULTS, full = battleTime(st, p), quit = battleTime(st, p, { untilRetreat: true }), retry = battleTime(st, p, { retry: true });
+  assert.equal(full.overhead - quit.overhead, 3 * p.phase, '撤退の後の3回の切り替えは数えない');
+  assert.ok(Math.abs(full.anim - quit.anim - p.enemyMove) < 1e-9, '撤退の後の敵フェイズの演出も数えない');
+  assert.equal(full.think - retry.think, p.survey - p.surveyRetry);
+});
+
 test('仮想プレイ時間: 値は環境変数で上書きできる。知らない項目と負の値は受け付けない', () => {
   assert.equal(playtimeParams('{"think":12}').think, 12);
   assert.throws(() => playtimeParams('{"nosuch":1}'), /知らない項目/);
