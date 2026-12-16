@@ -24,7 +24,9 @@ export interface BaseWeapon { name: string; type: WeaponType; mt: number; hit: n
 /** 戦闘中のユニットが持つ武器。反撃射程 crmin〜crmax は能動射程と別に持つ */
 export interface Weapon extends BaseWeapon { crmin: number; crmax: number }
 
-export interface Passive { id: PassiveId; name?: string; range?: number; value?: number; chance?: number; reduce?: number; heal?: number }
+// magicChance: 大盾(shield)が魔法の攻撃を受けた時の発動率%。省くと chance と同じ(今までどおり)
+// adjDef / adjRes: 大盾(shield)を持つユニットに隣接する味方の守備 / 魔防への加算。省くと 0(今までどおり)
+export interface Passive { id: PassiveId; name?: string; range?: number; value?: number; chance?: number; magicChance?: number; adjDef?: number; adjRes?: number; reduce?: number; heal?: number }
 
 // ---------- 設定(JSON) ----------
 export interface Rules {

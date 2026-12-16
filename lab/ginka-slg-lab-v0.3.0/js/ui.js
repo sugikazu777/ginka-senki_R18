@@ -672,9 +672,13 @@
     if (storyOn()) await playScene(cleared.outro, cleared.bg);
     if (playMode === 'chapter') { showResult(`第${n}話 クリア`, '', `章別テスト(標準ロスター)　${info}`, partyHtml(sum), [['もう一度', () => startStage(true), true], ['タイトルへ', toTitle]]); return; }
     if (last) {
-      if (storyOn()) await playScene(S.ENDING, 'ending');
+      // 15話の設定(v0.4.0〜)は、6話版のエンディング(女帝ヘルガとの会話)を流さない。6話の設定は原版どおり流す
+      const extended = S.STAGES.length > 6;
+      if (storyOn() && !extended) await playScene(S.ENDING, 'ending');
       try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* noop */ }
-      showResult('第一部 クリア', '', `全${S.STAGES.length}話を通しで攻略しました。　${info}`, partyHtml(sum), [['タイトルへ', toTitle, true]]); return;
+      // 見出し: 6話の設定は原版どおり「第一部 クリア」。15話の設定は話の数を出す
+      const heading = extended ? `全${S.STAGES.length}話 クリア` : '第一部 クリア';
+      showResult(heading, '', `全${S.STAGES.length}話を通しで攻略しました。　${info}`, partyHtml(sum), [['タイトルへ', toTitle, true]]); return;
     }
     stageIdx++; save();
     showResult(`第${n}話 クリア`, '', `自動セーブしました。次は 第${stageIdx + 1}話「${S.STAGES[stageIdx].title}」　${info}`, partyHtml(sum), [['次の話へ', () => startStage(), true], ['タイトルへ', toTitle]]);

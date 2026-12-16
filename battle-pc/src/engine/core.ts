@@ -214,6 +214,16 @@ export function createCore(S: GameData) {
     const l = lord(st), p = l && passive(l, 'banner');
     return p && l.alive && dist(x, y, l.x, l.y) <= p.range! ? p.value! : 0;
   }
+  // 大盾の守り: 大盾(adjDef / adjRes を設定したもの)を持つ味方が隣にいれば、守備 / 魔防に加算(本人には付かない。複数いても大きい方だけ)
+  function guard(st: BattleState, u: Unit, key: 'adjDef' | 'adjRes'): number {
+    let best = 0;
+    for (const g of st.units) {
+      if (g === u || !g.alive || g.team !== u.team) continue;
+      const p = passive(g, 'shield'), v = p ? p[key] : 0;
+      if (v && dist(u.x, u.y, g.x, g.y) === 1) best = Math.max(best, v);
+    }
+    return best;
+  }
 
   // 片側の攻撃性能。initiating=自分から仕掛けた側か
   function strike(st: BattleState, a: Unit, d: Unit, ax: number, ay: number, initiating: boolean): StrikeForecast {
@@ -222,7 +232,7 @@ export function createCore(S: GameData) {
     const tt = terrain(st, d.x, d.y);
     const focus = passive(a, 'focus'), snipe = passive(a, 'snipe'), keen = passive(a, 'crit');
     const atk = atkBase(a) + tri + (focus && initiating ? focus.value! : 0);
-    const mit = (w.magic ? d.res : d.def) + tt.def;
+    const mit = (w.magic ? d.res + guard(st, d, 'adjRes') : d.def + guard(st, d, 'adjDef')) + tt.def;
     const dmg = Math.max(0, atk - mit);
     let hit = w.hit + a.skl * 2 + tri * 15 + aura(st, a, ax, ay) + (snipe && initiating ? snipe.value! : 0);
     hit -= d.spd * 2 + tt.avo + aura(st, d, d.x, d.y) + (passive(d,'evade')?.value ?? 0);
@@ -297,7 +307,8 @@ export function createCore(S: GameData) {
         ev.crit = roll() * 100 < s.crit;
         ev.dmg = ev.crit ? s.critDmg : s.dmg;
         const sh = R().shieldPassive && passive(tgt, 'shield');
-        if (sh && ev.dmg > 0 && roll() * 100 < sh.chance!) { ev.shield = true; ev.dmg = Math.floor((ev.dmg * (100 - sh.reduce!)) / 100); }
+        const shChance = sh ? (att.weapon.magic && sh.magicChance !== undefined ? sh.magicChance : sh.chance!) : 0; // 魔法には別の発動率(設定した時だけ)
+        if (sh && ev.dmg > 0 && roll() * 100 < shChance) { ev.shield = true; ev.dmg = Math.floor((ev.dmg * (100 - sh.reduce!)) / 100); }
         ev.dmg = Math.min(ev.dmg, tgt.hp);
         tgt.hp -= ev.dmg;
         if (ev.dmg > 0) dealt.set(att, true);
