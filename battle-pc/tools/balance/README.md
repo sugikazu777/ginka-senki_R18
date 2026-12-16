@@ -16,6 +16,7 @@
 | `rerun-verify.ts` / `documented-runs.ts` | B-2 Phase 2・3: 過去の実行の再生成と照合 |
 | `ai/ai_b_growth.cjs` | AI-B 育成版 |
 | `ai/ai_b_guard.cjs` | AI-B 大盾版(バランス検証の基準) |
+| `ai/ai_b_human.cjs` | AI-B 人間版(育成・大盾・増援・待ち構え・ミス) |
 
 ## B-1: 既存の記録の取り込み
 
@@ -137,6 +138,21 @@ AI-B に、大盾の「隣接する味方の守備・魔防」(`passive.adjDef` 
 - 足すもの(環境変数で切り替え): `GINKA_AI_GUARD_EVAL`(既定 1。上の2つを直す)/ `GINKA_AI_GUARD_FIRST`(既定 1。大盾の持ち主をそのターンの最初に動かす)/ `GINKA_AI_GUARD_BONUS`(既定 0。持ち主の隣のマスへの加点)。
 - 隣接の守りがない設定(v8 より前の設定など)では、既定のままでも AI-B と完全に同じ結果になる(テストで確認)。それまでの AI-B の記録とは、隣接の守りがある設定でだけ比べられない。
 - 基準に替えた理由と測定: ginka-balance-data の `experiments/shield4/README.md`。
+
+## 味方の自動プレイAI: AI-B 人間版(`ai/ai_b_human.cjs`)と、撤退したらやり直す
+
+人が遊ぶときにしそうな動きを足したもの。`--ai b-human`。**検証専用で、製品の敵 AI とは別物。** 測定は ginka-balance-data の `experiments/human1/README.md`。
+
+| 動き | 環境変数(既定) | 内容 |
+| --- | --- | --- |
+| 育成 | `GINKA_AI_GROWTH`(20)・`GINKA_AI_GROWTH_MODE`(yield) | 育成版と同じ |
+| 大盾 | `GINKA_AI_GUARD_EVAL`(1)・`GINKA_AI_GUARD_FIRST`(1)・`GINKA_AI_GUARD_BONUS`(0) | 大盾版と同じ |
+| 増援 | `GINKA_AI_REIN`(0.5) | 次のターンの初めに出る増援を知っている。出現位置に仮の敵を置いて敵フェイズを予測し直し、増える被害のこの倍率を評価に足す |
+| 待ち構え | `GINKA_AI_HOLD`(1) | 向かってくる敵が2ターン以内に届くあいだは前へ出ない(届く範囲のすぐ外で待つ)。膠着したら前へ出る |
+| ミス | `GINKA_AI_NOISE`(3) | 上位8手から、評価の差に応じた確率で選ぶ(温度。評価の点数の単位)。乱数は盤面から決めるので、同じ設定・同じシードなら同じ結果 |
+
+- すべて 0 にすると AI-B と完全に同じ。育成だけ・大盾だけなら、育成版・大盾版と同じ(テストで確認)。
+- **撤退したらやり直す**は、どの AI でも使えるシミュレーターの機能。`GINKA_AI_RESET`(1戦闘あたりのやり直しの上限。既定 0)、`GINKA_AI_RESET_ON`(`retreat` = だれかが撤退したら(既定)/ `lose` = 負け・時間切れの時だけ)。やり直しはシードを変えて同じロスターから始め、最後に受け入れた戦闘だけを記録する。やり直した回数は `summary.json` の `reset`。0 なら出力は今までと1バイトも変わらない。
 
 ## 味方の自動プレイAI: AI-B 育成版(`ai/ai_b_growth.cjs`)
 
