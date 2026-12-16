@@ -29,7 +29,20 @@ export class CinemaAudio{
  roomTone(enabled:boolean){const c=this.c;if(!c||!enabled||this.room)return;const recorded=this.foley?.source('room',true);if(recorded){this.roomGain??=c.createGain();this.roomGain.gain.value=this.muted?0:.05;recorded.connect(this.roomGain);this.roomGain.connect(c.destination);recorded.start();this.room=recorded;return;}const buffer=c.createBuffer(1,c.sampleRate*6,c.sampleRate),data=buffer.getChannelData(0);let value=0;for(let i=0;i<data.length;i++){value=.992*value+.008*(Math.random()*2-1);data[i]=value}const source=c.createBufferSource(),gain=c.createGain();source.buffer=buffer;source.loop=true;gain.gain.value=this.muted?0:.05;source.connect(gain);gain.connect(c.destination);source.start();this.room=source;this.roomGain=gain;}
  private mix(){if(!this.c)return;if(this.track)this.track.muted=this.muted;this.trackGain?.gain.setTargetAtTime(this.muted?0:.16*this.level,this.c.currentTime,.35);this.musicGain?.gain.setTargetAtTime(this.muted?0:.12*this.level,this.c.currentTime,.35);this.fxGain?.gain.setTargetAtTime(this.muted?0:.22,this.c.currentTime,.04);this.roomGain?.gain.setTargetAtTime(this.muted?0:.05,this.c.currentTime,.2);this.hearthGain?.gain.setTargetAtTime(this.muted?0:.04,this.c.currentTime,.2)}
  fireplace(enabled:boolean){const c=this.c;if(!c)return;if(!enabled){this.hearth?.stop();this.hearth=undefined;return}if(this.hearth)return;const recorded=this.foley?.source('hearth',true);if(recorded){this.hearthGain??=c.createGain();this.hearthGain.gain.value=this.muted?0:.04;recorded.connect(this.hearthGain);this.hearthGain.connect(c.destination);recorded.start();this.hearth=recorded;return;}const buffer=c.createBuffer(1,c.sampleRate*4,c.sampleRate),data=buffer.getChannelData(0);let low=0;for(let i=0;i<data.length;i++){low=.96*low+.04*(Math.random()*2-1);data[i]=low*.8+(Math.random()<.00006?.35:0)}const source=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();source.buffer=buffer;source.loop=true;filter.type='lowpass';filter.frequency.value=1700;gain.gain.value=this.muted?0:.04;source.connect(filter);filter.connect(gain);gain.connect(c.destination);source.start();this.hearth=source;this.hearthGain=gain;}
- duck(level:number){this.level=Math.max(0,Math.min(1,level));this.mix()}
+ duck(level:number,fadeMs=0){
+  this.level=Math.max(0,Math.min(1,level));
+  if(!this.c)return;
+  const now=this.c.currentTime;
+  for(const [bus,gain] of [[this.trackGain,.16],[this.musicGain,.12]] as const){
+   if(!bus)continue;
+   bus.gain.cancelScheduledValues(now);
+   if(fadeMs){
+    bus.gain.setValueAtTime(bus.gain.value,now);
+    bus.gain.linearRampToValueAtTime(this.muted?0:gain*this.level,now+fadeMs/1000);
+   }
+  }
+  if(!fadeMs)this.mix();
+ }
  silenceMusicNow(){
   this.duck(0);
   if(!this.c)return;
