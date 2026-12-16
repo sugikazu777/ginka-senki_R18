@@ -302,8 +302,8 @@ console.log('v0.3.1: レベル別の能力値(levelStats)・ginka_v7');
   ok(K.validate(v7()).ok, 'ginka_v7 が検証を通る(v0.4.0 から、画面の既定は全15話の ginka_v8)');
   ok(JSON.stringify(v7file.chars) === JSON.stringify(v7().chars), 'js/preset_v7.js は configs/ginka_patch_v7.json と同じ内容');
   {
-    const strip = (c) => { const o = JSON.parse(JSON.stringify(c)); for (const k of ['label', 'basedOn', 'derivedFrom', 'preset']) delete o[k]; delete o.chars.lilia.levelStats; delete o.chars.mina.levelStats; return JSON.stringify(o); };
-    ok(strip(v7file) === strip(v6file), 'ginka_v7 と ginka_v6 の違いは、リリア・ミーナの levelStats だけ');
+    const strip = (c) => { const o = JSON.parse(JSON.stringify(c)); for (const k of ['label', 'basedOn', 'derivedFrom', 'preset']) delete o[k]; delete o.chars.lilia.levelStats; delete o.chars.mina.levelStats; const f = o.chars.fiona; f.base[5] = f.grow[5] = 0; f.passive = { id: f.passive.id }; return JSON.stringify(o); };
+    ok(strip(v7file) === strip(v6file), 'ginka_v7 と ginka_v6 の違いは、リリア・ミーナの levelStats と、フィオナの魔防・大盾(2026-12-16)だけ');
   }
   const N = S.STAT_KEYS;
   const table = { lilia: [[24, 11, 7, 8, 8, 3], [25, 11, 8, 8, 8, 3], [25, 12, 8, 9, 8, 3], [26, 12, 8, 9, 9, 3], [27, 13, 9, 10, 9, 4]],
@@ -323,9 +323,11 @@ console.log('v0.3.1: レベル別の能力値(levelStats)・ginka_v7');
     ok(empty.length === 0, 'ginka_v7: 加入した後のレベルアップ(Lv20 まで)で、何も上がらないものが無い', empty);
   }
   {
-    const s6 = (() => { K.apply(v6()); return S.CHAR_ORDER.map((id) => [5, 8, 12, 20].map((L) => C.statsAt(id, L).join()).join('/')).join(' '); })();
-    const s7 = (() => { K.apply(v7()); return S.CHAR_ORDER.map((id) => [5, 8, 12, 20].map((L) => C.statsAt(id, L).join()).join('/')).join(' '); })();
-    ok(s6 === s7, 'Lv5 から先の能力値は、全員 v6 と同じ');
+    // フィオナは魔防だけが v6 と違う(2026-12-16)ので、魔防を除いて比べる
+    const at = (id, L) => C.statsAt(id, L).slice(0, id === 'fiona' ? 5 : 6).join();
+    const s6 = (() => { K.apply(v6()); return S.CHAR_ORDER.map((id) => [5, 8, 12, 20].map((L) => at(id, L)).join('/')).join(' '); })();
+    const s7 = (() => { K.apply(v7()); return S.CHAR_ORDER.map((id) => [5, 8, 12, 20].map((L) => at(id, L)).join('/')).join(' '); })();
+    ok(s6 === s7, 'Lv5 から先の能力値は、全員 v6 と同じ(フィオナの魔防を除く)');
     K.apply(v6());
     ok([2, 4].map((L) => C.statsAt('mina', L).join()).join(' ') === '19,11,8,7,4,2 20,12,9,8,4,2', 'levelStats の無い ginka_v6 は、これまでどおり式で求める');
   }

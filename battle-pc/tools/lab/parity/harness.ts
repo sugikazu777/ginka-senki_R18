@@ -39,6 +39,17 @@ export function readConfig(name: string, dir = path.join(REF_DIR, 'configs')): a
   return raw.config && raw.kind ? raw.config : raw;
 }
 
+/** 大盾の、共通エンジンだけにある設定(magicChance・adjDef・adjRes。2026-12-16 から ginka_v7・v8 のフィオナが使う)。
+ *  凍結した LAB 自身の戦闘コードはこれを知らないので、LAB と照合する時はこの3つを外した設定で比べる。
+ *  この3つの働きは tests/engine-shield-magic.test.ts で確かめる */
+export const ENGINE_ONLY_SHIELD_KEYS = ['magicChance', 'adjDef', 'adjRes'] as const;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function legacyComparable<T extends { chars?: Record<string, any> }>(cfg: T): T {
+  const o = JSON.parse(JSON.stringify(cfg));
+  for (const c of Object.values(o.chars ?? {}) as any[]) if (c?.passive?.id === 'shield') for (const k of ENGINE_ONLY_SHIELD_KEYS) delete c.passive[k];
+  return o;
+}
+
 /** 操作の選択用の乱数(戦闘の乱数とは別) */
 function chooser(seed: number) {
   let a = (seed >>> 0) || 1;

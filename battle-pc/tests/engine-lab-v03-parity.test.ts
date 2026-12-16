@@ -5,6 +5,9 @@
  *  - 節目の加算(第3話・第5話)と、ミーナ「狙撃」・ローザ「見切り」が実際に使われた試行が含まれることも確かめる
  *  - ginka_v7 では、レベル別の能力値(levelStats。リリア・ミーナの Lv2〜5)を通っていることも確かめる
  *
+ * ginka_v7・v8 のフィオナの大盾には、凍結した LAB のコードが知らない設定(magicChance・adjDef・adjRes)がある。
+ * LAB と比べる時はこの3つを外す(legacyComparable)。3つの働きは tests/engine-shield-magic.test.ts で確かめる。
+ *
  * v0.2.0 までの設定(v3・v5-B・3プリセット)の照合は tests/engine-lab-parity.test.ts。
  * 照合の相手は lab/ginka-slg-lab-v0.3.0/(リポジトリにある LAB の現行版。中身は v0.3.1)。
  */
@@ -12,7 +15,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { dataDump, firstDiff, loadPort, loadReference, playCampaign, playChapter, readConfig } from '../tools/lab/parity/harness.ts';
+import { dataDump, firstDiff, legacyComparable, loadPort, loadReference, playCampaign, playChapter, readConfig } from '../tools/lab/parity/harness.ts';
 
 const LAB_DIR = fileURLToPath(new URL('../../lab/ginka-slg-lab-v0.3.0', import.meta.url));
 /** 照合用の手動操作は弱く、第5話まで進む試行が少ない。最後まで進むことが分かっている試行 [seed, 試行] を足す(v6・v7 とも) */
@@ -21,7 +24,7 @@ const same = (a: string, b: string, what: string) => { const d = firstDiff(a, b)
 
 for (const name of ['ginka_v6', 'ginka_v7', 'ginka_v8']) {
   const NS = name === 'ginka_v8' ? 15 : 6;
-  const cfg = () => readConfig(name.replace('ginka_', 'ginka_patch_') + '.json', path.join(LAB_DIR, 'configs'));
+  const cfg = () => legacyComparable(readConfig(name.replace('ginka_', 'ginka_patch_') + '.json', path.join(LAB_DIR, 'configs')));
   const both = () => {
     const ref = loadReference(LAB_DIR), port = loadPort();
     ref.Config.apply(cfg()); port.Config.apply(cfg());
@@ -73,12 +76,29 @@ for (const name of ['ginka_v6', 'ginka_v7', 'ginka_v8']) {
   });
 }
 
-test('ginka_v7: リリア・ミーナの Lv2〜5 は採用した表の値。ginka_v6 とは Lv2・Lv4 だけが違い、Lv5 から先は同じ', () => {
+test('ginka_v7: リリア・ミーナの Lv2〜5 は採用した表の値。ginka_v6 とは Lv2・Lv4 と、フィオナの魔防だけが違う', () => {
   const port6 = loadPort(), port7 = loadPort();
   port6.Config.apply(readConfig('ginka_patch_v6.json', path.join(LAB_DIR, 'configs')));
   port7.Config.apply(readConfig('ginka_patch_v7.json', path.join(LAB_DIR, 'configs')));
   const at = (p: typeof port6, id: string) => [1, 2, 3, 4, 5].map((lv) => p.core.statsAt(id, lv).join(' '));
   assert.deepEqual(at(port7, 'lilia'), ['24 11 7 8 8 3', '25 11 8 8 8 3', '25 12 8 9 8 3', '26 12 8 9 9 3', '27 13 9 10 9 4']);
   assert.deepEqual(at(port7, 'mina'), ['19 11 8 7 4 2', '20 11 8 8 4 2', '20 12 9 8 4 2', '21 12 9 9 4 2', '21 13 10 9 5 3']);
-  for (const id of port7.CHAR_ORDER) for (let lv = 5; lv <= 20; lv++) assert.equal(port7.core.statsAt(id, lv).join(), port6.core.statsAt(id, lv).join(), `${id} Lv${lv}`);
+  for (const id of port7.CHAR_ORDER) for (let lv = 5; lv <= 20; lv++) {
+    const a = port7.core.statsAt(id, lv), b = port6.core.statsAt(id, lv);
+    if (id === 'fiona') { assert.deepEqual(a.slice(0, 5), b.slice(0, 5), `fiona Lv${lv}`); assert.ok(a[5] > b[5], `fiona Lv${lv} の魔防 ${a[5]} > ${b[5]}`); }
+    else assert.equal(a.join(), b.join(), `${id} Lv${lv}`);
+  }
+});
+
+test('ginka_v7・v8: フィオナは決定した値(初期魔防4・魔防の成長率30%・大盾は魔法80%、隣接する味方の守備+3・魔防+3)。v6 は変えない', () => {
+  const read = (n: string) => readConfig(`ginka_patch_${n}.json`, path.join(LAB_DIR, 'configs')).chars.fiona;
+  for (const n of ['v7', 'v8']) {
+    const f = read(n);
+    assert.equal(f.base[5], 4, n); assert.equal(f.grow[5], 30, n);
+    assert.deepEqual(f.passive, { id: 'shield', name: '大盾', chance: 30, reduce: 50, magicChance: 80, adjDef: 3, adjRes: 3 }, n);
+  }
+  const f6 = read('v6');
+  assert.equal(f6.base[5], 1); assert.equal(f6.grow[5], 20); assert.deepEqual(f6.passive, { id: 'shield', name: '大盾', chance: 30, reduce: 50 });
+  const port = loadPort(); port.Config.apply(readConfig('ginka_patch_v8.json', path.join(LAB_DIR, 'configs')));
+  assert.equal(port.CHARS.fiona.passive.magicChance, 80);
 });

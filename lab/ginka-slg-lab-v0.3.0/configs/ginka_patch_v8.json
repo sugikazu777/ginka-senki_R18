@@ -328,7 +328,7 @@
         4,
         2,
         11,
-        1
+        4
       ],
       "grow": [
         90,
@@ -336,7 +336,7 @@
         35,
         20,
         60,
-        20
+        30
       ],
       "mov": 4,
       "range": [
@@ -377,7 +377,10 @@
         "id": "shield",
         "name": "大盾",
         "chance": 30,
-        "reduce": 50
+        "reduce": 50,
+        "magicChance": 80,
+        "adjDef": 3,
+        "adjRes": 3
       },
       "zoc": true,
       "powBonus": [
@@ -3504,7 +3507,7 @@
   "basedOn": "ginka_patch_v7",
   "derivedFrom": {
     "file": "ginka_patch_v7.json",
-    "sha256": "93e321bef0fd43a71dbbde48eb01afd1e635b8b2fe3ebbc6771936acf1b6a29c",
+    "sha256": "71c4a8e18e90fa982999f624da60fe852ad98cfe94d30dc9bab2fc9251eeb26d",
     "by": "tools/build_v8.js"
   }
 }

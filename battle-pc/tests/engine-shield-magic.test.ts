@@ -9,7 +9,9 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createEngine, passiveDesc, validate } from '../src/engine/index.ts';
 
+// 2026-12-16 から v8 のフィオナは3つの設定を使うので、検査は3つを外した(今までの)大盾から始める
 const V8 = JSON.parse(readFileSync('../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v8.json', 'utf8'));
+V8.chars.fiona.passive = { id: 'shield', name: '大盾', chance: 30, reduce: 50 };
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
 /* eslint-disable @typescript-eslint/no-explicit-any */

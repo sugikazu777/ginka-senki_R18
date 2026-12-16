@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "preset": "custom",
-  "label": "銀花戦記 v7｜v6 + 最初のレベルアップの見直し(リリア・ミーナ)",
+  "label": "銀花戦記 v7｜v6 + 最初のレベルアップの見直し(リリア・ミーナ)・フィオナの魔法への守り",
   "title": "銀花戦記 第一部",
   "order": [
     "lilia",
@@ -328,7 +328,7 @@
         4,
         2,
         11,
-        1
+        4
       ],
       "grow": [
         90,
@@ -336,7 +336,7 @@
         35,
         20,
         60,
-        20
+        30
       ],
       "mov": 4,
       "range": [
@@ -377,7 +377,10 @@
         "id": "shield",
         "name": "大盾",
         "chance": 30,
-        "reduce": 50
+        "reduce": 50,
+        "magicChance": 80,
+        "adjDef": 3,
+        "adjRes": 3
       },
       "zoc": true,
       "powBonus": [
