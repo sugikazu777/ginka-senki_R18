@@ -108,3 +108,4 @@ module.exports = function makeAiBGrowth(S, opts) {
 module.exports.patchedSource = patchedSource;
 module.exports.AI_B_SHA256 = AI_B_SHA256;
 module.exports.DEFAULT_SOURCE = DEFAULT_SOURCE;
+module.exports.PATCHES = PATCHES; // AI-B 人間版(ai_b_human.cjs)が組み合わせて使う

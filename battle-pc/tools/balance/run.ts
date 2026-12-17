@@ -2,7 +2,7 @@
  * シミュレーションを1回動かして、バランス分析用データのフォルダへ記録する(開発用。製品のビルドには含まれない)。
  *
  * 使い方(battle-pc/ で):
- *   npm run balance:run -- --exp <実験ID> --cond <条件ID> --config <設定.json> [--ai b] [--stage N|all] [--n 100] [--seed 1]
+ *   npm run balance:run -- --exp <実験ID> --cond <条件ID> --config <設定.json> [--ai b-guard] [--stage N|all] [--n 100] [--seed 1]
  *                          [--label 説明] [--note メモ] [--events] [--root C:/Projects/ginka-balance-data] [--allow-dirty]
  *
  * - 動かすのは共通エンジンのシミュレーター(tools/lab/sim.ts)だけ。LAB の写しや、エンジンを差し替えるフックは使わない。
@@ -27,7 +27,7 @@ const fail = (m: string, code = 1): never => { console.error(m); process.exit(co
 
 const ROOT = path.resolve(arg('--root') ?? process.env.GINKA_BALANCE_DATA ?? 'C:/Projects/ginka-balance-data');
 const exp = arg('--exp'), cond = arg('--cond'), config = arg('--config');
-const ai = (arg('--ai', 'b') as string).toLowerCase(), stage = arg('--stage'), n = Number(arg('--n', '100')), seed = Number(arg('--seed', '1'));
+const ai = (arg('--ai', 'b-guard') as string).toLowerCase(), stage = arg('--stage'), n = Number(arg('--n', '100')), seed = Number(arg('--seed', '1'));
 const ID = /^[a-z0-9][a-z0-9_-]*$/i;
 if (!exp || !ID.test(exp)) fail('--exp <実験ID>(英数字・_・-)が必要です');
 if (!cond || !ID.test(cond)) fail('--cond <条件ID>(英数字・_・-)が必要です');
@@ -38,7 +38,7 @@ if (stage !== undefined && stage !== 'all' && !/^\d+$/.test(stage)) fail('--stag
 
 const mode = stage === undefined ? 'campaign' : stage === 'all' ? 'chapters' : `stage${stage}`;
 const aiTag = ai.replace(/[^a-z0-9-]/g, '');
-if (!aiTag) fail('--ai は名前(simple / b / b-growth / claude)で指定します。記録にはファイルの AI は使えません');
+if (!aiTag) fail('--ai は名前(simple / b / b-growth / b-guard / b-human / claude)で指定します。記録にはファイルの AI は使えません');
 const runId = `${exp}__${cond}__ai${aiTag}__${mode}__seed${seed}__n${n}`;
 const expDir = path.join(ROOT, 'experiments', exp), dest = path.join(expDir, 'runs', runId);
 if (fs.existsSync(dest)) fail(`中止: ${runId} はすでにあります(上書きしない)`, 2);
@@ -61,6 +61,8 @@ const AI_FILES: Record<string, string[]> = {
   simple: ['tools/lab/ai/simple.ts'], a: ['tools/lab/ai/simple.ts'],
   b: ['tools/lab/reference/lab-v0.2.0-aiB/tools/ai/ai_b.js'],
   'b-growth': ['tools/lab/reference/lab-v0.2.0-aiB/tools/ai/ai_b.js', 'tools/balance/ai/ai_b_growth.cjs'],
+  'b-guard': ['tools/lab/reference/lab-v0.2.0-aiB/tools/ai/ai_b.js', 'tools/balance/ai/ai_b_guard.cjs'],
+  'b-human': ['tools/lab/reference/lab-v0.2.0-aiB/tools/ai/ai_b.js', 'tools/balance/ai/ai_b_growth.cjs', 'tools/balance/ai/ai_b_guard.cjs', 'tools/balance/ai/ai_b_human.cjs'],
   claude: ['tools/lab/reference/lab-v0.2.0/tools/ai/ai_claude.js'],
 };
 if (!AI_FILES[ai]) fail(`不明な AI: ${ai}(${Object.keys(AI_FILES).join(' / ')})`);
@@ -86,6 +88,7 @@ const run = {
     name: 'common-engine(battle-pc/src/engine)', commit: git('rev-parse', 'HEAD'), uncommitted_changes: dirty ? dirty.split('\n') : [],
     code_sha256: treeSha(path.join(PC, 'src/engine')), simulator_sha256: textSha(path.join(PC, 'tools/lab/sim.ts')), node: process.version,
   },
+  playtime: fs.existsSync(path.join(staging, 'playtime.json')) ? (({ params, campaign, stages }) => ({ params, campaign, stages }))(JSON.parse(fs.readFileSync(path.join(staging, 'playtime.json'), 'utf8'))) : null,
   result: { clearRate: summary.campaign?.clearRate ?? null, perfectClearRate: summary.campaign?.perfectClearRate ?? null, stages: summary.stages.map((s: { stage: number; winRate: number; perfectWinRate: number }) => ({ stage: s.stage, winRate: s.winRate, perfectWinRate: s.perfectWinRate })) },
   command: ['npm run balance:run --', ...args],
 };
