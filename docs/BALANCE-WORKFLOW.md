@@ -42,7 +42,7 @@ npm run balance:run -- --exp ext15 --cond v8 --config <同じ> --n 100 --seed 11
 | `--cond` | 条件ID。比べたい設定ごとに1つ(例: `v7`、`v8`、`v8-bossup`) |
 | `--config` | 設定 JSON。写しが記録に残る |
 | `--ai` | 省略で `b-guard`(**AI-B 大盾版。バランス検証の基準。2026-12-17 から**)/ `b`(AI-B。2026-12-16 までの基準)/ `b-human`(人間版。育成・大盾・増援・待ち構え・ミス)/ `b-growth`(育成を意識する版。環境変数 `GINKA_AI_GROWTH`)/ `simple` / `claude`(遅い) |
-| (環境変数)`GINKA_AI_RESET` | 撤退したらやり直す回数の上限(既定 0)。詳しくは `battle-pc/tools/balance/README.md` |
+| (環境変数)`GINKA_AI_RESET` | 撤退したらやり直す回数の上限(既定 0)。`GINKA_AI_RESET_ON` でやり直す条件(retreat / lose / remainN)。詳しくは `battle-pc/tools/balance/README.md` |
 | `--stage` | 省略で通し、`all` で全話の章別、番号でその話だけ |
 | `--n` `--seed` | 試行数とシード。基準の測定は `--n 100`。同じ設定・同じシードなら結果は1バイトも変わらない |
 | `--events` | 全戦闘のイベントログ(`events.jsonl.gz`)も残す。成長の細かい分析に使う(通し100試行で数MB) |

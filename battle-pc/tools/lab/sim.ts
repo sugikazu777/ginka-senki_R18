@@ -72,12 +72,39 @@ if (aiFile === 'simple') ai = createSimpleAi(engine);
 else ai = createRequire(import.meta.url)(aiFile)(S, {});
 const NS = engine.data.STAGES.length;
 // 撤退したらやり直す(人がリセットして遊び直すことの模擬)。GINKA_AI_RESET = 1戦闘あたりのやり直しの上限(既定 0 = やり直さない)。
-// GINKA_AI_RESET_ON = retreat(既定。だれかが撤退したら)/ lose(負け・時間切れの時だけ)。やり直しはシードを変えて同じロスターから始め、
+// GINKA_AI_RESET_ON = retreat(既定。だれかが撤退したら)/ lose(負け・時間切れの時だけ)/
+//   remainN(例 remain1・remain3。最初の撤退の時点で、敵将以外の敵(まだ出ていない増援を含む)が N 体以上残っていたらやり直す。
+//   remain1 = 「残りが敵将だけならやり直さない」)。負け・時間切れは、どの場合もやり直す。やり直しはシードを変えて同じロスターから始め、
 // 最後に受け入れた戦闘だけを記録する(やり直した回数は summary の attempts に残す)。0 なら今までと1バイトも変わらない。
 const RESET = Number(process.env.GINKA_AI_RESET || 0), RESET_ON = process.env.GINKA_AI_RESET_ON || 'retreat';
 if (!Number.isInteger(RESET) || RESET < 0) fail('GINKA_AI_RESET は 0 以上の整数');
-if (!['retreat', 'lose'].includes(RESET_ON)) fail('GINKA_AI_RESET_ON は retreat / lose');
-const attemptsLog: { stage: number; attempts: number }[] = [];
+const REMAIN = /^remain([1-9]\d*)$/.exec(RESET_ON);
+if (!['retreat', 'lose'].includes(RESET_ON) && !REMAIN) fail('GINKA_AI_RESET_ON は retreat / lose / remainN(N は 1 以上の整数)');
+/** 最初の撤退の時点で残っている、敵将以外の敵の数(まだ出ていない増援を含む)。撤退がなければ null */
+function remainingAtFirstRetreat(st: BattleState): number | null {
+  const unit = new Map(st.units.map((u) => [u.uid, u])), rein = new Set<string>();
+  for (const e of st.log) if (e.type === 'reinforce') for (const id of e.units) rein.add(id);
+  const alive = new Set(st.units.filter((u) => u.team === 'enemy' && !u.boss && !rein.has(u.uid)).map((u) => u.uid));
+  for (const e of st.log) {
+    if (e.type === 'reinforce') { for (const id of e.units) if (!unit.get(id)?.boss) alive.add(id); }
+    else if (e.type === 'strike' && e.kill) alive.delete(e.tgt);
+    else if (e.type === 'retreat') {
+      let pending = 0;
+      for (const r of st.stage.reinforce || []) if (r.turn > e.t) for (const u of r.units) if (!engine.data.BOSSES[u[0]]) pending++;
+      return alive.size + pending;
+    }
+  }
+  return null;
+}
+/** この戦闘をやり直したいか(上限は別に見る) */
+function wantsReset(st: BattleState): boolean {
+  if (st.result !== 'win') return true;
+  if (RESET_ON === 'lose') return false;
+  const left = remainingAtFirstRetreat(st);
+  if (left === null) return false;
+  return REMAIN ? left >= Number(REMAIN[1]) : true;
+}
+const attemptsLog: { stage: number; attempts: number; capped: boolean }[] = [];
 // 仮想プレイ時間(tools/lab/playtime.ts)。やり直した戦闘の時間も足す。play() が最後の戦闘の値を lastTime に置き、record() が受け取る
 const PT = playtimeParams();
 let lastTime: { battle: BattleTime; incl: number; attempts: number } = { battle: { think: 0, anim: 0, overhead: 0, total: 0 }, incl: 0, attempts: 1 };
@@ -85,11 +112,11 @@ function play(idx: number, roster: RosterEntry[], seed: number, mode: string): B
   let incl = 0;
   for (let k = 0; ; k++) {
     const st = runStage(engine, idx, roster, k ? (seed ^ Math.imul(k, 0x9e3779b1)) >>> 0 : seed, mode, ai.playerTurn);
-    const bad = st.result !== 'win' || (RESET_ON === 'retreat' && st.units.some((u) => u.team === 'player' && !u.alive));
-    // やり直す戦闘は、撤退した時点で投げ出す(retreat の時)。受け入れた戦闘は最後まで
-    const quit = !!RESET && bad && k < RESET && RESET_ON === 'retreat';
+    const bad = wantsReset(st);
+    // やり直す戦闘は、撤退した時点で投げ出す(負けた時だけやり直す人は、負けるまで遊ぶ)。受け入れた戦闘は最後まで
+    const quit = !!RESET && bad && k < RESET && RESET_ON !== 'lose';
     const bt = battleTime(st, PT, { untilRetreat: quit, retry: k > 0 }); incl += bt.total + (k ? PT.restart : 0); lastTime = { battle: bt, incl, attempts: k + 1 };
-    if (!RESET || !bad || k >= RESET) { if (RESET) attemptsLog.push({ stage: idx + 1, attempts: k + 1 }); return st; }
+    if (!RESET || !bad || k >= RESET) { if (RESET) attemptsLog.push({ stage: idx + 1, attempts: k + 1, capped: bad }); return st; }
   }
 }
 if (opt.stage !== undefined && !(Number.isInteger(opt.stage) && opt.stage >= 1 && opt.stage <= NS)) fail(`--stage は 1〜${NS}`);
@@ -172,7 +199,7 @@ const summary = {
     failedAt: Array.from({ length: NS }, (_, i) => campaigns.filter((c) => c.failStage === i + 1).length),
   } : null,
   stages, wallMs, node: process.version,
-  ...(RESET ? { reset: { max: RESET, on: RESET_ON, attempts: Array.from({ length: NS }, (_, i) => { const a = attemptsLog.filter((x) => x.stage === i + 1); return a.length ? r2(avg(a.map((x) => x.attempts))) : null; }), totalAttempts: attemptsLog.reduce((s2, x) => s2 + x.attempts, 0), battles: attemptsLog.length } } : {}),
+  ...(RESET ? { reset: { max: RESET, on: RESET_ON, attempts: Array.from({ length: NS }, (_, i) => { const a = attemptsLog.filter((x) => x.stage === i + 1); return a.length ? r2(avg(a.map((x) => x.attempts))) : null; }), totalAttempts: attemptsLog.reduce((s2, x) => s2 + x.attempts, 0), battles: attemptsLog.length, cappedBattles: attemptsLog.filter((x) => x.capped).length } } : {}),
 };
 
 // 仮想プレイ時間の集計(分)。summary.json は今までと同じに保つため、別のファイル playtime.json に書く

@@ -17,11 +17,11 @@ const human = createRequire(import.meta.url)(HUMAN) as { (S: unknown, opts: unkn
 
 const OFF = { GINKA_AI_GROWTH: '0', GINKA_AI_GUARD_EVAL: '0', GINKA_AI_GUARD_FIRST: '0', GINKA_AI_GUARD_BONUS: '0', GINKA_AI_REIN: '0', GINKA_AI_HOLD: '0', GINKA_AI_NOISE: '0' };
 /** tools/lab/sim.ts で通しを動かし、trials.csv・chars.csv・summary を返す */
-function run(ai: string, env: Record<string, string>, tmp: string, name: string, n = 4) {
+function run(ai: string, env: Record<string, string>, tmp: string, name: string, n = 4, extra: string[] = []) {
   const out = path.join(tmp, name), e = { ...process.env } as Record<string, string>;
   for (const k of Object.keys(e)) if (k.startsWith('GINKA_AI_')) delete e[k];
   Object.assign(e, env);
-  const r = spawnSync(process.execPath, ['--import', 'tsx', path.join(PC, 'tools/lab/sim.ts'), '--config', V8, '--ai', ai, '--n', String(n), '--seed', '1', '--out', out], { cwd: PC, encoding: 'utf8', env: e });
+  const r = spawnSync(process.execPath, ['--import', 'tsx', path.join(PC, 'tools/lab/sim.ts'), '--config', V8, '--ai', ai, '--n', String(n), '--seed', '1', '--out', out, ...extra], { cwd: PC, encoding: 'utf8', env: e });
   assert.equal(r.status, 0, r.stderr);
   const rd = (f: string) => fs.readFileSync(path.join(out, f), 'utf8');
   return { trials: rd('trials.csv'), chars: rd('chars.csv'), summary: JSON.parse(rd('summary.json')) };
@@ -63,6 +63,13 @@ test('撤退したらやり直す: 0 なら今までと同じ。やり直すと�
     const downed = (x: ReturnType<typeof run>) => x.trials.trim().split('\n').slice(1).reduce((s, l) => s + Number(l.split(',')[8]), 0);
     assert.ok(downed(r) < downed(b), '撤退でやり直すと、記録に残る撤退が減る');
     assert.ok(lo.summary.reset.totalAttempts < r.summary.reset.totalAttempts, '負けの時だけやり直す方が、やり直しは少ない');
+    // 章別なら、どの戦闘も同じシードの並びでやり直すので、やり直しの回数は規則の厳しさの順になる(通しは、受け入れた撤退で先の展開が変わるので比べない)
+    const ch = (on: string) => run(AI_B, { GINKA_AI_RESET: '3', GINKA_AI_RESET_ON: on }, tmp, 'ch-' + on, 2, ['--stage', 'all']).summary.reset.totalAttempts as number;
+    const [cr, c1, c3, cl] = ['retreat', 'remain1', 'remain3', 'lose'].map(ch);
+    assert.ok(cr >= c1 && c1 >= c3 && c3 >= cl, `やり直しの回数: 撤退 ${cr} ≥ 残り1体以上 ${c1} ≥ 残り3体以上 ${c3} ≥ 負けだけ ${cl}`);
+    assert.ok(cr > cl, '規則によって、やり直しの回数が変わる');
+    assert.ok(typeof r.summary.reset.cappedBattles === 'number');
+    for (const v of ['remain0', 'remainX']) assert.notEqual(spawnSync(process.execPath, ['--import', 'tsx', path.join(PC, 'tools/lab/sim.ts'), '--config', V8, '--ai', AI_B, '--n', '1'], { cwd: PC, encoding: 'utf8', env: { ...process.env, GINKA_AI_RESET: '1', GINKA_AI_RESET_ON: v } }).status, 0, v);
     const bad = spawnSync(process.execPath, ['--import', 'tsx', path.join(PC, 'tools/lab/sim.ts'), '--config', V8, '--ai', AI_B, '--n', '1'], { cwd: PC, encoding: 'utf8', env: { ...process.env, GINKA_AI_RESET: '-1' } });
     assert.notEqual(bad.status, 0);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
