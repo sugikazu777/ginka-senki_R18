@@ -82,6 +82,8 @@ export interface ConfigStage {
   players: Record<string, [number, number]>;
   enemies: EnemySpec[]; reinforce: ReinforceSpec[];
   testRoster?: TestRosterEntry[];
+  /** 地形の差し替え(LAB の実験)。省くと原版の地形 */
+  map?: string[];
 }
 export interface ConfigBoss { lv: number; stats: Stat6; mov: number; weapon: string }
 export interface ConfigEnemyClass { powBonus?: number[]; base: Stat6; grow: Stat6; mov: number; weapons: string[] }
@@ -113,7 +115,7 @@ export interface BaseStage {
 export interface CharDef extends Omit<ConfigChar, 'weapons'> { lv: number; skill: PassiveId | null; skillName: string; skillDesc: string; weapons: Weapon[] }
 export interface BossDef extends BaseBoss { }
 export interface EnemyClassDef extends BaseEnemyClass { powBonus?: number[] }
-export interface StageDef extends Omit<BaseStage, 'players' | 'objective' | 'turns' | 'enemies' | 'reinforce'>, ConfigStage { join: string[]; enemyBlock?: {x:number;y:number} }
+export interface StageDef extends Omit<BaseStage, 'players' | 'objective' | 'turns' | 'enemies' | 'reinforce' | 'map'>, Omit<ConfigStage, 'map'> { map: string[]; join: string[]; enemyBlock?: {x:number;y:number} }
 
 export interface GameData {
   CFG: Config;

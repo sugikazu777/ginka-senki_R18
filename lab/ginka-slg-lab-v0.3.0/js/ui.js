@@ -1,8 +1,9 @@
 // 画面描画・入力・ゲーム進行
 (function () {
   const S = window.SRPG, C = S.core, K = S.Config, L = S.lab;
+  let W = S.MAP_W, H = S.MAP_H; // マップの横・縦。話ごとに地形を差し替えた設定(LAB の実験)では buildMap で変わる
   // セーブは原版(lilium_saga_save_v1)・銀花戦記本体と別のキーにしている
-  const TILE = 56, W = S.MAP_W, H = S.MAP_H, SAVE_KEY = 'ginka_slg_lab_save_v1', REVIEW_KEY = 'ginka_slg_lab_reviews_v1';
+  const TILE = 56, SAVE_KEY = 'ginka_slg_lab_save_v1', REVIEW_KEY = 'ginka_slg_lab_reviews_v1';
   const $ = (id) => document.getElementById(id);
   const key = C.key;
   const IMG = { portrait: {}, sprite: {}, tile: {}, bg: {}, obj: {}, field: {}, map: {} };
@@ -62,7 +63,10 @@
 
   // ---------- マップ描画(斜め45度のクォータービュー) ----------
   // CW×CH=画面、WW×WH=スクロールできるワールド全体。セルは横96×縦64(俯瞰寄りの3:2)
-  const CW = 1240, CH = 720, WW = 1728, WH = 1152, HW = 48, HH = 32, OX = 216, OY = 622, WALL_H = 36, BASE_H = 14;
+  const CW = 1240, CH = 720, HW = 48, HH = 32, OX = 216, WALL_H = 36, BASE_H = 14;
+  // 16×11 で WW=1728・WH=1152・OY=622(原版と同じ)。マップの大きさに合わせて広げる
+  let WW = 1728, WH = 1152, OY = 622;
+  function sizeWorld() { W = st.w; H = st.h; OY = 110 + W * HH; WW = Math.max(CW, 2 * OX + (W + H) * HW); WH = Math.max(CH, 288 + (W + H) * HH); }
   let camX = 0, camY = 0, camTarget = null;
   // タイル座標 → 画面座標。+x は右上、+y は右下へ進む(左下の自軍から右上の敵陣へ)
   const iso = (x, y) => ({ x: OX + (x + y) * HW, y: OY + (y - x) * HH });
@@ -105,6 +109,7 @@
   }
 
   function buildMap() {
+    sizeWorld();
     mapCanvas = document.createElement('canvas'); mapCanvas.width = WW; mapCanvas.height = WH;
     const c = mapCanvas.getContext('2d'); c.imageSmoothingQuality = 'high';
     // 地形と背景が一体になった一枚絵(assets/maps)があればそれを敷き、進入できるマスにだけ枠線を引く

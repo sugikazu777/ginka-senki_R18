@@ -19,6 +19,8 @@ const ALL_WEAPONS: Record<string, BaseWeapon> = Object.assign({}, BASE.WEAPONS, 
 /** 追加の話を含む設定か(stages が NSTAGE 個を超え、NSTAGE_MAX 個以下) */
 export const extended = (cfg: unknown): boolean => { const st = (cfg as { stages?: unknown } | null)?.stages; return Array.isArray(st) && st.length > NSTAGE && st.length <= NSTAGE_MAX; };
 /** 第 i+1 話の地形・題名・背景 */
+/** 差し替える地形(stages[].map)の縦横の上限 */
+export const MAP_MAX = 40;
 export const baseStage = (i: number): Omit<BaseStage, 'join'> & { join?: string[]; stdLv?: number } => (i < NSTAGE ? BASE.STAGES[i] : EXT.STAGES[i - NSTAGE]);
 
 // ---------- 既定値 ----------
@@ -290,15 +292,22 @@ export function validate(input: unknown): ValidateResult {
   // ステージ(地形・背景は原版固定。配置と条件だけ設定できる)
   if (!Array.isArray(cfg.stages) || (cfg.stages.length !== NSTAGE && !ext)) E(Array.isArray(cfg.stages) && cfg.stages.length > NSTAGE_MAX ? `stages は ${NSTAGE_MAX} 個までの配列` : `stages は ${NSTAGE} 個の配列`);
   else if (cfg.chars) cfg.stages.forEach((sc: Loose, i: number) => {
-    const w = `stages[${i}](第${i + 1}話)`, map = baseStage(i).map;
+    const w = `stages[${i}](第${i + 1}話)`;
     if (!sc || typeof sc !== 'object') { E(`${w} が不正`); return; }
+    // LAB の実験(2026-12-20): 話ごとに地形を差し替えられる(map)。省くと原版の地形
+    let map = baseStage(i).map;
+    if (sc.map !== undefined) {
+      const ok = Array.isArray(sc.map) && sc.map.length >= 4 && sc.map.length <= MAP_MAX && sc.map.every((r: unknown) => typeof r === 'string' && r.length === sc.map[0].length && r.length >= 4 && r.length <= MAP_MAX && [...r].every((ch) => BASE.TERRAIN[ch]));
+      if (ok) map = sc.map; else E(`${w}.map は、同じ長さの文字列の配列(縦横4〜${MAP_MAX}マス、既知の地形の文字だけ)`);
+    }
+    const MW = map[0].length, MH = map.length;
     oneOf(sc, 'objective', ['rout', 'boss', 'survive', 'seize'], w);
     if (sc.objective === 'survive') int(sc, 'turns', 1, 99, w);
     if (sc.stdLv === undefined) sc.stdLv = i < NSTAGE ? [1, 3, 5, 7, 9, 11][i] : baseStage(i).stdLv; int(sc, 'stdLv', 1, x.maxLv, w);
     sc.reinforce = sc.reinforce || [];
     const seen = new Set<string>();
     const pos = (px: unknown, py: unknown, what: string, unique: boolean) => {
-      if (!isInt(px) || !isInt(py) || px < 0 || py < 0 || px >= BASE.MAP_W || py >= BASE.MAP_H) { E(`${w}: ${what} の座標 (${px},${py}) がマップ外`); return; }
+      if (!isInt(px) || !isInt(py) || px < 0 || py < 0 || px >= MW || py >= MH) { E(`${w}: ${what} の座標 (${px},${py}) がマップ外`); return; }
       if (BASE.TERRAIN[map[py][px]].cost >= 99) E(`${w}: ${what} (${px},${py}) は進入できない地形`);
       if (unique) { const k = px + ',' + py; if (seen.has(k)) E(`${w}: (${px},${py}) に複数のユニットが重なっています`); seen.add(k); }
     };
@@ -343,7 +352,8 @@ export function buildGameData(input: unknown): GameData {
   if (ext) for (const [id, b] of Object.entries(EXT.BOSSES)) BOSSES[id] = Object.assign({}, clone(b), cfg.bosses[id]);
   const ENEMY_CLASSES: GameData['ENEMY_CLASSES'] = {}; for (const [id, c] of Object.entries(BASE.ENEMY_CLASSES)) ENEMY_CLASSES[id] = Object.assign({}, c, cfg.enemyClasses[id]);
   if (ext) for (const [id, c] of Object.entries(EXT.ENEMY_CLASSES)) ENEMY_CLASSES[id] = Object.assign({}, clone(c), cfg.enemyClasses[id]);
-  const STAGES = cfg.stages.map((sc, i) => Object.assign({}, baseStage(i), sc, { join: cfg.order.filter((id) => cfg.chars[id].joinStage === i + 1) })) as StageDef[];
+  // 地形を差し替えた話(map あり)は、原版の一枚絵が合わないので、地形をタイルで描く(paint: false)
+  const STAGES = cfg.stages.map((sc, i) => Object.assign({}, baseStage(i), sc, sc.map ? { paint: false } : {}, { join: cfg.order.filter((id) => cfg.chars[id].joinStage === i + 1) })) as StageDef[];
   return {
     CFG: cfg, MAP_W: BASE.MAP_W, MAP_H: BASE.MAP_H, TERRAIN: BASE.TERRAIN, WEAPONS: ext ? ALL_WEAPONS : BASE.WEAPONS,
     STAT_NAMES: BASE.STAT_NAMES, STAT_KEYS: BASE.STAT_KEYS,

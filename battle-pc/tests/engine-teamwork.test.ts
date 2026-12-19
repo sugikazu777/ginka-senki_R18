@@ -104,3 +104,19 @@ test('⑤ 守りの交代: 敵が味方を攻撃した時、HPの多い隣の味
   b.at(f, 9, 9); m.hp = 10;
   assert.equal(b.C.resolveCombat(b.st, e, m).defender, m, '隣にいなければ交代しない');
 });
+
+test('stages[].map: 話ごとに地形を差し替えられる(大きさも変えられる)。座標の検査は差し替えた地形で行う', () => {
+  const cfg = json(V8), sc = cfg.stages[4];
+  sc.map = Array.from({ length: 11 }, () => '.'.repeat(20));
+  sc.enemies.push(['soldier', 5, 19, 5, 'g']); // 原版(横16)ならマップ外
+  const v = validate(cfg); assert.ok(v.ok, (v.errors || []).join('\n'));
+  const C = createEngine(cfg).core as any, st = C.createBattle(4, C.standardRoster(4), 1);
+  assert.equal(st.w, 20); assert.equal(st.h, 11); assert.equal(st.stage.paint, false, '一枚絵は使わない');
+  assert.ok(st.units.some((u: any) => u.x === 19 && u.y === 5));
+  const bad = json(V8); bad.stages[4].map = ['....', '...'];
+  assert.ok(!validate(bad).ok, '長さがそろっていない');
+  const bad2 = json(V8); bad2.stages[4].map = Array.from({ length: 11 }, () => '?'.repeat(16));
+  assert.ok(!validate(bad2).ok, '知らない地形');
+  const bad3 = json(V8); bad3.stages[4].enemies.push(['soldier', 5, 19, 5, 'g']);
+  assert.ok(!validate(bad3).ok, '差し替えなければ横16のまま');
+});

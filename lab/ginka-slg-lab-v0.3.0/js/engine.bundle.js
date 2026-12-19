@@ -45,6 +45,7 @@
     const st = cfg == null ? void 0 : cfg.stages;
     return Array.isArray(st) && st.length > NSTAGE && st.length <= NSTAGE_MAX;
   };
+  const MAP_MAX = 40;
   const baseStage = (i) => i < NSTAGE ? BASE.STAGES[i] : EXT.STAGES[i - NSTAGE];
   const DEFAULT_RULES = {
     doubleMode: "both",
@@ -482,11 +483,18 @@
     }
     if (!Array.isArray(cfg.stages) || cfg.stages.length !== NSTAGE && !ext) E(Array.isArray(cfg.stages) && cfg.stages.length > NSTAGE_MAX ? `stages は ${NSTAGE_MAX} 個までの配列` : `stages は ${NSTAGE} 個の配列`);
     else if (cfg.chars) cfg.stages.forEach((sc, i) => {
-      const w = `stages[${i}](第${i + 1}話)`, map = baseStage(i).map;
+      const w = `stages[${i}](第${i + 1}話)`;
       if (!sc || typeof sc !== "object") {
         E(`${w} が不正`);
         return;
       }
+      let map = baseStage(i).map;
+      if (sc.map !== void 0) {
+        const ok = Array.isArray(sc.map) && sc.map.length >= 4 && sc.map.length <= MAP_MAX && sc.map.every((r2) => typeof r2 === "string" && r2.length === sc.map[0].length && r2.length >= 4 && r2.length <= MAP_MAX && [...r2].every((ch) => BASE.TERRAIN[ch]));
+        if (ok) map = sc.map;
+        else E(`${w}.map は、同じ長さの文字列の配列(縦横4〜${MAP_MAX}マス、既知の地形の文字だけ)`);
+      }
+      const MW = map[0].length, MH = map.length;
       oneOf(sc, "objective", ["rout", "boss", "survive", "seize"], w);
       if (sc.objective === "survive") int(sc, "turns", 1, 99, w);
       if (sc.stdLv === void 0) sc.stdLv = i < NSTAGE ? [1, 3, 5, 7, 9, 11][i] : baseStage(i).stdLv;
@@ -494,7 +502,7 @@
       sc.reinforce = sc.reinforce || [];
       const seen = /* @__PURE__ */ new Set();
       const pos = (px, py, what, unique) => {
-        if (!isInt(px) || !isInt(py) || px < 0 || py < 0 || px >= BASE.MAP_W || py >= BASE.MAP_H) {
+        if (!isInt(px) || !isInt(py) || px < 0 || py < 0 || px >= MW || py >= MH) {
           E(`${w}: ${what} の座標 (${px},${py}) がマップ外`);
           return;
         }
@@ -564,7 +572,7 @@
     const ENEMY_CLASSES2 = {};
     for (const [id, c] of Object.entries(BASE.ENEMY_CLASSES)) ENEMY_CLASSES2[id] = Object.assign({}, c, cfg.enemyClasses[id]);
     if (ext) for (const [id, c] of Object.entries(EXT.ENEMY_CLASSES)) ENEMY_CLASSES2[id] = Object.assign({}, clone$1(c), cfg.enemyClasses[id]);
-    const STAGES2 = cfg.stages.map((sc, i) => Object.assign({}, baseStage(i), sc, { join: cfg.order.filter((id) => cfg.chars[id].joinStage === i + 1) }));
+    const STAGES2 = cfg.stages.map((sc, i) => Object.assign({}, baseStage(i), sc, sc.map ? { paint: false } : {}, { join: cfg.order.filter((id) => cfg.chars[id].joinStage === i + 1) }));
     return {
       CFG: cfg,
       MAP_W: BASE.MAP_W,
