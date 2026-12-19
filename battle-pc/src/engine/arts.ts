@@ -32,6 +32,27 @@ export const ARTS: Record<ArtId, ArtDef> = {
   camellia: { id: 'camellia', name: '紅椿', target: 'enemy', desc: '必ず当たり、必ず必殺になる一撃(追撃なし。反撃は受ける)' },
 };
 
+// ---------- 連携・支援(LAB の実験ルール。2026-12-20) ----------
+/** ① 挟み撃ち(rules.flank): 狙った相手の隣に、攻撃する側の味方がもう1人いると、命中とダメージが上がる */
+export const FLANK_HIT = 10, FLANK_DMG = 2;
+/** ② 連携攻撃(rules.link): 味方が自分から攻撃した後、相手に武器が届く別の味方1人が追い打ち(必ず当たる・反撃なし)。ダメージは通常の割合 */
+export const LINK_RATE = 0.5;
+/** ③ 支援(rules.support): 2マス以内にいる味方との絆の段階 × この値だけ、命中・回避が上がる(いちばん高い相手1人ぶん) */
+export const SUPPORT_RANGE = 2, SUPPORT_STEP = 5, SUPPORT_MAX = 3;
+/** 隣り合って戦った回数がこの数になると、絆が1段階上がる */
+export const SUPPORT_PTS = 3;
+/** 戦闘開始時の絆の段階(話が進むほど高い。通しの記録を持たない章別テストの代わり): 第1〜5話 0、第6〜10話 1、第11話〜 2 */
+export const supportStartRank = (stageIdx: number): number => Math.min(2, Math.floor(stageIdx / 5));
+export const SUPPORT_RANK_NAME = ['', 'C', 'B', 'A'];
+/** ④ 合体奥義(rules.combo。奥義 rules.art も必要): 隣り合う2人の奥義を両方使い、2人で必ず当たる攻撃を1回ずつ(反撃なし) */
+const COMBO_NAMES: Record<string, string> = {
+  'fiona|lilia': '白銀の誓剣', 'lilia|mina': '銀花流星', 'eris|lilia': '祈りの剣', 'lilia|serena': '紅銀の閃光', 'lilia|rosa': '双花の剣舞',
+  'fiona|mina': '盾越しの射', 'eris|fiona': '聖盾', 'mina|serena': '星火の雨', 'rosa|serena': '紅蓮椿', 'mina|rosa': '疾風の連撃',
+};
+export const comboName = (a: string, b: string): string => COMBO_NAMES[[a, b].sort().join('|')] || '双花の連撃';
+/** ⑤ 守りの交代(rules.guardSwap): 敵が味方を攻撃した時、その味方より HP の多い隣の味方が、この確率(%)で代わりに受ける */
+export const GUARD_SWAP_CHANCE = 25;
+
 /** 常時スキルの種類 → 奥義 */
 export const ART_BY_PASSIVE: Partial<Record<PassiveId, ArtId>> = {
   banner: 'rally', shield: 'bulwark', prayer: 'sanctuary',

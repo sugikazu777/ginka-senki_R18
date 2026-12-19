@@ -30,7 +30,7 @@ const same = (a: ReturnType<typeof run>, b: ReturnType<typeof run>) => a.trials 
 
 test('AI-B 人間版: 差分は原本の決まった場所にだけ当たる。設定の値を確かめる', () => {
   const out = human.patchedSource(AI_B);
-  for (const name of ['guardOf', 'growthBonus', 'yieldBonus', 'phantoms', 'predict0', 'noisy', 'artCands', 'rallyGain']) assert.ok(out.includes(`function ${name}(`), name);
+  for (const name of ['guardOf', 'growthBonus', 'yieldBonus', 'phantoms', 'predict0', 'noisy', 'artCands', 'rallyGain', 'attackScore']) assert.ok(out.includes(`function ${name}(`), name);
   assert.throws(() => human.settings({ noise: -1 }), /noise は/);
   assert.throws(() => human.settings({ mode: 'x' }), /mode は/);
   assert.throws(() => human.settings({ artCost: -1 }), /artCost は/);

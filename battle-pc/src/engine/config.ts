@@ -212,7 +212,7 @@ export function validate(input: unknown): ValidateResult {
   };
   oneOf(r, 'doubleMode', ['both', 'active', 'none'], 'rules'); int(r, 'doubleSpd', 1, 99, 'rules');
   ['playerDouble', 'enemyDouble', 'playerSureHit', 'playerEvade', 'playerCrit', 'enemyCrit', 'triangle', 'autoWeapon', 'healPassive', 'shieldPassive', 'fionaZoc', 'selfHeal'].forEach((k) => bool(r, k, 'rules'));
-  if (r.art !== undefined) bool(r, 'art', 'rules'); // 奥義(LAB の実験ルール)。既定値に入れないのは、今までの設定の出力を変えないため
+  for (const k of ['art', 'flank', 'link', 'support', 'combo', 'guardSwap']) if (r[k] !== undefined) bool(r, k, 'rules'); // 奥義(LAB の実験ルール)。既定値に入れないのは、今までの設定の出力を変えないため
   num(r, 'critMult', 1, 10, 'rules'); oneOf(r, 'critOrder', ['after', 'before'], 'rules');
   oneOf(r, 'growth', ['random', 'fixed'], 'rules'); oneOf(r, 'lose', ['lord', 'all'], 'rules'); oneOf(r, 'story', ['orig', 'none'], 'rules');
   int(r, 'potionHeal', 0, 99, 'rules');

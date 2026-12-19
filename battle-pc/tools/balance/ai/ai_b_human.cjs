@@ -65,17 +65,7 @@ const ART_CODE = `
       for (const e of C.artTargets(st, u, u.x, u.y)) {
         const f = C.artForecast(st, u, e, u.x, u.y);
         if (f.a.dmg <= 0) continue;
-        const r = combat(st, u, e, f), thr = ctx.thr.get(e) || 0;
-        const goalBoss = e.boss && (o === 'boss' || o === 'seize');
-        const kv = (25 + 30 * thr + (e.boss ? 20 : 0) + (goalBoss ? 300 : 0)) * (o === 'survive' ? 0.5 : 1);
-        const regen = Math.ceil(e.maxhp * (ctx.g.heal[e.y * ctx.g.W + e.x] || 0));
-        const feas = Math.max(0, Math.min(1, (((ctx.potential.get(e) || 0) - regen) * FEAS_TURNS) / e.hp));
-        const chip = Math.max(0, r.dealt - r.pKill * e.hp) / e.hp;
-        let sc = (r.dealt / e.maxhp) * 8 + r.pKill * kv + chip * kv * feas * feas * 0.8 - pos;
-        sc -= r.pDie * deathWeight(st, u);
-        if (r.pKill > 0) sc += winsIfKilled(st, e) ? r.pKill * WIN : -r.pKill * predict(ctx, masks, new Map([[u, r.huK]]), new Set([e]));
-        if (r.pBoth > 0) sc -= r.pBoth * predict(ctx, masks, new Map([[u, r.huA]]));
-        if (r.pDie > 0) sc -= r.pDie * predict(ctx, masks, null, new Set([u]));
+        let sc = attackScore(ctx, u, e, f, masks, pos);
         for (const sp of C.artSplash(st, u, e)) { // 紅蓮で巻き込む敵
           const d = Math.min(C.artForecast(st, u, sp, u.x, u.y).a.dmg, sp.hp);
           sc += (d / sp.maxhp) * 8 + (d >= sp.hp ? 25 + 30 * (ctx.thr.get(sp) || 0) : 0);
@@ -83,7 +73,34 @@ const ART_CODE = `
         out.push({ score: sc - ARTCOST, i, kind: 'art', target: e });
       }
     }
+    // 合体奥義(rules.combo): 隣のまだ動いていない味方と2人で攻撃する。2人ぶんの奥義と、相方の行動(COMBO_PARTNER)を使う
+    if (C.comboPartners) for (const p of C.comboPartners(st, u, u.x, u.y)) {
+      if (!ctx.pending || !ctx.pending.has(p)) continue;
+      for (const e of C.comboTargets(st, u, u.x, u.y)) {
+        const fc = C.comboForecast(st, u, p, e, u.x, u.y), dmg = fc.a.dmg + fc.b.dmg;
+        if (dmg <= 0) continue;
+        const f = { a: { dmg, critDmg: dmg, hit: 100, crit: 0, double: false }, d: null };
+        out.push({ score: attackScore(ctx, u, e, f, masks, pos) - 2 * ARTCOST - COMBO_PARTNER, i, kind: 'combo', target: e, partner: p });
+      }
+    }
     return out;
+  }
+  const COMBO_PARTNER = 4;
+  // 攻撃の評価(AI-B の evalTile の攻撃と同じ式)
+  function attackScore(ctx, u, e, f, masks, pos) {
+    const st = ctx.st, o = st.stage.objective;
+    const r = combat(st, u, e, f), thr = ctx.thr.get(e) || 0;
+    const goalBoss = e.boss && (o === 'boss' || o === 'seize');
+    const kv = (25 + 30 * thr + (e.boss ? 20 : 0) + (goalBoss ? 300 : 0)) * (o === 'survive' ? 0.5 : 1);
+    const regen = Math.ceil(e.maxhp * (ctx.g.heal[e.y * ctx.g.W + e.x] || 0));
+    const feas = Math.max(0, Math.min(1, (((ctx.potential.get(e) || 0) - regen) * FEAS_TURNS) / e.hp));
+    const chip = Math.max(0, r.dealt - r.pKill * e.hp) / e.hp;
+    let sc = (r.dealt / e.maxhp) * 8 + r.pKill * kv + chip * kv * feas * feas * 0.8 - pos;
+    sc -= r.pDie * deathWeight(st, u);
+    if (r.pKill > 0) sc += winsIfKilled(st, e) ? r.pKill * WIN : -r.pKill * predict(ctx, masks, new Map([[u, r.huK]]), new Set([e]));
+    if (r.pBoth > 0) sc -= r.pBoth * predict(ctx, masks, new Map([[u, r.huA]]));
+    if (r.pDie > 0) sc -= r.pDie * predict(ctx, masks, null, new Set([u]));
+    return sc;
   }`;
 
 const SIG = 'module.exports = function makeAiB(S, opts) {\n';
@@ -153,7 +170,9 @@ const HUMAN = [
     '    out.push(...artCands(ctx, u, i, masks, pos));\n    u.x = ox; u.y = oy;\n    return out;\n  }\n  function bestFor'],
   ["      else if (a.kind === 'seize') st.seized = true;",
     "      else if (a.kind === 'seize') st.seized = true;\n" +
-    "      else if (a.kind === 'art') { if (a.target !== u) a.target.acted = true; C.useArt(st, u, a.target); if (a.target !== u && a.target.team === 'player') pending.add(a.target); }"],
+    "      else if (a.kind === 'art') { if (a.target !== u) a.target.acted = true; C.useArt(st, u, a.target); if (a.target !== u && a.target.team === 'player') pending.add(a.target); }\n" +
+    "      else if (a.kind === 'combo') { C.useCombo(st, u, a.partner, a.target); pending.delete(a.partner); }"],
+  ['      C.endAction(st, u, a.kind, moved);', "      C.endAction(st, u, a.kind === 'combo' ? 'art' : a.kind, moved);"],
   ['    ctx.cache.clear(); ctx.masks.clear(); ctx.thr.clear();',
     '    ctx.cache.clear(); ctx.masks.clear(); ctx.thr.clear(); ctx.rally = null;'],
   // 奥義の評価の本体(ほかの差分と文面が重ならないよう、最後に当てる)

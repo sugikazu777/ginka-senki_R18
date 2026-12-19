@@ -347,7 +347,7 @@
     oneOf(r, "doubleMode", ["both", "active", "none"], "rules");
     int(r, "doubleSpd", 1, 99, "rules");
     ["playerDouble", "enemyDouble", "playerSureHit", "playerEvade", "playerCrit", "enemyCrit", "triangle", "autoWeapon", "healPassive", "shieldPassive", "fionaZoc", "selfHeal"].forEach((k) => bool(r, k, "rules"));
-    if (r.art !== void 0) bool(r, "art", "rules");
+    for (const k of ["art", "flank", "link", "support", "combo", "guardSwap"]) if (r[k] !== void 0) bool(r, k, "rules");
     num(r, "critMult", 1, 10, "rules");
     oneOf(r, "critOrder", ["after", "before"], "rules");
     oneOf(r, "growth", ["random", "fixed"], "rules");
@@ -591,6 +591,25 @@
     inferno: { id: "inferno", name: "紅蓮", target: "enemy", desc: `狙った敵と、その上下左右の敵に、通常の${INFERNO_RATE * 100}%の魔法ダメージ。必ず当たり、反撃を受けない(必殺・追撃なし)` },
     camellia: { id: "camellia", name: "紅椿", target: "enemy", desc: "必ず当たり、必ず必殺になる一撃(追撃なし。反撃は受ける)" }
   };
+  const FLANK_HIT = 10, FLANK_DMG = 2;
+  const LINK_RATE = 0.5;
+  const SUPPORT_RANGE = 2, SUPPORT_STEP = 5, SUPPORT_MAX = 3;
+  const SUPPORT_PTS = 3;
+  const supportStartRank = (stageIdx) => Math.min(2, Math.floor(stageIdx / 5));
+  const COMBO_NAMES = {
+    "fiona|lilia": "白銀の誓剣",
+    "lilia|mina": "銀花流星",
+    "eris|lilia": "祈りの剣",
+    "lilia|serena": "紅銀の閃光",
+    "lilia|rosa": "双花の剣舞",
+    "fiona|mina": "盾越しの射",
+    "eris|fiona": "聖盾",
+    "mina|serena": "星火の雨",
+    "rosa|serena": "紅蓮椿",
+    "mina|rosa": "疾風の連撃"
+  };
+  const comboName = (a, b) => COMBO_NAMES[[a, b].sort().join("|")] || "双花の連撃";
+  const GUARD_SWAP_CHANCE = 25;
   const ART_BY_PASSIVE = {
     banner: "rally",
     shield: "bulwark",
@@ -907,17 +926,54 @@
       }
       return best;
     }
+    const flanked = (st, a, d) => !!R().flank && (a.team === "player" || a.team === "enemy") && st.units.some((g) => g.alive && g !== a && g !== d && g.team === a.team && dist(g.x, g.y, d.x, d.y) === 1);
+    const bondKey = (a, b) => [a.id, b.id].sort().join("|");
+    function bond(st, a, b) {
+      const bonds = st.bonds || (st.bonds = {}), k = bondKey(a, b);
+      return bonds[k] || (bonds[k] = { rank: supportStartRank(st.stageIdx), pts: 0 });
+    }
+    function supportBonus(st, u, x, y) {
+      if (!R().support || u.team !== "player") return 0;
+      let best = 0;
+      for (const g of st.units) if (g !== u && g.alive && g.team === "player" && dist(x, y, g.x, g.y) <= SUPPORT_RANGE) best = Math.max(best, bond(st, u, g).rank);
+      return best * SUPPORT_STEP;
+    }
+    function growBonds(st, p) {
+      if (!R().support || p.team !== "player") return;
+      for (const g of st.units) {
+        if (g === p || !g.alive || g.team !== "player" || dist(p.x, p.y, g.x, g.y) !== 1) continue;
+        const b = bond(st, p, g);
+        if (b.rank >= SUPPORT_MAX) continue;
+        if (++b.pts >= SUPPORT_PTS) {
+          b.pts = 0;
+          b.rank++;
+          st.log.push({ type: "support", t: st.turn, a: p.uid, b: g.uid, rank: b.rank });
+        }
+      }
+    }
+    const bondRank = (st, a, b) => R().support && a.team === "player" && b.team === "player" && a !== b ? bond(st, a, b).rank : 0;
+    function linkFor(st, a, d) {
+      if (!R().link || a.team !== "player" || !d.alive) return null;
+      let best = null;
+      for (const g of st.units) {
+        if (g === a || !g.alive || g.team !== "player" || g.weapon.type === "staff" || !inRange(g.weapon, dist(g.x, g.y, d.x, d.y))) continue;
+        const f = strike(st, g, d, g.x, g.y, false), dmg = Math.floor(f.dmg * LINK_RATE);
+        if (dmg > 0 && (!best || dmg > best.s.dmg)) best = { unit: g, s: { ...f, dmg, critDmg: dmg, hit: 100, crit: 0, double: false } };
+      }
+      return best;
+    }
     function strike(st, a, d, ax, ay, initiating) {
       var _a, _b, _c, _d;
       const r = R(), w = a.weapon, aP = a.team === "player";
       const tri = r.triangle ? triangle(w.type, d.weapon.type) : 0;
       const tt = terrain(st, d.x, d.y);
       const focus = passive(a, "focus"), snipe = passive(a, "snipe"), keen = passive(a, "crit");
-      const atk = atkBase(a) + tri + (focus && initiating ? focus.value : 0);
+      const fl = flanked(st, a, d) ? 1 : 0;
+      const atk = atkBase(a) + tri + (focus && initiating ? focus.value : 0) + fl * FLANK_DMG;
       const mit = (w.magic ? d.res + guard(st, d, "adjRes") : d.def + guard(st, d, "adjDef")) + tt.def;
       const dmg = Math.max(0, atk - mit);
-      let hit = w.hit + a.skl * 2 + tri * 15 + aura(st, a, ax, ay) + (snipe && initiating ? snipe.value : 0);
-      hit -= d.spd * 2 + tt.avo + aura(st, d, d.x, d.y) + ((_b = (_a = passive(d, "evade")) == null ? void 0 : _a.value) != null ? _b : 0);
+      let hit = w.hit + a.skl * 2 + tri * 15 + aura(st, a, ax, ay) + (snipe && initiating ? snipe.value : 0) + fl * FLANK_HIT + supportBonus(st, a, ax, ay);
+      hit -= d.spd * 2 + tt.avo + aura(st, d, d.x, d.y) + ((_b = (_a = passive(d, "evade")) == null ? void 0 : _a.value) != null ? _b : 0) + supportBonus(st, d, d.x, d.y);
       hit = clamp(Math.round(hit), 0, 100);
       if (aP && r.playerSureHit) hit = 100;
       if (!aP && d.team === "player" && !r.playerEvade) hit = 100;
@@ -1033,6 +1089,13 @@
       if (cover !== d) {
         st.log.push({ type: "cover", t: st.turn, unit: cover.uid, for: d.uid, by: a.uid });
         d = cover;
+      } else if (R().guardSwap && a.team === "enemy" && d.team === "player") {
+        let g = null;
+        for (const o of st.units) if (o !== d && o.alive && o.team === d.team && o.hp > d.hp && dist(o.x, o.y, d.x, d.y) === 1 && (!g || o.hp > g.hp)) g = o;
+        if (g && roll() * 100 < GUARD_SWAP_CHANCE) {
+          st.log.push({ type: "cover", t: st.turn, unit: g.uid, for: d.uid, by: a.uid, swap: true });
+          d = g;
+        }
       }
       const f = forecast(st, a, d);
       const events = [];
@@ -1042,8 +1105,13 @@
       if (f.d) doStrike(d, a, f.d, "counter");
       if (f.a.double) doStrike(a, d, f.a, "follow");
       else if (f.d && f.d.double) doStrike(d, a, f.d, "counterFollow");
+      if (a.alive) {
+        const lk = linkFor(st, a, d);
+        if (lk) doStrike(lk.unit, d, lk.s, "link", true);
+      }
       if (d.ai === "guard") d.ai = "charge";
-      return { forecast: f, events, exp: combatExp(st, a, d, dealt, roll) };
+      for (const p of [a, d]) if (p.alive) growBonds(st, p);
+      return { forecast: f, events, exp: combatExp(st, a, d, dealt, roll), defender: d };
     }
     function artOf(u) {
       if (!R().art || u.team !== "player" || u.artUsed || !u.alive || !u.skill) return null;
@@ -1083,6 +1151,47 @@
       if (art.id === "camellia") return { a: { ...f.a, hit: 100, crit: f.a.critDmg > 0 ? 100 : 0, dmg: f.a.critDmg, double: false }, d: f.d };
       const dmg = art.id === "inferno" ? Math.floor(f.a.dmg * INFERNO_RATE) : f.a.dmg;
       return { a: { ...f.a, dmg, critDmg: dmg, hit: 100, crit: 0, double: false }, d: null };
+    }
+    function comboPartners(st, u, x, y) {
+      if (!R().combo || !artOf(u)) return [];
+      if (x === void 0 || y === void 0) {
+        x = u.x;
+        y = u.y;
+      }
+      const ux = x, uy = y;
+      return alive(st, "player").filter((g) => g !== u && !g.acted && !!artOf(g) && dist(ux, uy, g.x, g.y) === 1);
+    }
+    function comboTargets(st, u, x, y) {
+      if (x === void 0 || y === void 0) {
+        x = u.x;
+        y = u.y;
+      }
+      const ux = x, uy = y;
+      if (u.weapon.type === "staff" || !comboPartners(st, u, ux, uy).length) return [];
+      return alive(st, "enemy").filter((e) => inRange(u.weapon, dist(ux, uy, e.x, e.y)));
+    }
+    function comboForecast(st, u, p, t, x, y) {
+      const sure = (s) => ({ ...s, critDmg: s.dmg, hit: 100, crit: 0, double: false });
+      return { a: sure(forecast(st, u, t, x, y).a), b: sure(strike(st, p, t, p.x, p.y, true)) };
+    }
+    const comboNameOf = (u, p) => comboName(u.id, p.id);
+    function useCombo(st, u, p, t, rng) {
+      if (!comboPartners(st, u).includes(p)) throw new Error(`${u.name}: ${p.name}とは合体奥義を使えない`);
+      if (!comboTargets(st, u).includes(t)) throw new Error(`${u.name}: 合体奥義の対象にできない相手(${t.name})`);
+      const roll = rng || st.rng, f = comboForecast(st, u, p, t);
+      u.artUsed = p.artUsed = true;
+      p.acted = true;
+      st.log.push({ type: "combo", t: st.turn, unit: u.uid, partner: p.uid, tgt: t.uid });
+      const out = { art: "combo", user: u, partner: p, target: t, events: [], heals: [], exp: null };
+      const dealt = /* @__PURE__ */ new Map([[u, false], [t, false]]);
+      const doStrike = striker(st, roll, out.events, dealt);
+      doStrike(u, t, f.a, "active", true);
+      doStrike(p, t, f.b, "active", true);
+      if (t.ai === "guard") t.ai = "charge";
+      if (f.a.dmg > 0) dealt.set(u, true);
+      out.exp = combatExp(st, u, t, dealt, roll);
+      for (const q of [u, p]) growBonds(st, q);
+      return out;
     }
     function useArt(st, u, target, rng) {
       const art = artOf(u);
@@ -1350,7 +1459,15 @@
       artTargets,
       artSplash,
       artForecast,
-      useArt
+      useArt,
+      bondRank,
+      supportBonus,
+      linkFor,
+      comboPartners,
+      comboTargets,
+      comboForecast,
+      comboNameOf,
+      useCombo
     };
   }
   const clone = (o) => JSON.parse(JSON.stringify(o));

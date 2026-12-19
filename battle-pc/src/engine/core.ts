@@ -7,7 +7,10 @@ import type {
   ActionKind, ArtResult, BattleState, CharDef, CombatResult, EnemyAi, EnemyPlan, EnemySpec, ExpResult, Forecast, GameData, HealEvent, LevelUp,
   Mover, Passive, PassiveId, ReachMap, ReachNode, ReachOptions, Rng, RosterEntry, StrikeEvent, StrikeForecast, StrikeRole, Team, Terrain, Unit, UnitTeam, Weapon, WeaponType,
 } from './types';
-import { ART_AREA, ART_BY_PASSIVE, ARTS, INFERNO_RATE, SANCTUARY_RATE, type ArtDef } from './arts';
+import {
+  ART_AREA, ART_BY_PASSIVE, ARTS, FLANK_DMG, FLANK_HIT, GUARD_SWAP_CHANCE, INFERNO_RATE, LINK_RATE, SANCTUARY_RATE,
+  SUPPORT_MAX, SUPPORT_PTS, SUPPORT_RANGE, SUPPORT_STEP, comboName, supportStartRank, type ArtDef,
+} from './arts';
 
 export const key = (x: number, y: number): string => x + ',' + y;
 export const dist = (ax: number, ay: number, bx: number, by: number): number => Math.abs(ax - bx) + Math.abs(ay - by);
@@ -226,17 +229,59 @@ export function createCore(S: GameData) {
     return best;
   }
 
+  // ---------- 連携・支援(LAB の実験ルール) ----------
+  // ① 挟み撃ち: d の隣に、a の味方(a 以外)がいる
+  const flanked = (st: BattleState, a: Unit, d: Unit): boolean =>
+    !!R().flank && (a.team === 'player' || a.team === 'enemy') && st.units.some((g) => g.alive && g !== a && g !== d && g.team === a.team && dist(g.x, g.y, d.x, d.y) === 1);
+  // ③ 支援: 絆の段階
+  const bondKey = (a: Unit, b: Unit): string => [a.id, b.id].sort().join('|');
+  function bond(st: BattleState, a: Unit, b: Unit): { rank: number; pts: number } {
+    const bonds = (st.bonds ||= {}), k = bondKey(a, b);
+    return (bonds[k] ||= { rank: supportStartRank(st.stageIdx), pts: 0 });
+  }
+  /** u が (x,y) にいる時の支援の命中・回避の加算(2マス以内の味方のうち、絆がいちばん高い1人ぶん) */
+  function supportBonus(st: BattleState, u: Unit, x: number, y: number): number {
+    if (!R().support || u.team !== 'player') return 0;
+    let best = 0;
+    for (const g of st.units) if (g !== u && g.alive && g.team === 'player' && dist(x, y, g.x, g.y) <= SUPPORT_RANGE) best = Math.max(best, bond(st, u, g).rank);
+    return best * SUPPORT_STEP;
+  }
+  /** 戦った味方 p と、その隣にいる味方の絆を育てる */
+  function growBonds(st: BattleState, p: Unit): void {
+    if (!R().support || p.team !== 'player') return;
+    for (const g of st.units) {
+      if (g === p || !g.alive || g.team !== 'player' || dist(p.x, p.y, g.x, g.y) !== 1) continue;
+      const b = bond(st, p, g);
+      if (b.rank >= SUPPORT_MAX) continue;
+      if (++b.pts >= SUPPORT_PTS) { b.pts = 0; b.rank++; st.log.push({ type: 'support', t: st.turn, a: p.uid, b: g.uid, rank: b.rank }); }
+    }
+  }
+  /** a と b の絆の段階(0〜3。支援が OFF なら 0) */
+  const bondRank = (st: BattleState, a: Unit, b: Unit): number => (R().support && a.team === 'player' && b.team === 'player' && a !== b ? bond(st, a, b).rank : 0);
+  // ② 連携攻撃: a が d を攻撃した後に追い打ちする味方と、その攻撃
+  function linkFor(st: BattleState, a: Unit, d: Unit): { unit: Unit; s: StrikeForecast } | null {
+    if (!R().link || a.team !== 'player' || !d.alive) return null;
+    let best: { unit: Unit; s: StrikeForecast } | null = null;
+    for (const g of st.units) {
+      if (g === a || !g.alive || g.team !== 'player' || g.weapon.type === 'staff' || !inRange(g.weapon, dist(g.x, g.y, d.x, d.y))) continue;
+      const f = strike(st, g, d, g.x, g.y, false), dmg = Math.floor(f.dmg * LINK_RATE);
+      if (dmg > 0 && (!best || dmg > best.s.dmg)) best = { unit: g, s: { ...f, dmg, critDmg: dmg, hit: 100, crit: 0, double: false } };
+    }
+    return best;
+  }
+
   // 片側の攻撃性能。initiating=自分から仕掛けた側か
   function strike(st: BattleState, a: Unit, d: Unit, ax: number, ay: number, initiating: boolean): StrikeForecast {
     const r = R(), w = a.weapon, aP = a.team === 'player';
     const tri = r.triangle ? triangle(w.type, d.weapon.type) : 0;
     const tt = terrain(st, d.x, d.y);
     const focus = passive(a, 'focus'), snipe = passive(a, 'snipe'), keen = passive(a, 'crit');
-    const atk = atkBase(a) + tri + (focus && initiating ? focus.value! : 0);
+    const fl = flanked(st, a, d) ? 1 : 0; // ① 挟み撃ち(rules.flank)
+    const atk = atkBase(a) + tri + (focus && initiating ? focus.value! : 0) + fl * FLANK_DMG;
     const mit = (w.magic ? d.res + guard(st, d, 'adjRes') : d.def + guard(st, d, 'adjDef')) + tt.def;
     const dmg = Math.max(0, atk - mit);
-    let hit = w.hit + a.skl * 2 + tri * 15 + aura(st, a, ax, ay) + (snipe && initiating ? snipe.value! : 0);
-    hit -= d.spd * 2 + tt.avo + aura(st, d, d.x, d.y) + (passive(d,'evade')?.value ?? 0);
+    let hit = w.hit + a.skl * 2 + tri * 15 + aura(st, a, ax, ay) + (snipe && initiating ? snipe.value! : 0) + fl * FLANK_HIT + supportBonus(st, a, ax, ay);
+    hit -= d.spd * 2 + tt.avo + aura(st, d, d.x, d.y) + (passive(d,'evade')?.value ?? 0) + supportBonus(st, d, d.x, d.y);
     hit = clamp(Math.round(hit), 0, 100);
     if (aP && r.playerSureHit) hit = 100;                        // 味方必中
     if (!aP && d.team === 'player' && !r.playerEvade) hit = 100; // 味方回避なし
@@ -340,6 +385,11 @@ export function createCore(S: GameData) {
     const roll: Rng = rng || st.rng;
     const cover = coverFor(st, a, d);
     if (cover !== d) { st.log.push({ type: 'cover', t: st.turn, unit: cover.uid, for: d.uid, by: a.uid }); d = cover; }
+    else if (R().guardSwap && a.team === 'enemy' && d.team === 'player') { // ⑤ 守りの交代
+      let g: Unit | null = null;
+      for (const o of st.units) if (o !== d && o.alive && o.team === d.team && o.hp > d.hp && dist(o.x, o.y, d.x, d.y) === 1 && (!g || o.hp > g.hp)) g = o;
+      if (g && roll() * 100 < GUARD_SWAP_CHANCE) { st.log.push({ type: 'cover', t: st.turn, unit: g.uid, for: d.uid, by: a.uid, swap: true }); d = g; }
+    }
     const f = forecast(st, a, d);
     const events: StrikeEvent[] = [];
     const dealt = new Map<Unit, boolean>([[a, false], [d, false]]);
@@ -348,8 +398,10 @@ export function createCore(S: GameData) {
     if (f.d) doStrike(d, a, f.d, 'counter');
     if (f.a.double) doStrike(a, d, f.a, 'follow');
     else if (f.d && f.d.double) doStrike(d, a, f.d, 'counterFollow');
+    if (a.alive) { const lk = linkFor(st, a, d); if (lk) doStrike(lk.unit, d, lk.s, 'link', true); } // ② 連携攻撃
     if (d.ai === 'guard') d.ai = 'charge';
-    return { forecast: f, events, exp: combatExp(st, a, d, dealt, roll) };
+    for (const p of [a, d]) if (p.alive) growBonds(st, p); // ③ 支援
+    return { forecast: f, events, exp: combatExp(st, a, d, dealt, roll), defender: d };
   }
 
   // ---------- 奥義(rules.art) ----------
@@ -386,6 +438,47 @@ export function createCore(S: GameData) {
     const dmg = art.id === 'inferno' ? Math.floor(f.a.dmg * INFERNO_RATE) : f.a.dmg;
     return { a: { ...f.a, dmg, critDmg: dmg, hit: 100, crit: 0, double: false }, d: null };
   }
+  // ④ 合体奥義(rules.combo と rules.art)
+  /** (x,y) に立った u と合体奥義を使える相手: 隣にいる、まだ行動していない、奥義を残している味方 */
+  function comboPartners(st: BattleState, u: Unit, x?: number, y?: number): Unit[] {
+    if (!R().combo || !artOf(u)) return [];
+    if (x === undefined || y === undefined) { x = u.x; y = u.y; }
+    const ux = x, uy = y;
+    return alive(st, 'player').filter((g) => g !== u && !g.acted && !!artOf(g) && dist(ux, uy, g.x, g.y) === 1);
+  }
+  /** 合体奥義で狙える敵(u の武器の射程。杖の人は相方にだけなれる) */
+  function comboTargets(st: BattleState, u: Unit, x?: number, y?: number): Unit[] {
+    if (x === undefined || y === undefined) { x = u.x; y = u.y; }
+    const ux = x, uy = y;
+    if (u.weapon.type === 'staff' || !comboPartners(st, u, ux, uy).length) return [];
+    return alive(st, 'enemy').filter((e) => inRange(u.weapon, dist(ux, uy, e.x, e.y)));
+  }
+  /** 合体奥義の2つの攻撃(必ず当たる・必殺なし・反撃なし)。a=u、b=相方 */
+  function comboForecast(st: BattleState, u: Unit, p: Unit, t: Unit, x?: number, y?: number): { a: StrikeForecast; b: StrikeForecast } {
+    const sure = (s: StrikeForecast): StrikeForecast => ({ ...s, critDmg: s.dmg, hit: 100, crit: 0, double: false });
+    return { a: sure(forecast(st, u, t, x, y).a), b: sure(strike(st, p, t, p.x, p.y, true)) };
+  }
+  /** 合体奥義の名前 */
+  const comboNameOf = (u: Unit, p: Unit): string => comboName(u.id, p.id);
+  /** 合体奥義を使う。2人とも奥義を使ったことになり、相方の行動も終わる(相方の acted を立てる) */
+  function useCombo(st: BattleState, u: Unit, p: Unit, t: Unit, rng?: Rng): ArtResult {
+    if (!comboPartners(st, u).includes(p)) throw new Error(`${u.name}: ${p.name}とは合体奥義を使えない`);
+    if (!comboTargets(st, u).includes(t)) throw new Error(`${u.name}: 合体奥義の対象にできない相手(${t.name})`);
+    const roll: Rng = rng || st.rng, f = comboForecast(st, u, p, t);
+    u.artUsed = p.artUsed = true; p.acted = true;
+    st.log.push({ type: 'combo', t: st.turn, unit: u.uid, partner: p.uid, tgt: t.uid });
+    const out: ArtResult = { art: 'combo', user: u, partner: p, target: t, events: [], heals: [], exp: null };
+    const dealt = new Map<Unit, boolean>([[u, false], [t, false]]);
+    const doStrike = striker(st, roll, out.events, dealt);
+    doStrike(u, t, f.a, 'active', true);
+    doStrike(p, t, f.b, 'active', true);
+    if (t.ai === 'guard') t.ai = 'charge';
+    if (f.a.dmg > 0) dealt.set(u, true);
+    out.exp = combatExp(st, u, t, dealt, roll);
+    for (const q of [u, p]) growBonds(st, q);
+    return out;
+  }
+
   /** 奥義を使う(u は今の位置から)。行動の終わりの記録(endAction の 'art')は呼ぶ側が行う */
   function useArt(st: BattleState, u: Unit, target: Unit, rng?: Rng): ArtResult {
     const art = artOf(u);
@@ -579,5 +672,6 @@ export function createCore(S: GameData) {
     startPhase, spawnReinforcements, pendingReinforce, outcome, canSeize, loseText, objectiveText,
     threatTiles, dangerZone, planEnemy, syncRoster,
     coverFor, artOf, artTargets, artSplash, artForecast, useArt,
+    bondRank, supportBonus, linkFor, comboPartners, comboTargets, comboForecast, comboNameOf, useCombo,
   };
 }

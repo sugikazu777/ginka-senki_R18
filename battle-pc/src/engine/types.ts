@@ -56,6 +56,8 @@ export interface Rules {
   selfHeal: boolean;
   /** 奥義(LAB の実験ルール。arts.ts)。省くと false */
   art?: boolean;
+  /** 連携・支援(LAB の実験ルール。arts.ts)。省くと false。combo は art も ON の時だけ働く */
+  flank?: boolean; link?: boolean; support?: boolean; combo?: boolean; guardSwap?: boolean;
 }
 export interface ExpRules {
   killBase: number; killLvCoef: number; killMin: number; killMax: number; bossBonus: number;
@@ -165,11 +167,16 @@ export type LogEntry =
   | { type: 'reinforce'; t: number; units: string[] }
   /** 奥義を使った(tgt=選んだ相手。自分が対象の奥義では自分) */
   | { type: 'art'; t: number; unit: string; art: ArtId; tgt: string }
-  /** 不落の大盾(unit)が、隣の味方(for)への敵(by)の攻撃を代わりに受けた */
-  | { type: 'cover'; t: number; unit: string; for: string; by: string }
+  /** 不落の大盾(unit)が、隣の味方(for)への敵(by)の攻撃を代わりに受けた。swap=守りの交代(rules.guardSwap)で受けた */
+  | { type: 'cover'; t: number; unit: string; for: string; by: string; swap?: boolean }
+  /** 合体奥義(unit と partner) */
+  | { type: 'combo'; t: number; unit: string; partner: string; tgt: string }
+  /** 支援: a と b の絆が rank に上がった */
+  | { type: 'support'; t: number; a: string; b: string; rank: number }
   | { type: 'end'; t: number; result: string };
 
-export type StrikeRole = 'active' | 'counter' | 'follow' | 'counterFollow';
+/** link=連携攻撃(rules.link)の追い打ち */
+export type StrikeRole = 'active' | 'counter' | 'follow' | 'counterFollow' | 'link';
 export type ActionKind = 'attack' | 'heal' | 'potion' | 'wait' | 'seize' | 'supply' | 'art';
 
 export interface BattleMeta { mode: string; startedAt: string; startRoster: RosterEntry[]; enemies: unknown[] }
@@ -181,6 +188,8 @@ export interface BattleState {
   /** 制圧した(操作側が立てる) */
   seized?: boolean;
   result?: string;
+  /** 支援(rules.support)の絆。キーは2人のIDを並べ替えて | でつないだもの */
+  bonds?: Record<string, { rank: number; pts: number }>;
   meta?: BattleMeta;
 }
 
@@ -195,8 +204,9 @@ export interface Forecast { a: StrikeForecast; d: StrikeForecast | null }
 export interface LevelUp { lv: number; gains: number[] }
 export interface StrikeEvent { att: Unit; tgt: Unit; role: StrikeRole; hit: boolean; crit: boolean; dmg: number; shield: boolean; kill?: boolean; tgtHp?: number }
 export interface ExpResult { unit: Unit; amt: number; before: { lv: number; exp: number }; ups: LevelUp[] }
-export interface CombatResult { forecast: Forecast; events: StrikeEvent[]; exp: ExpResult | null }
+/** defender=実際に受けた相手(不落の大盾・守りの交代で替わることがある) */
+export interface CombatResult { forecast: Forecast; events: StrikeEvent[]; exp: ExpResult | null; defender?: Unit }
 export interface HealEvent { unit: Unit; amt: number }
 /** 奥義の結果。events=攻撃(紅椿は反撃も含む)、heals=回復、exp=使った味方の経験値 */
-export interface ArtResult { art: ArtId; user: Unit; target: Unit; events: StrikeEvent[]; heals: HealEvent[]; exp: ExpResult | null }
+export interface ArtResult { art: ArtId | 'combo'; user: Unit; partner?: Unit; target: Unit; events: StrikeEvent[]; heals: HealEvent[]; exp: ExpResult | null }
 export interface EnemyPlan { x: number; y: number; target: Unit | null; path: { x: number; y: number }[]; score?: number }
