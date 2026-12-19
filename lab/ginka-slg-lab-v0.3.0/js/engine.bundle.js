@@ -926,7 +926,7 @@
       }
       return best;
     }
-    const flanked = (st, a, d) => !!R().flank && (a.team === "player" || a.team === "enemy") && st.units.some((g) => g.alive && g !== a && g !== d && g.team === a.team && dist(g.x, g.y, d.x, d.y) === 1);
+    const flanked = (st, a, d) => !!R().flank && a.team === "player" && st.units.some((g) => g.alive && g !== a && g !== d && g.team === a.team && dist(g.x, g.y, d.x, d.y) === 1);
     const bondKey = (a, b) => [a.id, b.id].sort().join("|");
     function bond(st, a, b) {
       const bonds = st.bonds || (st.bonds = {}), k = bondKey(a, b);

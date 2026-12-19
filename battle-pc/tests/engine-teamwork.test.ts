@@ -41,16 +41,16 @@ test('5つとも OFF なら、戦闘の結果と乱数の消費は項目が無�
   assert.equal(run({ flank: false, link: false, support: false, combo: false, guardSwap: false }), run({}));
 });
 
-test('① 挟み撃ち: 相手の隣に味方がもう1人いると、命中+10・ダメージ+2(敵も同じ)', () => {
+test('① 挟み撃ち: 相手の隣に味方がもう1人いると、命中+10・ダメージ+2(敵には効かない)', () => {
   const b = battle({ flank: true }), l = b.unit('lilia'), m = b.unit('mina'), e = b.enemies()[0], e2 = b.enemies()[1];
   b.only([l, m, e, e2]); b.at(l, 5, 5); b.at(e, 6, 5); b.at(m, 9, 9); b.at(e2, 12, 9);
   const f0 = b.C.forecast(b.st, l, e).a;
   b.at(m, 7, 5);
   const f1 = b.C.forecast(b.st, l, e).a;
   assert.equal(f1.dmg, f0.dmg + 2); assert.ok(f1.hit === Math.min(100, f0.hit + 10));
-  // 敵も、味方の隣に仲間がいれば挟み撃ちになる
+  // 敵は、味方の隣に仲間がいても挟み撃ちにならない
   b.at(m, 9, 9); const g0 = b.C.forecast(b.st, e, l).a; b.at(e2, 4, 5); const g1 = b.C.forecast(b.st, e, l).a;
-  assert.equal(g1.dmg, g0.dmg + 2);
+  assert.equal(g1.dmg, g0.dmg); assert.equal(g1.hit, g0.hit);
 });
 
 test('② 連携攻撃: 味方の攻撃の後、相手に届く別の味方が必ず当たる追い打ち(通常の半分)。敵の攻撃では起きない', () => {

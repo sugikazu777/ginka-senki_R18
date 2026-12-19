@@ -230,9 +230,9 @@ export function createCore(S: GameData) {
   }
 
   // ---------- 連携・支援(LAB の実験ルール) ----------
-  // ① 挟み撃ち: d の隣に、a の味方(a 以外)がいる
+  // ① 挟み撃ち: d の隣に、a の味方(a 以外)がいる。味方だけ(敵には効かない。2026-12-20)
   const flanked = (st: BattleState, a: Unit, d: Unit): boolean =>
-    !!R().flank && (a.team === 'player' || a.team === 'enemy') && st.units.some((g) => g.alive && g !== a && g !== d && g.team === a.team && dist(g.x, g.y, d.x, d.y) === 1);
+    !!R().flank && a.team === 'player' && st.units.some((g) => g.alive && g !== a && g !== d && g.team === a.team && dist(g.x, g.y, d.x, d.y) === 1);
   // ③ 支援: 絆の段階
   const bondKey = (a: Unit, b: Unit): string => [a.id, b.id].sort().join('|');
   function bond(st: BattleState, a: Unit, b: Unit): { rank: number; pts: number } {
