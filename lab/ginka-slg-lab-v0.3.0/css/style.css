@@ -88,6 +88,25 @@ button.on { background: #7a2e4a; border-color: #e07a9c; }
 #banner small { font-size: 18px; letter-spacing: 2px; color: #f4e3a8; }
 #banner.player { color: #9fd0ff; } #banner.enemy { color: #ff9aa8; } #banner.gold { color: #ffe08a; }
 @keyframes bannerIn { from { opacity: 0; transform: scaleY(.2); } to { opacity: 1; transform: none; } }
+/* 奥義(rules.art) */
+#menu button.art { background: linear-gradient(#5a1f2a, #2e0f17); color: #ffe7b0; border-color: #e3c56f; letter-spacing: 1px; font-size: 16px; white-space: nowrap; }
+#menu button.art i { color: #ffd866; }
+#forecast .artname { text-align: center; font-family: "Yu Mincho", serif; font-size: 20px; font-weight: bold; color: #ffd866; letter-spacing: 4px; margin-bottom: 4px; }
+#forecast .artsub { text-align: center; font-size: 13px; color: #f4e3a8; margin-top: 4px; }
+.uskill.uart { color: #ffd866; bottom: 200px; max-width: 560px; overflow: hidden; text-overflow: ellipsis; }
+#artcut { position: absolute; z-index: 42; left: 0; top: 230px; width: 1240px; height: 200px; pointer-events: none; overflow: hidden; }
+#artcut .band { position: absolute; inset: 30px 0; display: flex; align-items: center; gap: 28px; padding-left: 220px; background: linear-gradient(90deg, #0000, #1a0a10e8 18%, #2a0f18f0 50%, #1a0a10e8 82%, #0000); border-top: 1px solid #e3c56f99; border-bottom: 1px solid #e3c56f99; }
+#artcut img { height: 200px; margin-top: -60px; filter: drop-shadow(0 0 10px #000); }
+#artcut img.sprite { height: 120px; margin-top: 0; image-rendering: pixelated; }
+#artcut .txt { display: flex; flex-direction: column; font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; }
+#artcut .txt small { font-size: 18px; color: #f4e3a8; letter-spacing: 4px; }
+#artcut .txt b { font-size: 52px; color: #fff3cf; letter-spacing: 10px; text-shadow: 0 0 12px #ffb44a, 0 0 2px #000; }
+#artcut.show .band { animation: artBand 1.3s ease-out both; }
+#artcut.show img { animation: artFace 1.3s ease-out both; }
+#artcut.show .txt { animation: artText 1.3s ease-out both; }
+@keyframes artBand { 0% { transform: scaleY(0); opacity: 0; } 12% { transform: scaleY(1); opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes artFace { 0% { transform: translateX(-140px); opacity: 0; } 20% { transform: translateX(0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(30px); opacity: 0; } }
+@keyframes artText { 0% { transform: translateX(160px); opacity: 0; } 25% { transform: translateX(0); opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
 #toast { position: absolute; z-index: 45; left: 420px; top: 62px; width: 400px; text-align: center; background: #000c; border: 1px solid #e3c56f; border-radius: 20px; padding: 6px; font-size: 16px; pointer-events: none; }
 
 .overlay { position: absolute; inset: 0; z-index: 50; }

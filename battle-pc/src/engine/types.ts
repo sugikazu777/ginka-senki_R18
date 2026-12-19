@@ -5,6 +5,8 @@
  */
 
 /** [HP, 力/魔力, 技, 速さ, 守備, 魔防] */
+import type { ArtId } from './arts';
+
 export type Stat6 = number[];
 export type Team = 'player' | 'enemy';
 /** 盤面のユニットの陣営。neutral は戦わない味方(第1話の荷馬車)。行動順に入らず、勝敗判定にも数えない */
@@ -52,6 +54,8 @@ export interface Rules {
   story: 'orig' | 'none';
   fionaZoc: boolean;
   selfHeal: boolean;
+  /** 奥義(LAB の実験ルール。arts.ts)。省くと false */
+  art?: boolean;
 }
 export interface ExpRules {
   killBase: number; killLvCoef: number; killMin: number; killMax: number; bossBonus: number;
@@ -137,6 +141,8 @@ export interface Unit extends Record<StatKey, number> {
   boss?: boolean; ai?: EnemyAi;
   // 荷馬車だけ: 残りの補給回数と、1回の回復量
   supplies?: number; supplyHeal?: number;
+  // 奥義(rules.art): 使ったか / 不落の大盾の効果中か(次の味方フェイズの始めに消える)
+  artUsed?: boolean; bulwark?: boolean;
 }
 
 /** 0以上1未満の乱数を返す。getState / setState で途中状態を保存・復元できる */
@@ -151,16 +157,20 @@ export type LogEntry =
   | { type: 'retreat'; t: number; unit: string; by: string }
   | { type: 'exp'; t: number; unit: string; amt: number; src: 'combat' | 'heal'; lv: number; exp: number }
   | { type: 'levelup'; t: number; unit: string; lv: number; gains: number[] }
-  | { type: 'heal'; t: number; unit: string; tgt: string; amt: number; src: 'staff' | 'terrain' | 'passive' }
+  | { type: 'heal'; t: number; unit: string; tgt: string; amt: number; src: 'staff' | 'terrain' | 'passive' | 'art' }
   | { type: 'potion'; t: number; unit: string; amt: number }
   /** 荷馬車からの補給(unit=受けた味方、from=荷馬車) */
   | { type: 'supply'; t: number; unit: string; from: string; amt: number }
   | { type: 'action'; t: number; unit: string; kind: ActionKind; moved: boolean }
   | { type: 'reinforce'; t: number; units: string[] }
+  /** 奥義を使った(tgt=選んだ相手。自分が対象の奥義では自分) */
+  | { type: 'art'; t: number; unit: string; art: ArtId; tgt: string }
+  /** 不落の大盾(unit)が、隣の味方(for)への敵(by)の攻撃を代わりに受けた */
+  | { type: 'cover'; t: number; unit: string; for: string; by: string }
   | { type: 'end'; t: number; result: string };
 
 export type StrikeRole = 'active' | 'counter' | 'follow' | 'counterFollow';
-export type ActionKind = 'attack' | 'heal' | 'potion' | 'wait' | 'seize' | 'supply';
+export type ActionKind = 'attack' | 'heal' | 'potion' | 'wait' | 'seize' | 'supply' | 'art';
 
 export interface BattleMeta { mode: string; startedAt: string; startRoster: RosterEntry[]; enemies: unknown[] }
 
@@ -187,4 +197,6 @@ export interface StrikeEvent { att: Unit; tgt: Unit; role: StrikeRole; hit: bool
 export interface ExpResult { unit: Unit; amt: number; before: { lv: number; exp: number }; ups: LevelUp[] }
 export interface CombatResult { forecast: Forecast; events: StrikeEvent[]; exp: ExpResult | null }
 export interface HealEvent { unit: Unit; amt: number }
+/** 奥義の結果。events=攻撃(紅椿は反撃も含む)、heals=回復、exp=使った味方の経験値 */
+export interface ArtResult { art: ArtId; user: Unit; target: Unit; events: StrikeEvent[]; heals: HealEvent[]; exp: ExpResult | null }
 export interface EnemyPlan { x: number; y: number; target: Unit | null; path: { x: number; y: number }[]; score?: number }

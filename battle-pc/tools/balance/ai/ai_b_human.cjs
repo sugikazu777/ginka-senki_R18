@@ -27,7 +27,64 @@ const guardAi = require('./ai_b_guard.cjs');
 
 const AI_B_SHA256 = guardAi.AI_B_SHA256;
 const DEFAULT_SOURCE = guardAi.DEFAULT_SOURCE;
-const DEFAULTS = { growth: 20, mode: 'yield', eval: true, first: true, bonus: 0, rein: 0.5, hold: true, noise: 3 };
+const DEFAULTS = { growth: 20, mode: 'yield', eval: true, first: true, bonus: 0, rein: 0.5, hold: true, noise: 3, art: true, artCost: 6 };
+
+// 奥義(rules.art が ON の時だけ働く。OFF なら C.artOf が null を返すので、候補は増えない)。
+// 奥義は1戦闘に1回なので、使う候補の評価から ARTCOST を引く(温存の価値)。号令は、行動済みの味方がもう一度動いた時の改善幅で評価する。
+// 不落の大盾は「隣の味方は狙われない」として敵フェイズを予測する(大盾が受けるダメージは見込まない。大盾は必ず半減なので軽く見てよいとする近似)。
+const ART_CODE = `
+  const ART = GO.art === undefined ? true : !!GO.art, ARTCOST = Number(GO.artCost === undefined ? 6 : GO.artCost);
+  function rallyGain(ctx, t) {
+    if (!ctx.rally) ctx.rally = new Map();
+    if (!ctx.rally.has(t)) ctx.rally.set(t, Math.max(0, bestFor(ctx, t, false).gain));
+    return ctx.rally.get(t);
+  }
+  function artCands(ctx, u, i, masks, pos) {
+    if (!ART || !C.artOf) return [];
+    const art = C.artOf(u); if (!art) return [];
+    const st = ctx.st, o = st.stage.objective, out = [];
+    if (art.id === 'sanctuary') {
+      const hp = new Map(); let gain = 0;
+      for (const t of C.alive(st, 'player')) {
+        if (t !== u && C.dist(u.x, u.y, t.x, t.y) > 2) continue;
+        const amt = Math.min(Math.ceil(t.maxhp * 0.5), t.maxhp - t.hp);
+        if (amt > 0) { hp.set(t, t.hp + amt); gain += amt / t.maxhp; }
+      }
+      if (gain > 0) out.push({ score: -predict(ctx, masks, hp) - pos + gain * 12 + 1.5 - ARTCOST, i, kind: 'art', target: u });
+    } else if (art.id === 'bulwark') {
+      const adj = C.alive(st, 'player').filter((t) => t !== u && C.dist(u.x, u.y, t.x, t.y) === 1);
+      if (adj.length) out.push({ score: -predict(ctx, masks, null, new Set(adj)) - pos - ARTCOST, i, kind: 'art', target: u });
+    } else if (art.id === 'rally') {
+      const base = -predict(ctx, masks) - pos;
+      for (const t of C.alive(st, 'player')) {
+        if (t === u || (ctx.pending && ctx.pending.has(t)) || C.dist(u.x, u.y, t.x, t.y) > 2) continue;
+        const g = rallyGain(ctx, t);
+        if (g > 0) out.push({ score: base + g - ARTCOST, i, kind: 'art', target: t });
+      }
+    } else {
+      for (const e of C.artTargets(st, u, u.x, u.y)) {
+        const f = C.artForecast(st, u, e, u.x, u.y);
+        if (f.a.dmg <= 0) continue;
+        const r = combat(st, u, e, f), thr = ctx.thr.get(e) || 0;
+        const goalBoss = e.boss && (o === 'boss' || o === 'seize');
+        const kv = (25 + 30 * thr + (e.boss ? 20 : 0) + (goalBoss ? 300 : 0)) * (o === 'survive' ? 0.5 : 1);
+        const regen = Math.ceil(e.maxhp * (ctx.g.heal[e.y * ctx.g.W + e.x] || 0));
+        const feas = Math.max(0, Math.min(1, (((ctx.potential.get(e) || 0) - regen) * FEAS_TURNS) / e.hp));
+        const chip = Math.max(0, r.dealt - r.pKill * e.hp) / e.hp;
+        let sc = (r.dealt / e.maxhp) * 8 + r.pKill * kv + chip * kv * feas * feas * 0.8 - pos;
+        sc -= r.pDie * deathWeight(st, u);
+        if (r.pKill > 0) sc += winsIfKilled(st, e) ? r.pKill * WIN : -r.pKill * predict(ctx, masks, new Map([[u, r.huK]]), new Set([e]));
+        if (r.pBoth > 0) sc -= r.pBoth * predict(ctx, masks, new Map([[u, r.huA]]));
+        if (r.pDie > 0) sc -= r.pDie * predict(ctx, masks, null, new Set([u]));
+        for (const sp of C.artSplash(st, u, e)) { // 紅蓮で巻き込む敵
+          const d = Math.min(C.artForecast(st, u, sp, u.x, u.y).a.dmg, sp.hp);
+          sc += (d / sp.maxhp) * 8 + (d >= sp.hp ? 25 + 30 * (ctx.thr.get(sp) || 0) : 0);
+        }
+        out.push({ score: sc - ARTCOST, i, kind: 'art', target: e });
+      }
+    }
+    return out;
+  }`;
 
 const SIG = 'module.exports = function makeAiB(S, opts) {\n';
 const strip = (s) => { if (!s.startsWith(SIG)) throw new Error('ai_b_human: 組み合わせる差分の先頭が想定と違う'); return s.slice(SIG.length); };
@@ -91,6 +148,16 @@ const HUMAN = [
   // ミス
   ['      const u = pick.u, a = refineChoice(ctx, pick), x0 = u.x, y0 = u.y;',
     '      const u = pick.u, a = noisy(ctx, pick, refineChoice(ctx, pick)), x0 = u.x, y0 = u.y;'],
+  // 奥義: 候補に足す・実行する・号令の見積もりを盤面が変わるたびに捨てる
+  ['    u.x = ox; u.y = oy;\n    return out;\n  }\n  function bestFor',
+    '    out.push(...artCands(ctx, u, i, masks, pos));\n    u.x = ox; u.y = oy;\n    return out;\n  }\n  function bestFor'],
+  ["      else if (a.kind === 'seize') st.seized = true;",
+    "      else if (a.kind === 'seize') st.seized = true;\n" +
+    "      else if (a.kind === 'art') { if (a.target !== u) a.target.acted = true; C.useArt(st, u, a.target); if (a.target !== u && a.target.team === 'player') pending.add(a.target); }"],
+  ['    ctx.cache.clear(); ctx.masks.clear(); ctx.thr.clear();',
+    '    ctx.cache.clear(); ctx.masks.clear(); ctx.thr.clear(); ctx.rally = null;'],
+  // 奥義の評価の本体(ほかの差分と文面が重ならないよう、最後に当てる)
+  ['  function bestFor(ctx, u, refineAll) {', ART_CODE + '\n  function bestFor(ctx, u, refineAll) {'],
 ];
 const PATCHES = [['module.exports = function makeAiB(S) {', HEADER], ...guardAi.PATCHES.slice(1), ...growthAi.PATCHES.slice(1), ...HUMAN];
 
@@ -130,8 +197,9 @@ function settings(opts) {
     eval: flag(o.eval, 'GINKA_AI_GUARD_EVAL', DEFAULTS.eval), first: flag(o.first, 'GINKA_AI_GUARD_FIRST', DEFAULTS.first),
     bonus: num(o.bonus, 'GINKA_AI_GUARD_BONUS', DEFAULTS.bonus), rein: num(o.rein, 'GINKA_AI_REIN', DEFAULTS.rein),
     hold: flag(o.hold, 'GINKA_AI_HOLD', DEFAULTS.hold), noise: num(o.noise, 'GINKA_AI_NOISE', DEFAULTS.noise),
+    art: flag(o.art, 'GINKA_AI_ART', DEFAULTS.art), artCost: num(o.artCost, 'GINKA_AI_ART_COST', DEFAULTS.artCost),
   };
-  for (const k of ['growth', 'bonus', 'rein', 'noise']) if (!Number.isFinite(s[k]) || s[k] < 0) throw new Error(`ai_b_human: ${k} は 0 以上の数値`);
+  for (const k of ['growth', 'bonus', 'rein', 'noise', 'artCost']) if (!Number.isFinite(s[k]) || s[k] < 0) throw new Error(`ai_b_human: ${k} は 0 以上の数値`);
   if (!['growth', 'killonly', 'yield'].includes(s.mode)) throw new Error('ai_b_human: mode は growth / killonly / yield');
   return s;
 }
