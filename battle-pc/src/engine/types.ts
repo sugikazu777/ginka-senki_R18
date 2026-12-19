@@ -5,6 +5,8 @@
  */
 
 /** [HP, 力/魔力, 技, 速さ, 守備, 魔防] */
+import type { ArtId } from './arts';
+
 export type Stat6 = number[];
 export type Team = 'player' | 'enemy';
 /** 盤面のユニットの陣営。neutral は戦わない味方(第1話の荷馬車)。行動順に入らず、勝敗判定にも数えない */
@@ -52,6 +54,10 @@ export interface Rules {
   story: 'orig' | 'none';
   fionaZoc: boolean;
   selfHeal: boolean;
+  /** 奥義(LAB の実験ルール。arts.ts)。省くと false */
+  art?: boolean;
+  /** 連携・支援(LAB の実験ルール。arts.ts)。省くと false。combo は art も ON の時だけ働く */
+  flank?: boolean; link?: boolean; support?: boolean; combo?: boolean; guardSwap?: boolean;
 }
 export interface ExpRules {
   killBase: number; killLvCoef: number; killMin: number; killMax: number; bossBonus: number;
@@ -76,6 +82,10 @@ export interface ConfigStage {
   players: Record<string, [number, number]>;
   enemies: EnemySpec[]; reinforce: ReinforceSpec[];
   testRoster?: TestRosterEntry[];
+  /** 地形の差し替え(LAB の実験)。省くと原版の地形 */
+  map?: string[];
+  /** 通常の敵と増援のレベルの加算(LAB の実験)。能力だけ上がり、経験値は元のレベルで計算する。省くと 0 */
+  enemyLvUp?: number;
 }
 export interface ConfigBoss { lv: number; stats: Stat6; mov: number; weapon: string }
 export interface ConfigEnemyClass { powBonus?: number[]; base: Stat6; grow: Stat6; mov: number; weapons: string[] }
@@ -107,7 +117,7 @@ export interface BaseStage {
 export interface CharDef extends Omit<ConfigChar, 'weapons'> { lv: number; skill: PassiveId | null; skillName: string; skillDesc: string; weapons: Weapon[] }
 export interface BossDef extends BaseBoss { }
 export interface EnemyClassDef extends BaseEnemyClass { powBonus?: number[] }
-export interface StageDef extends Omit<BaseStage, 'players' | 'objective' | 'turns' | 'enemies' | 'reinforce'>, ConfigStage { join: string[]; enemyBlock?: {x:number;y:number} }
+export interface StageDef extends Omit<BaseStage, 'players' | 'objective' | 'turns' | 'enemies' | 'reinforce' | 'map'>, Omit<ConfigStage, 'map'> { map: string[]; join: string[]; enemyBlock?: {x:number;y:number} }
 
 export interface GameData {
   CFG: Config;
@@ -137,6 +147,10 @@ export interface Unit extends Record<StatKey, number> {
   boss?: boolean; ai?: EnemyAi;
   // 荷馬車だけ: 残りの補給回数と、1回の回復量
   supplies?: number; supplyHeal?: number;
+  // 奥義(rules.art): 使ったか / 不落の大盾の効果中か(次の味方フェイズの始めに消える)
+  /** 経験値の計算に使うレベル(stages[].enemyLvUp で能力だけ上げた敵)。省くと lv */
+  expLv?: number;
+  artUsed?: boolean; bulwark?: boolean;
 }
 
 /** 0以上1未満の乱数を返す。getState / setState で途中状態を保存・復元できる */
@@ -151,16 +165,25 @@ export type LogEntry =
   | { type: 'retreat'; t: number; unit: string; by: string }
   | { type: 'exp'; t: number; unit: string; amt: number; src: 'combat' | 'heal'; lv: number; exp: number }
   | { type: 'levelup'; t: number; unit: string; lv: number; gains: number[] }
-  | { type: 'heal'; t: number; unit: string; tgt: string; amt: number; src: 'staff' | 'terrain' | 'passive' }
+  | { type: 'heal'; t: number; unit: string; tgt: string; amt: number; src: 'staff' | 'terrain' | 'passive' | 'art' }
   | { type: 'potion'; t: number; unit: string; amt: number }
   /** 荷馬車からの補給(unit=受けた味方、from=荷馬車) */
   | { type: 'supply'; t: number; unit: string; from: string; amt: number }
   | { type: 'action'; t: number; unit: string; kind: ActionKind; moved: boolean }
   | { type: 'reinforce'; t: number; units: string[] }
+  /** 奥義を使った(tgt=選んだ相手。自分が対象の奥義では自分) */
+  | { type: 'art'; t: number; unit: string; art: ArtId; tgt: string }
+  /** 不落の大盾(unit)が、隣の味方(for)への敵(by)の攻撃を代わりに受けた。swap=守りの交代(rules.guardSwap)で受けた */
+  | { type: 'cover'; t: number; unit: string; for: string; by: string; swap?: boolean }
+  /** 合体奥義(unit と partner) */
+  | { type: 'combo'; t: number; unit: string; partner: string; tgt: string }
+  /** 支援: a と b の絆が rank に上がった */
+  | { type: 'support'; t: number; a: string; b: string; rank: number }
   | { type: 'end'; t: number; result: string };
 
-export type StrikeRole = 'active' | 'counter' | 'follow' | 'counterFollow';
-export type ActionKind = 'attack' | 'heal' | 'potion' | 'wait' | 'seize' | 'supply';
+/** link=連携攻撃(rules.link)の追い打ち */
+export type StrikeRole = 'active' | 'counter' | 'follow' | 'counterFollow' | 'link';
+export type ActionKind = 'attack' | 'heal' | 'potion' | 'wait' | 'seize' | 'supply' | 'art';
 
 export interface BattleMeta { mode: string; startedAt: string; startRoster: RosterEntry[]; enemies: unknown[] }
 
@@ -171,6 +194,8 @@ export interface BattleState {
   /** 制圧した(操作側が立てる) */
   seized?: boolean;
   result?: string;
+  /** 支援(rules.support)の絆。キーは2人のIDを並べ替えて | でつないだもの */
+  bonds?: Record<string, { rank: number; pts: number }>;
   meta?: BattleMeta;
 }
 
@@ -185,6 +210,9 @@ export interface Forecast { a: StrikeForecast; d: StrikeForecast | null }
 export interface LevelUp { lv: number; gains: number[] }
 export interface StrikeEvent { att: Unit; tgt: Unit; role: StrikeRole; hit: boolean; crit: boolean; dmg: number; shield: boolean; kill?: boolean; tgtHp?: number }
 export interface ExpResult { unit: Unit; amt: number; before: { lv: number; exp: number }; ups: LevelUp[] }
-export interface CombatResult { forecast: Forecast; events: StrikeEvent[]; exp: ExpResult | null }
+/** defender=実際に受けた相手(不落の大盾・守りの交代で替わることがある) */
+export interface CombatResult { forecast: Forecast; events: StrikeEvent[]; exp: ExpResult | null; defender?: Unit }
 export interface HealEvent { unit: Unit; amt: number }
+/** 奥義の結果。events=攻撃(紅椿は反撃も含む)、heals=回復、exp=使った味方の経験値 */
+export interface ArtResult { art: ArtId | 'combo'; user: Unit; partner?: Unit; target: Unit; events: StrikeEvent[]; heals: HealEvent[]; exp: ExpResult | null }
 export interface EnemyPlan { x: number; y: number; target: Unit | null; path: { x: number; y: number }[]; score?: number }

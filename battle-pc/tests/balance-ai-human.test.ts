@@ -30,10 +30,12 @@ const same = (a: ReturnType<typeof run>, b: ReturnType<typeof run>) => a.trials 
 
 test('AI-B 人間版: 差分は原本の決まった場所にだけ当たる。設定の値を確かめる', () => {
   const out = human.patchedSource(AI_B);
-  for (const name of ['guardOf', 'growthBonus', 'yieldBonus', 'phantoms', 'predict0', 'noisy']) assert.ok(out.includes(`function ${name}(`), name);
+  for (const name of ['guardOf', 'growthBonus', 'yieldBonus', 'phantoms', 'predict0', 'noisy', 'artCands', 'rallyGain', 'attackScore']) assert.ok(out.includes(`function ${name}(`), name);
   assert.throws(() => human.settings({ noise: -1 }), /noise は/);
   assert.throws(() => human.settings({ mode: 'x' }), /mode は/);
-  assert.deepEqual(human.settings({}), { growth: 20, mode: 'yield', eval: true, first: true, bonus: 0, rein: 0.5, hold: true, noise: 3 });
+  assert.throws(() => human.settings({ artCost: -1 }), /artCost は/);
+  // 奥義(art)は、設定の rules.art が ON の時だけ働く(OFF なら候補が増えないので、ほかの動きは今までと同じ)
+  assert.deepEqual(human.settings({}), { growth: 20, mode: 'yield', eval: true, first: true, bonus: 0, rein: 0.5, hold: true, noise: 3, art: true, artCost: 6 });
 });
 
 test('AI-B 人間版: すべて OFF なら AI-B と同じ。育成だけ・大盾だけなら、育成版・大盾版と同じ。足した動きはどれも打ち方を変える', () => {

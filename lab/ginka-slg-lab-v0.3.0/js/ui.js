@@ -1,8 +1,9 @@
 // 画面描画・入力・ゲーム進行
 (function () {
   const S = window.SRPG, C = S.core, K = S.Config, L = S.lab;
+  let W = S.MAP_W, H = S.MAP_H; // マップの横・縦。話ごとに地形を差し替えた設定(LAB の実験)では buildMap で変わる
   // セーブは原版(lilium_saga_save_v1)・銀花戦記本体と別のキーにしている
-  const TILE = 56, W = S.MAP_W, H = S.MAP_H, SAVE_KEY = 'ginka_slg_lab_save_v1', REVIEW_KEY = 'ginka_slg_lab_reviews_v1';
+  const TILE = 56, SAVE_KEY = 'ginka_slg_lab_save_v1', REVIEW_KEY = 'ginka_slg_lab_reviews_v1';
   const $ = (id) => document.getElementById(id);
   const key = C.key;
   const IMG = { portrait: {}, sprite: {}, tile: {}, bg: {}, obj: {}, field: {}, map: {} };
@@ -62,7 +63,10 @@
 
   // ---------- マップ描画(斜め45度のクォータービュー) ----------
   // CW×CH=画面、WW×WH=スクロールできるワールド全体。セルは横96×縦64(俯瞰寄りの3:2)
-  const CW = 1240, CH = 720, WW = 1728, WH = 1152, HW = 48, HH = 32, OX = 216, OY = 622, WALL_H = 36, BASE_H = 14;
+  const CW = 1240, CH = 720, HW = 48, HH = 32, OX = 216, WALL_H = 36, BASE_H = 14;
+  // 16×11 で WW=1728・WH=1152・OY=622(原版と同じ)。マップの大きさに合わせて広げる
+  let WW = 1728, WH = 1152, OY = 622;
+  function sizeWorld() { W = st.w; H = st.h; OY = 110 + W * HH; WW = Math.max(CW, 2 * OX + (W + H) * HW); WH = Math.max(CH, 288 + (W + H) * HH); }
   let camX = 0, camY = 0, camTarget = null;
   // タイル座標 → 画面座標。+x は右上、+y は右下へ進む(左下の自軍から右上の敵陣へ)
   const iso = (x, y) => ({ x: OX + (x + y) * HW, y: OY + (y - x) * HH });
@@ -105,6 +109,7 @@
   }
 
   function buildMap() {
+    sizeWorld();
     mapCanvas = document.createElement('canvas'); mapCanvas.width = WW; mapCanvas.height = WH;
     const c = mapCanvas.getContext('2d'); c.imageSmoothingQuality = 'high';
     // 地形と背景が一体になった一枚絵(assets/maps)があればそれを敷き、進入できるマスにだけ枠線を引く
@@ -238,9 +243,9 @@
     if (dangerOn && dangerSet) fillSet(dangerSet, 'rgba(255,40,90,.22)', 'rgba(255,80,120,.5)');
     if (inspect) { fillSet(inspect.threat, 'rgba(255,70,70,.32)'); fillSet(inspect.move, 'rgba(255,170,60,.38)'); }
     if (mode === 'move') { fillSet(atkSet, sel.weapon.type === 'staff' ? 'rgba(70,220,120,.32)' : 'rgba(255,70,70,.32)'); fillSet(moveSet, 'rgba(70,150,255,.45)', 'rgba(190,220,255,.65)'); }
-    if (mode === 'target' || mode === 'heal' || mode === 'forecast') {
+    if (mode === 'target' || mode === 'heal' || mode === 'forecast' || mode === 'art' || mode === 'combo' || mode === 'comboP') {
       const pulse = 0.45 + Math.sin(now / 180) * 0.15;
-      ctx.fillStyle = mode === 'heal' ? `rgba(70,220,120,${pulse})` : `rgba(255,60,60,${pulse})`;
+      ctx.fillStyle = mode === 'heal' ? `rgba(70,220,120,${pulse})` : mode === 'art' || mode === 'combo' || mode === 'comboP' || (mode === 'forecast' && artFc) ? `rgba(255,205,90,${pulse})` : `rgba(255,60,60,${pulse})`;
       for (const t of targets) { diamond(t.x, t.y, 2); ctx.fill(); }
     }
     drawCursors(1);
@@ -275,8 +280,18 @@
     const st6 = [[w.magic ? '魔力' : '力', ms ? u.pow + (u.bonus || 0) : u.pow], ['技', u.skl], ['速さ', u.spd], ['守備', u.def], ['魔防', u.res], ['移動', u.mov]];
     const R = S.CFG.rules;
     const extra = u.zoc && R.fionaZoc ? 'ZOC(隣接の敵は移動終了)' : isP && w.type === 'staff' && R.selfHeal ? '自己回復可' : '';
-    const skillLine = [c && c.skill ? `${c.skillName}:${c.skillDesc}` : '', extra].filter(Boolean).join(' ◆ ');
-    return `${skillLine ? `<div class="uskill">◆ ${skillLine}</div>` : ''}
+    const skillLine = [c && c.skill ? `${c.skillName}:${c.skillDesc}` : '', extra, u.bulwark ? '不落の大盾:効果中' : ''].filter(Boolean).join(' ◆ ');
+    // 奥義(rules.art)。使用済みでも名前は見せる
+    const artDef = isP && R.art && C.artOf ? (u.artUsed ? null : C.artOf(u)) : null;
+    let artLine = isP && R.art && c && c.skill ? (artDef ? `✦ 奥義 ${artDef.name}:${artDef.desc}` : u.artUsed ? '✦ 奥義:使用済み' : '') : '';
+    // 支援(rules.support): 絆の段階と、今の位置での命中・回避の加算
+    if (isP && R.support && C.bondRank) {
+      const bonds = C.alive(st, 'player').filter((g) => g !== u).map((g) => [g, C.bondRank(st, u, g)]).filter(([, r]) => r > 0);
+      const b = C.supportBonus(st, u, u.x, u.y);
+      const txt = `絆 ${bonds.map(([g, r]) => g.name + ['', 'C', 'B', 'A'][r]).join('・') || 'なし'}${b ? `(今 命中・回避+${b})` : ''}`;
+      artLine = artLine ? `${artLine} ◆ ${txt}` : txt;
+    }
+    return `${skillLine ? `<div class="uskill">◆ ${skillLine}</div>` : ''}${artLine ? `<div class="uskill uart">${artLine}</div>` : ''}
       <img class="uface ${u.portrait ? '' : 'sprite'} ${isP ? '' : 'enemy'}" src="${faceSrc(u)}">
       <div class="ubox ${isP ? '' : 'enemy'}">
         <div class="uname"><i>${u.boss ? '♛' : '⚜'}</i>${u.name}</div>
@@ -292,13 +307,13 @@
         <img src="${faceSrc(u)}"><div class="pn"><i>${S.WEAPON_ICON[u.weapon.type]}</i>${u.name}</div>
         <div class="ph">HP<b>${u.alive ? `${u.hp}/${u.maxhp}` : '撤退'}</b></div><div class="bar"><i style="width:${u.alive ? (u.hp / u.maxhp) * 100 : 0}%"></i></div></div>`).join('');
   }
-  const HINTS = { idle: '味方ユニットを選択', move: '移動先を選択', menu: '行動を選択', target: '攻撃する相手を選択', heal: '回復する味方を選択', forecast: '戦闘予測を確認' };
+  const HINTS = { idle: '味方ユニットを選択', move: '移動先を選択', menu: '行動を選択', target: '攻撃する相手を選択', heal: '回復する味方を選択', forecast: '戦闘予測を確認', art: '奥義の相手を選択', comboP: '合体奥義の相方を選択', combo: '合体奥義の相手を選択' };
   let panelKey = '', partyKey = '';
   function updatePanels() {
     if (!st) return;
     const hu = hover ? C.unitAt(st, hover.x, hover.y) : null;
     const u = hu || sel || inspect?.unit || C.lord(st);
-    const k = u ? [u.uid, u.hp, u.exp, u.lv, u.potions, u.x, u.y].join('|') : '';
+    const k = u ? [u.uid, u.hp, u.exp, u.lv, u.potions, u.x, u.y, u.artUsed, u.bulwark, st && st.log.length].join('|') : '';
     if (u && k !== panelKey) { $('unitPanel').innerHTML = unitHtml(u); panelKey = k; }
     const pk = st.units.filter((p) => p.team === 'player').map((p) => [p.uid, p.hp, p.acted, p.alive, p === sel].join(':')).join('|') + st.phase;
     if (pk !== partyKey) { $('partyBar').innerHTML = partyHudHtml(); partyKey = pk; }
@@ -314,7 +329,7 @@
     $('turninfo').textContent = st.turn;
     $('objective').textContent = C.objectiveText(st);
     $('loseCond').textContent = C.loseText();
-    $('btnCancel').classList.toggle('hidden', !pp || !!busy || !(mode === 'move' || mode === 'target' || mode === 'heal'));
+    $('btnCancel').classList.toggle('hidden', !pp || !!busy || !(mode === 'move' || mode === 'target' || mode === 'heal' || mode === 'art' || mode === 'combo' || mode === 'comboP'));
     $('cmdHint').textContent = !pp || busy ? '……' : HINTS[mode] || '';
     $('btnEnd').disabled = !pp || !!busy || !(mode === 'idle' || mode === 'move');
   }
@@ -408,10 +423,15 @@
   // 戦闘実行(演出込み)
   async function runCombat(a, d) {
     busy++;
+    // 奥義「不落の大盾」: 隣の味方への攻撃を代わりに受ける(エンジンの resolveCombat も同じ相手に差し替える)
+    const cover = C.coverFor ? C.coverFor(st, a, d) : d;
+    if (cover !== d) { toast(`${cover.name}が${d.name}をかばった!`); float(cover, '不落', '#ffd866'); d = cover; await sleep(450); }
     const boss = a.boss ? a : d.boss ? d : null;
     if (boss && !boss.quoted && storyOn()) { boss.quoted = true; await playScene([[boss.id, S.BOSSES[boss.id].pre]], null, true); }
-    const hp0 = new Map([[a, a.hp], [d, d.hp]]);
+    const hp0 = new Map(st.units.map((u) => [u, u.hp])), log0 = st.log.length;
     const r = C.resolveCombat(st, a, d);
+    // 守りの交代(rules.guardSwap): エンジンが乱数で受ける相手を替えた
+    if (r.defender && r.defender !== d) { toast(`${r.defender.name}が${d.name}の前に出た!`); float(r.defender, '交代', '#9fd8ff'); d = r.defender; await sleep(450); }
     const L = a.team === 'enemy' ? a : d, R = L === a ? d : a;
     const fOf = (u) => (u === a ? r.forecast.a : r.forecast.d);
     $('battleBg').style.backgroundImage = bgUrl(st.stage.bg);
@@ -419,29 +439,38 @@
     $('battle').classList.remove('hidden');
     await sleep(450);
     for (const ev of r.events) {
-      const as = ev.att === L ? 'bL' : 'bR', ts = ev.att === L ? 'bR' : 'bL';
-      $(as).classList.add(as === 'bL' ? 'lungeL' : 'lungeR');
+      const link = ev.role === 'link'; // 連携攻撃(rules.link): 3人目の味方の追い打ち
+      const ts = ev.tgt === L ? 'bL' : 'bR', as = link ? null : ev.att === L ? 'bL' : 'bR';
+      if (link) toast(`${ev.att.name}の連携攻撃!`); else $(as).classList.add(as === 'bL' ? 'lungeL' : 'lungeR');
       await sleep(200);
       if (ev.hit) {
         if (ev.crit) { sfx.crit(); $('battle').classList.remove('flash'); void $('battle').offsetWidth; $('battle').classList.add('flash'); } else sfx.hit();
         $(ts).classList.add('shake');
-        pop(ts, (ev.crit ? '必殺! ' : '') + (ev.shield ? '大盾 ' : '') + ev.dmg, ev.crit ? 'crit' : '');
+        pop(ts, (link ? '連携 ' : '') + (ev.crit ? '必殺! ' : '') + (ev.shield ? '大盾 ' : '') + ev.dmg, ev.crit ? 'crit' : '');
         setCardHp(ts, ev.tgtHp, ev.tgt.maxhp);
       } else { sfx.miss(); pop(ts, 'MISS', 'miss'); }
-      await sleep(260); $(as).classList.remove('lungeL', 'lungeR');
+      await sleep(260); if (as) $(as).classList.remove('lungeL', 'lungeR');
       await sleep(380); $(ts).classList.remove('shake');
       if (ev.kill) { $(ts).classList.add('dead'); await sleep(450); }
     }
     await sleep(200);
     await showExp(r.exp);
     $('battle').classList.add('hidden'); $('battle').classList.remove('flash');
-    for (const u of [a, d]) {
-      if (u.alive) continue;
+    await bondToasts(log0);
+    for (const u of [a, d, ...r.events.filter((e) => e.role === 'link').map((e) => e.att)]) {
+      if (u.alive || u.retreatShown) continue;
+      u.retreatShown = true;
       if (u.boss) { if (storyOn()) await playScene([[u.id, S.BOSSES[u.id].death]], null, true); }
       else if (u.team === 'player' && !u.lord) toast(`${u.name}は撤退した……(次の話で復帰)`);
     }
     refreshDanger();
     busy--;
+  }
+
+  // 支援(rules.support): この戦闘で絆が上がった組を知らせる
+  async function bondToasts(log0) {
+    const name = (uid) => (st.units.find((u) => u.uid === uid) || {}).name;
+    for (const l of st.log.slice(log0)) if (l.type === 'support') { toast(`${name(l.a)}と${name(l.b)}の絆が ${['', 'C', 'B', 'A'][l.rank]} になった`); await sleep(fast ? 300 : 700); }
   }
 
   // ---------- プレイヤー操作 ----------
@@ -462,12 +491,26 @@
   function openMenu(u) {
     mode = 'menu'; targets = [];
     const m = $('menu'); m.innerHTML = '';
-    const ICON = { 制圧: '♛', 攻撃: '⚔', 回復: '✚', 傷薬: '✿', 待機: '⌛', 戻る: '↩' };
+    const ICON = { 制圧: '♛', 攻撃: '⚔', 回復: '✚', 傷薬: '✿', 待機: '⌛', 戻る: '↩', 奥義: '✦', 合体: '✦' };
     const add = (label, fn, cls) => { const b = document.createElement('button'); b.innerHTML = `<i>${ICON[label.slice(0, 2)] || ''}</i>${label}`; if (cls) b.className = cls; b.onclick = (e) => { e.stopPropagation(); sfx.select(); fn(); }; m.appendChild(b); };
     const foes = foesInRange(u), heals = healable(u);
     if (C.canSeize(st, u)) add('制圧', async () => { hideMenu(); st.seized = true; u.acted = true; C.endAction(st, u, 'seize', movedFrom(u)); sel = null; mode = 'idle'; await checkEnd(); }, 'primary');
     if (foes.length) add('攻撃', () => { hideMenu(); mode = 'target'; targets = foes; });
     if (heals.length) add('回復', () => { hideMenu(); mode = 'heal'; targets = heals; });
+    // 奥義(設定の rules.art が ON の時だけ。1戦闘に1回)
+    const art = C.artOf ? C.artOf(u) : null, artTs = art ? C.artTargets(st, u) : [];
+    if (art && artTs.length) add(`奥義 ${art.name}`, () => {
+      hideMenu();
+      if (art.target === 'self') { mode = 'busy'; runArt(u, u); }
+      else { mode = 'art'; targets = artTs; }
+    }, 'art');
+    // 合体奥義(rules.combo): 隣のまだ動いていない味方と2人で攻撃する
+    const partners = C.comboPartners ? C.comboPartners(st, u) : [];
+    if (partners.length && C.comboTargets(st, u).length) add('合体奥義', () => {
+      hideMenu();
+      if (partners.length === 1) { comboPartner = partners[0]; mode = 'combo'; targets = C.comboTargets(st, u); }
+      else { mode = 'comboP'; targets = partners; toast('一緒に戦う味方を選ぶ'); }
+    }, 'art');
     if (u.potions > 0 && u.hp < u.maxhp) add(`傷薬 (${u.potions})`, async () => { hideMenu(); const amt = C.usePotion(st, u); sfx.heal(); float(u, '+' + amt); await finishAction(u, 'potion'); });
     add('待機', () => finishAction(u, 'wait'));
     add('戻る', cancel);
@@ -475,7 +518,7 @@
   }
 
   function showForecast(u, e) {
-    mode = 'forecast'; pendingTarget = e;
+    mode = 'forecast'; pendingTarget = e; artFc = false;
     const f = C.forecast(st, u, e);
     const tri = f.a.tri > 0 ? '<span class="adv">▲有利</span>' : f.a.tri < 0 ? '<span class="dis">▼不利</span>' : '';
     const row = (k, a, b) => `<tr><td>${a}</td><td class="k">${k}</td><td>${b}</td></tr>`;
@@ -489,6 +532,90 @@
     fc.style.top = ((center(e.x, e.y).y + center(u.x, u.y).y) / 2 - camY > 330 ? 62 : 368) + 'px';
     $('fcGo').onclick = async (ev) => { ev.stopPropagation(); fc.classList.add('hidden'); mode = 'busy'; targets = []; await runCombat(u, e); await finishAction(u, 'attack'); };
     $('fcNo').onclick = (ev) => { ev.stopPropagation(); cancel(); };
+  }
+
+  // 奥義の予測(攻撃の奥義)。戦闘予測と同じ表に、奥義の名前と巻き込む敵を足す
+  let artFc = false; // 表示中の予測が奥義のものか(やめた時に戻る先)
+  function showArtForecast(u, e) {
+    mode = 'forecast'; pendingTarget = e; artFc = true;
+    const art = C.artOf(u), f = C.artForecast(st, u, e), d = f.d, splash = C.artSplash(st, u, e);
+    const row = (k, a, b) => `<tr><td>${a}</td><td class="k">${k}</td><td>${b}</td></tr>`;
+    $('forecast').innerHTML = `<div class="artname">✦ ${art.name}</div><div class="artsub">${art.desc}</div><table><tr><th class="p">${u.name}</th><th></th><th class="e">${e.name}</th></tr>
+      ${row('HP', u.hp, e.hp)}${row('威力', f.a.dmg, d ? d.dmg + (d.double ? ' ×2' : '') : '—')}
+      ${row('命中', f.a.hit + '%', d ? d.hit + '%' : '—')}${row('必殺', f.a.crit + '%', d ? d.crit + '%' : '—')}</table>
+      ${splash.length ? `<div class="artsub">巻き込む敵: ${splash.map((s) => `${s.name}(${C.artForecast(st, u, s).a.dmg})`).join('・')}</div>` : ''}
+      <div class="btns"><button class="primary" id="fcGo">放つ</button><button id="fcNo">やめる</button></div>`;
+    const fc = $('forecast'); fc.classList.remove('hidden');
+    fc.style.top = ((center(e.x, e.y).y + center(u.x, u.y).y) / 2 - camY > 330 ? 62 : 368) + 'px';
+    $('fcGo').onclick = async (ev) => { ev.stopPropagation(); fc.classList.add('hidden'); mode = 'busy'; targets = []; await runArt(u, e); };
+    $('fcNo').onclick = (ev) => { ev.stopPropagation(); cancel(); };
+  }
+  // 合体奥義の予測
+  let comboPartner = null;
+  function showComboForecast(u, p, e) {
+    mode = 'forecast'; pendingTarget = e; artFc = 'combo';
+    const f = C.comboForecast(st, u, p, e);
+    $('forecast').innerHTML = `<div class="artname">✦ ${C.comboNameOf(u, p)}</div><div class="artsub">${u.name}と${p.name}の合体奥義。2人とも奥義を使い、${p.name}の行動も終わる。必ず当たり、反撃を受けない</div>
+      <table><tr><th class="p">${u.name}・${p.name}</th><th></th><th class="e">${e.name}</th></tr>
+      <tr><td>${f.a.dmg} + ${f.b.dmg}</td><td class="k">威力</td><td>HP ${e.hp}</td></tr></table>
+      <div class="btns"><button class="primary" id="fcGo">放つ</button><button id="fcNo">やめる</button></div>`;
+    const fc = $('forecast'); fc.classList.remove('hidden');
+    fc.style.top = ((center(e.x, e.y).y + center(u.x, u.y).y) / 2 - camY > 330 ? 62 : 368) + 'px';
+    $('fcGo').onclick = async (ev) => { ev.stopPropagation(); fc.classList.add('hidden'); mode = 'busy'; targets = []; await runCombo(u, p, e); };
+    $('fcNo').onclick = (ev) => { ev.stopPropagation(); cancel(); };
+  }
+  async function runCombo(u, p, t) {
+    busy++;
+    if (t.boss && !t.quoted && storyOn()) { t.quoted = true; await playScene([[t.id, S.BOSSES[t.id].pre]], null, true); }
+    const log0 = st.log.length;
+    await artCutIn(u, { name: C.comboNameOf(u, p) }, p);
+    const r = C.useCombo(st, u, p, t);
+    for (const ev of r.events) {
+      if (ev.hit) { sfx.hit(); float(ev.tgt, ev.dmg, '#ffb15e'); }
+      await sleep(fast ? 250 : 520);
+    }
+    await sleep(300);
+    await showExp(r.exp);
+    await bondToasts(log0);
+    if (!t.alive && t.boss && storyOn()) await playScene([[t.id, S.BOSSES[t.id].death]], null, true);
+    busy--;
+    await finishAction(u, 'art');
+  }
+  // 奥義のカットイン: 立ち絵と奥義の名前を、画面を横切る帯で見せる(合体奥義は2人)
+  async function artCutIn(u, art, p) {
+    const el = $('artcut'), face = (x) => `<img src="${faceSrc(x)}" class="${x.portrait ? '' : 'sprite'}">`;
+    el.innerHTML = `<div class="band">${face(u)}${p ? face(p) : ''}<div class="txt"><small>${p ? `${u.name}・${p.name}` : u.name}</small><b>${art.name}</b></div></div>`;
+    el.className = ''; void el.offsetWidth; el.className = 'show';
+    sfx.crit();
+    await sleep(fast ? 700 : 1300);
+    el.className = 'hidden';
+  }
+  // 奥義を使う(演出込み)。終わったら行動を終える
+  async function runArt(u, t) {
+    busy++;
+    const art = C.artOf(u);
+    const boss = t.boss ? t : null;
+    if (boss && !boss.quoted && storyOn()) { boss.quoted = true; await playScene([[boss.id, S.BOSSES[boss.id].pre]], null, true); }
+    await artCutIn(u, art);
+    const r = C.useArt(st, u, t);
+    if (art.id === 'rally') { sfx.heal(); float(t, '再行動', '#ffd866'); toast(`${t.name}がもう一度行動できる`); }
+    if (art.id === 'bulwark') { sfx.select(); float(u, '不落', '#ffd866'); toast(`次の敵フェイズの終わりまで、${u.name}が隣の味方をかばう`); }
+    if (r.heals.length) applyHeals(r.heals);
+    for (const ev of r.events) {
+      if (ev.hit) { if (ev.crit) sfx.crit(); else sfx.hit(); float(ev.tgt, (ev.crit ? '必殺! ' : '') + (ev.shield ? '大盾 ' : '') + ev.dmg, ev.att.team === 'player' ? '#ffb15e' : '#ff6b6b'); }
+      else { sfx.miss(); float(ev.tgt, 'MISS', '#cccccc'); }
+      await sleep(fast ? 250 : 520);
+    }
+    await sleep(300);
+    await showExp(r.exp);
+    for (const x of [t, ...r.events.map((e) => e.tgt), u]) {
+      if (x.alive || x.retreatShown) continue;
+      x.retreatShown = true;
+      if (x.boss) { if (storyOn()) await playScene([[x.id, S.BOSSES[x.id].death]], null, true); }
+      else if (x.team === 'player' && !x.lord) toast(`${x.name}は撤退した……(次の話で復帰)`);
+    }
+    busy--;
+    await finishAction(u, 'art');
   }
 
   const movedFrom = (u) => !!origin && (origin.x !== u.x || origin.y !== u.y);
@@ -505,8 +632,8 @@
   function cancel() {
     if (busy) return;
     sfx.cancel();
-    if (mode === 'forecast') { $('forecast').classList.add('hidden'); mode = 'target'; pendingTarget = null; }
-    else if (mode === 'target' || mode === 'heal') { openMenu(sel); }
+    if (mode === 'forecast') { $('forecast').classList.add('hidden'); mode = artFc === 'combo' ? 'combo' : artFc ? 'art' : 'target'; pendingTarget = null; }
+    else if (mode === 'target' || mode === 'heal' || mode === 'art' || mode === 'combo' || mode === 'comboP') { openMenu(sel); }
     else if (mode === 'menu') { hideMenu(); if (origin) { sel.x = origin.x; sel.y = origin.y; } const u = sel; selectUnit(u); }
     else if (mode === 'move') clearSel();
     else inspect = null;
@@ -532,6 +659,16 @@
       else cancel();
     } else if (mode === 'target') {
       if (u && targets.includes(u)) { sfx.select(); showForecast(sel, u); }
+    } else if (mode === 'art') {
+      if (u && targets.includes(u)) {
+        sfx.select();
+        if (u.team === 'enemy') showArtForecast(sel, u);
+        else { mode = 'busy'; targets = []; await runArt(sel, u); }
+      }
+    } else if (mode === 'comboP') {
+      if (u && targets.includes(u)) { sfx.select(); comboPartner = u; mode = 'combo'; targets = C.comboTargets(st, sel); }
+    } else if (mode === 'combo') {
+      if (u && targets.includes(u)) { sfx.select(); showComboForecast(sel, comboPartner, u); }
     } else if (mode === 'heal') {
       if (u && targets.includes(u)) {
         mode = 'busy'; targets = []; busy++;
@@ -573,6 +710,8 @@
   canvas.addEventListener('click', (e) => { if (dragged) { dragged = false; return; } const t = tileFromEvent(e); if (t) { hover = t; onTile(t.x, t.y); } });
   $('game').addEventListener('contextmenu', (e) => { e.preventDefault(); if (st && mode !== 'title') cancel(); });
   $('btnCancel').onclick = () => { if (st && mode !== 'title') cancel(); };
+  // 自動の画面確認用: 盤面と、マスを指定した操作(クリックと同じ処理)
+  S.uiDebug = { st: () => st, mode: () => mode, tap: (x, y) => onTile(x, y) };
   document.addEventListener('keydown', (e) => {
     if (S.labOpen) return; // 設定画面で入力中はゲーム側のキー操作を止める
     if (e.key === 'Escape') cancel();

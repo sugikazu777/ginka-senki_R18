@@ -38,7 +38,8 @@ export type Command =
   | { type: 'respond'; accept: boolean };
 
 // ---------- 出来事 ----------
-export type StrikeRole = 'active' | 'counter' | 'follow' | 'counterFollow';
+/** link=連携攻撃(LAB の実験ルール rules.link。本編の設定では出ない) */
+export type StrikeRole = 'active' | 'counter' | 'follow' | 'counterFollow' | 'link';
 export type BattleEvent =
   | { type: 'moved'; unit: string; from: Pos; to: Pos; path: Pos[]; provisional: boolean }
   | { type: 'moveCancelled'; unit: string; from: Pos; to: Pos }
