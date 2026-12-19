@@ -332,6 +332,8 @@
     $('btnCancel').classList.toggle('hidden', !pp || !!busy || !(mode === 'move' || mode === 'target' || mode === 'heal' || mode === 'art' || mode === 'combo' || mode === 'comboP'));
     $('cmdHint').textContent = !pp || busy ? '……' : HINTS[mode] || '';
     $('btnEnd').disabled = !pp || !!busy || !(mode === 'idle' || mode === 'move');
+    $('btnUndo').disabled = !pp || !!busy || mode !== 'idle' || !undoStack.length;
+    $('btnUndo').title = undoStack.length ? `${undoStack[undoStack.length - 1].name}の行動を取り消す(このターンにあと${undoStack.length}回)` : '取り消せる行動はない';
   }
   $('partyBar').addEventListener('click', (e) => {
     const el = e.target.closest('.pc'); if (!el || !st || busy || st.phase !== 'player') return;
@@ -473,12 +475,31 @@
     for (const l of st.log.slice(log0)) if (l.type === 'support') { toast(`${name(l.a)}と${name(l.b)}の絆が ${['', 'C', 'B', 'A'][l.rank]} になった`); await sleep(fast ? 300 : 700); }
   }
 
+  // ---------- 1手戻す(操作ミスの取り消し) ----------
+  // 味方が動く前の状態(乱数の状態も)を取っておき、戻す。同じ行動をやり直すと同じ結果になる(当たるまでやり直すことはできない)。
+  // 取り消せるのは今の味方フェイズの行動だけ(敵フェイズに入ると消える)。
+  let undoStack = [], pendingSnap = null;
+  const deep = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+  function snapState() {
+    return { units: deep(st.units), turn: st.turn, phase: st.phase, log: deep(st.log), eseq: st.eseq, bossDefeated: st.bossDefeated, seized: st.seized, result: st.result, bonds: deep(st.bonds), rng: st.rng.getState() };
+  }
+  function undoAction() {
+    if (busy || !st || st.phase !== 'player' || mode !== 'idle' || !undoStack.length) return;
+    const { snap, name } = undoStack.pop();
+    st.units = snap.units; st.turn = snap.turn; st.phase = snap.phase; st.log = snap.log; st.eseq = snap.eseq;
+    st.bossDefeated = snap.bossDefeated; st.seized = snap.seized; st.result = snap.result; st.bonds = snap.bonds; st.rng.setState(snap.rng);
+    st.log.push({ type: 'undo', t: st.turn, unit: name });
+    pendingSnap = null; clearSel(); inspect = null; floats.length = 0; panelKey = ''; partyKey = ''; refreshDanger();
+    sfx.cancel(); toast(`${name}の行動を取り消した`);
+  }
+
   // ---------- プレイヤー操作 ----------
   function refreshDanger() { dangerSet = dangerOn && st ? C.dangerZone(st) : null; }
   function clearSel() { sel = null; reach = moveSet = atkSet = null; origin = null; targets = []; pendingTarget = null; mode = 'idle'; hideMenu(); $('forecast').classList.add('hidden'); }
   function hideMenu() { $('menu').classList.add('hidden'); }
 
   function selectUnit(u) {
+    pendingSnap = snapState(); // 1手戻す: この味方が動く前の状態
     clearSel(); inspect = null; sel = u; mode = 'move'; sfx.select(); focusTile(u.x, u.y);
     reach = C.reachable(st, u); moveSet = new Set(); atkSet = new Set();
     for (const n of reach.values()) if (C.canStop(st, u, n.x, n.y)) moveSet.add(key(n.x, n.y));
@@ -620,6 +641,7 @@
 
   const movedFrom = (u) => !!origin && (origin.x !== u.x || origin.y !== u.y);
   async function finishAction(u, kind) {
+    if (pendingSnap) { undoStack.push({ snap: pendingSnap, name: u.name }); pendingSnap = null; }
     hideMenu(); $('forecast').classList.add('hidden');
     C.endAction(st, u, kind, movedFrom(u));
     if (u.alive) u.acted = true;
@@ -715,10 +737,12 @@
   document.addEventListener('keydown', (e) => {
     if (S.labOpen) return; // 設定画面で入力中はゲーム側のキー操作を止める
     if (e.key === 'Escape') cancel();
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undoAction(); }
     const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] }[e.key];
     if (mv && st && mode !== 'title' && !dlgAdvance) { const b = camTarget || { x: camX, y: camY }; camTarget = clampCam(b.x + mv[0] * 140, b.y + mv[1] * 110); }
     if ((e.key === ' ' || e.key === 'Enter') && dlgAdvance) { e.preventDefault(); dlgAdvance(); }
   });
+  $('btnUndo').onclick = () => undoAction();
   $('btnEnd').onclick = () => { if (!busy && st && st.phase === 'player' && (mode === 'idle' || mode === 'move')) { clearSel(); inspect = null; endPlayerPhase(); } };
   $('btnDanger').onclick = () => { dangerOn = !dangerOn; $('btnDanger').classList.toggle('on', dangerOn); refreshDanger(); };
   $('btnHelp').onclick = () => { $('pausePanel').classList.add('hidden'); $('helpPanel').classList.toggle('hidden'); };
@@ -736,7 +760,7 @@
 
   async function endPlayerPhase() {
     if (busy) return;
-    busy++;
+    busy++; undoStack = []; pendingSnap = null;
     applyHeals(C.startPhase(st, 'enemy'));
     sfx.phase(); await banner('ENEMY PHASE', 'enemy', '敵軍フェイズ');
     for (const e of C.alive(st, 'enemy')) {
@@ -836,7 +860,7 @@
     if (playMode === 'chapter') roster = C.standardRoster(stageIdx); else joined = C.joinRoster(roster, stageIdx);
     const stage = S.STAGES[stageIdx];
     $('title').classList.add('hidden'); $('result').classList.add('hidden'); $('pausePanel').classList.add('hidden');
-    ended = false; busy = 0; st = null; clearSel(); inspect = null; floats.length = 0;
+    ended = false; busy = 0; st = null; undoStack = []; pendingSnap = null; clearSel(); inspect = null; floats.length = 0;
     $('stageNo').textContent = `STAGE ${stageIdx + 1}`; $('chapter').textContent = stage.title; partyKey = '';
     busy++;
     if (!skipIntro && storyOn()) await playScene(stage.intro, stage.bg);
