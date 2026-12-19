@@ -453,11 +453,12 @@ async function play() {
   board.addEventListener('lostpointercapture',release);
   async function clickCell(p: Pos) {
     const u = displayedAt(p);
-    if (!actor && u?.team === 'enemy' && inspected === u) {
+    if (u?.team === 'enemy' && inspected === u && !target) {
       await cancel();
       return;
     }
     if (actor && u === actor) {
+      if (inspected?.team === 'enemy') { await cancel(); return; }
       const waiting = actor;
       if (positioned || await ask(names(waiting) + 'はこのマスで待機しますか？', '待機する'))
         if (actor === waiting) await act({type:'wait',unit:waiting.uid,to:destination});
@@ -468,6 +469,7 @@ async function play() {
       const supply: ActionCommand = {type:'supply',unit:actor.uid,to:destination};
       if (battle.check(supply).ok) {
         if (inspected === u) { await act(supply); return; }
+        target = undefined;
         inspected = u;
         render();
         el('notice').textContent = names(u) + '　もう一度選ぶか「補給を受ける」で、HPを回復します。';
@@ -483,8 +485,12 @@ async function play() {
         render();
         return;
       }
-      if (u.team === 'enemy' && (positioned || target)) {
-        el('notice').textContent = 'この敵は攻撃対象外です。別の敵を選ぶか、右クリックで戻れます。';
+      if (u.team === 'enemy') {
+        // 射程外でも仮移動を維持し、直前の攻撃対象は解除する。
+        target = undefined;
+        inspected = u;
+        el('notice').textContent = names(u) + '　攻撃対象外です。もう一度選ぶと' + names(actor) + 'の表示に戻ります。';
+        render();
         return;
       }
     }
@@ -529,7 +535,7 @@ async function play() {
   }
   async function cancel() {
     if (busy || pinned || battle.raw().result) return;
-    if (target) {
+    if (target || (actor && inspected?.team === 'enemy')) {
       target = undefined;
       inspected = actor;
     } else if (positioned && actor) {
@@ -585,7 +591,6 @@ async function play() {
         : campaignEngine.core.threatTiles(s,actor)
       : undefined;
     const enemy = !actor && inspected?.team === 'enemy' ? inspected : undefined;
-    world.classList.toggle('inspect-units', !actor);
     const threat = enemy && campaignEngine.core.threatTiles(s, enemy);
     const movement = new Set(enemy && enemy.ai !== 'boss'
       ? battle.reachable(enemy.uid).map(p => p.x + ',' + p.y) : []);
@@ -661,7 +666,10 @@ async function play() {
         'px;z-index:' +
         (2000 + Math.round(p.y));
       piece.dataset.unit = u.uid;
-      if (u.team === 'enemy') piece.dataset.enemyCell = u.x + ',' + u.y;
+      if (u.team === 'enemy') {
+        piece.dataset.enemyCell = u.x + ',' + u.y;
+        piece.classList.toggle('inspected', u === inspected);
+      }
       const id = gameId(u.id);
       const frame = u.team === 'player' ? idleFrames.get(id) : undefined;
       if (frame) {
@@ -714,6 +722,7 @@ async function play() {
       if (unit.alive) {
         card.onclick = async () => {
           if (busy) return;
+          if (unit === actor && inspected?.team === 'enemy') { await cancel(); return; }
           if (positioned && actor && unit !== actor) await rollback(actor);
           if (!positioned) select(unit);
         };
@@ -750,11 +759,12 @@ async function play() {
     }
     const details = el('details');
     details.replaceChildren();
+    details.classList.toggle('enemy-details', u?.team === 'enemy');
     if (u) {
       const ally = u.team === 'player', wagon = isWagon(u), id = gameId(u.id);
       const img = new Image();
       img.src = ally ? portraits[id] : wagon ? wagonArt : enemyIdleArt.get(u.id)?.url ?? '';
-      img.alt = '';
+      img.alt = u.team === 'enemy' ? names(u) : '';
       img.className = ally ? 'detail-portrait' : 'detail-portrait enemy-portrait';
       const body = document.createElement('div');
       body.className = 'detail-copy';
@@ -764,7 +774,7 @@ async function play() {
       heading.className = 'unit-name';
       if (ally) {
         heading.insertAdjacentHTML('afterbegin', iconMarkup(roleIcons[id], 'unit-type-icon'));
-      } else {
+      } else if (wagon) {
         const icon = new Image();
         icon.src = img.src;
         icon.alt = '';
@@ -775,7 +785,8 @@ async function play() {
       body.append(textElement('small', (ally ? '' : wagon ? 'SUPPORT / ' : 'ENEMY / ') + role),
         heading);
       if (wagon) body.append(textElement('p', '戦わない味方。' + supplyNote(u)));
-      else if (!ally) body.append(textElement('p', {guard:'守備',charge:'突撃',boss:'頭目'}[u.ai!] ?? ''));
+      else if (u.team === 'enemy' && u.ai)
+        body.append(textElement('p', '行動　' + {guard:'守備',charge:'突撃',boss:'定位置'}[u.ai]));
       const gauges = document.createElement('div');
       gauges.className = 'unit-gauges';
       function addGauge(label:string, value:number, max:number) {
