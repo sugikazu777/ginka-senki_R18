@@ -207,7 +207,11 @@ header button .art-icon { margin-right:4px; }
 /* Use the East Fields HUD artwork at the campaign viewport scale. */
 .cell.enemy-threat { --tile: #a83447ac; }
 .cell.enemy-move { --tile: #c67b32bd; }
-.inspect-units .piece.enemy img, .inspect-units .piece.enemy b { pointer-events:auto; }
+.piece.enemy img, .piece.enemy .map-hp { pointer-events:auto; }
+.piece.enemy.inspected .map-hp {
+  border-color:#ffe8a1;
+  box-shadow:0 0 0 2px #522f19, 0 0 0 4px #ffe8a1;
+}
 
 #board { height:calc(100% - 60px); }
 
@@ -234,6 +238,17 @@ header button .art-icon { margin-right:4px; }
   font-size:22px; line-height:1.45; white-space:pre-line;
 }
 #battle-hud #details .enemy-portrait { height:225px; width:285px; left:0; bottom:0; }
+#battle-hud #details.enemy-details .enemy-portrait {
+  left:12px; width:302px; object-position:center; mask-image:none;
+  filter:drop-shadow(0 2px 5px #101d34) drop-shadow(0 0 14px #eac48e55);
+}
+#battle-hud #details.enemy-details .detail-copy > small:first-child {
+  color:#ffceae; font-size:13px; line-height:18px; letter-spacing:1px;
+}
+#battle-hud #details.enemy-details .unit-name { font-size:23px; justify-content:space-between; }
+#battle-hud #details.enemy-details .unit-gauges meter::-webkit-meter-optimum-value {
+  background:linear-gradient(#ffb6a7,#cf6255);
+}
 
 .piece.enemy img { inset:auto 0 0; height:auto; }
 

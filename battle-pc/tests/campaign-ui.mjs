@@ -47,6 +47,37 @@ try {
     for (let n=0;n<7;n++) await p.click('#zoom-out');
     assert.equal(await p.locator('#zoom-reset').innerText(),'30%');
     assert.ok(await p.isDisabled('#zoom-out'));
+    // 敵の絵とHP表示のどちらからでも、選択中の味方を維持して個体を確認できる。
+    const enemies = p.locator('.piece.enemy');
+    const details = p.locator('#details');
+    const allyPortrait = await details.locator('img.detail-portrait').getAttribute('src');
+    const checkEnemy = async piece => {
+      const sprite = piece.locator('img');
+      const portrait = details.locator('img.enemy-portrait');
+      assert.equal(await portrait.getAttribute('src'), await sprite.getAttribute('src'));
+      assert.equal(await portrait.getAttribute('alt'), await sprite.getAttribute('alt'));
+      assert.ok(await portrait.evaluate(async img => {await img.decode(); return img.naturalWidth > 0;}));
+      assert.equal(await details.locator('.unit-gauges span').innerText(),
+        'HP '+(await piece.locator('.map-hp').innerText()).split(' ').pop());
+      assert.equal(await details.locator('.stats b').count(),7);
+      assert.equal(await details.locator('meter').count(),1);
+      assert.ok(await piece.evaluate(e => e.classList.contains('inspected')));
+    };
+    await enemies.first().locator('img').click();
+    await checkEnemy(enemies.first());
+    assert.equal(await cards.first().getAttribute('aria-pressed'),'true');
+    await enemies.nth(1).locator('.map-hp').click();
+    await checkEnemy(enemies.nth(1));
+    await p.keyboard.press('Escape');
+    assert.equal(await details.locator('img.detail-portrait').getAttribute('src'),allyPortrait);
+    assert.equal(await cards.first().getAttribute('aria-pressed'),'true');
+    await p.keyboard.press('Escape');
+    await enemies.first().locator('img').click();
+    await checkEnemy(enemies.first());
+    assert.ok(await p.locator('.cell.enemy-threat').count() > 0);
+    await shot('enemy');
+    await enemies.first().locator('img').click();
+    assert.equal(await details.locator('.enemy-portrait').count(),0);
     await p.click('#zoom-reset');
     assert.equal(await p.locator('#zoom-reset').innerText(),'100%');
     if (episode === 'ep02') {
@@ -61,6 +92,8 @@ try {
       await p.evaluate(() => {
         const key='ginka.ep02.v1', state=JSON.parse(localStorage.getItem(key));
         Object.assign(state.labSnapshot.state.units.find(u=>u.id==='mina'),{alive:false,hp:0});
+        // 仮移動先の隣に迅狼を置く。
+        Object.assign(state.labSnapshot.state.units.find(u=>u.uid==='merc#1'),{x:5,y:3,hp:13});
         localStorage.setItem(key,JSON.stringify(state));
       });
       await p.reload();
@@ -72,6 +105,24 @@ try {
       assert.match(await down.locator('.portrait').evaluate(e=>getComputedStyle(e).filter),/brightness\(0\./);
       assert.ok(await cards.last().isEnabled());
       await shot('down');
+      await p.emulateMedia({reducedMotion:'reduce'});
+      await cards.first().click();
+      for (let n=0;n<5;n++) await p.click('#zoom-out');
+      await p.locator('.cell.reachable[data-cell="5,4"]').click();
+      const near = p.locator('.piece[data-enemy-cell="5,3"]');
+      await near.locator('img').click();
+      await checkEnemy(near);
+      assert.match(await p.innerText('#notice'),/攻撃.*命中/);
+      await enemies.nth(1).locator('img').click();
+      await checkEnemy(enemies.nth(1));
+      assert.match(await p.innerText('#notice'),/攻撃対象外/);
+      await p.locator('#board').click({button:'right',position:{x:200,y:200}});
+      assert.equal(await details.locator('.enemy-portrait').count(),0);
+      assert.equal(await p.locator('.chosen[data-cell="5,4"]').count(),1);
+      await near.locator('img').click();
+      assert.match(await p.innerText('#notice'),/攻撃.*命中/);
+      await near.locator('img').click();
+      await p.locator('.piece[data-unit="lilia"].acted').waitFor();
     }
     assert.deepEqual(errors,[]);
     console.log(episode,'OK');
