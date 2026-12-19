@@ -84,6 +84,8 @@ export interface ConfigStage {
   testRoster?: TestRosterEntry[];
   /** 地形の差し替え(LAB の実験)。省くと原版の地形 */
   map?: string[];
+  /** 通常の敵と増援のレベルの加算(LAB の実験)。能力だけ上がり、経験値は元のレベルで計算する。省くと 0 */
+  enemyLvUp?: number;
 }
 export interface ConfigBoss { lv: number; stats: Stat6; mov: number; weapon: string }
 export interface ConfigEnemyClass { powBonus?: number[]; base: Stat6; grow: Stat6; mov: number; weapons: string[] }
@@ -146,6 +148,8 @@ export interface Unit extends Record<StatKey, number> {
   // 荷馬車だけ: 残りの補給回数と、1回の回復量
   supplies?: number; supplyHeal?: number;
   // 奥義(rules.art): 使ったか / 不落の大盾の効果中か(次の味方フェイズの始めに消える)
+  /** 経験値の計算に使うレベル(stages[].enemyLvUp で能力だけ上げた敵)。省くと lv */
+  expLv?: number;
   artUsed?: boolean; bulwark?: boolean;
 }
 

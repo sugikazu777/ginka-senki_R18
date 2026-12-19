@@ -495,6 +495,7 @@
         else E(`${w}.map は、同じ長さの文字列の配列(縦横4〜${MAP_MAX}マス、既知の地形の文字だけ)`);
       }
       const MW = map[0].length, MH = map.length;
+      if (sc.enemyLvUp !== void 0) int(sc, "enemyLvUp", 0, 30, w);
       oneOf(sc, "objective", ["rout", "boss", "survive", "seize"], w);
       if (sc.objective === "survive") int(sc, "turns", 1, 99, w);
       if (sc.stdLv === void 0) sc.stdLv = i < NSTAGE ? [1, 3, 5, 7, 9, 11][i] : baseStage(i).stdLv;
@@ -781,7 +782,8 @@
         };
       }
       const c = S2.ENEMY_CLASSES[cid];
-      const st6 = c.base.map((v, i) => Math.round(v + c.grow[i] * (lv - 1)));
+      const up = st.stage.enemyLvUp || 0, elv = lv + up;
+      const st6 = c.base.map((v, i) => Math.round(v + c.grow[i] * (elv - 1)));
       return {
         uid,
         id: cid,
@@ -790,7 +792,8 @@
         cls: c.name,
         sprite: c.sprite,
         portrait: null,
-        lv,
+        lv: elv,
+        ...up ? { expLv: lv } : {},
         exp: 0,
         maxhp: st6[0],
         hp: st6[0],
@@ -1008,10 +1011,12 @@
       return { a: A, d: D };
     }
     function expFor(p, e, dealt, killed, active) {
+      var _a;
       const x = X();
       let v;
-      if (killed) v = clamp(x.killBase + (e.lv - p.lv) * x.killLvCoef, x.killMin, x.killMax) + (e.boss ? x.bossBonus : 0);
-      else if (dealt) v = clamp(x.hitBase + (e.lv - p.lv) * x.hitLvCoef, x.hitMin, x.hitMax);
+      const elv = (_a = e.expLv) != null ? _a : e.lv;
+      if (killed) v = clamp(x.killBase + (elv - p.lv) * x.killLvCoef, x.killMin, x.killMax) + (e.boss ? x.bossBonus : 0);
+      else if (dealt) v = clamp(x.hitBase + (elv - p.lv) * x.hitLvCoef, x.hitMin, x.hitMax);
       else v = x.miss;
       return Math.max(0, Math.round(v * (active === false ? x.counterRate : x.activeRate) / 100));
     }

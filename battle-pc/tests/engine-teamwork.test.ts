@@ -120,3 +120,20 @@ test('stages[].map: 話ごとに地形を差し替えられる(大きさも変�
   const bad3 = json(V8); bad3.stages[4].enemies.push(['soldier', 5, 19, 5, 'g']);
   assert.ok(!validate(bad3).ok, '差し替えなければ横16のまま');
 });
+
+test('stages[].enemyLvUp: 通常の敵と増援は能力だけレベル+N。経験値は元のレベルで計算する。ボスは変わらない', () => {
+  const make = (up?: number) => {
+    const cfg = json(V8); if (up !== undefined) cfg.stages[4].enemyLvUp = up;
+    assert.ok(validate(cfg).ok);
+    const C = createEngine(cfg).core as any, st = C.createBattle(4, C.standardRoster(4), 1);
+    return { C, st, enemies: st.units.filter((u: any) => u.team === 'enemy') };
+  };
+  const a = make(), b = make(2), p = a.st.units.find((u: any) => u.id === 'lilia');
+  a.enemies.forEach((e: any, i: number) => {
+    const f = b.enemies[i];
+    if (e.boss) { assert.equal(f.lv, e.lv); assert.equal(f.maxhp, e.maxhp); return; }
+    assert.equal(f.lv, e.lv + 2); assert.ok(f.maxhp >= e.maxhp);
+    assert.equal(b.C.expFor(p, f, true, true, true), a.C.expFor(p, e, true, true, true), '経験値は同じ');
+  });
+  const bad = json(V8); bad.stages[4].enemyLvUp = -1; assert.ok(!validate(bad).ok);
+});

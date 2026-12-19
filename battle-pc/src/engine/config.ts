@@ -301,6 +301,7 @@ export function validate(input: unknown): ValidateResult {
       if (ok) map = sc.map; else E(`${w}.map は、同じ長さの文字列の配列(縦横4〜${MAP_MAX}マス、既知の地形の文字だけ)`);
     }
     const MW = map[0].length, MH = map.length;
+    if (sc.enemyLvUp !== undefined) int(sc, 'enemyLvUp', 0, 30, w);
     oneOf(sc, 'objective', ['rout', 'boss', 'survive', 'seize'], w);
     if (sc.objective === 'survive') int(sc, 'turns', 1, 99, w);
     if (sc.stdLv === undefined) sc.stdLv = i < NSTAGE ? [1, 3, 5, 7, 9, 11][i] : baseStage(i).stdLv; int(sc, 'stdLv', 1, x.maxLv, w);

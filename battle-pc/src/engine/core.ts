@@ -100,10 +100,12 @@ export function createCore(S: GameData) {
       };
     }
     const c = S.ENEMY_CLASSES[cid];
-    const st6 = c.base.map((v, i) => Math.round(v + c.grow[i] * (lv - 1)));
+    // LAB の実験(stages[].enemyLvUp): 能力はレベル+N で決めるが、経験値は元のレベルで計算する(expLv)
+    const up = st.stage.enemyLvUp || 0, elv = lv + up;
+    const st6 = c.base.map((v, i) => Math.round(v + c.grow[i] * (elv - 1)));
     return {
       uid, id: cid, team: 'enemy', name: c.name, cls: c.name, sprite: c.sprite, portrait: null,
-      lv, exp: 0, maxhp: st6[0], hp: st6[0], pow: st6[1], skl: st6[2], spd: st6[3], def: st6[4], res: st6[5],
+      lv: elv, ...(up ? { expLv: lv } : {}), exp: 0, maxhp: st6[0], hp: st6[0], pow: st6[1], skl: st6[2], spd: st6[3], def: st6[4], res: st6[5],
       mov: c.mov, weapon: enemyWeapon(c.weapons[stageIdx >= 2 ? 1 : 0]), ...(milestone() && {bonus: bonusAt(c,stageIdx >= 2 ? 1 : 0)}), armor: !!c.armor, ai: aiName, x, y, acted: false, alive: true,
     };
   }
@@ -306,10 +308,11 @@ export function createCore(S: GameData) {
   }
 
   // 経験値。active=味方が自分から攻撃した戦闘か(false なら反撃での獲得)
-  function expFor(p: { lv: number }, e: { lv: number; boss?: boolean }, dealt: boolean | undefined, killed: boolean, active?: boolean): number {
+  function expFor(p: { lv: number }, e: { lv: number; expLv?: number; boss?: boolean }, dealt: boolean | undefined, killed: boolean, active?: boolean): number {
     const x = X(); let v: number;
-    if (killed) v = clamp(x.killBase + (e.lv - p.lv) * x.killLvCoef, x.killMin, x.killMax) + (e.boss ? x.bossBonus : 0);
-    else if (dealt) v = clamp(x.hitBase + (e.lv - p.lv) * x.hitLvCoef, x.hitMin, x.hitMax);
+    const elv = e.expLv ?? e.lv; // 経験値の計算に使う敵のレベル(enemyLvUp で上げる前)
+    if (killed) v = clamp(x.killBase + (elv - p.lv) * x.killLvCoef, x.killMin, x.killMax) + (e.boss ? x.bossBonus : 0);
+    else if (dealt) v = clamp(x.hitBase + (elv - p.lv) * x.hitLvCoef, x.hitMin, x.hitMax);
     else v = x.miss;
     return Math.max(0, Math.round((v * (active === false ? x.counterRate : x.activeRate)) / 100));
   }
