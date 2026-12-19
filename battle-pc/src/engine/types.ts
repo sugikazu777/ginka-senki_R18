@@ -177,6 +177,8 @@ export type LogEntry =
   | { type: 'cover'; t: number; unit: string; for: string; by: string; swap?: boolean }
   /** 合体奥義(unit と partner) */
   | { type: 'combo'; t: number; unit: string; partner: string; tgt: string }
+  /** LAB の画面の「1手戻す」で、unit(名前)の行動を取り消した(エンジンは出さない。画面が書く) */
+  | { type: 'undo'; t: number; unit: string }
   /** 支援: a と b の絆が rank に上がった */
   | { type: 'support'; t: number; a: string; b: string; rank: number }
   | { type: 'end'; t: number; result: string };

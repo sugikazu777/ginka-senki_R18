@@ -65,12 +65,15 @@ button.on { background: #7a2e4a; border-color: #e07a9c; }
 #cmdPanel { right: 8px; bottom: 8px; width: 164px; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
 #cmdHint { font-family: "Yu Gothic UI", "Meiryo", sans-serif; font-size: 12px; color: #c9cfe6; text-align: center; }
 #menu { display: flex; flex-direction: column; gap: 5px; }
-#menu button, #btnEnd, #btnCancel { font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 19px; font-weight: bold; letter-spacing: 6px; padding: 6px 4px; color: #2c2416; background: linear-gradient(#f5ecd6, #d9c9a2); border: 1px solid #8f7a45; border-radius: 6px; box-shadow: inset 0 0 0 2px #ffffff66, 0 2px 4px #0008; display: flex; align-items: center; justify-content: center; gap: 4px; }
-#menu button i, #btnEnd i, #btnCancel i { font-style: normal; font-size: 16px; letter-spacing: 0; width: 24px; color: #5a4a22; }
+#menu button, #btnEnd, #btnCancel, #btnUndo { font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 19px; font-weight: bold; letter-spacing: 6px; padding: 6px 4px; color: #2c2416; background: linear-gradient(#f5ecd6, #d9c9a2); border: 1px solid #8f7a45; border-radius: 6px; box-shadow: inset 0 0 0 2px #ffffff66, 0 2px 4px #0008; display: flex; align-items: center; justify-content: center; gap: 4px; }
+#menu button i, #btnEnd i, #btnCancel i, #btnUndo i { font-style: normal; font-size: 16px; letter-spacing: 0; width: 24px; color: #5a4a22; }
 #menu button:hover, #btnEnd:hover { background: linear-gradient(#fffbe9, #ecdcae); }
 #menu button.primary { background: linear-gradient(#3a5cb0, #223a80); color: #fff; border-color: #bcd4ff; }
 #menu button.primary i { color: #ffe9a8; }
-#btnEnd, #btnCancel { letter-spacing: 2px; font-size: 17px; }
+#btnEnd, #btnCancel, #btnUndo { letter-spacing: 2px; font-size: 17px; }
+#btnUndo { font-size: 14px; padding: 3px 4px; }
+#btnUndo:disabled { opacity: .35; cursor: default; }
+#menu:not(.hidden) ~ #btnUndo { display: none; }
 #btnEnd:disabled { opacity: .45; cursor: default; }
 #menu:not(.hidden) ~ #btnEnd { display: none; }
 
