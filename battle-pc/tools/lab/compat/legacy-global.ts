@@ -24,8 +24,10 @@ export function createLegacyGlobal(): LegacyGlobal {
   const K: LegacyGlobal = {
     APP_VERSION, SCHEMA, clone, DEFAULT_RULES, DEFAULT_EXP, passiveDesc, ORIG_TO_GINKA, PRESETS, PRESET_LABELS, preset, validate,
     // 設定を差し替える。エンジンを作り直し、S の実行時データを入れ替える(原本の K.apply と同じ見え方)
-    apply(cfg: unknown) {
-      engine = createEngine(cfg);
+    apply(cfg: unknown) { return K.use(createEngine(cfg)); },
+    /** 作ってあるエンジン(本編の戦場を足したものなど)に差し替える。設定の差し替え apply と同じ見え方になる */
+    use(e: Engine) {
+      engine = e;
       S.CFG = engine.cfg;
       S.CHAR_ORDER = engine.data.CHAR_ORDER;
       S.CHARS = engine.data.CHARS;
