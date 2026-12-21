@@ -84,14 +84,15 @@ test('銀花の号令: 2マス以内の行動済みの味方を再行動。自�
   b.at(m, 8, 5); m.acted = true; l.artUsed = false; assert.ok(!b.opt(l, 'rally')); // 3マスは届かない
 });
 
-test('流星一閃: 射程1〜4で100%・必ず当たる・反撃なし。攻撃後に移動力2の再移動(ZOC・占有に従う)', () => {
+test('流星一閃: 射程1〜4で必ず当たり必ず必殺・反撃なし。攻撃後に移動力2の再移動(ZOC・占有に従う)', () => {
   const b = battle(), m = b.unit('mina'), e = b.enemies()[0], e2 = b.enemies()[1];
   b.only([m, e, e2]); b.at(m, 5, 5); b.at(e, 9, 5); b.at(e2, 5, 8); b.big(e);
-  const want = sureDmg(b, m, e, 1), hp0 = m.hp;
+  const want = b.C.forecast(b.st, m, e).a.critDmg, hp0 = m.hp;
+  assert.ok(want > sureDmg(b, m, e, 1));
   const pv = b.C.previewTech(b.st, m, 'meteor2', { x: 9, y: 5 });
   const r = b.C.useTech(b.st, m, 'meteor2', { x: 9, y: 5 });
   assert.equal(e.hp, 300 - want); assert.equal(m.hp, hp0);
-  assert.ok(r.events.every((v: any) => v.att === m && v.hit && !v.crit));
+  assert.ok(r.events.length === 1 && r.events.every((v: any) => v.att === m && v.hit && v.crit));
   assert.deepEqual(pv.steps.map((s: any) => [s.k, s.dmg]), r.steps.map((s: any) => [s.k, s.dmg]));
   assert.equal(r.canto, m); assert.equal(m.canto, 2);
   const tiles = b.C.cantoTiles(b.st, m);

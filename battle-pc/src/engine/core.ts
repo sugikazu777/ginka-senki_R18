@@ -704,7 +704,7 @@ export function createCore(S: GameData) {
     const canto = (m: Unit) => { if (m.alive) { m.canto = CANTO_MOV; out.canto = m; steps.push({ k: 'canto', unit: m, mov: CANTO_MOV }); } };
     switch (def.id) {
       case 'rally': if (tgt) { tgt.acted = false; out.react = tgt; steps.push({ k: 'react', unit: tgt }); } break;
-      case 'meteor2': if (tgt) hit(u, tgt, 1); canto(u); break;
+      case 'meteor2': if (tgt) hit(u, tgt, 1, true); canto(u); break; // 必ず必殺
       case 'sanctuary': healArea(u, AREA2, SANCTUARY_RATE); break;
       case 'bulwark2': fullBulwark(u); break;
       case 'inferno2': for (const e of enemiesOn(st, out.area)) hit(u, e, INFERNO2_RATE); break;

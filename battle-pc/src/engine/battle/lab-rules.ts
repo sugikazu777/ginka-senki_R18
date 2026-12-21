@@ -182,7 +182,7 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
     const hp = new Map<Unit, { hp: number; remaining: number }>(), notes: string[] = [];
     const track = (v: Unit, after: number) => { const c = hp.get(v); if (c) c.remaining = after; else hp.set(v, { hp: v.hp, remaining: after }); };
     for (const s of r.steps) {
-      if (s.k === 'strike') track(s.tgt, s.hp);
+      if (s.k === 'strike') { track(s.tgt, s.hp); if (s.crit) notes.push(`${s.att.name}の攻撃は必ず必殺`); }
       else if (s.k === 'heal') track(s.unit, Math.min(s.unit.maxhp, (hp.get(s.unit)?.remaining ?? s.unit.hp) + s.amt));
       else if (s.k === 'move') notes.push(`${s.unit.name}が相手の隣へ踏み込む`);
       else if (s.k === 'effect') notes.push(`${s.unit.name}: ${s.text}`);

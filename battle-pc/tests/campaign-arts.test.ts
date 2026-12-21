@@ -51,6 +51,8 @@ for (const [id, tech, expected] of [
   for (const c of preview.changes) assert.equal(unit(c.unit).hp,c.remaining,'予測と結果のHPが同じ');
   if (id==='mina') {
     // 流星一閃: 再移動を決めるまで行動は終わらず、ほかの操作もできない。途中保存からも続けられる
+    assert.ok(preview.notes?.includes('ミーナの攻撃は必ず必殺'),'予測に必殺と出る');
+    assert.ok(outcome.events.some(e=>e.type==='strike'&&e.attacker==='mina'&&e.crit),'結果も必殺');
     const wait=b.canto();
     assert.equal(wait?.unit,'mina');
     assert.ok(outcome.events.some(e=>e.type==='techNote'&&e.unit==='mina'));

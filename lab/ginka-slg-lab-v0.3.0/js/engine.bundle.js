@@ -636,7 +636,7 @@
   const INFERNO2_RATE = 0.7;
   const ART2 = {
     rally: { id: "rally", name: "銀花の号令", pick: "ally", group: "support", desc: "2マス以内の行動済みの味方1人を、もう一度行動させる(自分は対象外。対象の奥義は戻らない)" },
-    meteor: { id: "meteor2", name: "流星一閃", pick: "enemy", group: "attack", desc: "射程1〜4の敵1体に、通常の100%のダメージ。必ず当たり、反撃・必殺・追撃なし。攻撃後に移動力2まで再移動できる" },
+    meteor: { id: "meteor2", name: "流星一閃", pick: "enemy", group: "attack", desc: "射程1〜4の敵1体に、必ず当たり、必ず必殺(必殺のダメージ)。反撃・追撃なし。攻撃後に移動力2まで再移動できる" },
     sanctuary: { id: "sanctuary", name: "聖域の祈り", pick: "self", group: "heal", desc: "2マス以内の味方全員(自分を含む)のHPを、最大HPの50%回復する。範囲にHPの減った味方がいる時だけ" },
     bulwark: { id: "bulwark2", name: "不落の白百合", pick: "self", group: "guard", desc: "次の敵フェイズの終わりまで、隣の味方への敵の攻撃をすべて代わりに受け、大盾が必ず発動する(反撃は反撃射程に入っている時だけ)" },
     inferno: { id: "inferno2", name: "紅蓮の魔方陣", pick: "tile", group: "attack", desc: "射程内のマス(敵がいなくてもよい)を中心に、その上下左右の5マスの敵全員に通常の70%の魔法ダメージ。必ず当たり、反撃・必殺・追撃なし" },
@@ -1536,9 +1536,10 @@
           }
           break;
         case "meteor2":
-          if (tgt) hit(u, tgt, 1);
+          if (tgt) hit(u, tgt, 1, true);
           canto(u);
           break;
+        // 必ず必殺
         case "sanctuary":
           healArea(u, AREA2, SANCTUARY_RATE);
           break;
