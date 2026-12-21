@@ -161,13 +161,7 @@ body {
   display: none;
 }
 
-#field .levelup {
-  z-index: 1000;
-  --title-start-scale:1.25;
-}
-#field .levelup-title { top:74px; font-size:120px; }
-#field .levelup-shine { top:54px; height:160px; }
-#field .levelup-plate { top:235px; }
+#field .levelup { z-index: 1000; }
 
 .cell.targetable {
   --tile: #aa474bbd;
@@ -406,7 +400,7 @@ header button .art-icon { margin-right:4px; }
   --battle-ui-font:'Yu Gothic UI',Meiryo,sans-serif;
   font-family:var(--battle-ui-font);
 }
-#field :is(header, dialog, #board, .levelup) :where(*):not(.levelup-name),
+#field :is(header, dialog, #board) :where(*),
 #field #battle-hud :where(*):not(.unit-name, .card > b, .levelup-name) {
   font-family:var(--battle-ui-font);
 }

@@ -1,7 +1,3 @@
-/**
- * レベルアップ演出(画面の表示だけ。戦闘のルールや数値には関わらない)。
- * 画面全体に金色の光と「LEVEL UP!」、キャラクターの顔、Lv の変化、上がった能力値を見せる。クリックで飛ばせる。
- */
 import './levelUp.css';
 
 export interface LevelUpInfo {
@@ -11,31 +7,22 @@ export interface LevelUpInfo {
   to: number;
   /** 表示する能力値。before と after が違うものを強調する */
   stats: { label: string; before: number; after: number }[];
-  /** キャラクターの画面上の位置(#stage の座標)。光の柱と火花を出す */
+  /** キャラクターの画面上の位置(#stage の座標)。銀花が開く位置 */
   at: { x: number; y: number };
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-/** 上昇する和音のファンファーレ(素材ファイルは使わず、その場で合成する) */
-function fanfare(volume: number, speed: number): void {
+const bloomSound = new URL('../../assets/audio/sfx/level-up-5090.mp3', import.meta.url).href;
+
+// ハープの上昇に続き、開花に合わせて銀鈴が鳴る。
+function fanfare(volume: number, speed: number) {
   if (!volume) return;
-  try {
-    const c = new AudioContext(), out = c.createGain();
-    out.gain.value = volume * 0.5; out.connect(c.destination);
-    const t0 = c.currentTime + 0.02, step = 0.085 / speed;
-    const note = (freq: number, at: number, len: number, type: OscillatorType, gain: number) => {
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = type; o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(gain, t0 + at + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
-      o.connect(g); g.connect(out); o.start(t0 + at); o.stop(t0 + at + len + 0.02);
-    };
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { note(f, i * step, 0.32, 'triangle', 0.5); note(f * 2, i * step, 0.18, 'sine', 0.12); });
-    const chord = 4 * step + 0.02;
-    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f) => note(f, chord, 1.1, 'triangle', 0.28));
-    [2093, 2637, 3136].forEach((f, i) => note(f, chord + 0.05 + i * 0.07, 0.5, 'sine', 0.07));
-    window.setTimeout(() => void c.close(), 3000);
-  } catch { /* 音は鳴らなくてもよい */ }
+  const audio = new Audio(bloomSound);
+  audio.volume = Math.min(1, volume);
+  audio.playbackRate = speed;
+  void audio.play().catch(() => { /* 自動再生が制限されても演出は進める */ });
+  return () => audio.pause();
 }
 
 /** 演出を再生する。終わるか、クリックで飛ばされたら解決する */
@@ -47,24 +34,37 @@ export function playLevelUp(stage: HTMLElement, info: LevelUpInfo, opts: { speed
   root.setAttribute('aria-live', 'assertive');
   root.setAttribute('aria-label', `${info.name} レベルアップ Lv.${info.from} から Lv.${info.to}`);
   root.style.setProperty('--d', String(1 / speed));
-  const sparks = Array.from({ length: 22 }, (_, i) => {
-    const a = (i / 22) * Math.PI * 2 + (i % 2) * 0.2, r = 130 + (i * 53) % 190;
-    return `<i class="levelup-spark" style="left:${info.at.x}px;top:${info.at.y - 40}px;--i:${i};--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r - 90)}px;--s:${(0.8 + (i % 4) * 0.35).toFixed(2)}"></i>`;
+  const petals = Array.from({length: 18}, (_, i) =>
+    `<i aria-hidden="true" class="levelup-petal" style="left:${(i * 37) % 100}%;--i:${(i * 7) % 19};--s:${9 + i % 5 * 3}px;--tilt:${i * 53}deg"></i>`
+  ).join('');
+  const stats = info.stats.map(({label, before, after}, i) => {
+    const change = after - before;
+    const gain = change ? ` <i>→</i> <b>${after}</b><em>${change > 0 ? '+' : ''}${change}</em>` : '';
+    return `<span class="${change ? 'up' : ''}" style="--i:${i}"><strong>${esc(label)}</strong> <small>${before}</small>${gain}</span>`;
   }).join('');
-  root.innerHTML = `<div class="levelup-veil"></div><div class="levelup-rays"></div><div class="levelup-flash"></div>
-<div class="levelup-pillar" style="left:${info.at.x}px;top:${info.at.y}px"></div>
-<div class="levelup-ring" style="left:${info.at.x}px;top:${info.at.y - 20}px"></div><div class="levelup-ring second" style="left:${info.at.x}px;top:${info.at.y - 20}px"></div>${sparks}
-<div class="levelup-title" aria-hidden="true">LEVEL UP!</div><div class="levelup-shine"></div>
-<div class="levelup-plate">${info.portrait ? `<img class="levelup-portrait" src="${esc(info.portrait)}" alt="">` : '<div class="levelup-portrait"></div>'}
-<div class="levelup-name">${esc(info.name)}</div>
-<div class="levelup-level"><small>Lv.</small>${info.from}<i>➜</i><b>${info.to}</b></div>
-<div class="levelup-stats">${info.stats.map((s, i) => `<span class="${s.after !== s.before ? 'up' : ''}" style="--i:${i}">${esc(s.label)} ${s.before}${s.after !== s.before ? ' → ' + s.after : ''}<em>+${s.after - s.before}</em></span>`).join('')}</div></div>`;
+  root.innerHTML = `
+    <div class="levelup-veil"></div>
+    <div class="levelup-bloom" style="left:${info.at.x}px;top:${info.at.y - 45}px" aria-hidden="true"></div>
+    <div class="levelup-plate">
+      <div class="levelup-petals" aria-hidden="true">${petals}</div>
+      <div class="levelup-halo" aria-hidden="true"></div>
+      ${info.portrait ? `<img class="levelup-portrait" src="${esc(info.portrait)}" alt="">` : ''}
+      <div class="levelup-copy">
+        <div class="levelup-title">レベルアップ</div>
+        <div class="levelup-hero">
+          <div class="levelup-name">${esc(info.name)}</div>
+          <div class="levelup-level"><small>Lv.</small>${info.from}<i>→</i><b>${info.to}</b></div>
+        </div>
+        <div class="levelup-stats">${stats}</div>
+      </div>
+    </div>`;
   stage.append(root);
-  fanfare(opts.volume ?? 0.25, speed);
+  const stop = fanfare(opts.volume ?? 0.25, speed);
   return new Promise<void>((resolve) => {
     let done = false;
     const close = () => {
       if (done) return; done = true;
+      stop?.();
       window.clearTimeout(timer);
       root.classList.add('closing');
       window.setTimeout(() => { root.remove(); resolve(); }, 320 / speed);

@@ -7,6 +7,14 @@ export const portraits:Record<string,string>={
  elis:new URL('../../assets/images/collections/tactical-battle/portraits-a1/elis.webp',import.meta.url).href,
  rosa:new URL('../../assets/images/collections/tactical-battle/portraits-a1/rosa.webp',import.meta.url).href,
 };
+// Frontal expressions for the squad cards only. Dialogue art retains its original expression.
+export const cardPortraits:Record<string,string>={
+ ...portraits,
+ lilia:new URL('../../assets/images/collections/tactical-battle/portraits-a1/card-lilia.webp',import.meta.url).href,
+ mina:new URL('../../assets/images/collections/tactical-battle/portraits-a1/card-mina.webp',import.meta.url).href,
+ elis:new URL('../../assets/images/collections/tactical-battle/portraits-a1/card-elis.webp',import.meta.url).href,
+ fiona:new URL('../../assets/images/collections/tactical-battle/portraits-a1/card-fiona.webp',import.meta.url).href,
+};
 // The detail panel and attack/heal cut-ins share angled portraits. Cards keep frontal portraits.
 export const detailPortraits:Record<string,string>={
  lilia:new URL('../../assets/images/collections/tactical-battle/portraits-a1/detail-lilia.webp',import.meta.url).href,
