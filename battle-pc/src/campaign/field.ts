@@ -1,5 +1,7 @@
 import {fieldScene, isFieldPreview, type FieldStage} from './fieldScene';
 import {openArtMenu, showArtBanner} from './artMenu';
+import {feet, floatResult, playStrike} from './combatFx';
+import {battlePose, faceOpponent, type BattlePose} from './allyFacing';
 import {idleMapFrame, mapSpriteHeight, feetAnchorY, motionAtlases} from '../s01/detailTextures';
 import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView } from '../s01/projection';
 import {usesLab, defaultRules} from './encounter';
@@ -104,6 +106,7 @@ async function play() {
   }
   let battle = startBattle(progress?.labSnapshot);
   const idleFrames = new Map<string,HTMLCanvasElement>();
+  const stances = new Map<string, BattlePose>();
   await Promise.all(battle.raw().units.filter(u => u.team === 'player').map(async u => {
     const id = gameId(u.id);
     idleFrames.set(id, await idleMapFrame(id));
@@ -311,7 +314,11 @@ async function play() {
     root.style.backgroundSize = 'cover';
     board.style.backgroundColor = 'transparent';
   }
-  board.append(world);
+  // Result numbers outlive the board redraw at the end of a command.
+  const numbers=document.createElement('div');
+  numbers.className='combat-numbers';
+  numbers.setAttribute('aria-hidden','true');
+  board.append(world,numbers);
   for (const [key,url] of Object.entries(generatedTiles)) world.style.setProperty('--tile-'+key, 'url('+url+')');
   board.title = '左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。';
   const minZoom = 0.3, maxZoom = 2;
@@ -327,6 +334,8 @@ async function play() {
     pan = {x:clamp(next.x, centerX - span*CELL_X*k, centerX + span*CELL_X*k),
       y:clamp(next.y, 265 - span*CELL_Y*k, 265 + span*CELL_Y*k)};
     world.style.transform = 'translate(' + pan.x + 'px,' + pan.y + 'px) scale(' + k + ')';
+    numbers.style.transform = world.style.transform;
+    numbers.style.fontSize = 34/Math.max(.4,zoom)+'px';
   }
   function focusOn(unit:Pos) {
     const point = at(unit), k = scale();
@@ -683,6 +692,10 @@ async function play() {
         figure.setAttribute('role','img');
         figure.setAttribute('aria-label',names(u));
         figure.append(frame);
+        const pose = u === actor && target?.team === 'enemy'
+          ? battlePose(id, p, at(target))
+          : u === actor && positioned ? undefined : stances.get(u.uid);
+        if (pose) faceOpponent(figure, pose);
         piece.append(figure);
       } else {
         const img = new Image();
@@ -706,6 +719,7 @@ async function play() {
       const name = names(unit);
       const card = document.createElement('button');
       card.className = 'card';
+      card.dataset.uid = unit.uid;
       card.disabled = !unit.alive;
       card.classList.toggle('selected', actor === unit);
       card.classList.toggle('acted', unit.alive && unit.acted);
@@ -759,6 +773,7 @@ async function play() {
       context.append(textElement('strong', '足元の地形　' + terrain.name), textElement('p', effects.join('　')));
     }
     const details = el('details');
+    details.dataset.uid = u?.uid ?? '';
     details.replaceChildren();
     details.classList.toggle('enemy-details', u?.team === 'enemy');
     if (u) {
@@ -892,6 +907,27 @@ async function play() {
     badge.style.setProperty('--hp-fill', (100 * hp / u.maxhp) + '%');
     badge.setAttribute('aria-label', names(u) + ' HP ' + hp + '/' + u.maxhp);
   }
+  function showHp(node:HTMLElement, u:Unit, hp:number, reduced:boolean) {
+    const badge=node.querySelector<HTMLElement>('.map-hp')!;
+    const before=parseFloat(badge.style.getPropertyValue('--hp-fill'));
+    updateMapHp(badge,u,hp);
+    const after=100*hp/u.maxhp;
+    if (!reduced && before>after) {
+      const loss=document.createElement('i');
+      loss.style.left=after+'%';
+      loss.style.width=(before-after)+'%';
+      badge.append(loss);
+      loss.animate([{scale:'1 1'},{scale:'0 1'}],{delay:110,duration:240,easing:'ease-out'}).finished.finally(()=>loss.remove());
+    }
+    const id='[data-uid="'+CSS.escape(u.uid)+'"]';
+    hud.querySelectorAll('#cards .card'+id+', #details'+id+' .unit-gauges > div:first-child').forEach(row=>{
+      const meter=row.querySelector('meter')!;
+      meter.value=hp;
+      const card=row.classList.contains('card');
+      row.querySelector(card?'.health':'span')!.textContent='HP '+hp+' / '+u.maxhp;
+      if (card) meter.setAttribute('aria-label',names(u)+' HP '+hp+'/'+u.maxhp);
+    });
+  }
   async function showActions(events: BattleEvent[]) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const piece = (id: string) =>
@@ -907,6 +943,7 @@ async function play() {
           (e.side === 'enemy' ? '敵' : '味方') + 'フェーズ　' + e.round;
       }
       if (e.type === 'moved') {
+        stances.delete(e.unit);
         const node = piece(e.unit);
         if (!node) continue;
         const dest = at(e.to);
@@ -922,20 +959,43 @@ async function play() {
         }
         node.style.left = dest.x + 'px';
         node.style.top = dest.y + 'px';
+        node.style.zIndex = String(2000 + Math.round(dest.y));
       }
       if (e.type === 'strike' || e.type === 'healed') {
         const node = piece(e.target),
           u = battle.raw().units.find((unit) => unit.uid === e.target)!;
         if (!node) continue;
-        updateMapHp(node.querySelector('.map-hp')!, u, e.targetHp);
+        const impact=()=>{
+          showHp(node,u,e.targetHp,reduced);
+          if (e.type==='strike') el('notice').textContent=names(u)+'　'+strikeText(e);
+          if (!reduced) floatResult(numbers,node,e);
+        };
+        const source=e.type==='strike' && piece(e.attacker);
+        if (source && e.type==='strike') {
+          const attacker=battle.raw().units.find(unit=>unit.uid===e.attacker)!;
+          // Face the opponent throughout the exchange, including counterattacks.
+          // Displayed feet account for preview moves and earlier enemy moves.
+          const attacking = attacker.team === 'player';
+          const ally = attacking ? attacker : u;
+          const hero = attacking ? source : node;
+          const figure = hero.querySelector<HTMLElement>('.map-figure');
+          if (figure) {
+            const pose = battlePose(gameId(ally.id), feet(hero), feet(attacking ? node : source));
+            stances.set(ally.uid, pose);
+            faceOpponent(figure, pose);
+          }
+          if (reduced) {
+            impact();
+          } else {
+            const point=feet(node), k=scale();
+            const x=point.x*k+pan.x, y=point.y*k+pan.y;
+            // Only move the camera when the impact would be behind the HUD or outside the map.
+            if (x<65 || x>board.clientWidth-65 || y<130 || y>495)
+              camera({x:pan.x+clamp(x,180,board.clientWidth-180)-x,y:pan.y+clamp(y,225,400)-y});
+            await playStrike(world,source,node,attacker,e,impact);
+          }
+        } else impact();
         if (e.type === 'healed') continue;
-        el('notice').textContent =
-          names(u) + '　' + strikeText(e);
-        if (!reduced)
-          await node.animate(
-            [{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }],
-            { duration: 220 },
-          ).finished;
         if (e.defeated) {
           // 頭目は討伐ではなく撃退: 群れを率いて、森(盤面の東の外)へ退いていく
           if(two?.storyVersion && u.team==='enemy'){
@@ -1054,6 +1114,8 @@ async function play() {
     }
   }
   function retry() {
+    numbers.replaceChildren();
+    stances.clear();
     battle = startBattle();
     actor = inspected = target = destination = undefined;
     if (two) {
