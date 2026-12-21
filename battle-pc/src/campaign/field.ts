@@ -2,6 +2,7 @@ import {fieldScene, isFieldPreview, type FieldStage} from './fieldScene';
 import {openArtMenu, showArtBanner} from './artMenu';
 import {feet, floatResult, playStrike} from './combatFx';
 import { playDefeat } from './defeatFx';
+import { layoutMapHp } from './mapHp';
 import { footfall, showRoute } from './movementFx';
 import { phaseLabel, showPhaseBanner } from './phaseBanner';
 import {battlePose, faceOpponent, type BattlePose} from './allyFacing';
@@ -338,6 +339,7 @@ async function play() {
   board.title = '左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。';
   const minZoom = 0.3, maxZoom = 2;
   let zoom = 1;
+  const placeHp = () => layoutMapHp(world, zoom * hud.getBoundingClientRect().height / 941);
   // pan is the screen position of the middle of the LAB grid, in field pixels.
   let centerX = board.clientWidth / 2;
   let pan = {x:centerX, y:280};
@@ -361,6 +363,7 @@ async function play() {
     const next = clamp(value,minZoom,maxZoom), ratio = next/zoom;
     zoom = next;
     camera({x:anchor.x + (pan.x-anchor.x)*ratio, y:anchor.y + (pan.y-anchor.y)*ratio});
+    placeHp();
     el('zoom-reset').textContent = Math.round(zoom*100) + '%';
     (el('zoom-out') as HTMLButtonElement).disabled = zoom <= minZoom;
     (el('zoom-in') as HTMLButtonElement).disabled = zoom >= maxZoom;
@@ -440,6 +443,7 @@ async function play() {
     centerX = board.clientWidth / 2;
     if (hasGround) registerFarm();
     camera({x:pan.x + centerX - previousCenter, y:pan.y});
+    placeHp();
   });
   let press: {id: number; button: number; x: number; y: number; start: Pos; cell?: string; dragging: boolean} | undefined;
   const cellUnder = (e: PointerEvent) => {
@@ -746,6 +750,7 @@ async function play() {
       piece.append(badge);
       world.append(piece);
     }
+    placeHp();
     const deployed = s.units.filter(unit => unit.team === 'player');
     // 部隊欄には、この戦闘に出ている(加入済みの)人物だけを並べる。まだ出会っていない人物は出さない
     const byId = new Map(deployed.map(unit => [unit.id, unit]));
@@ -996,6 +1001,7 @@ async function play() {
         node.style.left = dest.x + 'px';
         node.style.top = dest.y + 'px';
         node.style.zIndex = String(2000 + Math.round(dest.y));
+        placeHp();
       }
       if (e.type === 'strike' || e.type === 'healed') {
         const node = piece(e.target),

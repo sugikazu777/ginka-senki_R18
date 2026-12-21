@@ -44,8 +44,24 @@ try {
     await cards.first().click();
     assert.notEqual(await cards.first().locator('.card-portrait-window').evaluate(e=>getComputedStyle(e).clipPath),'none');
     await shot('select');
+    const hpSizes = () => p.locator('.piece .map-hp').evaluateAll(nodes => nodes.map(node => {
+      const {width,height} = node.getBoundingClientRect();
+      return [Math.round(width),Math.round(height)];
+    }));
+    const initialHp = await hpSizes();
+    assert.ok(initialHp.length >= count);
+    assert.ok(await p.locator('.piece .map-hp').evaluateAll(nodes => nodes.every(node =>
+      getComputedStyle(node).fontSize === '16px' &&
+      getComputedStyle(node).minWidth === '66px' &&
+      getComputedStyle(node,'::after').height === '6px'
+    )));
+    for (let n=0;n<10;n++) await p.click('#zoom-in');
+    assert.equal(await p.locator('#zoom-reset').innerText(),'200%');
+    assert.deepEqual(await hpSizes(),initialHp);
+    await p.click('#zoom-reset');
     for (let n=0;n<7;n++) await p.click('#zoom-out');
     assert.equal(await p.locator('#zoom-reset').innerText(),'30%');
+    assert.deepEqual(await hpSizes(),initialHp);
     assert.ok(await p.isDisabled('#zoom-out'));
     const route = p.locator('.move-route');
     const tile = p.locator('.cell.reachable:not(.chosen)').first();

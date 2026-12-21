@@ -120,18 +120,23 @@ body {
   background: #765126;
 }
 .piece .map-hp {
-  left:50%; bottom:-12px; transform:translateX(-50%);
-  min-width:49px; padding:1px 4px 3px; text-align:center;
-  color:#fff; font:bold 12px/1.1 sans-serif; --hp-color:#9ade8e;
+  left:50%; top:100%; bottom:auto; width:max-content;
+  transform:translate(-50%,-50%) scale(var(--hp-inverse,1)) translate(var(--hp-x,0px),var(--hp-y,0px));
+  min-width:var(--hp-width,66px); padding:1px 4px 3px; text-align:center;
+  color:#fff; font:bold var(--hp-size,16px)/1.1 sans-serif; --hp-color:#9ade8e;
+}
+.piece .hp-leader {
+  position:absolute; left:50%; top:100%; transform-origin:left center;
+  height:1.5px; background:#ffe2a7; box-shadow:0 0 2px 1px #15202c; pointer-events:none;
 }
 .piece.enemy .map-hp { --hp-color:#ff9691; }
 .piece.boss .map-hp { --hp-color:#ffce72; }
 .map-hp::after {
-  content:''; display:block; height:4px; margin-top:1px; border-radius:1px;
+  content:''; display:block; height:var(--hp-height,6px); margin-top:1px; border-radius:1px;
   background:linear-gradient(to right,var(--hp-color) var(--hp-fill),#17212b var(--hp-fill));
 }
 .map-hp i {
-  position:absolute; bottom:3px; height:4px; background:#ff5942;
+  position:absolute; bottom:3px; height:var(--hp-height,6px); background:#ff5942;
   transform-origin:left; pointer-events:none;
 }
 .enemy-attack {
@@ -574,7 +579,7 @@ header button .art-icon { margin-right:4px; }
 
 /* ---- 第1話: 荷馬車(戦わない味方) ---- */
 .piece.wagon img { inset:auto 0 -14% 0; height:auto; }
-.piece.wagon .map-hp { --hp-color:#9fd3e6; bottom:-20px; }
+.piece.wagon .map-hp { --hp-color:#9fd3e6; top:calc(100% + 8px); }
 .cell.targetable.house, .cell.targetable { cursor:pointer; }
 
 /* ---- 第1話: 戦闘中の会話(戦闘を止めない短い吹き出し。顔アイコン+台詞) ---- */
