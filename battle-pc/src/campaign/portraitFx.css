@@ -1,0 +1,94 @@
+.portrait-flare {
+  position:absolute;
+  inset:0;
+  box-shadow:inset 0 0 0 2px currentColor, inset 0 0 22px currentColor;
+  background:linear-gradient(115deg, transparent 10%, color-mix(in srgb, currentColor 35%, transparent) 43%, transparent 70%);
+  background-size:300% 100%;
+  animation:portrait-glint .52s ease-out both;
+  pointer-events:none;
+}
+@keyframes portrait-glint { from {background-position:100%} to {background-position:0} }
+
+.portrait-cut {
+  position:absolute;
+  pointer-events:none;
+  z-index:3;
+  left:0;
+  width:396px;
+  height:146px;
+  --edge:polygon(0 13%,100% 0,86% 89%,0 100%);
+
+}
+.portrait-cut.from-right {
+  left:auto;
+  right:0;
+  --edge:polygon(0 0,100% 13%,100% 100%,14% 89%);
+}
+.portrait-cut::before,.portrait-panel {
+  content:'';
+  position:absolute;
+  inset:0;
+  clip-path:var(--edge);
+}
+.portrait-cut::before {
+  background:linear-gradient(110deg,#d59b4f,#fffad4 40%,#b68b4d 73%,#fffdd9 96%);
+}
+.portrait-panel {
+  inset:2px 3px 2px -4px;
+  background:radial-gradient(ellipse at 50% 66%,var(--tint),#243554 65%,#0c1629);
+}
+.from-right .portrait-panel { inset:2px -4px 2px 3px; }
+.portrait-panel img {
+  position:absolute;
+  width:555px;
+  left:-130px;
+  top:-136px;
+  transform-origin:55% 38%;
+}
+.from-right .portrait-panel img { left:-88px; }
+/* Keep the gaze on the same line despite differences in the six approved crops. */
+.portrait-cut[data-character="mina"] img { top:-157px; }
+.portrait-cut[data-character="elis"] img { top:-143px; }
+.portrait-cut[data-character="fiona"] img { top:-142px; }
+.portrait-cut[data-character="rosa"] img { top:-129px; }
+.portrait-cut[data-character="serena"] img { top:-131px; }
+.portrait-panel::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(95deg,#0c183bcc,transparent 30% 65%,#101e3bcc),
+    linear-gradient(177deg,#0a152b88,transparent 34% 70%,#0c1938a8);
+}
+.portrait-rays {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:linear-gradient(117deg,transparent 29%,#fff4 45%,#fff9 46%,transparent 47% 50%,var(--tint) 66%, transparent 67%);
+  opacity:.4;
+}
+.portrait-cut::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent,white 50%,var(--tint) 60%,transparent 98%);
+  clip-path:polygon(0 15%,100% 0,78% 5%,100% 3%,0 17%,0 98%,95% 85%,75% 90%,0 100%);
+}
+.from-right::after { transform:scaleX(-1); }
+.portrait-panel::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:repeating-linear-gradient(174deg,transparent 0 5px,var(--tint) 6px,transparent 7px 15px,#fff7 16px,transparent 17px 24px);
+  mask-image:linear-gradient(to right,#0009,transparent 32% 68%,#0009);
+}
+.portrait-star {
+  position:absolute;
+  left:calc(100% - 70px);
+  top:-12px;
+  width:80px;
+  height:32px;
+  background:radial-gradient(ellipse,white 7%,#ffe2afaa 26%,transparent 68%);
+  clip-path:polygon(0 56%,44% 42%,51% 0,55% 40%,100% 41%,56% 56%,49% 100%,45% 58%);
+}
+.from-right .portrait-star { left:-10px; }

@@ -7,7 +7,7 @@ export const portraits:Record<string,string>={
  elis:new URL('../../assets/images/collections/tactical-battle/portraits-a1/elis.webp',import.meta.url).href,
  rosa:new URL('../../assets/images/collections/tactical-battle/portraits-a1/rosa.webp',import.meta.url).href,
 };
-// The large detail panel looks into the map. Cards and cut-ins keep their frontal portraits.
+// The detail panel and attack/heal cut-ins share angled portraits. Cards keep frontal portraits.
 export const detailPortraits:Record<string,string>={
  lilia:new URL('../../assets/images/collections/tactical-battle/portraits-a1/detail-lilia.webp',import.meta.url).href,
  mina:new URL('../../assets/images/collections/tactical-battle/portraits-a1/detail-mina.webp',import.meta.url).href,
