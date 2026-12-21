@@ -1,6 +1,8 @@
 import {fieldScene, isFieldPreview, type FieldStage} from './fieldScene';
 import {openArtMenu, showArtBanner} from './artMenu';
 import {feet, floatResult, playStrike} from './combatFx';
+import { footfall, showRoute } from './movementFx';
+import { phaseLabel, showPhaseBanner } from './phaseBanner';
 import {battlePose, faceOpponent, type BattlePose} from './allyFacing';
 import {idleMapFrame, mapSpriteHeight, feetAnchorY, motionAtlases} from '../s01/detailTextures';
 import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView } from '../s01/projection';
@@ -273,14 +275,23 @@ async function play() {
     return campaignEngine.core.unitAt(battle.raw(), p.x, p.y);
   }
   async function walkPath(u: Unit, path: Pos[]) {
+      clearPreview();
       const node = board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(u.uid) + '"]')!;
       const id = gameId(u.id);
       if (path.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         el('notice').textContent = names(u) + '　移動中';
         const steps = path.length - 1;
+        const advance = showRoute(world, path.map(at));
+        let lastStep = -1;
         await timeline(steps * walkStepMs(id), () => 1, progress => {
           const pose = walkPose(path, progress * steps * STEP_MS);
           const screen = at(pose.pos);
+          advance(progress, screen);
+          const step = Math.floor(progress * steps);
+          if (step !== lastStep) {
+            footfall(world, screen, step % 2 ? 1 : -1);
+            lastStep = step;
+          }
           node.style.left = screen.x + 'px';
           node.style.top = screen.y + 'px';
           node.style.zIndex = String(2000 + Math.round(screen.y));
@@ -307,6 +318,9 @@ async function play() {
   let selectedTile: Pos | undefined;
   const world = document.createElement('div');
   world.className = 'board-world';
+  function clearPreview() {
+    world.querySelector('.move-route')?.remove();
+  }
   world.style.setProperty('--battle-scenery', root.style.backgroundImage);
   root.classList.add('corner-frame-preview');
   if (map?.valley || map?.raisedArt) {
@@ -440,6 +454,7 @@ async function play() {
     if (!press || press.id !== e.pointerId) return;
     const dx = e.clientX - press.x, dy = e.clientY - press.y;
     if (!press.dragging && Math.hypot(dx,dy) <= 5) return;
+    if (!press.dragging && !busy) clearPreview();
     press.dragging = true;
     const scale = board.getBoundingClientRect().width / board.offsetWidth;
     camera({x:press.start.x+dx/scale, y:press.start.y+dy/scale});
@@ -532,6 +547,7 @@ async function play() {
       walking.stop();
       busy = false;
       render();
+      if (positioned) world.querySelector('.cell.chosen')?.classList.add('arrived');
     }
   }
   async function rollback(unit: Unit) {
@@ -589,11 +605,11 @@ async function play() {
     const targets = el('targets');
     targets.replaceChildren();
     targets.hidden = true;
-    el('round').textContent = '味方フェーズ　' + s.turn;
-    el('remaining').textContent = '行動可能 ' + s.units.filter(u => u.team === 'player' && u.alive && !u.acted).length + '人';
+    el('round').textContent = (s.result ? '戦闘終了' : phaseLabel('ally')) + '　' + s.turn;
+    el('remaining').textContent = s.result ? '' : '行動可能 ' + s.units.filter(u => u.team === 'player' && u.alive && !u.acted).length + '人';
     if (shownPage) fillPanel(shownPage);
-    const reachable = new Set(
-      actor && !positioned ? battle.reachable(actor.uid).map((p) => p.x + ',' + p.y) : [],
+    const reachable = new Map(
+      actor && !positioned ? battle.reachable(actor.uid).map(p => [p.x + ',' + p.y, p.path]) : [],
     );
     const attackRange = actor && actor.weapon.type !== 'staff'
       ? positioned && destination
@@ -630,6 +646,17 @@ async function play() {
         cell.style.left = p.x + 'px';
         cell.style.top = p.y + 'px';
         cell.dataset.cell = x + ',' + y;
+        const route = reachable.get(cell.dataset.cell);
+        if (route && !u && !target) {
+          const preview = () => {
+            if (busy || press || pinned || s.result) return;
+            clearPreview();
+            showRoute(world, route.map(at));
+          };
+          cell.onpointerenter = event => { if (event.pointerType !== 'touch') preview(); };
+          cell.onfocus = () => { if (cell.matches(':focus-visible')) preview(); };
+          cell.onpointerleave = cell.onblur = () => { if (!busy) clearPreview(); };
+        }
         cell.title =
           (u ? names(u) + '　' : '') + tile.name + ' (' + x + ', ' + y + ')';
         cell.title += '　守備 +' + tile.def + '　回避 +' + tile.avo + (tile.heal ? '　回復 ' + Math.round(tile.heal * 100) + '%' : '');
@@ -940,8 +967,11 @@ async function play() {
       }
       if (e.type === 'phaseStarted') {
         bgm.setPhase(e.side);
-        el('round').textContent =
-          (e.side === 'enemy' ? '敵' : '味方') + 'フェーズ　' + e.round;
+        // The engine can emit a new turn just before settling a turn-limit result.
+        if (e.side === 'ally' && battle.raw().result) continue;
+        el('round').textContent = phaseLabel(e.side) + '　' + e.round;
+        el('remaining').textContent = e.side === 'enemy' ? '敵行動中' : '';
+        await showPhaseBanner(root, e.side, e.round);
       }
       if (e.type === 'moved') {
         stances.delete(e.unit);
@@ -1019,6 +1049,7 @@ async function play() {
     const previewed = positioned ? actor?.uid : undefined;
     const result = battle.apply(cmd);
     if (!result.ok) return;
+    clearPreview();
     busy = true;
     positioned = false;
     path = [];

@@ -1,0 +1,102 @@
+/* Fixed to the play area above the command dock, independent of the map camera. */
+.phase-banner {
+  --phase-ink: #071938;
+  --phase-light: #74d6ff;
+  --phase-glow: #287dcb85;
+  --sweep: 1;
+  position:absolute;
+  z-index:5;
+  pointer-events:none;
+  top:36%;
+  left:50%;
+  translate:-50% -50%;
+  width:min(1120px, 96%);
+  height:114px;
+  text-align:center;
+  color:#fff9e7;
+  font-family:'Yu Mincho', 'Hiragino Mincho ProN', serif;
+}
+.phase-banner[data-side="enemy"] {
+  --phase-ink: #390e20;
+  --phase-light: #ffab84;
+  --phase-glow: #d9412880;
+  --sweep: -1;
+}
+.phase-banner.above-dialogue { top:18%; scale:.72; }
+.phase-ribbon {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 0, var(--phase-glow), transparent 55%),
+    linear-gradient(to bottom, #ffffff18, transparent 45%, #02081860),
+    linear-gradient(to right, transparent, var(--phase-ink) 38% 62%, transparent);
+  mask-image:linear-gradient(to right, transparent, black 25% 75%, transparent);
+  animation:phase-unfold .29s cubic-bezier(.12,.74,.18,1) both;
+}
+.phase-ribbon::before, .phase-ribbon::after {
+  content:'';
+  position:absolute;
+  inset:5px 0;
+}
+.phase-ribbon::before {
+  border-block:1px solid #ffe0a1;
+  box-shadow:0 -4px 0 -3px #fff1c480, 0 4px 0 -3px #fff1c480,
+    0 0 13px var(--phase-light), inset 0 0 15px var(--phase-glow);
+}
+.phase-ribbon::after {
+  background:linear-gradient(108deg, transparent 36%, var(--phase-glow) 49%, #ffffff55 51%, transparent 58%);
+  animation:phase-sweep .69s ease-out both;
+}
+.phase-crest {
+  position:absolute;
+  inset:-51px 0 auto;
+  height:88px;
+  background:url('../../assets/images/collections/bridge-battle/ui-crest.png') center / contain no-repeat;
+  filter:drop-shadow(0 2px 3px #0e0c1c) drop-shadow(0 0 9px var(--phase-light));
+  animation:phase-bloom .33s ease-out both;
+}
+.phase-banner strong, .phase-banner small {
+  position:relative;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:18px;
+}
+.phase-banner strong {
+  margin-top:18px;
+  font-size:42px;
+  line-height:58px;
+  letter-spacing:.16em;
+  text-shadow:0 2px 4px #080515, 0 0 20px var(--phase-light);
+  animation:phase-title .31s ease-out both;
+}
+.phase-banner strong::before, .phase-banner strong::after {
+  content:'';
+  height:14px;
+  width:170px;
+  background:linear-gradient(to right, transparent, var(--phase-light) 54%, #fff0bd 85%);
+  clip-path:polygon(0 50%, 72% 39%, 76% 20%, 80% 39%, 88% 39%, 94% 0, 100% 50%, 94% 100%, 88% 61%, 80% 61%, 76% 80%, 72% 61%);
+}
+.phase-banner strong::after { scale:-1 1; margin-left:-.16em; }
+.phase-banner small {
+  font:600 16px/22px Georgia, serif;
+  letter-spacing:.27em;
+  color:#ffdfa0;
+  text-shadow:0 1px 3px #080515;
+}
+.phase-banner small::before, .phase-banner small::after {
+  content:'';
+  width:6px;
+  height:6px;
+  rotate:45deg;
+  border:1px solid currentColor;
+  box-shadow:0 0 8px var(--phase-light);
+}
+@keyframes phase-unfold { from { clip-path:inset(0 50%); } to { clip-path:inset(0); } }
+@keyframes phase-sweep {
+  from { translate:calc(-62% * var(--sweep)); }
+  to { translate:calc(62% * var(--sweep)); }
+}
+@keyframes phase-bloom { from { opacity:0; scale:.58; } }
+@keyframes phase-title { from { opacity:0; translate:0 6px; letter-spacing:.29em; } }
