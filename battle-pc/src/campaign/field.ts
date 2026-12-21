@@ -1,6 +1,7 @@
 import {fieldScene, isFieldPreview, type FieldStage} from './fieldScene';
 import {openArtMenu, showArtBanner} from './artMenu';
 import {feet, floatResult, playStrike} from './combatFx';
+import { playDefeat } from './defeatFx';
 import { footfall, showRoute } from './movementFx';
 import { phaseLabel, showPhaseBanner } from './phaseBanner';
 import {battlePose, faceOpponent, type BattlePose} from './allyFacing';
@@ -583,6 +584,15 @@ async function play() {
     house: '家',
     fort: '砦',
   };
+  function markDown(card: HTMLButtonElement) {
+    card.disabled = true;
+    card.classList.remove('selected', 'acted');
+    card.setAttribute('aria-pressed', 'false');
+    card.querySelectorAll('.health, meter, .status').forEach(item => item.remove());
+    const status = textElement('span', '戦闘不能');
+    status.className = 'health';
+    card.append(status);
+  }
   function render() {
     const s = battle.raw();
     world.replaceChildren();
@@ -747,7 +757,6 @@ async function play() {
       const card = document.createElement('button');
       card.className = 'card';
       card.dataset.uid = unit.uid;
-      card.disabled = !unit.alive;
       card.classList.toggle('selected', actor === unit);
       card.classList.toggle('acted', unit.alive && unit.acted);
       card.setAttribute('aria-pressed', String(actor === unit));
@@ -777,11 +786,7 @@ async function play() {
         const status = textElement('small', unit.acted ? '行動済み' : 'Lv.' + unit.lv + '　行動可能');
         status.className = 'status';
         card.append(health, hp, status);
-      } else {
-        const status = textElement('span', '戦闘不能');
-        status.className = 'health';
-        card.append(status);
-      }
+      } else markDown(card);
       el('cards').append(card);
     }
     const u = inspected ?? actor ?? s.units.find(unit => unit.team === 'player' && unit.alive);
@@ -1032,12 +1037,20 @@ async function play() {
           if(two?.storyVersion && u.team==='enemy'){
             el('notice').textContent=names(u)+'は森へ退いた。';
             if(!reduced)await node.animate([{opacity:1},{opacity:0,translate:'85px -32px'}],{duration:420}).finished;
-          }else if (stage === 0 && u.boss && !reduced) {
+          }else if (stage === 0 && u.boss) {
             el('notice').textContent = names(u) + 'は、群れを率いて森へ退いていった。';
-            await node.animate(
+            if (!reduced) await node.animate(
               [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: (6 * CELL_X) + 'px ' + (-6 * CELL_Y) + 'px' }],
               { duration: 900, easing: 'ease-in' },
             ).finished;
+          } else if (!isWagon(u)) {
+            const ally = u.team === 'player';
+            if (ally) {
+              const card = hud.querySelector<HTMLButtonElement>('#cards [data-uid="' + CSS.escape(u.uid) + '"]');
+              if (card) markDown(card);
+              el('notice').textContent = names(u) + '　戦闘不能';
+            }
+            if (!reduced) await playDefeat(world, node, ally ? gameId(u.id) : undefined);
           }
           node.hidden = true;
         }
