@@ -1,5 +1,6 @@
 import {fieldScene, isFieldPreview, type FieldStage} from './fieldScene';
 import {openArtMenu, showArtBanner} from './artMenu';
+import {playMeteor} from './meteor';
 import {feet, floatResult, playStrike} from './combatFx';
 import { playDefeat } from './defeatFx';
 import { layoutMapHp } from './mapHp';
@@ -137,7 +138,14 @@ async function play() {
   el('defeat').textContent = '敗北　' + (scene.defeat ?? campaignEngine.core.loseText());
   el('objective').textContent = '勝利　' + scene.objective;
   el('notice').textContent = scene.notice;
-  root.addEventListener('pointerdown', () => {if(!two?.muted) bgm.unlock()}, { once: true });
+  // The preview can start in the art dialog, which is outside #field.
+  function startMusic() {
+    document.removeEventListener('pointerdown', startMusic, true);
+    document.removeEventListener('keydown', startMusic, true);
+    if (!two?.muted) void bgm.unlock();
+  }
+  document.addEventListener('pointerdown', startMusic, true);
+  document.addEventListener('keydown', startMusic, true);
   addEventListener('pagehide', () => bgm.dispose());
   const panel = el('intel-panel');
   const pages = ['conditions','intel','units'] as const;
@@ -990,12 +998,18 @@ async function play() {
       if (card) meter.setAttribute('aria-label',names(u)+' HP '+hp+'/'+u.maxhp);
     });
   }
-  async function showActions(events: BattleEvent[]) {
+  async function showActions(events: BattleEvent[], tech?: string) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const piece = (id: string) =>
       board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(id) + '"]');
+    let meteor: {actor: string; impact?: HTMLAudioElement} | undefined;
     for (const e of events) {
       if (e.type === 'artUsed' && !reduced) {
+        if (tech === 'meteor2' && !e.partner) {
+          const cut = await playMeteor(piece(e.unit), bgm, !!two?.muted);
+          meteor = {actor:e.unit, impact:cut.impact};
+          if (cut.played) continue;
+        }
         const users = battle.raw().units.filter(u => u.uid === e.unit || u.uid === e.partner);
         await showArtBanner(hud, e.name, users.map(u => ({name:names(u), portrait:portraits[gameId(u.id)]})));
       }
@@ -1058,7 +1072,14 @@ async function play() {
             // Only move the camera when the impact would be behind the HUD or outside the map.
             if (x<65 || x>board.clientWidth-65 || y<130 || y>495)
               camera({x:pan.x+clamp(x,180,board.clientWidth-180)-x,y:pan.y+clamp(y,225,400)-y});
-            await playStrike(world,source,node,attacker,e,impact);
+            if (meteor && meteor.actor === e.attacker) {
+              const sound = meteor.impact;
+              await playStrike(world,source,node,attacker,e,() => {
+                impact();
+                void sound?.play().catch(() => {});
+              }, 'meteor');
+              meteor = undefined;
+            } else await playStrike(world,source,node,attacker,e,impact);
           }
         } else impact();
         if (e.type === 'healed') continue;
@@ -1109,7 +1130,8 @@ async function play() {
     save();
     const footer = root.querySelector('footer')!;
     footer.inert = true;
-    await showActions(result.events.filter(e => !(e.type === 'moved' && e.unit === previewed)));
+    await showActions(result.events.filter(e => !(e.type === 'moved' && e.unit === previewed)),
+      cmd.type === 'art' ? cmd.tech : undefined);
     render();
     const log = result.events.flatMap((e) => {
       if (e.type === 'artUsed') return [names(find(e.unit)) + (e.partner ? ' ＆ ' + names(find(e.partner)) : '') + '　' + e.name];
@@ -1276,5 +1298,18 @@ async function play() {
   }
   save();
   render();
+  // A link to rehearse the real action on the unsaved bridge preview.
+  if (artReview && stage === 2 && params.get('demo') === 'meteor') {
+    const mina = battle.raw().units.find(u => u.id === 'mina');
+    const to = {x:9, y:4};
+    if (mina && battle.reachable(mina.uid).some(t => t.x === to.x && t.y === to.y)) {
+      select(mina);
+      await clickCell(to);
+      if (positioned) {
+        openArtMenu(battle, campaignEngine.core, mina, to, names, act);
+        return;
+      }
+    }
+  }
   opening();
 }
