@@ -200,7 +200,7 @@ async function play() {
     b.textContent = label;
     if (parent === commands) {
       const action = label.split(' ')[0];
-      const index = ({移動:9, 攻撃:10, 技:11, 奥義:11, 回復:11, 待機:12} as Record<string, number>)[action];
+      const index = ({移動:9, 攻撃:10, 技:11, 回復:11, 待機:12} as Record<string, number>)[action];
       b.replaceChildren(textElement('span', label));
       if (index !== undefined) b.insertAdjacentHTML('afterbegin', iconMarkup(index));
       else if (action === '行動終了' || action === '取消') {
@@ -848,7 +848,7 @@ async function play() {
     for (const type of actions) {
       if (type === 'art') {
         const artDef = selected && campaignEngine.core.artOf(selected);
-        const artButton = button(commands, selected?.artUsed ? '奥義 済' : '奥義', () => {
+        const artButton = button(commands, selected?.artUsed ? '技 済' : '技', () => {
           if (selected && destination) openArtMenu(battle, campaignEngine.core, selected, destination, names, act);
         });
         artButton.disabled = !artDef;

@@ -12,7 +12,7 @@ try {
   const key = 'ginka.ep01.v1';
   const card = name=>p.locator('#cards .card').filter({hasText:name});
   const command = name=>p.locator('#commands button').filter({hasText:name});
-  const dialog = p.locator('.arts-menu');
+  const dialog = p.getByRole('dialog',{name:'技の選択',exact:true});
   const fire = async()=>{
     await dialog.getByText('発動する',{exact:true}).click();
     await p.locator('#battle-hud footer:not([inert])').waitFor();
@@ -30,14 +30,14 @@ try {
   await command('待機').click();
   await card('リリア').click();
   const before = await save();
-  await command('奥義').click();
+  await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
   assert.match(await dialog.innerText(),/銀花の号令/);
   assert.match(await dialog.innerText(),/ミーナが再び/);
   await p.keyboard.press('Escape');
   await dialog.waitFor({state:'detached'});
   assert.equal(await card('リリア').getAttribute('aria-pressed'),'true');
   assert.deepEqual((await save()).labSnapshot,before.labSnapshot);
-  await command('奥義').click();
+  await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
   await p.emulateMedia({reducedMotion:'no-preference'});
   await dialog.getByText('発動する',{exact:true}).click();
   await p.locator('.arts-banner').waitFor();
@@ -57,9 +57,10 @@ try {
   },key);
   await p.reload();
   await card('ミーナ').click();
-  await command('奥義').click();
+  await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
   assert.match(await dialog.innerText(),/流星の矢/);
   await dialog.locator('section button').filter({hasText:'リリアと'}).first().click();
+  assert.match(await dialog.innerText(),/合体技/);
   assert.match(await dialog.innerText(),/銀花流星/);
   assert.match(await dialog.innerText(),/2人とも/);
   if(process.env.SLG_SHOTS) await p.screenshot({path:process.env.SLG_SHOTS+'/arts.png'});
@@ -68,7 +69,7 @@ try {
   await p.goto(field+'ep02&art=floating-hollow');
   await card('エリス').click();
   assert.equal(await command('回復').count(),1);
-  await command('奥義').click();
+  await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
   assert.match(await dialog.innerText(),/聖域の祈り/);
   assert.ok(await dialog.getByRole('button',{name:'発動する'}).isDisabled());
   await dialog.getByText('戻る').click();
@@ -86,7 +87,7 @@ try {
   await p.reload();
   await card('エリス').click();
   assert.ok(await command('回復').isEnabled());
-  await command('奥義').click();
+  await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
   assert.equal(await dialog.locator('.arts-preview p').count(),3);
   await fire();
   const healed=await p.evaluate(()=>JSON.parse(localStorage.getItem('ginka.ep02.v1')));
@@ -94,7 +95,7 @@ try {
   assert.ok(healed.labSnapshot.state.units.filter(u=>u.team==='player').every(u=>u.hp===u.maxhp));
   await p.goto(field+'ep03');
   await card('フィオナ').click();
-  await command('奥義').click();
+  await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
   assert.match(await dialog.innerText(),/不落の大盾/);
   await fire();
   assert.ok(await card('フィオナ').evaluate(e=>e.classList.contains('acted')));

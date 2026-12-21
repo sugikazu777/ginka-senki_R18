@@ -104,10 +104,10 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
       case 'wait': return null;
       case 'art': {
         if (cmd.partner === undefined)
-          return t && C.artTargets(st, u, to.x, to.y).includes(t) ? null : 'この対象に奥義を使えない';
+          return t && C.artTargets(st, u, to.x, to.y).includes(t) ? null : 'この対象に技を使えない';
         const p = unit(cmd.partner);
         if (!p || !C.comboPartners(st, u, to.x, to.y).includes(p)) return 'この相手とは合体できない';
-        return t && C.comboTargets(st, u, to.x, to.y).includes(t) ? null : '合体奥義の対象外';
+        return t && C.comboTargets(st, u, to.x, to.y).includes(t) ? null : '合体技の対象外';
       }
       case 'attack': return u.weapon.type === 'staff' ? `${u.uid} は攻撃できない` : !t || !t.alive || t.team !== 'enemy' || !C.inRange(u.weapon, C.dist(to.x, to.y, t.x, t.y)) ? `${u.uid} は ${cmd.target} を攻撃できない` : null;
       case 'skill': return t && C.healTargets(st, u, to.x, to.y).includes(t) ? null : `${u.uid} は ${cmd.target} を回復できない`;

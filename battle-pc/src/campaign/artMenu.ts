@@ -18,7 +18,7 @@ export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit
   const name = (id: string) => names(s.units.find(u => u.uid === id)!);
   const dialog = element('dialog');
   dialog.className = 'arts-menu';
-  dialog.setAttribute('aria-label', '奥義の選択');
+  dialog.setAttribute('aria-label', '技の選択');
   const back = element('button', '戻る');
   const run = element('button', '発動する');
   run.disabled = true;
@@ -48,7 +48,7 @@ export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit
         preview.append(element('p', d ? '反撃　' + d.dmg + 'ダメージ' + (d.double ? ' ×2' : '') + '　命中 ' + d.hit + '%' : '反撃なし'));
       } else if (art.id === 'rally') preview.append(element('p', label + 'が再び行動可能になります。'));
       else if (art.id === 'bulwark') preview.append(element('p', '次の敵フェーズ中、隣の味方をかばいます。'));
-      preview.append(element('small', cmd.partner ? '2人とも奥義を消費し、行動を終了します。' : 'この戦闘の奥義を消費し、行動を終了します。'));
+      preview.append(element('small', cmd.partner ? '2人分の技の使用回数を消費し、2人とも行動を終了します。' : '技を使うと、このユニットの行動は終了します。'));
       run.disabled = false;
       run.onclick = () => { close(); commit(cmd); };
     };
@@ -59,23 +59,23 @@ export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit
   if (!targets.length) choices.append(element('small', 'この位置では対象がいません。'));
   const partners = core.comboPartners(s, actor, to.x, to.y);
   if (actor.weapon.type !== 'staff' && partners.length) {
-    choices.append(element('h3', '合体奥義'), element('p', '隣の味方と1回ずつ必中攻撃。反撃は受けません。'));
+    choices.append(element('h3', '合体技'), element('p', '隣の味方と1回ずつ必中攻撃。反撃は受けません。'));
     const foes = core.comboTargets(s, actor, to.x, to.y);
     if (!foes.length) choices.append(element('small', '武器の射程内に敵がいません。'));
     for (const partner of partners)
       for (const t of foes)
         option({type:'art', unit:actor.uid, to, target:t.uid, partner:partner.uid}, names(partner) + 'と共闘　→　' + names(t));
   } else if (actor.weapon.type !== 'staff') {
-    choices.append(element('small', '合体奥義には奥義を残した未行動の味方が隣に必要です。'));
+    choices.append(element('small', '合体技には、まだ技を使っていない未行動の味方が隣に必要です。'));
   } else {
-    choices.append(element('small', '杖の使い手は、隣の味方が発動する合体奥義に参加できます。'));
+    choices.append(element('small', '杖の使い手は、隣の味方が発動する合体技に参加できます。'));
   }
   const actions = element('footer');
   actions.append(back, run);
-  dialog.append(element('h2', names(actor) + 'の奥義'), element('small', '個人・合体を合わせて、1戦闘につき各自1回まで'), choices, preview, actions);
+  dialog.append(element('h2', names(actor) + 'の技'), element('small', '個人技・合体技を合わせて、1戦闘につき各自1回まで'), choices, preview, actions);
   document.body.append(dialog);
   if (buttons.length) buttons[0].click();
-  else preview.textContent = '移動先や行動順を変えると、使える奥義が変わります。';
+  else preview.textContent = '移動先や行動順を変えると、使える技が変わります。';
   dialog.showModal();
   (buttons[0] ?? back).focus();
 }

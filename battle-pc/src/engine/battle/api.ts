@@ -17,7 +17,7 @@ export type BattleResult = 'victory' | 'defeat' | 'timeout';
 export interface ActionCommand {
   /** supply は荷馬車からの補給(対応する戦闘のみ。隣接した荷馬車から受ける) */
   type: 'attack' | 'skill' | 'item' | 'seize' | 'wait' | 'supply' | 'art';
-  /** 奥義のみ。合体奥義では未行動の相方を指定する */
+  /** 技のみ。合体技では未行動の相方を指定する */
   partner?: string;
   unit: string;
   /** 移動先。省略時はいまの位置(仮移動中ならその位置)で行動する */

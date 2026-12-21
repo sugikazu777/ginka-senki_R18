@@ -52,7 +52,7 @@ for (const [id, expected] of Object.entries({
   assert.equal(engine.core.artOf(restored),null);
 });
 
-test('合体奥義は2人分を消費。不正な相方や対象では移動もしない',()=>{
+test('合体技は2人分を消費。不正な相方や対象では移動もしない',()=>{
   const {b,unit,enemies}=setup();
   Object.assign(unit('lilia'),{x:1,y:2});
   Object.assign(unit('mina'),{x:2,y:1});
