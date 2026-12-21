@@ -36,7 +36,7 @@ import {
 import { CampaignStore } from './store';
 import { initial as initialOne, load as loadOne, store as storeOne } from '../ep01/progress';
 import { initial as initialTwo, load as loadTwo, store as storeTwo } from '../ep02/progress';
-import { fieldImage, propImages, generatedTiles, portraits, detailPortraits, unitImages, characterRoles, iconMarkup, iconAtlas, roleIcons } from '../s01/art';
+import { fieldImage, propImages, generatedTiles, portraits, cardPortraits, detailPortraits, unitImages, characterRoles, iconMarkup, iconAtlas, roleIcons } from '../s01/art';
 import { enemyIdleArt } from '../s01/enemyArt';
 import { WalkVideo } from '../s01/walkVideo';
 import { walkPose, walkStepMs, STEP_MS, timeline } from '../s01/motion';
@@ -144,6 +144,7 @@ async function play() {
   el('notice').textContent = scene.notice;
   // The preview can start in the art dialog, which is outside #field.
   const combatSound = new CombatSound();
+  const footer = root.querySelector('footer')!;
   const party = battle.raw().units.filter(u => u.team === 'player');
   const portraitsFx = params.get('portraits') === 'trial'
     ? new PortraitFx(root, party.map(u => gameId(u.id))) : undefined;
@@ -812,7 +813,8 @@ async function play() {
       card.setAttribute('aria-pressed', String(actor === unit));
       const portrait = new Image();
       portrait.className = 'portrait';
-      portrait.src = portraits[id];
+      portrait.dataset.character = id;
+      portrait.src = cardPortraits[id];
       portrait.alt = '';
       const crop = document.createElement('div');
       crop.className = 'card-portrait-window';
@@ -1199,6 +1201,23 @@ async function play() {
       }
     }
   }
+  async function showGrowth(unit: Unit, level: number, gains: number[]) {
+    portraitsFx?.clear();
+    const id = gameId(unit.id);
+    const p = at(unit), after = campaignEngine.core.statsAt(unit.id, level);
+    await playLevelUp(root, {
+      name: names(unit),
+      portrait: detailPortraits[id] ?? portraits[id],
+      from: level - 1, to: level,
+      at: {x: p.x * scale() + pan.x, y: p.y * scale() + pan.y + board.offsetTop},
+      stats: after.map((value, i) => ({
+        label: campaignEngine.data.STAT_NAMES[i],
+        before: value - gains[i],
+        after: value,
+      })),
+    }, { volume: two?.muted ? 0 : undefined });
+  }
+
   async function act(cmd: Command) {
     if (busy) return;
     const previewed = positioned ? actor?.uid : undefined;
@@ -1219,7 +1238,6 @@ async function play() {
     const lines=!artReview && two?.storyVersion ? battleCues(two,result.events,find('lilia')?.maxhp??0) : [];
     const talk = stage === 0 && !artReview ? recordBattleEvents(campaignEngine, battle.raw(), result.events, seen, flags) : [];
     save();
-    const footer = root.querySelector('footer')!;
     footer.inert = true;
     await showActions(result.events.filter(e => !(e.type === 'moved' && e.unit === previewed)),
       cmd.type === 'art' ? cmd.tech : undefined);
@@ -1249,35 +1267,18 @@ async function play() {
       if (isWagon(fallen)) log.push('荷馬車が壊された。補給は受けられません');
       else if (stage === 0 && fallen.boss) log.push(names(fallen) + 'は、群れを率いて森へ退いた');
     }
-    say(talk);
-    narrate(lines);
     if (log.length && !battle.raw().result)
       el('notice').textContent = log.join(' ／ ');
     if (battle.canto() && !battle.raw().result)
       el('notice').textContent += '\n再移動：光っているマスを選ぶか、「その場で終える」を押してください。';
-    for (const e of result.events)
+    for (const e of result.events) {
       if (e.type === 'levelUp') {
-        const u = find(e.unit),
-          p = at(u);
-        p.x = p.x*scale() + pan.x; p.y = p.y*scale() + pan.y + board.offsetTop;
-        const after = campaignEngine.core.statsAt(u.id, e.level);
-        await playLevelUp(
-          root,
-          {
-            name: names(u),
-            portrait: portraits[gameId(u.id)],
-            from: e.level - 1,
-            to: e.level,
-            at: p,
-            stats: campaignEngine.data.STAT_KEYS.map((k, i) => ({
-              label: campaignEngine.data.STAT_NAMES[i],
-              before: after[i] - e.gains[k],
-              after: after[i],
-            })),
-          },
-          {},
-        );
+        await showGrowth(find(e.unit), e.level, campaignEngine.data.STAT_KEYS.map(k => e.gains[k]));
       }
+    }
+    // Queue dialogue after the full-screen growth display so its lines stay visible.
+    say(talk);
+    narrate(lines);
     busy = false;
     footer.inert = false;
     if (!two?.storyVersion && !artReview && treatment && !battle.raw().result && parent !== window)
@@ -1395,6 +1396,19 @@ async function play() {
   render();
   // Rehearsal links use the unsaved bridge only. The same buttons resolve real actions.
   const demo = params.get('demo');
+  if (artReview && stage === 2 && demo === 'levelup') {
+    // Rehearse the next level from the actual growth curve without awarding XP.
+    const hero = party.find(u => gameId(u.id) === params.get('hero')) ?? party[0];
+    if (hero) {
+      const before = campaignEngine.core.statsAt(hero.id, hero.lv);
+      const after = campaignEngine.core.statsAt(hero.id, hero.lv + 1);
+      select(hero, false);
+      busy = footer.inert = true;
+      await showGrowth(hero, hero.lv + 1, after.map((value, i) => value - before[i]));
+      busy = footer.inert = false;
+      return;
+    }
+  }
   if (artReview && stage === 2 && (demo === 'heal' || demo === 'sword' || demo === 'bow')) {
     const healing = demo === 'heal';
     const user = battle.raw().units.find(u => u.id === (healing ? 'eris' : demo === 'bow' ? 'mina' : 'lilia'));

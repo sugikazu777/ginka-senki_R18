@@ -216,6 +216,21 @@ footer{grid-template-columns:550px minmax(0,1fr) 236px}
 header .phase{position:absolute;left:50%;transform:translateX(-50%)}
 header .objectives{margin-left:auto}
 .card img.portrait{width:184px;left:calc(50% - 92px);top:-1px}
+/* 768px originals. Center the eyes and match Mina's pupil spacing at 184px. */
+.card img.portrait[data-character]{
+  --size:calc(184px * 152 / var(--pupil-distance));
+  --eye-line:calc(var(--size) * var(--eye-y) / 768);
+  width:var(--size);
+  left:calc(50% - var(--size) * var(--eye-x) / 768);
+  top:calc(73px - var(--eye-line));
+  clip-path:inset(0 0 max(0px,calc(100% - 72px - var(--eye-line))) 0);
+}
+.card img.portrait[data-character="lilia"]{--eye-x:392;--eye-y:303;--pupil-distance:140}
+.card img.portrait[data-character="mina"]{--eye-x:393;--eye-y:339;--pupil-distance:152}
+.card img.portrait[data-character="elis"]{--eye-x:391;--eye-y:295;--pupil-distance:146}
+.card img.portrait[data-character="fiona"]{--eye-x:392;--eye-y:290;--pupil-distance:136}
+.card img.portrait[data-character="rosa"]{--eye-x:388.5;--eye-y:289;--pupil-distance:143}
+.card img.portrait[data-character="serena"]{--eye-x:398;--eye-y:291;--pupil-distance:138}
 
 /* Full-size portrait stays inside the left screen edge; generated selection glow. */
 #details .detail-portrait{

@@ -11,6 +11,11 @@
         "source": "リリア_武装_右斜め_カメラ目線_GPT_20261221-18.png",
         "sha256": "99acb11ca9e8222ef20d7e1847092c4dd9af0ed8d4ebcf8a3485d0d478e054bd",
         "turnaround": "リリア_武装三面図_顔基準反映_GPT_20261221-01.png"
+      },
+      "card": {
+        "source": "lilia-card.png",
+        "sha256": "c3fe6a40cb50f8658942c73eb04a807d771cd31092a305d3e9e1a62a598f2295",
+        "expressionReference": "リリア_武装_右斜め_カメラ目線_GPT_20261221-18.png"
       }
     },
     {
@@ -23,6 +28,11 @@
         "source": "ミーナ_武装_右斜め_カメラ目線_GPT_20261221-03.png",
         "sha256": "2443b8eef63e05876c85d4fa14ad45ab0b20d31914a401934a0bdc7a40f82a9f",
         "turnaround": "ミーナ_武装三面図_顔基準反映_GPT_20261221-01.png"
+      },
+      "card": {
+        "source": "mina-card.png",
+        "sha256": "c98e1121fa8eb819395dd1434eca1f30e9c25c51974538bb7f9cee3f60cccb22",
+        "expressionReference": "ミーナ_武装_右斜め_カメラ目線_GPT_20261221-03.png"
       }
     },
     {
@@ -39,6 +49,11 @@
       "front": {
         "source": "エリス_武装_正面_下まぶた調整_GPT_20261221-01.png",
         "sha256": "4f88abd88f6473aafe4ee62952e7cb6e09456afabdb309f62e8b52505ad2e7f4"
+      },
+      "card": {
+        "source": "elis-card.png",
+        "sha256": "25ed89b13a26e0e1c5aeef7f033d1e56861e58f8579ac6367f934638665d84e5",
+        "expressionReference": "エリス_武装_右斜め_カメラ目線_GPT_20261221-15.png"
       }
     },
     {
@@ -52,6 +67,11 @@
         "sha256": "bff59e2f5baac956f5fbd8907edd71b3dbc137a109c9b96e2365cb937da22452",
         "turnaround": "フィオナ_武装三面図_顔基準反映_GPT_20261221-02.png",
         "turnaroundRevision": "rev_5bdd935a77d041cf8616ffdf6a45eb1b"
+      },
+      "card": {
+        "source": "fiona-card.png",
+        "sha256": "773f46d94db202760e0afce8a2359bfd768d19ebaf93601fbef89b9e43793407",
+        "expressionReference": "フィオナ_武装_右斜め_カメラ目線_GPT_20261221-05.png"
       }
     },
     {
