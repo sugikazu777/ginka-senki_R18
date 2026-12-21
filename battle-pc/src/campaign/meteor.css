@@ -25,14 +25,15 @@ dialog.meteor-cut {
 .meteor-title {
   left: 6%; bottom: 18%; color: #ffebac; font-size: 5.1cqw; letter-spacing: .14em;
   border-bottom: 1px solid; border-image: linear-gradient(90deg,#fff0ad,transparent) 1;
+  transform: translateX(-.45em); transition: opacity .17s, transform .25s;
 }
 .meteor-title small { display: block; color: #fff9da; font-size: 1.42cqw; letter-spacing: .36em; }
-.playing .meteor-title { animation: meteor-name 1.39s both; }
-@keyframes meteor-name {
-  0% { transform: translateX(-1em); opacity: 0; }
-  24%, 82% { transform: none; opacity: 1; }
-  100% { opacity: 0; transform: translateX(.15em); }
+.calling .meteor-title { opacity: 1; transform: none; }
+.meteor-title span {
+  display: inline-block; opacity: 0; transform: translateX(.38em);
+  transition: opacity .08s, transform .14s;
 }
+.finishing .meteor-title span { opacity: 1; transform: none; }
 .meteor-line {
   bottom: 6%; left: 50%; transform: translateX(-50%); font-size: max(14px,1.9cqw);
   text-shadow: 0 1px 4px black, 0 0 8px black; white-space: nowrap; transition: opacity .1s;
