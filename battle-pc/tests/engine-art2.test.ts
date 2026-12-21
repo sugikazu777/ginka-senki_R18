@@ -371,3 +371,84 @@ test('予測と実際の結果が一致する(全ての技)', () => {
   assert.ok(tried.size >= 15, [...tried].join());
   assert.ok(Object.keys(TECH2).length === 21);
 });
+
+// ---------- 1戦闘を通しで(AI-B 人間版) ----------
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { runStage, validate as validate2 } from '../src/engine/index.ts';
+import { createLegacyGlobal } from '../tools/lab/compat/legacy-global.ts';
+const TW = JSON.parse(readFileSync('../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v8_teamwork.json', 'utf8'));
+const ART2CFG = JSON.parse(readFileSync('../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v8_art2.json', 'utf8'));
+const HUMAN = path.resolve(import.meta.dirname, '../tools/balance/ai/ai_b_human.cjs');
+function aiBattle(cfg: any, stage: number, seed: number) {
+  const S = createLegacyGlobal() as any; S.Config.apply(validate2(json(cfg)).cfg);
+  const engine = S.engine(), ai = createRequire(import.meta.url)(HUMAN)(S, {});
+  const st = runStage(engine, stage, engine.core.standardRoster(stage), seed, 'chapter', ai.playerTurn) as any;
+  return { st, sig: JSON.stringify([st.result, st.turn, st.units.map((u: any) => [u.id, u.hp, u.x, u.y, u.alive, u.lv, u.exp]), st.log.length, st.rng()]) };
+}
+
+test('通しの戦闘: 改訂版が OFF(false)なら、項目が無い設定と結果・乱数が同じ(AI-B 人間版)', () => {
+  for (const stage of [4, 8]) {
+    const off = json(TW); Object.assign(off.rules, { art2: false, combo2: false });
+    assert.equal(aiBattle(off, stage, 11).sig, aiBattle(TW, stage, 11).sig, `第${stage + 1}話`);
+  }
+});
+
+test('通しの戦闘: 改訂版 ON でも同じシードなら同じ結果。技を使い、使った回数は1人1回まで', () => {
+  let used = 0;
+  for (const stage of [5, 9, 13]) {
+    const a = aiBattle(ART2CFG, stage, 11), b = aiBattle(ART2CFG, stage, 11);
+    assert.equal(a.sig, b.sig);
+    const techs = a.st.log.filter((l: any) => l.type === 'tech');
+    used += techs.length;
+    const per = new Map<number, number>();
+    for (const t of techs) for (const uid of [t.unit, t.partner].filter((v: any) => v !== undefined)) per.set(uid, (per.get(uid) || 0) + 1);
+    for (const [uid, n] of per) assert.ok(n <= 1, `uid ${uid} が ${n} 回`);
+    // 旧版の奥義・合体奥義は使われない
+    assert.ok(!a.st.log.some((l: any) => l.type === 'art' || l.type === 'combo'));
+  }
+  assert.ok(used > 0, 'AI が改訂版の技を使う');
+});
+
+test('保存して戻す: 技の効果(構え・かばう・特殊反撃)は JSON で写しても同じ結果になる', () => {
+  const b = battle(), ro = b.unit('rosa'), er = b.unit('eris'), f = b.unit('fiona'), s = b.unit('serena'), e = b.enemies()[0];
+  b.only([ro, er, f, s, e]); b.at(er, 5, 5); b.at(ro, 5, 6); b.at(f, 8, 8); b.at(s, 8, 9); b.at(e, 4, 5); b.big(e, 999);
+  b.C.useTech(b.st, ro, 'C12', { x: 5, y: 5 }, er);
+  const save = JSON.stringify({ units: b.st.units, rng: b.st.rng.getState() });
+  b.st.phase = 'enemy';
+  const r1 = b.C.resolveCombat(b.st, e, er).events.map((v: any) => [v.att.uid, v.hit, v.dmg]);
+  const d = JSON.parse(save); b.st.units = d.units; b.st.rng.setState(d.rng);
+  const e2 = b.st.units.find((u: any) => u.uid === e.uid), er2 = b.st.units.find((u: any) => u.uid === er.uid);
+  const r2 = b.C.resolveCombat(b.st, e2, er2).events.map((v: any) => [v.att.uid, v.hit, v.dmg]);
+  assert.deepEqual(r2, r1);
+});
+
+test('技で敵将を倒すと、その場で勝ちになる。技の後は同じ人も相方も技を選べない', () => {
+  const b = battle(NEW, 4), m = b.unit('mina'), ro = b.unit('rosa'), boss = b.st.units.find((u: any) => u.boss); // 第5話は敵将の撃破で勝ち
+  b.only([m, ro, boss]); b.at(m, 5, 5); b.at(ro, 5, 6); b.at(boss, 6, 6); boss.hp = 1;
+  b.C.useTech(b.st, m, 'C09', { x: 6, y: 6 }, ro);
+  assert.equal(boss.alive, false); assert.equal(b.C.outcome(b.st), 'win');
+  assert.equal(b.C.techOptions(b.st, m).length, 0); assert.equal(b.C.techOptions(b.st, ro).length, 0);
+  assert.throws(() => b.C.useTech(b.st, m, 'meteor2', { x: 6, y: 6 }));
+});
+
+test('効果は次の味方フェイズの始めに消え、再移動の権利も残らない', () => {
+  const b = battle(), f = b.unit('fiona'), s = b.unit('serena'), m = b.unit('mina'), e = b.enemies()[0];
+  b.only([f, s, m, e]); b.at(f, 5, 5); b.at(s, 5, 6); b.at(m, 4, 8); b.at(e, 5, 9); b.big(e);
+  b.C.useTech(b.st, f, 'C13', { x: 5, y: 5 }, s);
+  b.C.useTech(b.st, m, 'meteor2', { x: 5, y: 9 }); // 再移動しないまま
+  assert.equal(m.canto, 2);
+  b.C.startPhase(b.st, 'player');
+  assert.equal(f.bulwark, false); assert.equal(f.bulwarkCounter, undefined); assert.equal(m.canto, undefined);
+  assert.throws(() => b.C.useCanto(b.st, m, 4, 7));
+});
+
+test('再移動は行動の終わり(endAction)で消える。地形の移動コスト・進入不可に従う', () => {
+  const b = battle(), m = b.unit('mina'), e = b.enemies()[0];
+  b.only([m, e]); b.at(m, 5, 5); b.at(e, 8, 5); b.big(e);
+  b.st.stage = { ...b.st.stage, map: b.st.stage.map.map((row: string, y: number) => (y === 4 ? row.slice(0, 5) + '#' + row.slice(6) : row)) };
+  b.C.useTech(b.st, m, 'meteor2', { x: 8, y: 5 });
+  const t = b.C.cantoTiles(b.st, m);
+  assert.ok(!t.some((p: any) => p.x === 5 && p.y === 4), '進入不可のマスには行けない');
+  b.C.endAction(b.st, m, 'art'); assert.equal(m.canto, undefined);
+});
