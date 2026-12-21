@@ -35,6 +35,7 @@ export class StageBgm {
      this.buffers[track]=buffer;this.failure=false;if(track===this.track){this.start();this.sync()}
     })).then(()=>{}).catch(()=>{this.failure=true}).finally(()=>{this.loading=undefined});
    }else this.sync();
+   return this.context;
   }catch{this.failure=true}
  }
  private start(){

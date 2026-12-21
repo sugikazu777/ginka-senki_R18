@@ -1,5 +1,7 @@
 import {fieldScene, isFieldPreview, type FieldStage} from './fieldScene';
 import {openArtMenu, showArtBanner} from './artMenu';
+import { CombatSound } from './combatSound';
+import { playHeal } from './healFx';
 import {playMeteor} from './meteor';
 import {feet, floatResult, playStrike} from './combatFx';
 import { playDefeat } from './defeatFx';
@@ -139,10 +141,11 @@ async function play() {
   el('objective').textContent = '勝利　' + scene.objective;
   el('notice').textContent = scene.notice;
   // The preview can start in the art dialog, which is outside #field.
+  const combatSound = new CombatSound();
   function startMusic() {
     document.removeEventListener('pointerdown', startMusic, true);
     document.removeEventListener('keydown', startMusic, true);
-    if (!two?.muted) void bgm.unlock();
+    if (!two?.muted) void combatSound.load(bgm.unlock());
   }
   document.addEventListener('pointerdown', startMusic, true);
   document.addEventListener('keydown', startMusic, true);
@@ -680,7 +683,7 @@ async function play() {
             to: destination,
             target: u.uid,
           }).ok
-            ? ' targetable'
+            ? u.team === 'player' ? ' targetable healing' : ' targetable'
             : '') +
           ((destination ?? selectedTile)?.x === x && (destination ?? selectedTile)?.y === y ? ' chosen' : '');
         cell.style.left = p.x + 'px';
@@ -982,6 +985,20 @@ async function play() {
     const before=parseFloat(badge.style.getPropertyValue('--hp-fill'));
     updateMapHp(badge,u,hp);
     const after=100*hp/u.maxhp;
+    if (!reduced && after>before) {
+      badge.animate([
+        {filter:'brightness(1)'},
+        {filter:'brightness(1.65) drop-shadow(0 0 6px #64ffba)',offset:.3},
+        {filter:'brightness(1)'},
+      ], {duration:550});
+      const gain=document.createElement('i');
+      gain.style.left=before+'%';
+      gain.style.width=(after-before)+'%';
+      gain.style.background='#afffe0';
+      badge.append(gain);
+      gain.animate([{scale:'0 1'},{scale:'1 1',offset:.7},{opacity:0}],
+        {duration:450,easing:'ease-out'}).finished.finally(()=>gain.remove());
+    }
     if (!reduced && before>after) {
       const loss=document.createElement('i');
       loss.style.left=after+'%';
@@ -1050,8 +1067,16 @@ async function play() {
           if (e.type==='strike') el('notice').textContent=names(u)+'　'+strikeText(e);
           if (!reduced) floatResult(numbers,node,e);
         };
-        const source=e.type==='strike' && piece(e.attacker);
-        if (source && e.type==='strike') {
+        if (e.type === 'healed') {
+          const caster = piece(e.unit);
+          if (!reduced && e.source === 'staff' && caster) {
+            focusOn(u);
+            await playHeal(world, caster, node, impact, combatSound.play);
+          } else impact();
+          continue;
+        }
+        const source = piece(e.attacker);
+        if (source) {
           const attacker=battle.raw().units.find(unit=>unit.uid===e.attacker)!;
           // Face the opponent throughout the exchange, including counterattacks.
           // Displayed feet account for preview moves and earlier enemy moves.
@@ -1079,10 +1104,20 @@ async function play() {
                 void sound?.play().catch(() => {});
               }, 'meteor');
               meteor = undefined;
-            } else await playStrike(world,source,node,attacker,e,impact);
+            } else {
+              const critical = e.hit && e.crit && !e.shield;
+              if (critical) bgm.setDucking(.27);
+              try {
+                await playStrike(world, source, node, attacker, e, () => {
+                  if (critical) bgm.setDucking(1);
+                  impact();
+                }, undefined, combatSound.play);
+              } finally {
+                if (critical) bgm.setDucking(1);
+              }
+            }
           }
         } else impact();
-        if (e.type === 'healed') continue;
         if (e.defeated) {
           // 頭目は討伐ではなく撃退: 群れを率いて、森(盤面の東の外)へ退いていく
           if(two?.storyVersion && u.team==='enemy'){
@@ -1101,7 +1136,10 @@ async function play() {
               if (card) markDown(card);
               el('notice').textContent = names(u) + '　戦闘不能';
             }
-            if (!reduced) await playDefeat(world, node, ally ? gameId(u.id) : undefined);
+            if (!reduced) {
+              if (!ally) combatSound.defeat(u.id);
+              await playDefeat(world, node, ally ? gameId(u.id) : undefined);
+            }
           }
           node.hidden = true;
         }
@@ -1298,7 +1336,22 @@ async function play() {
   }
   save();
   render();
-  // A link to rehearse the real action on the unsaved bridge preview.
+  // Rehearsal links use the unsaved bridge only. The same buttons resolve real actions.
+  const demo = params.get('demo');
+  if (artReview && stage === 2 && (demo === 'heal' || demo === 'sword' || demo === 'bow')) {
+    const healing = demo === 'heal';
+    const user = battle.raw().units.find(u => u.id === (healing ? 'eris' : demo === 'bow' ? 'mina' : 'lilia'));
+    const recipient = battle.raw().units.find(u => healing ? u.id === 'lilia' : u.x === 11 && u.y === 4);
+    if (user && recipient) {
+      if (healing) recipient.hp = Math.max(1, recipient.maxhp - 14);
+      select(user);
+      if (!healing) await clickCell({x:demo === 'bow' ? 9 : 10, y:4});
+      const point = at(recipient), k = scale();
+      camera({x:centerX-point.x*k,y:270-point.y*k});
+      await clickCell(recipient);
+      if (target === recipient) return;
+    }
+  }
   if (artReview && stage === 2 && params.get('demo') === 'meteor') {
     const mina = battle.raw().units.find(u => u.id === 'mina');
     const to = {x:9, y:4};

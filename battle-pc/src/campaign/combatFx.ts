@@ -1,3 +1,4 @@
+import type { Sound } from './combatSound';
 import type { Unit } from '../engine';
 import type { BattleEvent } from '../engine/battle/api';
 import { battlePose } from './allyFacing';
@@ -234,6 +235,7 @@ export async function playStrike(
   event: Strike,
   onContact: () => void,
   effect?: 'meteor',
+  sound?: Sound,
 ) {
   const meteor = effect === 'meteor';
   const a = feet(source),
@@ -288,17 +290,52 @@ export async function playStrike(
     figure.style.backgroundImage = 'url("' + atlas + '")';
     figure.classList.add('atlas-step');
   }
-  let struck = false;
+  let struck = false, released = false;
+  const duration = event.crit ? 900 : 760;
+  const stop = !event.hit || meteor ? 0 : event.crit ? 105 : event.shield ? 76 : 58;
+  const heavy = !ally && (attacker.id === 'armor' || attacker.id === 'ingrid');
   try {
+    if (!meteor) {
+      if (bow) sound?.('draw');
+      else if (shot === 'magic') sound?.('magic');
+      else if (!ally && !shot) sound?.('pounce', heavy ? .85 : 1);
+    }
     await timeline(
-      event.crit ? 900 : 760,
+      duration + stop,
       () => 1,
-      (p) => {
+      (clock) => {
+        // Hold the contact pose on the same clock as the projectile and recoil.
+        const elapsed = clock * (duration + stop);
+        const hold = Math.min(stop, Math.max(0, elapsed - duration * contact));
+        let p = (elapsed - hold) / duration;
+        if (hold > 0 && hold < stop) p = contact;
+        if (!meteor && !released && p >= (shot === 'arrow' ? release : .24)) {
+          released = true;
+          if (bow) sound?.('loose');
+          else if (shot === 'wind') sound?.('miss', .85);
+          else if (ally && !shot) sound?.('blade');
+        }
         if (meteor) p = release + (1 - release) * p;
         const windup = clamp(p / contact),
           after = clamp((p - contact) / (1 - contact));
         if (!struck && p >= contact) {
           struck = true;
+          if (!meteor) {
+            if (!event.hit) sound?.('miss', 1.14);
+            else if (event.shield) sound?.('shield');
+            else {
+              const cue = bow ? 'pierce' : shot ? 'burst' : ally ? 'cut' : 'claw';
+              sound?.(cue, heavy ? .8 : 1, event.crit ? .5 : 1);
+              if (event.crit) {
+                sound?.('critical');
+                world.animate([
+                  { translate: '0px' }, { translate: side * 5 + 'px -2px' },
+                  { translate: -side * 3 + 'px 1px' }, { translate: side * 2 + 'px' },
+                  { translate: '0px' },
+                ], { duration: 175, easing: 'ease-out' });
+              }
+            }
+          }
           onContact();
         }
         const push = meteor ? 0 : Math.sin(Math.PI * clamp((p - 0.14) / 0.66)) ** 2;
@@ -319,7 +356,8 @@ export async function playStrike(
           ? Math.sin(Math.PI * clamp(after * 1.7)) * (event.shield ? 4 : 15)
           : Math.sin(Math.PI * clamp((p - 0.27) / 0.65)) * 37;
         victim.style.translate = side * recoil + 'px ' + (event.hit ? 0 : -recoil * 0.42) + 'px';
-        victim.style.filter = event.hit && after > 0 && after < 0.24 ? 'brightness(1.9)' : '';
+        victim.style.filter = event.hit && struck && after < .24 ? 'brightness(1.85)'
+          : !event.hit && recoil > 12 ? 'drop-shadow(' + -side * 16 + 'px 6px 2px #b7eaff72)' : '';
         c.clearRect(x0 - b.x, y0 - b.y + height, fx.width, fx.height);
         c.save();
         c.scale(side, 1);
@@ -334,7 +372,19 @@ export async function playStrike(
             shot,
           );
         else slash(c, (p - 0.31) / 0.41, color, !ally);
-        if (event.hit && struck) impact(c, after, color, event.shield, event.crit);
+        if (event.hit && struck) {
+          // Let the first sparks open a little during hit stop.
+          const spark = stop ? .1 * hold / stop + .9 * after : after;
+          impact(c, spark, color, event.shield, event.crit);
+          if ((event.crit || event.shield) && spark < .68) {
+            c.globalAlpha = .75 * (1 - spark / .68);
+            c.strokeStyle = '#fff4bb';
+            c.lineWidth = 4 * (1 - spark);
+            c.beginPath();
+            c.arc(0, 0, 18 + (event.crit ? 96 : 57) * ease(spark), 0, 2 * Math.PI);
+            c.stroke();
+          }
+        }
         c.restore();
       },
     );
