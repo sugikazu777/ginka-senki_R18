@@ -383,7 +383,7 @@ export function createCore(S: GameData) {
   // 不落の大盾: 敵が、効果中の大盾の隣にいる味方を攻撃した時は、大盾が代わりに受ける。受ける相手を返す
   // 改訂版(rules.combo2): 白銀の誓剣の大盾はリリアだけを(bulwarkOnly)、椿の見守る庭のローザはエリスだけを(coverFor)かばう。
   // かばった相手からさらに別の人がかばうことはない(呼ぶのは1回の攻撃につき1回だけ)
-  function coverFor(st: BattleState, a: Unit, d: Unit): Unit {
+  function coverFor(st: BattleState, a: Pick<Unit, 'team'>, d: Unit): Unit {
     if (a.team !== 'enemy' || d.bulwark) return d;
     const g = st.units.find((g) => g.alive && g.bulwark && g !== d && g.team === d.team && dist(g.x, g.y, d.x, d.y) === 1 && (!g.bulwarkOnly || g.bulwarkOnly.includes(d.uid)));
     if (g) return g;

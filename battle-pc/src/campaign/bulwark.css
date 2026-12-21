@@ -1,0 +1,51 @@
+.bulwark-cut .art-frame::after {
+  background: radial-gradient(ellipse at 26% 46%, #fff6cead, transparent 45%);
+}
+.bulwark-cut .art-movie-title {
+  left: auto; right: 6%; bottom: 17%;
+  color: #fffdf2;
+  text-shadow: 0 2px 4px #172547, 0 0 .32em #20335f, 0 0 .7em #20335f;
+  border-image: linear-gradient(90deg, #ffe797, #e2fcff, transparent) 1;
+}
+.bulwark-cut .art-movie-title span { color: #fff1bd; }
+.bulwark-dome, .bulwark-ward {
+  position: absolute; pointer-events: none;
+}
+.bulwark-dome::before, .bulwark-dome::after, .bulwark-ward::before {
+  content: ''; position: absolute; width: calc(2 * var(--radius-x)); height: calc(2 * var(--radius-y));
+  translate: -50% -50%; border-radius: 50%; border: 2px solid #ffecad;
+  box-shadow: 0 0 16px #9fdcff, inset 0 0 15px #e0faff;
+  animation: lily-rise 1.35s ease-out both;
+}
+.bulwark-dome::after {
+  height: calc(var(--cap) + var(--radius-y)); translate: -50% calc(-1 * var(--cap));
+  transform-origin: 50% var(--cap);
+  border-radius: 50% / var(--cap) var(--cap) var(--radius-y) var(--radius-y);
+  border-color: #fffbe0 #bce7ff9e #fff0bf;
+  background: radial-gradient(ellipse at 50% 74%, transparent 38%, #91dbff50 66%, #ffffffc2 78%);
+}
+.bulwark-dome i {
+  position: absolute; width: 9px; height: 17px; border-radius: 100% 0;
+  background: linear-gradient(135deg,#ffdc7d,#fff,#ace0ff);
+  box-shadow: 0 0 6px #bce7ff;
+  animation: lily-scatter 1.39s ease-out both;
+}
+.bulwark-ward::before {
+  width: 114px; height: 54px; animation-duration: 1.08s; animation-delay: .24s;
+}
+.bulwark-ward svg {
+  position: absolute; width: 1.25em; bottom: 141px; translate: -50% 0;
+  filter: drop-shadow(0 2px 3px #173054) drop-shadow(0 0 6px #c8edff);
+  animation: lily-rise 1.1s .28s both;
+}
+@keyframes lily-rise {
+  from { scale: .26; opacity: 0; }
+  24% { scale: 1.06; opacity: 1; }
+  38%, 78% { scale: 1; opacity: 1; }
+  to { scale: 1.03; opacity: 0; }
+}
+@keyframes lily-scatter {
+  from { transform: translate(0,-36px) scale(.1); }
+  65% { opacity: 1; }
+  to { transform: translate(var(--x),var(--y)) rotate(var(--turn)); opacity: 0; }
+}

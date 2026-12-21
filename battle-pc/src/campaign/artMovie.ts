@@ -2,7 +2,7 @@ import type {StageBgm} from '../s01/bgm';
 import './artMovie.css';
 
 type ArtMovie = {
-  id: 'meteor' | 'rally';
+  id: 'meteor' | 'rally' | 'bulwark' | 'sanctuary';
   hero: string;
   title: [string, string];
   movieUrl: string;
