@@ -51,6 +51,11 @@ try {
     const enemies = p.locator('.piece.enemy');
     const details = p.locator('#details');
     const allyPortrait = await details.locator('img.detail-portrait').getAttribute('src');
+    const cardPortrait = await cards.first().locator('img.portrait').getAttribute('src');
+    assert.notEqual(allyPortrait, cardPortrait, 'the angled portrait belongs to the detail panel only');
+    for (const img of [details.locator('img.detail-portrait'), cards.first().locator('img.portrait')]) {
+      await img.evaluate(node => node.decode());
+    }
     const checkEnemy = async piece => {
       const sprite = piece.locator('img');
       const portrait = details.locator('img.enemy-portrait');

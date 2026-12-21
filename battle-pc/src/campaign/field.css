@@ -554,6 +554,10 @@ header button .art-icon { margin-right:4px; }
   object-fit:contain; object-position:50% 100%;
   filter:drop-shadow(4px 0 6px #101d34a0);
 }
+.battle-bubble img:not(.wagon-face) {
+  mask-image:radial-gradient(ellipse 52% 63% at 50% 60%,#000 79%,transparent),
+    linear-gradient(to bottom,transparent 52%,#000 92%);
+}
 .battle-bubble img.wagon-face { left:34px; bottom:10px; width:164px; height:112px; object-position:center; }
 .battle-bubble b { display:block; font:600 18px/1.3 var(--battle-ui-font, sans-serif); color:#ebcf91; letter-spacing:.08em; }
 .battle-bubble p { margin:6px 0 0; font:27px/1.5 var(--battle-ui-font, sans-serif); text-shadow:0 2px 4px #101922; }

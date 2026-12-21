@@ -215,10 +215,21 @@ footer{grid-template-columns:550px minmax(0,1fr) 236px}
 /* Wide windows expand the field and HUD, while portraits keep their proportions. */
 header .phase{position:absolute;left:50%;transform:translateX(-50%)}
 header .objectives{margin-left:auto}
-.card img.portrait{width:220px;left:calc(50% - 110px)}
+.card img.portrait{width:184px;left:calc(50% - 92px);top:-1px}
 
 /* Full-size portrait stays inside the left screen edge; generated selection glow. */
-#details .detail-portrait{left:-13px;mask-image:linear-gradient(to right,#000 0%,#000 80%,transparent 100%)}
+#details .detail-portrait{
+  left:-13px;
+  object-position:center bottom;
+  mask-image:linear-gradient(to right,#000 78%,transparent 100%);
+}
+/* Match Mina's face size in the detail panel, anchoring near the hairline. */
+#details .detail-portrait[data-character]{transform-origin:53% 12%}
+#details .detail-portrait[data-character="lilia"]{transform:scale(1.07)}
+#details .detail-portrait[data-character="elis"]{transform:scale(1.05)}
+#details .detail-portrait[data-character="fiona"]{transform:scale(1.09)}
+#details .detail-portrait[data-character="rosa"]{transform:scale(1.13)}
+#details .detail-portrait[data-character="serena"]{transform:scale(1.10)}
 #details .detail-copy{z-index:1;text-shadow:0 1px 3px #101b2e,0 0 5px #101b2e}
 .card.selected{border-image:url('../../assets/images/collections/tactical-battle/selection-v21/selected-frame.png') 180 / 22px / 9px stretch;box-shadow:0 0 9px #8bd8ff,0 0 19px #287bff88;background:radial-gradient(ellipse at 45% 20%,#586274,#1b2c42 75%)}
 .card.selected::after{content:none}
