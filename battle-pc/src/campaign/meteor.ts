@@ -6,9 +6,17 @@ const impactUrl = new URL('../../assets/audio/sfx/arts/meteor-impact.wav', impor
 const ramp = (t: number, start: number, length: number) =>
   Math.min(1, Math.max(0, (t - start) / length));
 
+// Drama3 A: 流星 3.79s, 一閃 5.20s, arrow release on frame 140 (24 fps).
+const release = 140 / 24;
+const lines = [
+  {start: .21, end: 1.93, text: 'ちょっと、見ててね！'},
+  {start: 8.15, end: 10.02, text: 'どう？　すごいでしょ！'},
+];
+
 // Follow the video clock, including buffering. The normal battle loop never stops.
 export function meteorGain(t: number) {
-  const db = -5 * ramp(t, 4.75, 1.3) - 6 * ramp(t, 7.08, .21) + 11 * ramp(t, 7.48, 1.38);
+  const db = -4 * ramp(t, 0, .18) - 7 * ramp(t, 3.24, .54)
+    + 7 * ramp(t, release, .82) + 4 * ramp(t, 9.87, .21);
   return 10 ** (db / 20);
 }
 
@@ -21,11 +29,12 @@ export async function playMeteor(archer: HTMLElement | null, bgm: StageBgm, mute
   dialog.innerHTML = `
     <div class="meteor-frame">
       <video playsinline disablepictureinpicture></video>
-      <div class="meteor-title"><small>ミーナ　奥義</small>流星一閃</div>
-      <div class="meteor-line">……逃がさないよ。</div>
+      <div class="meteor-title"><small>ミーナ　奥義</small>流星<span>一閃</span></div>
+      <div class="meteor-line"></div>
       <button type="button" aria-label="演出をスキップ">スキップ »</button>
     </div>`;
   const movie = dialog.querySelector('video')!;
+  const subtitle = dialog.querySelector('.meteor-line')!;
   movie.muted = muted;
   movie.volume = .86;
   const halo = archer?.animate([
@@ -46,8 +55,12 @@ export async function playMeteor(archer: HTMLElement | null, bgm: StageBgm, mute
       const update = () => {
         const t = movie.currentTime;
         bgm.setDucking(meteorGain(t));
-        dialog.classList.toggle('speaking', t >= 1.38 && t < 2.84);
-        dialog.classList.toggle('firing', t >= 7.32 && t < 7.48);
+        const line = lines.find(({start,end}) => t >= start && t < end);
+        if (line && subtitle.textContent !== line.text) subtitle.textContent = line.text;
+        dialog.classList.toggle('speaking', !!line);
+        dialog.classList.toggle('calling', t >= 3.74 && t < release + .22);
+        dialog.classList.toggle('finishing', t >= 5.17 && t < release + .42);
+        dialog.classList.toggle('firing', t >= release && t < release + .16);
         frame = requestAnimationFrame(update);
       };
       movie.onplaying = () => {

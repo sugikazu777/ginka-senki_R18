@@ -33,9 +33,14 @@ try {
       await p.getByRole('button',{name:'演出をスキップ'}).click();
     }
     if(mode==='full') {
-      await p.locator('.meteor-cut.speaking').waitFor();
-      assert.equal(await p.locator('.meteor-line').innerText(),'……逃がさないよ。');
-      await p.waitForFunction(()=>document.querySelector('.meteor-frame video')?.currentTime>7.5);
+      const subtitle = p.locator('.meteor-cut.speaking .meteor-line');
+      await subtitle.filter({hasText:'ちょっと、見ててね！'}).waitFor();
+      await p.locator('.meteor-cut.calling:not(.finishing)').waitFor();
+      await p.locator('.meteor-cut.calling.finishing').waitFor();
+      await p.waitForFunction(()=>document.querySelector('.meteor-cut.firing'));
+      const release = await p.locator('.meteor-frame video').evaluate(v=>v.currentTime);
+      assert.ok(release >= 5.8 && release < 6.2);
+      await subtitle.filter({hasText:'どう？　すごいでしょ！'}).waitFor();
     }
     const done=p.getByRole('button',{name:'その場で終える'});
     await done.waitFor();
