@@ -32,7 +32,7 @@ try {
   const before = await save();
   await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
   assert.match(await dialog.innerText(),/銀花の号令/);
-  assert.match(await dialog.innerText(),/ミーナが再び/);
+  assert.match(await dialog.innerText(),/ミーナがもう一度行動できる/);
   await p.keyboard.press('Escape');
   await dialog.waitFor({state:'detached'});
   assert.equal(await card('リリア').getAttribute('aria-pressed'),'true');
@@ -58,9 +58,9 @@ try {
   await p.reload();
   await card('ミーナ').click();
   await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
-  assert.match(await dialog.innerText(),/流星の矢/);
+  assert.match(await dialog.innerText(),/流星一閃/);
   await dialog.locator('section button').filter({hasText:'リリアと'}).first().click();
-  assert.match(await dialog.innerText(),/合体技/);
+  assert.match(await dialog.innerText(),/合体奥義/);
   assert.match(await dialog.innerText(),/銀花流星/);
   assert.match(await dialog.innerText(),/2人とも/);
   if(process.env.SLG_SHOTS) await p.screenshot({path:process.env.SLG_SHOTS+'/arts.png'});
@@ -96,7 +96,7 @@ try {
   await p.goto(field+'ep03');
   await card('フィオナ').click();
   await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
-  assert.match(await dialog.innerText(),/不落の大盾/);
+  assert.match(await dialog.innerText(),/不落の白百合/);
   await fire();
   assert.ok(await card('フィオナ').evaluate(e=>e.classList.contains('acted')));
   assert.deepEqual(errors,[]);

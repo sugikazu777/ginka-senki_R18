@@ -55,7 +55,7 @@ export class OldDriver {
         this.queue = [...b.living('enemy')];
         this.runEnemy();
         return true;
-      case 'item': case 'seize': return false;
+      case 'item': case 'seize': case 'canto': return false;
       default: {
         if (!b.select(cmd.unit)) return false;
         const u = b.selected!;

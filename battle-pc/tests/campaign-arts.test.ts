@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createEngine } from '../src/engine';
 import { createLabBattle, restoreLabBattle, CAMPAIGNS } from '../src/engine/battle';
+import type { ActionCommand, Command } from '../src/engine/battle/api';
 import { CHARACTERS, newCampaign } from '../src/engine/campaign-state';
 import { campaignEngine, engineFor, openEncounter } from '../src/campaign/encounter';
 import { eastRoadEngine } from '../src/campaign/eastRoad';
@@ -21,65 +22,111 @@ function setup() {
   return {b, engine, unit, enemies};
 }
 
-for (const [id, expected] of Object.entries({
-  lilia:'銀花の号令', mina:'流星の矢', eris:'聖域の祈り', fiona:'不落の大盾', serena:'紅蓮', rosa:'紅椿',
-})) test('本編・仮移動からの'+expected+'の予測、発動、復元',()=>{
-  const {b,engine,unit,enemies}=setup();
+const isArt = (c: Command): c is ActionCommand => c.type === 'art';
+function place(id: string) {
+  const ctx=setup(), {unit,enemies}=ctx;
   const u=unit(id), ally=unit(id==='lilia'?'mina':'lilia');
   Object.assign(u,{x:1,y:2});
   Object.assign(ally,{x:2,y:4,acted:true,hp:1});
   Object.assign(enemies[0],{x:id==='mina'?6:id==='serena'?4:3,y:2});
   Object.assign(enemies[1],{x:4,y:3});
-  const target=id==='lilia'?ally:['eris','fiona'].includes(id)?u:enemies[0];
-  const cmd={type:'art' as const,unit:id,to:{x:2,y:2},target:target.uid};
+  return {...ctx,u,ally};
+}
+
+for (const [id, tech, expected] of [
+  ['lilia','rally','銀花の号令'], ['mina','meteor2','流星一閃'], ['eris','sanctuary','聖域の祈り'],
+  ['fiona','bulwark2','不落の白百合'], ['serena','inferno2','紅蓮の魔方陣'], ['rosa','camellia2','紅椿'],
+] as const) test('本編・仮移動からの'+expected+'(改訂版)の予測、発動、復元',()=>{
+  const {b,engine,unit,u,ally}=place(id);
+  const cmd=b.legalActions().filter(isArt).find(c=>c.unit===id&&c.tech===tech&&!c.partner&&c.to?.x===2&&c.to.y===2);
+  assert.ok(cmd,'legalActions に '+expected+' がある');
+  assert.equal(b.legalActions().filter(isArt).filter(c=>!c.tech).length,0,'旧版の技は出ない');
   const before=b.snapshot();
-  assert.ok(b.legalActions().some(c=>c.type==='art'&&c.unit===id&&!c.partner&&c.target===target.uid&&c.to?.x===2&&c.to.y===2));
   const preview=b.predict(cmd)?.art;
   assert.equal(preview?.name,expected);
   assert.deepEqual(b.snapshot(),before);
   const outcome=b.apply(cmd);
   assert.ok(outcome.ok);
   assert.ok(outcome.events.some(e=>e.type==='artUsed'&&e.name===expected));
-  assert.ok(outcome.events.some(e=>e.type==='actionEnded'&&e.action==='art'&&e.moved));
+  for (const c of preview.changes) assert.equal(unit(c.unit).hp,c.remaining,'予測と結果のHPが同じ');
+  if (id==='mina') {
+    // 流星一閃: 再移動を決めるまで行動は終わらず、ほかの操作もできない。途中保存からも続けられる
+    const wait=b.canto();
+    assert.equal(wait?.unit,'mina');
+    assert.ok(outcome.events.some(e=>e.type==='techNote'&&e.unit==='mina'));
+    assert.equal(b.apply({type:'endPhase'}).ok,false);
+    assert.equal(b.apply({type:'wait',unit:'eris'}).ok,false);
+    const resumed=restoreLabBattle(engine,JSON.parse(JSON.stringify(b.snapshot())));
+    assert.deepEqual(resumed.canto(),wait);
+    const to=wait.tiles.find(t=>t.x!==u.x||t.y!==u.y)!;
+    assert.ok(b.legalActions().every(c=>c.type==='canto'));
+    const done=b.apply({type:'canto',unit:'mina',to});
+    assert.ok(done.ok);
+    assert.ok(done.events.some(e=>e.type==='moved'&&e.unit==='mina'&&e.to.x===to.x&&e.to.y===to.y));
+    assert.ok(done.events.some(e=>e.type==='actionEnded'&&e.action==='art'&&e.moved));
+    assert.equal(b.canto(),null);
+  } else {
+    assert.equal(b.canto(),null);
+    assert.ok(outcome.events.some(e=>e.type==='actionEnded'&&e.action==='art'&&e.moved));
+  }
   if (id==='lilia') assert.equal(ally.acted,false);
   if (id==='fiona') assert.equal(u.bulwark,true);
   if (id==='eris') assert.ok(outcome.events.some(e=>e.type==='healed'&&e.source==='art'&&e.target===ally.uid));
-  if (id==='serena') assert.equal(preview.changes.length,2);
-  for (const c of preview.changes) assert.equal(unit(c.unit).hp,c.remaining);
   const saved=restoreLabBattle(engine,JSON.parse(JSON.stringify(b.snapshot())));
   const restored=saved.raw().units.find(v=>v.uid===id)!;
   assert.ok(restored.artUsed && restored.acted);
-  assert.equal(engine.core.artOf(restored),null);
+  assert.equal(engine.core.techOf(restored),null);
 });
 
-test('合体技は2人分を消費。不正な相方や対象では移動もしない',()=>{
+test('合体奥義(改訂版)は2人分を消費。不正な相方や対象では移動もしない',()=>{
   const {b,unit,enemies}=setup();
   Object.assign(unit('lilia'),{x:1,y:2});
   Object.assign(unit('mina'),{x:2,y:1});
-  Object.assign(enemies[0],{x:3,y:2});
-  const cmd={type:'art' as const,unit:'lilia',partner:'mina',target:enemies[0].uid,to:{x:2,y:2}};
+  Object.assign(enemies[0],{x:4,y:2});
+  const cmd=b.legalActions().filter(isArt).find(c=>c.unit==='mina'&&c.partner==='lilia'&&c.tech==='C01'&&c.target===enemies[0].uid&&c.to?.x===2&&c.to.y===2)!;
+  assert.ok(cmd,'銀花流星を選べる');
   const before=b.snapshot();
-  for(const bad of [{partner:'lilia'},{partner:'eris'},{target:'mina'},{to:undefined}]){
+  for(const bad of [{partner:'mina'},{partner:'eris'},{target:'lilia'},{tech:'C07'},{to:undefined}]){
     assert.equal(b.apply({...cmd,...bad}).ok,false);
     assert.deepEqual(b.snapshot(),before);
   }
   const fc=b.predict(cmd)?.art;
   assert.equal(fc?.name,'銀花流星');
+  assert.ok(fc.notes?.some(n=>n.includes('踏み込む')));
   assert.deepEqual(b.snapshot(),before);
   const outcome=b.apply(cmd);
   assert.ok(outcome.ok);
-  assert.equal(enemies[0].hp,fc.changes[0].remaining);
+  for (const c of fc.changes) assert.equal(unit(c.unit).hp,c.remaining);
   for(const id of ['lilia','mina']) assert.ok(unit(id).artUsed && unit(id).acted);
-  assert.ok(outcome.events.some(e=>e.type==='artUsed'&&e.partner==='mina'));
+  assert.ok(outcome.events.some(e=>e.type==='artUsed'&&e.partner==='lilia'&&e.name==='銀花流星'));
+  assert.ok(outcome.events.some(e=>e.type==='moved'&&e.unit==='lilia'),'リリアの踏み込みが出来事に出る');
 });
 
-test('変更前のv7の戦闘途中から復元できる。違う設定は拒否し旧版やLABの設定は変更しない',()=>{
+test('祈りの剣: リリアはもう一度行動でき、エリスは行動を終える',()=>{
+  const {b,unit,enemies}=setup();
+  Object.assign(unit('lilia'),{x:2,y:2,hp:3});
+  Object.assign(unit('eris'),{x:1,y:2});
+  Object.assign(enemies[0],{x:3,y:2});
+  const cmd=b.legalActions().filter(isArt).find(c=>c.unit==='eris'&&c.partner==='lilia'&&c.tech==='C02'&&!(c.to&&(c.to.x!==1||c.to.y!==2)))!;
+  assert.ok(cmd);
+  const fc=b.predict(cmd)!.art!;
+  assert.ok(b.apply(cmd).ok);
+  for (const c of fc.changes) assert.equal(unit(c.unit).hp,c.remaining);
+  assert.equal(unit('lilia').hp,unit('lilia').maxhp);
+  assert.ok(unit('lilia').artUsed && !unit('lilia').acted);
+  assert.ok(unit('eris').artUsed && unit('eris').acted);
+  assert.equal(b.legalActions().filter(isArt).filter(c=>c.unit==='lilia').length,0,'リリアの奥義は戻らない');
+});
+
+test('技を足す前・旧版の技の時のv7の戦闘途中から復元できる。違う設定は拒否し旧版やLABの設定は変更しない',()=>{
   const campaign=newCampaign(CAMPAIGNS.main,CHARACTERS);
   assert.ok(!engineFor('ginka_v6').cfg.rules.art);
   assert.ok(!createEngine(preset).cfg.rules.art);
+  assert.ok(campaignEngine.cfg.rules.art2 && campaignEngine.cfg.rules.combo2);
+  for (const rules of [preset.rules, {...preset.rules, art:true, combo:true}])
   for (const stage of [0,1] as const) {
     const make=stage===0?eastRoadEngine:hollowReviewEngine;
-    const prev=make(createEngine(preset).cfg);
+    const prev=make(createEngine({...preset, rules}).cfg);
     const now=make(campaignEngine.cfg);
     const old=openEncounter(stage,campaign,undefined,307,'ginka_v7',prev);
     assert.ok(old.apply({type:'wait',unit:'mina'}).ok);
@@ -88,7 +135,7 @@ test('変更前のv7の戦闘途中から復元できる。違う設定は拒否
     assert.deepEqual(next.snapshot().state,snapshot.state);
     assert.deepEqual(next.snapshot().rng,snapshot.rng);
     assert.notEqual(next.snapshot().defHash,snapshot.defHash);
-    assert.ok(next.legalActions().some(c=>c.type==='art'&&c.unit==='lilia'));
+    assert.ok(next.legalActions().some(c=>c.type==='art'&&c.unit==='lilia'&&c.tech==='rally'));
     assert.throws(()=>openEncounter(stage,campaign,{...snapshot,defHash:'bad'},307,'ginka_v7',now),/設定/);
   }
 });

@@ -462,6 +462,12 @@ async function play() {
   board.addEventListener('pointercancel',release);
   board.addEventListener('lostpointercapture',release);
   async function clickCell(p: Pos) {
+    const wait = battle.canto();
+    if (wait) {
+      // 技の後の再移動: 光っているマス(今のマスを含む)だけ選べる
+      if (wait.tiles.some(t => t.x === p.x && t.y === p.y)) await act({type:'canto', unit:wait.unit, to:p});
+      return;
+    }
     const u = displayedAt(p);
     if (u?.team === 'enemy' && inspected === u && !target) {
       await cancel();
@@ -545,6 +551,12 @@ async function play() {
   }
   async function cancel() {
     if (busy || pinned || battle.raw().result) return;
+    const wait = battle.canto();
+    if (wait) {
+      const m = battle.raw().units.find(u => u.uid === wait.unit)!;
+      await act({type:'canto', unit:m.uid, to:{x:m.x, y:m.y}});
+      return;
+    }
     if (target || (actor && inspected?.team === 'enemy')) {
       target = undefined;
       inspected = actor;
@@ -592,8 +604,10 @@ async function play() {
     el('round').textContent = '味方フェーズ　' + s.turn;
     el('remaining').textContent = '行動可能 ' + s.units.filter(u => u.team === 'player' && u.alive && !u.acted).length + '人';
     if (shownPage) fillPanel(shownPage);
+    const wait = battle.canto();
     const reachable = new Set(
-      actor && !positioned ? battle.reachable(actor.uid).map((p) => p.x + ',' + p.y) : [],
+      wait ? wait.tiles.map((p) => p.x + ',' + p.y)
+        : actor && !positioned ? battle.reachable(actor.uid).map((p) => p.x + ',' + p.y) : [],
     );
     const attackRange = actor && actor.weapon.type !== 'staff'
       ? positioned && destination
@@ -843,6 +857,12 @@ async function play() {
       else button(commands, won ? '物語へ進む' : '再挑戦', won ? finish : retry);
       return;
     }
+    if (wait) {
+      const m = s.units.find(u => u.uid === wait.unit)!;
+      button(commands, 'その場で終える', () => void act({type:'canto', unit:m.uid, to:{x:m.x, y:m.y}}));
+      button(commands, '行動終了', () => {}).disabled = true;
+      return;
+    }
     const move = button(commands, '移動', () => {
       if (actor) select(actor);
     });
@@ -863,7 +883,7 @@ async function play() {
     const actions = artsEnabled ? [primary,'art','wait'] as const : ['attack','skill','wait'] as const;
     for (const type of actions) {
       if (type === 'art') {
-        const artDef = selected && campaignEngine.core.artOf(selected);
+        const artDef = selected && campaignEngine.core.techOf(selected);
         const artButton = button(commands, selected?.artUsed ? '技 済' : '技', () => {
           if (selected && destination) openArtMenu(battle, campaignEngine.core, selected, destination, names, act);
         });
@@ -1039,6 +1059,7 @@ async function play() {
     render();
     const log = result.events.flatMap((e) => {
       if (e.type === 'artUsed') return [names(find(e.unit)) + (e.partner ? ' ＆ ' + names(find(e.partner)) : '') + '　' + e.name];
+      if (e.type === 'techNote') return [names(find(e.unit)) + '：' + e.text];
       if (e.type === 'intercepted') return [names(find(e.by)) + 'が' + names(find(e.target)) + 'をかばった'];
       if (e.type === 'healed' && e.source === 'art') return [names(find(e.target)) + ' HP +' + e.amount];
       if (e.type === 'strike')
@@ -1065,6 +1086,8 @@ async function play() {
     narrate(lines);
     if (log.length && !battle.raw().result)
       el('notice').textContent = log.join(' ／ ');
+    if (battle.canto() && !battle.raw().result)
+      el('notice').textContent += '\n再移動：光っているマスを選ぶか、「その場で終える」を押してください。';
     for (const e of result.events)
       if (e.type === 'levelUp') {
         const u = find(e.unit),
