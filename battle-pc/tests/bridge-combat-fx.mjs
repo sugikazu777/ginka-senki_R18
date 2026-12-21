@@ -64,13 +64,38 @@ try {
     assert.deepEqual(
       trace.events,
       id === 'lilia'
-        ? ['sword', '11', 'claw', 'soldier', '回避', 'sword', '10']
-        : ['arrow', '11', 'arrow', '10'],
+        ? ['sword', '11', 'claw', 'soldier', '回避', 'sword', '10', 'scatter']
+        : ['arrow', '11', 'arrow', '10', 'scatter'],
     );
     assert.deepEqual(trace.hp, ['#1 10/21', 10]);
     assert.equal(await wolf.count(), 0);
     assert.equal(await p.locator('.combat-fx,.enemy-attack,.atlas-step,.map-hp i').count(), 0);
     assert.deepEqual(errors, []);
+    if (id === 'lilia') {
+      // Force both rare presentations in isolation, without changing combat odds.
+      const special = await p.evaluate(async () => {
+        const {playStrike} = await import('/src/campaign/combatFx.ts');
+        const source = document.querySelector('.piece[data-unit="lilia"]');
+        const world = source.parentElement;
+        const target = document.querySelector('.piece.enemy');
+        const results = [];
+        for (const shield of [true,false]) {
+          const cues = [];
+          let impacts = 0, shakes = 0;
+          await playStrike(world,source,target,{id:'lilia', team:'player', weapon:{type:'sword'}},
+            {hit:true, crit:!shield, shield},()=>{
+              impacts++;
+              shakes = world.getAnimations().filter(a => a.effect.getKeyframes().some(k => k.translate)).length;
+            }, undefined, name=>cues.push(name));
+          results.push({cues,impacts,shakes});
+        }
+        return results;
+      });
+      assert.deepEqual(special,[
+        {cues:['blade','shield'],impacts:1,shakes:0},
+        {cues:['blade','cut','critical'],impacts:1,shakes:1},
+      ]);
+    }
     console.log('古橋', id, trace);
     await p.close();
   }

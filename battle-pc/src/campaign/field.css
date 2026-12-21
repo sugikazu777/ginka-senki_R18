@@ -172,6 +172,8 @@ body {
 .cell.targetable {
   --tile: #aa474bbd;
 }
+.cell.targetable.healing { --tile:#218867c9; }
+.combat-fx[data-effect="heal"] { z-index:1100; }
 .piece .map-figure, .piece > canvas {
   display:block; position:absolute; width:var(--figure-width); height:var(--figure-height);
   bottom:var(--foot-offset); left:50%; transform:translateX(-50%); pointer-events:none;
