@@ -361,6 +361,7 @@ export function createLegacyBattle(def: BattleDef, opts: LegacyOptions = {}, res
     if (s.phase !== 'ally') reject('味方フェイズではない');
     switch (cmd.type) {
       case 'respond': return reject('問い合わせは出ていない');
+      case 'canto': return reject('このルールセットに canto はない');
       case 'move': {
         const u = unit(s, cmd.unit);
         if (!canAct(s, u)) return reject(`${cmd.unit} は行動できない`);

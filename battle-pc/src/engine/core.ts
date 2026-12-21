@@ -11,6 +11,8 @@ import {
   ART_AREA, ART_BY_PASSIVE, ARTS, FLANK_DMG, FLANK_HIT, GUARD_SWAP_CHANCE, INFERNO_RATE, LINK_RATE, SANCTUARY_RATE,
   SUPPORT_MAX, SUPPORT_PTS, SUPPORT_RANGE, SUPPORT_STEP, comboName, supportStartRank, type ArtDef,
 } from './arts';
+import { ART2, AREA2, CANTO_MOV, INFERNO2_RATE, TECH2, combo2Of, type Tech2Def, type Tech2Id } from './arts2';
+import type { TechOption, TechPick, TechResult, TechStep } from './types';
 
 export const key = (x: number, y: number): string => x + ',' + y;
 export const dist = (ax: number, ay: number, bx: number, by: number): number => Math.abs(ax - bx) + Math.abs(ay - by);
@@ -379,15 +381,29 @@ export function createCore(S: GameData) {
   }
 
   // 不落の大盾: 敵が、効果中の大盾の隣にいる味方を攻撃した時は、大盾が代わりに受ける。受ける相手を返す
+  // 改訂版(rules.combo2): 白銀の誓剣の大盾はリリアだけを(bulwarkOnly)、椿の見守る庭のローザはエリスだけを(coverFor)かばう。
+  // かばった相手からさらに別の人がかばうことはない(呼ぶのは1回の攻撃につき1回だけ)
   function coverFor(st: BattleState, a: Unit, d: Unit): Unit {
     if (a.team !== 'enemy' || d.bulwark) return d;
-    return st.units.find((g) => g.alive && g.bulwark && g !== d && g.team === d.team && dist(g.x, g.y, d.x, d.y) === 1) || d;
+    const g = st.units.find((g) => g.alive && g.bulwark && g !== d && g.team === d.team && dist(g.x, g.y, d.x, d.y) === 1 && (!g.bulwarkOnly || g.bulwarkOnly.includes(d.uid)));
+    if (g) return g;
+    return st.units.find((g) => g.alive && g.coverFor === d.uid && g !== d && g.team === d.team && dist(g.x, g.y, d.x, d.y) === 1) || d;
+  }
+  /** かばった技の名前(改訂版だけ。旧版の不落の大盾は undefined で、ログの形を今までと同じにする) */
+  function coverArt(cover: Unit, d: Unit): string | undefined {
+    if (cover.coverFor === d.uid && !cover.bulwark) return TECH2.C12.name;
+    if (cover.bulwarkOnly) return TECH2.C03.name;
+    return cover.bulwark && R().art2 ? ART2.bulwark.name : undefined;
   }
 
   function resolveCombat(st: BattleState, a: Unit, d: Unit, rng?: Rng): CombatResult {
     const roll: Rng = rng || st.rng;
     const cover = coverFor(st, a, d);
-    if (cover !== d) { st.log.push({ type: 'cover', t: st.turn, unit: cover.uid, for: d.uid, by: a.uid }); d = cover; }
+    let byCover = false; // 椿の見守る庭: ローザがかばった攻撃は必ず回避する
+    if (cover !== d) {
+      const art = coverArt(cover, d); byCover = cover.coverFor === d.uid && !cover.bulwark;
+      st.log.push({ type: 'cover', t: st.turn, unit: cover.uid, for: d.uid, by: a.uid, ...(art ? { art } : {}) }); d = cover;
+    }
     else if (R().guardSwap && a.team === 'enemy' && d.team === 'player') { // ⑤ 守りの交代
       let g: Unit | null = null;
       for (const o of st.units) if (o !== d && o.alive && o.team === d.team && o.hp > d.hp && dist(o.x, o.y, d.x, d.y) === 1 && (!g || o.hp > g.hp)) g = o;
@@ -397,10 +413,20 @@ export function createCore(S: GameData) {
     const events: StrikeEvent[] = [];
     const dealt = new Map<Unit, boolean>([[a, false], [d, false]]);
     const doStrike = striker(st, roll, events, dealt);
-    doStrike(a, d, f.a, 'active');
-    if (f.d) doStrike(d, a, f.d, 'counter');
-    if (f.a.double) doStrike(a, d, f.a, 'follow');
-    else if (f.d && f.d.double) doStrike(d, a, f.d, 'counterFollow');
+    // 改訂版の守り(確定回避・特殊反撃・構えの必殺)。効果の項目が無ければ今までと同じ処理・同じ乱数の使い方
+    const two = a.team === 'enemy' && d.team === 'player' && (!!d.stance || byCover || !!d.bulwarkCounter);
+    const special = two ? artCounterFor(st, a, d) : null;
+    const hitD = (s: StrikeForecast, role: StrikeRole) => { if (a.alive && d.alive) doStrike(a, d, two ? evadeAdj(st, a, d, s, byCover) : s, role); };
+    hitD(f.a, 'active');
+    if (special) { st.log.push({ type: 'artCounter', t: st.turn, unit: special.unit.uid, for: d.uid, by: a.uid }); doStrike(special.unit, a, special.s, 'counter', true); }
+    else if (f.d) {
+      const sureCrit = two && d.stance && d.stance.crit && f.d.critDmg > 0; // 紅椿(構え): 最初に成立する反撃は必ず必殺
+      const n = events.length;
+      doStrike(d, a, sureCrit ? { ...f.d, crit: 100 } : f.d, 'counter');
+      if (sureCrit && events[n] && events[n].hit) d.stance!.crit = false;
+    }
+    if (f.a.double) hitD(f.a, 'follow');
+    else if (!special && f.d && f.d.double) doStrike(d, a, f.d, 'counterFollow');
     if (a.alive) { const lk = linkFor(st, a, d); if (lk) doStrike(lk.unit, d, lk.s, 'link', true); } // ② 連携攻撃
     if (d.ai === 'guard') d.ai = 'charge';
     for (const p of [a, d]) if (p.alive) growBonds(st, p); // ③ 支援
@@ -417,7 +443,7 @@ export function createCore(S: GameData) {
   const artRange = (u: Unit, art: ArtDef): [number, number] => art.range || [u.weapon.rmin, u.weapon.rmax];
   /** (x,y) に立った u が奥義で選べる相手。自分が対象の奥義は、効果のある時だけ [u] */
   function artTargets(st: BattleState, u: Unit, x?: number, y?: number): Unit[] {
-    const art = artOf(u); if (!art) return [];
+    const art = artOf(u); if (!art || R().art2) return []; // 改訂版(rules.art2)では techOptions を使う
     if (x === undefined || y === undefined) { x = u.x; y = u.y; }
     const ux = x, uy = y, [lo, hi] = artRange(u, art), within = (t: Unit) => { const d = dist(ux, uy, t.x, t.y); return d >= lo && d <= hi; };
     if (art.target === 'ally') return alive(st, 'player').filter((t) => t !== u && t.acted && within(t));
@@ -444,7 +470,7 @@ export function createCore(S: GameData) {
   // ④ 合体奥義(rules.combo と rules.art)
   /** (x,y) に立った u と合体奥義を使える相手: 隣にいる、まだ行動していない、奥義を残している味方 */
   function comboPartners(st: BattleState, u: Unit, x?: number, y?: number): Unit[] {
-    if (!R().combo || !artOf(u)) return [];
+    if (!R().combo || R().combo2 || !artOf(u)) return []; // 改訂版(rules.combo2)では techOptions を使う
     if (x === undefined || y === undefined) { x = u.x; y = u.y; }
     const ux = x, uy = y;
     return alive(st, 'player').filter((g) => g !== u && !g.acted && !!artOf(g) && dist(ux, uy, g.x, g.y) === 1);
@@ -520,6 +546,312 @@ export function createCore(S: GameData) {
     return out;
   }
 
+  // ---------- 改訂版の技(rules.art2 / rules.combo2。arts2.ts) ----------
+  // 個人奥義と合体奥義は同じ使用権(artUsed)を使う。乱数を使わない(敵フェイズの反撃だけは通常の戦闘と同じ)。
+  // 予測(previewTech)は、盤面の写しで実際の処理(execTech)をそのまま動かして作るので、予測と結果が食い違わない。
+  const art2On = () => !!(R().art && R().art2);
+  const combo2On = () => !!(R().art && R().combo2);
+  const techReady = (u: Unit): boolean => u.team === 'player' && u.alive && !u.artUsed;
+  /** u の個人奥義(改訂版)。ルールが OFF・使用済みなら null */
+  function techOf(u: Unit): Tech2Def | null {
+    if (!art2On() || !techReady(u) || !u.skill) return null;
+    const id = ART_BY_PASSIVE[u.skill];
+    return id ? ART2[id] : null;
+  }
+  /** (x,y) に立った u と合体奥義(改訂版)を使える相手: 隣にいる、まだ行動していない、奥義を残している味方 */
+  function techPartners(st: BattleState, u: Unit, x?: number, y?: number): Unit[] {
+    if (!combo2On() || !techReady(u)) return [];
+    if (x === undefined || y === undefined) { x = u.x; y = u.y; }
+    const ux = x, uy = y;
+    return alive(st, 'player').filter((g) => g !== u && !g.acted && techReady(g) && dist(ux, uy, g.x, g.y) === 1 && !!combo2Of(u.id, g.id));
+  }
+  const onMap = (st: BattleState, x: number, y: number) => x >= 0 && y >= 0 && x < st.w && y < st.h;
+  /** 十字(中心と上下左右)・3×3 の範囲。盤面の外は含めない */
+  const crossTiles = (st: BattleState, x: number, y: number) => [[0, 0], ...DIRS].map(([dx, dy]) => ({ x: x + dx, y: y + dy })).filter((p) => onMap(st, p.x, p.y));
+  const squareTiles = (st: BattleState, x: number, y: number) => { const o: { x: number; y: number }[] = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (onMap(st, x + dx, y + dy)) o.push({ x: x + dx, y: y + dy }); return o; };
+  const enemiesOn = (st: BattleState, tiles: { x: number; y: number }[]) => alive(st, 'enemy').filter((e) => tiles.some((p) => p.x === e.x && p.y === e.y));
+  const hurt = (t: Unit) => t.alive && t.hp < t.maxhp;
+  /** 技の範囲のマス(画面の表示用)。範囲の無い技は空 */
+  function techArea(st: BattleState, id: Tech2Id, x: number, y: number): { x: number; y: number }[] {
+    if (id === 'inferno2' || id === 'C04' || id === 'C15') return crossTiles(st, x, y);
+    if (id === 'C08') return squareTiles(st, x, y);
+    return [];
+  }
+  function withPos<T>(u: Unit, x: number, y: number, fn: () => T): T {
+    const ox = u.x, oy = u.y; u.x = x; u.y = y;
+    try { return fn(); } finally { u.x = ox; u.y = oy; }
+  }
+  /** 銀花流星でリリア(L)が踏み込むマス: t の上下左右の空きマスのうち、L が通常の移動で着けるところ。地形の守りが高い所、近い所の順 */
+  function leapTile(st: BattleState, L: Unit, t: Unit): { x: number; y: number } | null {
+    const reach = reachable(st, L);
+    let best: { x: number; y: number } | null = null, bs = -Infinity;
+    for (const [dx, dy] of DIRS) {
+      const x = t.x + dx, y = t.y + dy, n = reach.get(key(x, y));
+      if (!n || !canStop(st, L, x, y)) continue;
+      const tt = terrain(st, x, y), sc = (tt.def + tt.avo / 10) * 100 - n.cost;
+      if (sc > bs) { bs = sc; best = { x, y }; }
+    }
+    return best;
+  }
+  /** 技 def の起点の人(合体奥義は def.origin のキャラクター)と、もう1人 */
+  function techSides(def: Tech2Def, u: Unit, p?: Unit): { o: Unit; side: (id: string) => Unit } {
+    const side = (id: string): Unit => (u.id === id ? u : p && p.id === id ? p : u);
+    return { o: def.origin ? side(def.origin) : u, side };
+  }
+  const pickOf = (u: Unit): TechPick => ({ x: u.x, y: u.y, unit: u });
+  /** 技 def で選べるもの。u(と相方 p)は今の位置で考える */
+  function techPicks(st: BattleState, def: Tech2Def, u: Unit, p?: Unit): TechPick[] {
+    const { o, side } = techSides(def, u, p);
+    const foesAt = (lo: number, hi: number) => (o.weapon.type === 'staff' && def.id === 'meteor2' ? [] : alive(st, 'enemy').filter((e) => { const d = dist(o.x, o.y, e.x, e.y); return d >= lo && d <= hi; })).map(pickOf);
+    const inWeapon = () => (o.weapon.type === 'staff' ? [] : alive(st, 'enemy').filter((e) => inRange(o.weapon, dist(o.x, o.y, e.x, e.y))).map(pickOf));
+    const self = (ok: boolean) => (ok ? [pickOf(o)] : []);
+    const anyHurt = (r: number) => alive(st, 'player').some((t) => hurt(t) && (t === o || dist(o.x, o.y, t.x, t.y) <= r));
+    const tilePicks = (lo: number, hi: number, area: (x: number, y: number) => { x: number; y: number }[]) => {
+      const out: TechPick[] = [];
+      for (let y = 0; y < st.h; y++) for (let x = 0; x < st.w; x++) {
+        const d = dist(o.x, o.y, x, y);
+        if (d < lo || d > hi || !enemiesOn(st, area(x, y)).length) continue;
+        const e = unitAt(st, x, y);
+        out.push({ x, y, ...(e && e.team === 'enemy' ? { unit: e } : {}) });
+      }
+      return out;
+    };
+    switch (def.id) {
+      case 'rally': return alive(st, 'player').filter((t) => t !== u && t.acted && dist(u.x, u.y, t.x, t.y) <= AREA2).map(pickOf);
+      case 'meteor2': return foesAt(1, 4);
+      case 'sanctuary': return self(anyHurt(AREA2));
+      case 'bulwark2': case 'camellia2': return self(true);
+      case 'inferno2': return u.weapon.type === 'staff' ? [] : tilePicks(u.weapon.rmin, u.weapon.rmax, (x, y) => crossTiles(st, x, y));
+      case 'C01': { const L = side('lilia'); return foesAt(1, 4).filter((pk) => !!leapTile(st, L, pk.unit!)); }
+      case 'C02': case 'C03': case 'C04': case 'C05': case 'C09': case 'C15': return inWeapon();
+      case 'C06': return alive(st, 'player').filter((a) => {
+        const d = dist(o.x, o.y, a.x, a.y);
+        return a !== o && d >= 1 && d <= 5 && (hurt(a) || alive(st, 'player').some((n) => n !== a && hurt(n) && dist(n.x, n.y, a.x, a.y) === 1));
+      }).map(pickOf);
+      case 'C07': return foesAt(2, 6);
+      case 'C08': return tilePicks(2, 4, (x, y) => squareTiles(st, x, y));
+      case 'C10': case 'C12': case 'C13': case 'C14': return self(true);
+      case 'C11': return self(anyHurt(4));
+    }
+    return [];
+  }
+  /** (x,y) に立った u が今使える改訂版の技(個人奥義と、相方ごとの合体奥義)。選べるものが無い技は入れない */
+  function techOptions(st: BattleState, u: Unit, x?: number, y?: number): TechOption[] {
+    if (x === undefined || y === undefined) { x = u.x; y = u.y; }
+    const ux = x, uy = y;
+    return withPos(u, ux, uy, () => {
+      const out: TechOption[] = [];
+      const d = techOf(u);
+      if (d) { const picks = techPicks(st, d, u); if (picks.length) out.push({ def: d, picks }); }
+      for (const p of techPartners(st, u, ux, uy)) {
+        const d2 = combo2Of(u.id, p.id)!, picks = techPicks(st, d2, u, p);
+        if (picks.length) out.push({ def: d2, partner: p, picks });
+      }
+      return out;
+    });
+  }
+  const NO_PICK: Partial<Record<Tech2Id, string>> = {
+    rally: '2マス以内に行動済みの味方がいない', meteor2: '1〜4マスに敵がいない', sanctuary: '2マス以内に負傷者がいない',
+    inferno2: '十字の範囲に敵を入れられるマスがない', C01: '踏み込める空きマスのある敵が1〜4マスにいない', C06: '1〜5マスの味方とその隣に負傷者がいない',
+    C07: '2〜6マスに敵がいない', C08: '3×3の範囲に敵を入れられるマスがない', C11: '4マス以内に負傷者がいない',
+  };
+  /** (x,y) に立った u の、今使えない技とその理由(画面の表示用)。相方は隣にいて合体奥義の組がある味方だけを見る */
+  function techBlocked(st: BattleState, u: Unit, x?: number, y?: number): { def: Tech2Def; partner?: Unit; reason: string }[] {
+    if (u.team !== 'player' || !R().art) return [];
+    if (x === undefined || y === undefined) { x = u.x; y = u.y; }
+    const ux = x, uy = y, out: { def: Tech2Def; partner?: Unit; reason: string }[] = [];
+    const id = u.skill ? ART_BY_PASSIVE[u.skill] : undefined;
+    const usable = new Set(techOptions(st, u, ux, uy).map((o) => o.def.id));
+    if (art2On() && id && !usable.has(ART2[id].id)) out.push({ def: ART2[id], reason: u.artUsed ? '奥義は使用済み(この戦闘)' : NO_PICK[ART2[id].id] || '相手がいない' });
+    if (combo2On()) for (const g of alive(st, 'player')) {
+      const d = g !== u && dist(ux, uy, g.x, g.y) === 1 ? combo2Of(u.id, g.id) : null;
+      if (!d || usable.has(d.id)) continue;
+      const reason = u.artUsed ? '奥義は使用済み(この戦闘)' : g.acted ? `${g.name}は行動済み` : g.artUsed ? `${g.name}は奥義を使用済み` : NO_PICK[d.id] || '相手がいない';
+      out.push({ def: d, partner: g, reason });
+    }
+    return out;
+  }
+  /** 技を実際に処理する(u は今の位置から)。行動の終わりの記録(endAction の 'art')と、操作した人の acted は呼ぶ側が行う */
+  function execTech(st: BattleState, u: Unit, def: Tech2Def, p: Unit | undefined, pick: TechPick, noExp?: boolean): TechResult {
+    const { o, side } = techSides(def, u, p);
+    const tgt = pick.unit && pick.unit.alive ? pick.unit : undefined;
+    u.artUsed = true;
+    if (p) { p.artUsed = true; p.acted = true; }
+    st.log.push({ type: 'tech', t: st.turn, unit: u.uid, ...(p ? { partner: p.uid } : {}), id: def.id, x: pick.x, y: pick.y, ...(tgt ? { tgt: tgt.uid } : {}) });
+    const out: TechResult = { id: def.id, name: def.name, user: u, ...(p ? { partner: p } : {}), origin: o, pick: { x: pick.x, y: pick.y, ...(tgt ? { unit: tgt } : {}) }, steps: [], events: [], heals: [], exp: null, area: techArea(st, def.id, pick.x, pick.y) };
+    const steps: TechStep[] = out.steps, victims = new Set<Unit>(), dealt = new Map<Unit, boolean>();
+    const doStrike = striker(st, st.rng, out.events, dealt);
+    let healed = false;
+    // 必ず当たる攻撃。rate=通常のダメージ(防御・魔防を引いた後)に掛ける倍率。crit=必ず必殺(必殺の計算式は今までと同じ)
+    const hit = (att: Unit, t: Unit, rate: number, crit?: boolean) => {
+      if (!att.alive || !t.alive) return; // 倒した相手への残りの攻撃は省く
+      const fa = forecast(st, att, t).a, dmg = crit ? fa.critDmg : Math.floor(fa.dmg * rate);
+      const s: StrikeForecast = { ...fa, dmg, critDmg: dmg, hit: 100, crit: crit && dmg > 0 ? 100 : 0, double: false };
+      const n = out.events.length;
+      doStrike(att, t, s, 'active', true);
+      const ev = out.events[n];
+      if (ev) { victims.add(t); steps.push({ k: 'strike', att, tgt: t, dmg: ev.dmg, crit: ev.crit, kill: !!ev.kill, hp: t.hp, rate: crit ? 1 : rate }); }
+    };
+    const heal = (by: Unit, t: Unit, amt: number) => {
+      amt = Math.min(amt, t.maxhp - t.hp);
+      if (!t.alive || amt <= 0) return;
+      t.hp += amt; healed = true; out.heals.push({ unit: t, amt }); steps.push({ k: 'heal', by, unit: t, amt });
+      st.log.push({ type: 'heal', t: st.turn, unit: by.uid, tgt: t.uid, amt, src: 'art' });
+    };
+    const healArea = (by: Unit, r: number, rate: number) => { for (const t of alive(st, 'player')) if (t === by || dist(by.x, by.y, t.x, t.y) <= r) heal(by, t, Math.ceil(t.maxhp * rate)); };
+    const effect = (unit: Unit, text: string) => steps.push({ k: 'effect', unit, text, until: 'enemyPhaseEnd' });
+    const fullBulwark = (f: Unit) => { f.bulwark = true; effect(f, `${ART2.bulwark.name}: 隣の味方への攻撃を代わりに受け、大盾が必ず発動`); };
+    const canto = (m: Unit) => { if (m.alive) { m.canto = CANTO_MOV; out.canto = m; steps.push({ k: 'canto', unit: m, mov: CANTO_MOV }); } };
+    switch (def.id) {
+      case 'rally': if (tgt) { tgt.acted = false; out.react = tgt; steps.push({ k: 'react', unit: tgt }); } break;
+      case 'meteor2': if (tgt) hit(u, tgt, 1); canto(u); break;
+      case 'sanctuary': healArea(u, AREA2, SANCTUARY_RATE); break;
+      case 'bulwark2': fullBulwark(u); break;
+      case 'inferno2': for (const e of enemiesOn(st, out.area)) hit(u, e, INFERNO2_RATE); break;
+      case 'camellia2': {
+        const cap = R().camelliaCap || 0;
+        u.stance = { left: cap > 0 ? cap : null, crit: true };
+        effect(u, `構え: 反撃できる距離からの攻撃を必ず回避${cap > 0 ? `(${cap}回まで)` : ''}・最初の反撃が必ず必殺`);
+        break;
+      }
+      case 'C01': {
+        const M = side('mina'), L = side('lilia');
+        if (!tgt) break;
+        const land = leapTile(st, L, tgt);
+        hit(M, tgt, 1);
+        if (tgt.alive && land) {
+          const from = { x: L.x, y: L.y };
+          if (from.x !== land.x || from.y !== land.y) { L.x = land.x; L.y = land.y; st.log.push({ type: 'leap', t: st.turn, unit: L.uid, from: [from.x, from.y], to: [land.x, land.y] }); steps.push({ k: 'move', unit: L, from, to: land }); }
+          hit(L, tgt, 1.5);
+        }
+        break;
+      }
+      case 'C02': { const L = side('lilia'), E = side('eris'); if (tgt) hit(L, tgt, 1.5); heal(E, L, L.maxhp - L.hp); if (L.alive) { L.acted = false; out.react = L; steps.push({ k: 'react', unit: L }); } break; }
+      case 'C03': {
+        const L = side('lilia'), F = side('fiona');
+        if (tgt) { hit(L, tgt, 1.5); hit(F, tgt, 1); }
+        F.bulwark = true; F.bulwarkOnly = [L.uid]; effect(F, `${L.name}をかばい、大盾が必ず発動`);
+        break;
+      }
+      case 'C04': { const L = side('lilia'), Se = side('serena'); if (tgt) hit(L, tgt, 1.5); for (const e of enemiesOn(st, out.area)) hit(Se, e, 0.8); break; }
+      case 'C05': { const L = side('lilia'), Ro = side('rosa'); if (tgt) for (let k = 0; k < 4; k++) hit(k % 2 ? Ro : L, tgt, 0.75); break; }
+      case 'C06': {
+        const E = side('eris'), a = tgt;
+        if (!a) break;
+        heal(E, a, a.maxhp - a.hp);
+        for (const n of alive(st, 'player')) if (n !== a && dist(n.x, n.y, a.x, a.y) === 1) heal(E, n, Math.ceil(n.maxhp * 0.5));
+        break;
+      }
+      case 'C07': if (tgt) hit(side('mina'), tgt, 1.8); break;
+      case 'C08': { const M = side('mina'), Se = side('serena'), vs = enemiesOn(st, out.area); for (const e of vs) hit(M, e, 0.5); for (const e of vs) hit(Se, e, 0.5); break; }
+      case 'C09': { const M = side('mina'), Ro = side('rosa'); if (tgt) { hit(M, tgt, 1); hit(Ro, tgt, 1, true); } canto(Ro); break; }
+      case 'C10': healArea(side('eris'), AREA2, 0.5); fullBulwark(side('fiona')); break;
+      case 'C11': healArea(side('eris'), 4, 0.6); break;
+      case 'C12': {
+        const E = side('eris'), Ro = side('rosa');
+        healArea(E, AREA2, 0.5); Ro.coverFor = E.uid; effect(Ro, `隣にいる間、${E.name}への攻撃を代わりに受け、必ず回避`);
+        break;
+      }
+      case 'C13': case 'C14': {
+        const F = side('fiona'), by = side(def.id === 'C13' ? 'serena' : 'rosa');
+        fullBulwark(F); F.bulwarkCounter = { by: by.uid, mode: def.id === 'C13' ? 'magic' : 'crit' };
+        effect(by, `${F.name}を攻撃した敵に${def.id === 'C13' ? '100%の魔法' : '必ず必殺'}で反撃`);
+        break;
+      }
+      case 'C15': { const Ro = side('rosa'), Se = side('serena'); if (tgt) hit(Ro, tgt, 1, true); for (const e of enemiesOn(st, out.area)) hit(Se, e, 1); break; }
+    }
+    for (const t of victims) if (t.ai === 'guard') t.ai = 'charge';
+    if (!noExp) {
+      // 経験値は操作した人(u)だけ。攻撃した技は、いちばん経験値の多い相手(倒した敵を優先)から1回。2人の与えたダメージを合わせて「当てた」とみなす。
+      // 回復だけの技は、杖の回復1回ぶん。守りだけの技(白百合・紅椿・紅蓮の城壁・白百合と紅椿)は経験値なし
+      if (victims.size) {
+        let best: Unit | null = null;
+        for (const t of victims) if (!best || expFor(u, t, true, !t.alive) > expFor(u, best, true, !best.alive)) best = t;
+        const any = steps.some((s) => s.k === 'strike' && s.dmg > 0);
+        out.exp = combatExp(st, u, best!, new Map([[u, any]]), st.rng);
+        for (const q of p ? [u, p] : [u]) if (q.alive) growBonds(st, q);
+      } else if (healed) {
+        const before = { lv: u.lv, exp: u.exp }, e = X().heal;
+        out.exp = { unit: u, amt: e, before, ups: addExp(u, e, st.rng, st, 'heal') };
+      }
+    }
+    return out;
+  }
+  function findTech(st: BattleState, u: Unit, id: Tech2Id, pick: { x: number; y: number }, partner?: Unit): { def: Tech2Def; pick: TechPick } {
+    const opt = techOptions(st, u).find((o) => o.def.id === id && o.partner === partner);
+    if (!opt) throw new Error(`${u.name}: ${TECH2[id] ? TECH2[id].name : id}を使えない`);
+    const pk = opt.picks.find((q) => q.x === pick.x && q.y === pick.y);
+    if (!pk) throw new Error(`${u.name}: ${opt.def.name}で選べないマス(${pick.x},${pick.y})`);
+    return { def: opt.def, pick: pk };
+  }
+  /** 改訂版の技を使う(u は今の位置から)。行動の終わりは呼ぶ側: endAction(st, u, 'art') と u.acted。r.react はその後で acted を外す */
+  function useTech(st: BattleState, u: Unit, id: Tech2Id, pick: { x: number; y: number }, partner?: Unit): TechResult {
+    const f = findTech(st, u, id, pick, partner);
+    return execTech(st, u, f.def, partner, f.pick);
+  }
+  /** 技の予測。盤面の写しで useTech と同じ処理を動かし、結果のユニットを本物に戻して返す(経験値は入れない)。(x,y) を渡すと u がそこにいるとして考える */
+  function previewTech(st: BattleState, u: Unit, id: Tech2Id, pick: { x: number; y: number }, partner?: Unit, x?: number, y?: number): TechResult {
+    const back = new Map<Unit, Unit>();
+    const units = st.units.map((o) => {
+      const c: Unit = { ...o, ...(o.stance ? { stance: { ...o.stance } } : {}), ...(o.bulwarkOnly ? { bulwarkOnly: [...o.bulwarkOnly] } : {}), ...(o.bulwarkCounter ? { bulwarkCounter: { ...o.bulwarkCounter } } : {}) };
+      back.set(c, o); return c;
+    });
+    const rng = makeRng(1); rng.setState(st.rng.getState());
+    const cs: BattleState = { ...st, units, log: [], rng, ...(st.bonds ? { bonds: JSON.parse(JSON.stringify(st.bonds)) } : {}) };
+    const cu = units[st.units.indexOf(u)], cp = partner ? units[st.units.indexOf(partner)] : undefined;
+    if (x !== undefined && y !== undefined) { cu.x = x; cu.y = y; }
+    const f = findTech(cs, cu, id, pick, cp);
+    const r = execTech(cs, cu, f.def, cp, f.pick, true);
+    const B = (v: Unit): Unit => back.get(v) || v;
+    const steps: TechStep[] = r.steps.map((s) => {
+      switch (s.k) {
+        case 'strike': return { ...s, att: B(s.att), tgt: B(s.tgt) };
+        case 'heal': return { ...s, by: B(s.by), unit: B(s.unit) };
+        default: return { ...s, unit: B(s.unit) } as TechStep;
+      }
+    });
+    return {
+      ...r, user: u, ...(partner ? { partner } : {}), origin: B(r.origin), pick: { x: r.pick.x, y: r.pick.y, ...(r.pick.unit ? { unit: B(r.pick.unit) } : {}) }, steps,
+      events: r.events.map((e) => ({ ...e, att: B(e.att), tgt: B(e.tgt) })), heals: r.heals.map((h) => ({ ...h, unit: B(h.unit) })),
+      ...(r.react ? { react: B(r.react) } : {}), ...(r.canto ? { canto: B(r.canto) } : {}),
+    };
+  }
+  /** 再移動の範囲(流星一閃・風舞う紅椿の直後)。移動のルール(地形・ZOC・占有)は通常と同じ */
+  function cantoReach(st: BattleState, u: Unit): ReachMap {
+    return u.canto ? reachable(st, { x: u.x, y: u.y, mov: u.canto, team: u.team, armor: u.armor }) : new Map();
+  }
+  function cantoTiles(st: BattleState, u: Unit): { x: number; y: number }[] {
+    return [...cantoReach(st, u).values()].filter((n) => canStop(st, u, n.x, n.y)).map((n) => ({ x: n.x, y: n.y }));
+  }
+  /** 再移動する((x,y) が今の位置なら、その場で終える)。再移動の後は攻撃・回復・道具は使えない(呼ぶ側が行動を終える) */
+  function useCanto(st: BattleState, u: Unit, x: number, y: number): void {
+    if (!u.canto) throw new Error(`${u.name}: 再移動できない`);
+    if (!cantoTiles(st, u).some((p) => p.x === x && p.y === y)) throw new Error(`${u.name}: (${x},${y}) へは再移動できない`);
+    st.log.push({ type: 'canto', t: st.turn, unit: u.uid, from: [u.x, u.y], to: [x, y], stay: x === u.x && y === u.y });
+    u.x = x; u.y = y; delete u.canto;
+  }
+  /** 改訂版の守りの確定回避(敵の攻撃1回ぶん)。回避するなら命中0の予測を返し、回数制限があれば1回減らす */
+  function evadeAdj(st: BattleState, a: Unit, d: Unit, s: StrikeForecast, byCover: boolean): StrikeForecast {
+    if (byCover) { st.log.push({ type: 'evade', t: st.turn, unit: d.uid, by: a.uid, why: 'cover' }); return { ...s, hit: 0 }; }
+    const k = d.stance;
+    if (!k || d.weapon.type === 'staff') return s;
+    const dd = dist(a.x, a.y, d.x, d.y);
+    if (dd < d.weapon.crmin || dd > d.weapon.crmax || (k.left !== null && k.left <= 0)) return s; // 反撃できない距離からの攻撃は通常の回避判定
+    if (k.left !== null) k.left--;
+    st.log.push({ type: 'evade', t: st.turn, unit: d.uid, by: a.uid, why: 'stance' });
+    return { ...s, hit: 0 };
+  }
+  /** 紅蓮の城壁・白百合と紅椿: 受け止めたフィオナ(d)の代わりに反撃する味方と、その攻撃。担当者が倒れている・反撃射程の外なら null(フィオナの通常の反撃) */
+  function artCounterFor(st: BattleState, a: Unit, d: Unit): { unit: Unit; s: StrikeForecast } | null {
+    const bc = d.bulwarkCounter; if (!bc) return null;
+    const P = st.units.find((g) => g.uid === bc.by);
+    if (!P || !P.alive || P.weapon.type === 'staff') return null;
+    const dd = dist(P.x, P.y, a.x, a.y);
+    if (dd < P.weapon.crmin || dd > P.weapon.crmax) return null;
+    const sp = strike(st, P, a, P.x, P.y, false), dmg = bc.mode === 'crit' ? sp.critDmg : sp.dmg;
+    return { unit: P, s: { ...sp, dmg, critDmg: dmg, hit: 100, crit: bc.mode === 'crit' && dmg > 0 ? 100 : 0, double: false } };
+  }
+
   const healAmount = (h: Unit): number => atkBase(h) + 10;
   // (x,y) に立った杖持ち h が回復できる相手。rules.selfHeal が ON なら HP が減っている自分自身も含む。
   // 手動操作と自動シミュレーションで共通
@@ -542,7 +874,7 @@ export function createCore(S: GameData) {
     return amt;
   }
   // 1ユニットの行動終了を記録する。kind: attack | heal | potion | wait | seize、moved: 移動したか
-  function endAction(st: BattleState, u: Unit, kind: ActionKind, moved?: boolean): void { st.log.push({ type: 'action', t: st.turn, unit: u.uid, kind, moved: !!moved }); }
+  function endAction(st: BattleState, u: Unit, kind: ActionKind, moved?: boolean): void { if (u.canto !== undefined) delete u.canto; st.log.push({ type: 'action', t: st.turn, unit: u.uid, kind, moved: !!moved }); }
   // 戦闘終了を記録する(1回だけ)
   function finish(st: BattleState, result: string): void { if (!st.result) { st.result = result; st.log.push({ type: 'end', t: st.turn, result }); } }
 
@@ -551,7 +883,15 @@ export function createCore(S: GameData) {
     st.phase = team;
     const heals: HealEvent[] = [];
     st.log.push(team === 'player' ? { type: 'turn', t: st.turn, alive: alive(st, 'player').map((u) => u.uid) } : { type: 'enemyPhase', t: st.turn });
-    if (team === 'player') for (const u of st.units) if (u.bulwark) u.bulwark = false; // 不落の大盾は敵フェイズの終わりまで
+    if (team === 'player') for (const u of st.units) {
+      if (u.bulwark) u.bulwark = false; // 不落の大盾は敵フェイズの終わりまで
+      // 改訂版の効果も敵フェイズの終わりまで(項目があった時だけ消す)
+      if (u.bulwarkOnly) delete u.bulwarkOnly;
+      if (u.bulwarkCounter) delete u.bulwarkCounter;
+      if (u.stance) delete u.stance;
+      if (u.coverFor) delete u.coverFor;
+      if (u.canto !== undefined) delete u.canto;
+    }
     for (const u of alive(st, team)) {
       u.acted = false;
       const t = terrain(st, u.x, u.y);
@@ -676,5 +1016,6 @@ export function createCore(S: GameData) {
     threatTiles, dangerZone, planEnemy, syncRoster,
     coverFor, artOf, artTargets, artSplash, artForecast, useArt,
     bondRank, supportBonus, linkFor, comboPartners, comboTargets, comboForecast, comboNameOf, useCombo,
+    techOf, techPartners, techOptions, techBlocked, techArea, leapTile, useTech, previewTech, cantoReach, cantoTiles, useCanto, coverArt,
   };
 }

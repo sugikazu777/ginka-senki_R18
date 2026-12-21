@@ -32,7 +32,7 @@ try {
   const before = await save();
   await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
   assert.match(await dialog.innerText(),/銀花の号令/);
-  assert.match(await dialog.innerText(),/ミーナが再び/);
+  assert.match(await dialog.innerText(),/ミーナがもう一度行動できる/);
   await p.keyboard.press('Escape');
   await dialog.waitFor({state:'detached'});
   assert.equal(await card('リリア').getAttribute('aria-pressed'),'true');
@@ -58,9 +58,45 @@ try {
   await p.reload();
   await card('ミーナ').click();
   await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
-  assert.match(await dialog.innerText(),/流星の矢/);
+  assert.match(await dialog.innerText(),/流星一閃/);
+  // The normal route preview must also follow the shorter post-art move.
+  const beforeMeteor = await save();
+  await fire();
+  const endHere = command('その場で終える');
+  await endHere.waitFor();
+  const pending = await save();
+  assert.equal(pending.labSnapshot.state.canto.mover,'mina');
+  await p.reload();
+  await endHere.waitFor();
+  const mina = pending.labSnapshot.state.units.find(u=>u.uid==='mina');
+  const goal = p.locator(`.cell.reachable:not([data-cell="${mina.x},${mina.y}"])`).first();
+  const dest = await goal.getAttribute('data-cell');
+  await goal.hover();
+  await p.locator('.move-route polyline').first().waitFor({state:'attached'});
+  await goal.click();
+  await endHere.waitFor({state:'detached'});
+  const moved = (await save()).labSnapshot.state;
+  assert.equal(moved.canto,undefined);
+  const after = moved.units.find(u=>u.uid==='mina');
+  assert.equal(after.x+','+after.y,dest);
+  for (const method of ['Escape','right-click']) {
+    await p.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,pending]);
+    await p.reload();
+    await endHere.waitFor();
+    if (method==='Escape') await p.keyboard.press('Escape');
+    else await p.locator('#board').click({button:'right',position:{x:300,y:200}});
+    await endHere.waitFor({state:'detached'});
+    const stopped = (await save()).labSnapshot.state;
+    assert.equal(stopped.canto,undefined);
+    const unit = stopped.units.find(u=>u.uid==='mina');
+    assert.deepEqual([unit.x,unit.y],[mina.x,mina.y]);
+  }
+  await p.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,beforeMeteor]);
+  await p.reload();
+  await card('ミーナ').click();
+  await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
   await dialog.locator('section button').filter({hasText:'リリアと'}).first().click();
-  assert.match(await dialog.innerText(),/合体技/);
+  assert.match(await dialog.innerText(),/合体奥義/);
   assert.match(await dialog.innerText(),/銀花流星/);
   assert.match(await dialog.innerText(),/2人とも/);
   if(process.env.SLG_SHOTS) await p.screenshot({path:process.env.SLG_SHOTS+'/arts.png'});
@@ -96,7 +132,7 @@ try {
   await p.goto(field+'ep03');
   await card('フィオナ').click();
   await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
-  assert.match(await dialog.innerText(),/不落の大盾/);
+  assert.match(await dialog.innerText(),/不落の白百合/);
   await fire();
   assert.ok(await card('フィオナ').evaluate(e=>e.classList.contains('acted')));
   assert.deepEqual(errors,[]);

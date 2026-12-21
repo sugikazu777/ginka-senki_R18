@@ -19,6 +19,10 @@ export interface ActionCommand {
   type: 'attack' | 'skill' | 'item' | 'seize' | 'wait' | 'supply' | 'art';
   /** 技のみ。合体技では未行動の相方を指定する */
   partner?: string;
+  /** 改訂版の技(rules.art2 / combo2)の技ID(arts2.ts)。付けない art は旧版の技 */
+  tech?: string;
+  /** 改訂版の技で選ぶマス。省略時は target のいるマス(自分に使う技は、選べるものが1つならそれ) */
+  pick?: Pos;
   unit: string;
   /** 移動先。省略時はいまの位置(仮移動中ならその位置)で行動する */
   to?: Pos;
@@ -34,6 +38,8 @@ export type Command =
   | { type: 'undo' }
   /** 取り消しの履歴を捨てる(ADVの挿入などで、もう戻せなくする時) */
   | { type: 'clearUndo' }
+  /** 技の後の再移動(流星一閃など)。to が今の位置ならその場で終える。再移動が残っている間は他の操作はできない */
+  | { type: 'canto'; unit: string; to: Pos }
   /** 味方フェイズを終える。敵フェイズは問い合わせ(prompt)が出るか、次の味方フェイズまで進む */
   | { type: 'endPhase' }
   /** 問い合わせへの回答 */
@@ -44,6 +50,8 @@ export type Command =
 export type StrikeRole = 'active' | 'counter' | 'follow' | 'counterFollow' | 'link';
 export type BattleEvent =
   | { type: 'artUsed'; unit: string; target: string; name: string; partner?: string }
+  /** 改訂版の技の、ダメージ・回復以外の効果(かばう・再行動・再移動など)。text は画面にそのまま出せる文 */
+  | { type: 'techNote'; unit: string; text: string }
   | { type: 'moved'; unit: string; from: Pos; to: Pos; path: Pos[]; provisional: boolean }
   | { type: 'moveCancelled'; unit: string; from: Pos; to: Pos }
   | { type: 'strike'; attacker: string; target: string; role: StrikeRole; skill: string | null; hit: boolean; crit: boolean; shield: boolean; damage: number; targetHp: number; defeated: boolean; bonus?: string }
