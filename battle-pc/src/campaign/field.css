@@ -130,6 +130,28 @@ body {
   content:''; display:block; height:4px; margin-top:1px; border-radius:1px;
   background:linear-gradient(to right,var(--hp-color) var(--hp-fill),#17212b var(--hp-fill));
 }
+.map-hp i {
+  position:absolute; bottom:3px; height:4px; background:#ff5942;
+  transform-origin:left; pointer-events:none;
+}
+.enemy-attack {
+  position:absolute; aspect-ratio:1;
+  filter:drop-shadow(1px 2px 2px #19231eaa);
+  background-size:400% 400%; pointer-events:none;
+}
+.combat-fx, .combat-numbers { position:absolute; pointer-events:none; }
+.combat-fx { z-index:5000; }
+.combat-numbers { inset:0; transform-origin:0 0; }
+.combat-number {
+  position:absolute; translate:-50% -100%; white-space:nowrap;
+  font:bold 1em/1 Georgia,'Yu Mincho',serif; color:#fff9eb;
+  -webkit-text-stroke:.15em #271c1c; paint-order:stroke fill;
+  text-shadow:0 .09em .09em #170f14, 0 0 .35em #ef702d;
+}
+.combat-number.critical { color:#ffdd69; font-size:1.25em; }
+.combat-number.shield { color:#ffe796; }
+.combat-number.heal { color:#91ffc0; text-shadow:0 0 .4em #14a852; }
+.combat-number.miss { color:#aeefff; text-shadow:0 0 .4em #2675bd; }
 .piece[hidden] {
   display: none;
 }
@@ -149,10 +171,13 @@ body {
   display:block; position:absolute; width:var(--figure-width); height:var(--figure-height);
   bottom:var(--foot-offset); left:50%; transform:translateX(-50%); pointer-events:none;
 }
-.map-figure { background-size:400% 300%; }
+/* Four columns in both the single-row attacks and three-row movement sheets. */
+.map-figure { background-size:400% auto; }
+.map-figure.facing-stance { background-image:var(--battle-pose); background-position:0 100%; }
+.map-figure.facing-stance canvas { visibility:hidden; }
 .map-figure canvas { display:block; width:100%; height:100%; }
 .map-figure.atlas-step canvas, .piece.walking .map-figure, .piece:not(.walking) > canvas { visibility:hidden; }
-.piece.acted .map-figure { filter:saturate(.65) brightness(.8); opacity:.75; }
+.piece.acted .map-figure:not(.atlas-step) { filter:saturate(.65) brightness(.8); opacity:.75; }
 
 /* The same navy glass, inset gold rule and portrait treatment as the S01 HUD. */
 .glass {

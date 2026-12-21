@@ -1,0 +1,322 @@
+import type { Unit } from '../engine';
+import type { BattleEvent } from '../engine/battle/api';
+import { battlePose } from './allyFacing';
+import { attackFrame, timeline } from '../s01/motion';
+import { gameId } from './encounter';
+import { attackSprite, enemyMotion, poseStrike } from './enemyMotions';
+
+type Strike = Extract<BattleEvent, { type: 'strike' }>;
+type Brush = CanvasRenderingContext2D;
+const clamp = (n: number) => Math.max(0, Math.min(1, n));
+const ease = (t: number) => 1 - (1 - t) ** 3;
+const contact = 0.47;
+const release = 0.26;
+const silver = '#8ee9ff',
+  gold = '#ffc451',
+  amber = '#ff7850';
+
+// Use displayed positions. The engine has already resolved the whole phase,
+// including later moves, counterattacks and casualties.
+export function feet(piece: HTMLElement) {
+  return { x: parseFloat(piece.style.left), y: parseFloat(piece.style.top) };
+}
+
+function flare(c: Brush, radius: number, color: string) {
+  const glow = c.createRadialGradient(0, 0, 0, 0, 0, radius);
+  glow.addColorStop(0, '#fff');
+  glow.addColorStop(0.25, color);
+  glow.addColorStop(1, color + '00');
+  c.fillStyle = glow;
+  c.fillRect(-radius, -radius, radius * 2, radius * 2);
+}
+
+// A tapered crescent traced from the weapon's leading edge, not a full ring.
+function slash(c: Brush, progress: number, color: string, claws: boolean) {
+  if (progress <= 0 || progress >= 1) return;
+  c.save();
+  c.globalAlpha = clamp((1 - progress) * 2);
+  if (!claws) {
+    // The sword travels outside the attacker's silhouette, past the target's shoulder.
+    const start = -1.75 + 3.2 * progress ** 3,
+      end = -1.75 + 3.2 * ease(progress);
+    c.shadowColor = color;
+    c.shadowBlur = 10;
+    for (const [width, fill] of [
+      [15, color],
+      [7, '#fffeee'],
+    ] as const) {
+      c.beginPath();
+      c.arc(-12, 0, 66, start, end);
+      for (let i = 24; i >= 0; i--) {
+        const angle = start + ((end - start) * i) / 24,
+          r = 66 - width * Math.sin((Math.PI * i) / 24);
+        c.lineTo(-12 + r * Math.cos(angle), r * Math.sin(angle));
+      }
+      c.fillStyle = fill;
+      c.fill();
+    }
+    c.restore();
+    return;
+  }
+  c.rotate(-0.65);
+  const head = -68 + 146 * ease(progress),
+    tail = -68 + 146 * progress ** 3;
+  for (const offset of [-17, 0, 17]) {
+    c.save();
+    c.translate(offset, 0);
+    c.shadowColor = color;
+    c.shadowBlur = 11;
+    for (const [w, fill] of [
+      [6, color],
+      [2, '#fffef0'],
+    ] as const) {
+      c.beginPath();
+      c.moveTo(-21, tail);
+      c.quadraticCurveTo(16 + w, (head + tail) / 2, 0, head);
+      c.quadraticCurveTo(16 - w, (head + tail) / 2, -21, tail);
+      c.fillStyle = fill;
+      c.fill();
+    }
+    c.restore();
+  }
+  c.restore();
+}
+
+function projectile(c: Brush, x: number, y: number, t: number, shot: 'arrow' | 'wind' | 'magic') {
+  if (t < 0 || t > 1) return;
+  c.save();
+  const arrow = shot === 'arrow';
+  const arc = arrow ? 27 : 10;
+  c.translate(x * (1 - t), y * (1 - t) - 4 * arc * t * (1 - t));
+  c.rotate(Math.atan2(-y - 4 * arc * (1 - 2 * t), -x));
+  const color = arrow ? '#ffda76' : shot === 'wind' ? '#afffea' : '#ae94ff';
+  const trail = c.createLinearGradient(-90, 0, 0, 0);
+  trail.addColorStop(0, color + '00');
+  trail.addColorStop(1, color);
+  c.fillStyle = trail;
+  c.shadowColor = color;
+  c.shadowBlur = 8;
+  c.fillRect(-90, -2, 90, 4);
+  if (arrow) {
+    c.fillStyle = '#573620';
+    c.fillRect(-52, -2, 51, 4);
+    c.fillStyle = '#fff7c4';
+    c.fillRect(-52, -1.5, 50, 1.6);
+    for (const side of [-1, 1]) {
+      c.beginPath();
+      c.moveTo(2, 0);
+      c.lineTo(-14, side * 6);
+      c.lineTo(-11, 0);
+      c.moveTo(-39, 0);
+      c.lineTo(-48, side * 5);
+      c.lineTo(-57, side * 5);
+      c.lineTo(-52, 0);
+      c.fill();
+    }
+  } else if (shot === 'wind') {
+    c.fillStyle = '#effff9';
+    c.beginPath();
+    c.moveTo(-29, -32);
+    c.quadraticCurveTo(25, 0, -29, 32);
+    c.quadraticCurveTo(10, 0, -29, -32);
+    c.fill();
+  } else flare(c, 20, color);
+  c.restore();
+}
+
+function impact(c: Brush, t: number, color: string, shield: boolean, crit: boolean) {
+  c.save();
+  c.globalAlpha = 1 - t;
+  const size = crit ? 1.4 : 1;
+  c.scale(size, size);
+  if (shield) {
+    c.strokeStyle = '#fff8c2';
+    c.fillStyle = '#ffbe4944';
+    c.shadowColor = gold;
+    c.shadowBlur = 12;
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(0, -40);
+    c.lineTo(31, -27);
+    c.quadraticCurveTo(32, 21, 0, 40);
+    c.quadraticCurveTo(-32, 21, -31, -27);
+    c.closePath();
+    c.fill();
+    c.stroke();
+  }
+  flare(c, 38 * (1 - t) + 3, color);
+  for (let i = 0; i < (crit ? 20 : 12); i++) {
+    c.rotate(2.4);
+    const d = (32 + (i % 5) * 10) * ease(t);
+    c.fillStyle = i % 2 ? color : '#fffee0';
+    c.beginPath();
+    c.moveTo(d, 0);
+    c.lineTo(d + 6, 2);
+    c.lineTo(d + 24 * (1 - t) + 8, 0);
+    c.lineTo(d + 6, -2);
+    c.fill();
+  }
+  c.restore();
+}
+
+export function floatResult(
+  layer: HTMLElement,
+  piece: HTMLElement,
+  event: Strike | Extract<BattleEvent, { type: 'healed' }>,
+) {
+  const { x, y } = feet(piece);
+  const label = document.createElement('span');
+  const heal = event.type === 'healed';
+  const kind = heal
+    ? 'heal'
+    : !event.hit
+      ? 'miss'
+      : event.shield
+        ? 'shield'
+        : event.crit
+          ? 'critical'
+          : 'damage';
+  label.className = 'combat-number ' + kind;
+  label.textContent = heal
+    ? '+' + event.amount
+    : !event.hit
+      ? piece.classList.contains('wagon')
+        ? '外れ'
+        : '回避'
+      : (event.shield ? '大盾 ' : event.crit ? '必殺！ ' : '') + event.damage;
+  label.style.left = x + 'px';
+  label.style.top = y - (piece.classList.contains('player') ? 140 : 90) + 'px';
+  layer.append(label);
+  label
+    .animate(
+      [
+        { opacity: 0, transform: 'translateY(12px) scale(.7)' },
+        { opacity: 1, transform: 'translateY(-6px) scale(1.22)', offset: 0.14 },
+        { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.32 },
+        { opacity: 1, transform: 'translateY(-9px)', offset: 0.72 },
+        { opacity: 0, transform: 'translateY(-28px)' },
+      ],
+      { duration: 720 },
+    )
+    .finished.finally(() => label.remove());
+}
+
+export async function playStrike(
+  world: HTMLElement,
+  source: HTMLElement,
+  target: HTMLElement,
+  attacker: Unit,
+  event: Strike,
+  onContact: () => void,
+) {
+  const a = feet(source),
+    b = feet(target),
+    dx = b.x - a.x,
+    dy = b.y - a.y;
+  const side = dx < 0 ? -1 : 1;
+  const ally = attacker.team === 'player';
+  const motion = ally ? undefined : enemyMotion(attacker.id);
+  const bow = ally && attacker.weapon.type === 'bow';
+  const shot = ally
+    ? bow ? 'arrow' : ['magic', 'staff'].includes(attacker.weapon.type) ? 'magic' : undefined
+    : motion?.shot;
+  const color = event.crit || event.shield || bow ? gold : ally ? silver : amber;
+  const figure = source.querySelector<HTMLElement>('.map-figure');
+  const idle = figure ?? source.querySelector('img')!;
+  const victim = target.querySelector<HTMLElement>('.map-figure, img')!;
+  const atlas = figure && battlePose(gameId(attacker.id), a, b).url;
+  // Do not hide the original pose until the replacement sheet is available.
+  const sheet = new Image();
+  const url = motion?.url ?? atlas;
+  if (url) sheet.src = url;
+  const ready =
+    url &&
+    (sheet.complete
+      ? !!sheet.naturalWidth
+      : await sheet.decode().then(
+          () => true,
+          () => false,
+        ));
+  const sprite = ready && motion ? attackSprite(motion, attacker.id) : undefined;
+  const model = sprite ?? idle;
+  const fx = document.createElement('canvas');
+  fx.className = 'combat-fx';
+  fx.dataset.effect = shot ?? (ally ? 'sword' : 'claw');
+  const height = target.classList.contains('player') ? 82 : 42;
+  const x0 = Math.min(a.x, b.x) - 170,
+    y0 = Math.min(a.y, b.y) - 220;
+  fx.width = Math.ceil(Math.abs(dx) + 340);
+  fx.height = Math.ceil(Math.abs(dy) + 340);
+  fx.style.left = x0 + 'px';
+  fx.style.top = y0 + 'px';
+  const c = fx.getContext('2d')!;
+  c.translate(b.x - x0, b.y - height - y0);
+  world.append(fx);
+  if (sprite) {
+    source.prepend(sprite);
+    idle.style.visibility = 'hidden';
+  }
+  if (!ally && side > 0) model.style.scale = '-1 1';
+  if (figure && ready) {
+    figure.style.backgroundImage = 'url("' + atlas + '")';
+    figure.classList.add('atlas-step');
+  }
+  let struck = false;
+  try {
+    await timeline(
+      event.crit ? 900 : 760,
+      () => 1,
+      (p) => {
+        const windup = clamp(p / contact),
+          after = clamp((p - contact) / (1 - contact));
+        if (!struck && p >= contact) {
+          struck = true;
+          onContact();
+        }
+        const push = Math.sin(Math.PI * clamp((p - 0.14) / 0.66)) ** 2;
+        const lunge = motion?.travel ?? (shot ? 0.035 : ally ? 0.14 : 0.41);
+        const lift = (motion?.lift ?? (ally ? 0 : 21)) * push;
+        model.style.translate =
+          dx * lunge * push -
+          side * 7 * Math.sin(windup * Math.PI) +
+          'px ' +
+          (dy * lunge * push - lift) +
+          'px';
+        if (figure && ready) {
+          const frame = attackFrame(p < contact ? windup * (bow ? 0.8 : 0.62) : 0.62 + after * 0.38);
+          figure.style.backgroundPosition = ((frame % 4) * 100) / 3 + '% 100%';
+        }
+        if (sprite && motion) poseStrike(sprite, motion, p, shot ? release : contact);
+        const recoil = event.hit
+          ? Math.sin(Math.PI * clamp(after * 1.7)) * (event.shield ? 4 : 15)
+          : Math.sin(Math.PI * clamp((p - 0.27) / 0.65)) * 37;
+        victim.style.translate = side * recoil + 'px ' + (event.hit ? 0 : -recoil * 0.42) + 'px';
+        victim.style.filter = event.hit && after > 0 && after < 0.24 ? 'brightness(1.9)' : '';
+        c.clearRect(x0 - b.x, y0 - b.y + height, fx.width, fx.height);
+        c.save();
+        c.scale(side, 1);
+        if (shot)
+          projectile(
+            c,
+            -Math.max(18, Math.abs(dx) - 36),
+            -dy + height - (ally ? 112 : 52),
+            (p - release) / (contact - release),
+            shot,
+          );
+        else slash(c, (p - 0.31) / 0.41, color, !ally);
+        if (event.hit && struck) impact(c, after, color, event.shield, event.crit);
+        c.restore();
+      },
+    );
+  } finally {
+    model.style.translate = victim.style.translate = victim.style.filter = '';
+    model.style.scale = idle.style.visibility = '';
+    sprite?.remove();
+    figure?.classList.remove('atlas-step');
+    if (figure) {
+      figure.style.backgroundImage = '';
+      figure.style.backgroundPosition = '';
+    }
+    fx.remove();
+  }
+}
