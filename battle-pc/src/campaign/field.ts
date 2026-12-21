@@ -6,6 +6,8 @@ import { CombatSound } from './combatSound';
 import { playHeal } from './healFx';
 import {playMeteor} from './meteor';
 import {playRally, showRallyTarget} from './rally';
+import {playBulwark, showBulwark} from './bulwark';
+import {playSanctuary, showSanctuary} from './sanctuary';
 import {feet, floatResult, playStrike} from './combatFx';
 import { playDefeat } from './defeatFx';
 import { layoutMapHp } from './mapHp';
@@ -1039,6 +1041,7 @@ async function play() {
     const piece = (id: string) =>
       board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(id) + '"]');
     let meteor: {actor: string; impact?: HTMLAudioElement} | undefined;
+    let sanctuary: Promise<void> | undefined;
     let cutShown = false;
     for (const e of events) {
       if (e.type === 'artUsed') {
@@ -1046,6 +1049,46 @@ async function play() {
         portraitsFx?.clear();
       }
       if (e.type === 'artUsed' && !reduced) {
+        if (tech === 'sanctuary' && !e.partner) {
+          const caster = piece(e.unit);
+          const played = await playSanctuary(caster, bgm, !!two?.muted);
+          if (!played) await showArtBanner(hud, e.name, [{name:'エリス', portrait:portraits.elis}]);
+          if (caster) {
+            // Keep pre-heal HP visible until the wave reaches the actual recipients.
+            world.querySelectorAll('.reachable, .targetable, .chosen').forEach(cell =>
+              cell.classList.remove('reachable', 'targetable', 'healing', 'chosen'));
+            const targets = events.flatMap(h => h.type === 'healed' && h.source === 'art' && h.unit === e.unit
+              ? [piece(h.target)] : []).filter((p): p is HTMLElement => !!p);
+            el('targets').hidden = true;
+            const pos = feet(caster), k = scale();
+            camera({x:centerX-pos.x*k, y:350-pos.y*k});
+            el('notice').textContent = '聖域の祈り　' + targets.length + '人のHPが回復！';
+            sanctuary = showSanctuary(numbers, caster, targets, !!two?.muted);
+            await new Promise(resolve => setTimeout(resolve, 440));
+          }
+          continue;
+        }
+        if (tech === 'bulwark2' && !e.partner) {
+          const played = await playBulwark(piece(e.unit), bgm, !!two?.muted);
+          if (!played) await showArtBanner(hud, e.name, [{name:'フィオナ', portrait:portraits.fiona}]);
+          render();
+          const state = battle.raw();
+          const units = state.units;
+          const hero = units.find(u => u.uid === e.unit);
+          const node = piece(e.unit);
+          if (hero && node) {
+            const pos = at(hero), k = scale();
+            const x = pos.x*k + pan.x, y = pos.y*k + pan.y;
+            camera({x:pan.x + clamp(x,210,board.clientWidth-260)-x, y:pan.y + clamp(y,295,395)-y});
+            // Preview the same interception the engine would resolve on an enemy hit now.
+            const guarded = units.filter(u => u !== hero && u.team === hero.team && u.alive &&
+              campaignEngine.core.coverFor(state, {team:'enemy'}, u) === hero)
+              .map(u => piece(u.uid)).filter((p): p is HTMLElement => !!p);
+            el('notice').textContent = '次の敵フェイズ終了まで、フィオナが隣の味方をかばう！';
+            await showBulwark(numbers, node, guarded, !!two?.muted);
+          }
+          continue;
+        }
         if (tech === 'rally' && !e.partner) {
           const played = await playRally(piece(e.unit), bgm, !!two?.muted);
           if (!played) await showArtBanner(hud, e.name, [{name:'リリア', portrait:portraits.lilia}]);
@@ -1218,6 +1261,7 @@ async function play() {
         }
       }
     }
+    if (sanctuary) await sanctuary;
   }
   async function showGrowth(unit: Unit, level: number, gains: number[]) {
     portraitsFx?.clear();
@@ -1454,6 +1498,27 @@ async function play() {
       camera({x:centerX-point.x*k,y:270-point.y*k});
       await clickCell(recipient);
       if (target === recipient) return;
+    }
+  }
+  if (artReview && stage === 2 && demo === 'sanctuary') {
+    const eris = party.find(u => u.id === 'eris');
+    if (eris) {
+      for (const u of party) u.hp = Math.max(1, u.maxhp - (u === eris ? 6 : 15));
+      select(eris, false);
+      const point = at(eris), k = scale();
+      camera({x:centerX-point.x*k,y:350-point.y*k});
+      openArtMenu(battle, campaignEngine.core, eris, {x:eris.x,y:eris.y}, names, act);
+      return;
+    }
+  }
+  if (artReview && stage === 2 && demo === 'bulwark') {
+    const fiona = party.find(u => u.id === 'fiona');
+    if (fiona) {
+      select(fiona, false);
+      const point = at(fiona), k = scale();
+      camera({x:centerX-point.x*k,y:290-point.y*k});
+      openArtMenu(battle, campaignEngine.core, fiona, {x:fiona.x,y:fiona.y}, names, act);
+      return;
     }
   }
   if (artReview && stage === 2 && demo === 'rally') {
