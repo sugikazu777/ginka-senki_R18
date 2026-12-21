@@ -1,0 +1,44 @@
+.rally-cut .art-frame::after {
+  background: radial-gradient(ellipse at 49% 8%, #fffde9b0, transparent 58%);
+}
+.rally-cut .art-movie-title {
+  color: #fffdf2;
+  text-shadow: 0 2px 4px #12213e, 0 0 .35em #163775, 0 0 .7em #163775;
+  border-image: linear-gradient(90deg, #fff1bb, #d7f4ff, transparent) 1;
+}
+.rally-bloom {
+  position: absolute; pointer-events: none; color: #fffbe2;
+  filter: drop-shadow(0 1px 5px #192e64);
+}
+.rally-bloom::before {
+  content: ''; position: absolute; width: 3.8em; height: 1.75em; border-radius: 50%;
+  translate: -50% -50%; border: .06em solid #fffadc;
+  box-shadow: 0 0 .4em #9aeaff, inset 0 0 .46em #aadeff;
+  animation: rally-ring .95s both;
+}
+@keyframes rally-ring {
+  from { scale: .22; }
+  70% { opacity: 1; }
+  to { scale: 1.22; opacity: 0; }
+}
+.rally-bloom i {
+  position: absolute; width: .26em; height: .48em; border-radius: 100% 0;
+  background: linear-gradient(135deg, #fff5bf, #fff, #99caff);
+  box-shadow: 0 0 .2em #a5e3ff; animation: rally-petal 1.05s ease-out both;
+}
+@keyframes rally-petal {
+  from { transform: translate(0, -.45em) scale(.2); }
+  60% { opacity: 1; }
+  to { transform: translate(var(--x), var(--y)) rotate(var(--angle)); opacity: 0; }
+}
+.rally-bloom b {
+  position: absolute; bottom: calc(155px + .55em); white-space: nowrap; font: bold .77em "Yu Mincho",serif;
+  background: linear-gradient(90deg,transparent,#122956ed 18% 82%,transparent);
+  padding: .13em 1.4em; letter-spacing: .08em; text-shadow: 0 1px 3px #0b1d42;
+  animation: rally-label 1.1s both;
+}
+@keyframes rally-label {
+  from { opacity: 0; transform: translate(-50%, .65em); }
+  20%, 83% { opacity: 1; transform: translate(-50%, 0); }
+  to { opacity: 0; transform: translate(-50%, -.3em); }
+}
