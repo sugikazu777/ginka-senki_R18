@@ -1,8 +1,8 @@
 /* Fixed to the play area above the command dock, independent of the map camera. */
 .phase-banner {
-  --phase-ink: #071938;
-  --phase-light: #74d6ff;
-  --phase-glow: #287dcb85;
+  --phase-ink: #071b34;
+  --phase-light: #afe5ff;
+  --phase-glow: #37689aaa;
   --sweep: 1;
   position:absolute;
   z-index:5;
@@ -11,15 +11,15 @@
   left:50%;
   translate:-50% -50%;
   width:min(1120px, 96%);
-  height:114px;
+  height:122px;
   text-align:center;
   color:#fff9e7;
   font-family:'Yu Mincho', 'Hiragino Mincho ProN', serif;
 }
 .phase-banner[data-side="enemy"] {
-  --phase-ink: #390e20;
-  --phase-light: #ffab84;
-  --phase-glow: #d9412880;
+  --phase-ink: #300e1e;
+  --phase-light: #ff875c;
+  --phase-glow: #c62820a1;
   --sweep: -1;
 }
 .phase-banner.above-dialogue { top:18%; scale:.72; }
@@ -42,7 +42,7 @@
 .phase-ribbon::before {
   border-block:1px solid #ffe0a1;
   box-shadow:0 -4px 0 -3px #fff1c480, 0 4px 0 -3px #fff1c480,
-    0 0 13px var(--phase-light), inset 0 0 15px var(--phase-glow);
+    0 0 13px var(--phase-light), inset 0 0 0 4px var(--phase-ink), inset 0 0 0 5px #ddb67380, inset 0 0 23px var(--phase-glow);
 }
 .phase-ribbon::after {
   background:linear-gradient(108deg, transparent 36%, var(--phase-glow) 49%, #ffffff55 51%, transparent 58%);
@@ -50,8 +50,8 @@
 }
 .phase-crest {
   position:absolute;
-  inset:-51px 0 auto;
-  height:88px;
+  inset:-58px 0 auto;
+  height:101px;
   background:url('../../assets/images/collections/bridge-battle/ui-crest.png') center / contain no-repeat;
   filter:drop-shadow(0 2px 3px #0e0c1c) drop-shadow(0 0 9px var(--phase-light));
   animation:phase-bloom .33s ease-out both;
@@ -64,11 +64,11 @@
   gap:18px;
 }
 .phase-banner strong {
-  margin-top:18px;
-  font-size:42px;
+  margin-top:25px;
+  font-size:41px;
   line-height:58px;
   letter-spacing:.16em;
-  text-shadow:0 2px 4px #080515, 0 0 20px var(--phase-light);
+  text-shadow:0 2px 4px #080515, 0 0 12px var(--phase-glow);
   animation:phase-title .31s ease-out both;
 }
 .phase-banner strong::before, .phase-banner strong::after {
@@ -100,3 +100,74 @@
 }
 @keyframes phase-bloom { from { opacity:0; scale:.58; } }
 @keyframes phase-title { from { opacity:0; translate:0 6px; letter-spacing:.29em; } }
+
+/* Keep the insignia above the lettering and the particles away from the label. */
+.phase-banner[data-side="enemy"] .phase-crest {
+  background-image:url('./phase-moon.svg');
+  animation:phase-strike .32s ease-out both;
+}
+.phase-petal, .phase-claws, .phase-claws i {
+  position:absolute;
+  pointer-events:none;
+}
+.phase-petal {
+  width:16px;
+  height:8px;
+  border-radius:100% 0 100% 0;
+  background:linear-gradient(150deg,#ccecff 10%,#fff 47%,#99c8eb 55%,#ffedc1);
+  box-shadow:0 0 8px #96dbffcc;
+  animation:phase-float .68s ease-out var(--delay) both;
+}
+.phase-petal:nth-child(3n) { scale:.62; }
+.phase-claws {
+  inset:-34px 0;
+  mask-image:linear-gradient(90deg,transparent 10%,black 21% 30%,transparent 40% 60%,black 70% 79%,transparent 90%);
+}
+.phase-claws i {
+  top:0; bottom:0; left:23%;
+  width:48%;
+  transform:skewX(-38deg);
+  animation:phase-rake .58s ease-out both;
+}
+.phase-claws i:nth-child(2) { left:25.5%; animation-delay:50ms; }
+.phase-claws i:nth-child(3) { left:28%; animation-delay:100ms; }
+.phase-claws i::before, .phase-claws i::after {
+  content:'';
+  position:absolute;
+  top:0; left:0;
+  width:12px;
+  height:100%;
+  clip-path:polygon(94% 0,100% 60%,0 100%,33% 49%);
+  background:linear-gradient(90deg,#ff6340, #fff2c2 48%, #ff9160 60%, #8a0716);
+}
+.phase-claws i::after { left:auto; right:0; }
+@keyframes phase-rake {
+  0% { clip-path:inset(0 0 100%); }
+  24%, 40% { clip-path:inset(0); opacity:1; }
+  100% { clip-path:inset(0); opacity:.12; }
+}
+@keyframes phase-strike {
+  from { opacity:0; scale:1.45; }
+  60% { opacity:1; scale:.94; }
+}
+@keyframes phase-float {
+  from { opacity:0; transform:translate(-58px,35px) rotate(var(--angle)); }
+  28% { opacity:.95; }
+  100% { opacity:0; transform:translate(58px,calc(-65px * var(--drift))) rotate(calc(var(--angle) + 135deg)) rotateX(135deg); }
+}
+
+.phase-demo-start {
+  position:absolute;
+  z-index:6;
+  top:36%;
+  left:50%;
+  translate:-50% -50%;
+  padding:16px 36px;
+  background:linear-gradient(#213854,#08172c);
+  border:1px solid #ffe0a1;
+  color:#fff6d6;
+  box-shadow:0 5px 26px #020c22bb, inset 0 0 0 4px #142336, inset 0 0 0 5px #d9ac6970;
+  font:600 24px 'Yu Mincho',serif;
+  cursor:pointer;
+}
+.phase-demo-start:is(:hover,:focus-visible) { filter:brightness(1.25); }

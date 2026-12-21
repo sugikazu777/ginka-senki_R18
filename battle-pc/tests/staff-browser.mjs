@@ -12,7 +12,8 @@ try {
       window.audioCues = [];
       const start = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function(...args) {
-        if (args.length === 3) window.audioCues.push(args[1]);
+        // Heal voices use the same start signature but a separate, longer bank.
+        if (args.length === 3 && this.buffer?.duration < 60) window.audioCues.push(args[1]);
         return start.call(this,...args);
       };
     });
