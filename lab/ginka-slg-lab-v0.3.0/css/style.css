@@ -244,3 +244,14 @@ body.touch #chapterList button { font-size: 24px; padding: 14px; }
 #labExport textarea { height: 30vh; }
 .lab-sub { font-size: 12px; color: #9aa1bd; }
 @media (max-width: 520px) { .lab-rule { flex-wrap: wrap; } .lab-rule .lab-six { grid-template-columns: repeat(6, 1fr); width: 100%; } .lab-rule .lab-six input { width: 100% !important; } }
+/* 改訂版の奥義・合体奥義(ART2) */
+#menu { max-height: 78vh; overflow-y: auto; overflow-x: hidden; }
+#menu button.art { white-space: normal; line-height: 1.25; }
+#menu button.art.off { opacity: .6; flex-wrap: wrap; font-size: 12px; padding: 3px 4px; gap: 0 2px; }
+#menu button.art.off i { width: 14px; font-size: 11px; }
+#menu button small.why { flex-basis: 100%; font-size: 10px; letter-spacing: 0; font-weight: normal; color: #ffcf9a; line-height: 1.2; }
+#forecast ul.techsteps { margin: 6px 0; padding-left: 4px; list-style: none; font-size: 14px; line-height: 1.55; text-align: left; }
+#forecast .sure, #forecast .maybe { display: inline-block; font-size: 11px; padding: 0 4px; border-radius: 3px; margin-right: 4px; }
+#forecast .sure { background: #2f6b3a; color: #e8ffe8; }
+#forecast .maybe { background: #6b5a2f; color: #fff3d6; }
+#forecast b.crit { color: #ff7b5e; }

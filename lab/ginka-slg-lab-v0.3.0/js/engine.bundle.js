@@ -1449,6 +1449,35 @@
         return out;
       });
     }
+    const NO_PICK = {
+      rally: "2マス以内に行動済みの味方がいない",
+      meteor2: "1〜4マスに敵がいない",
+      sanctuary: "2マス以内に負傷者がいない",
+      inferno2: "十字の範囲に敵を入れられるマスがない",
+      C01: "踏み込める空きマスのある敵が1〜4マスにいない",
+      C06: "1〜5マスの味方とその隣に負傷者がいない",
+      C07: "2〜6マスに敵がいない",
+      C08: "3×3の範囲に敵を入れられるマスがない",
+      C11: "4マス以内に負傷者がいない"
+    };
+    function techBlocked(st, u, x, y) {
+      if (u.team !== "player" || !R().art) return [];
+      if (x === void 0 || y === void 0) {
+        x = u.x;
+        y = u.y;
+      }
+      const ux = x, uy = y, out = [];
+      const id = u.skill ? ART_BY_PASSIVE[u.skill] : void 0;
+      const usable = new Set(techOptions(st, u, ux, uy).map((o) => o.def.id));
+      if (art2On() && id && !usable.has(ART2[id].id)) out.push({ def: ART2[id], reason: u.artUsed ? "奥義は使用済み(この戦闘)" : NO_PICK[ART2[id].id] || "相手がいない" });
+      if (combo2On()) for (const g of alive(st, "player")) {
+        const d = g !== u && dist(ux, uy, g.x, g.y) === 1 ? combo2Of(u.id, g.id) : null;
+        if (!d || usable.has(d.id)) continue;
+        const reason = u.artUsed ? "奥義は使用済み(この戦闘)" : g.acted ? `${g.name}は行動済み` : g.artUsed ? `${g.name}は奥義を使用済み` : NO_PICK[d.id] || "相手がいない";
+        out.push({ def: d, partner: g, reason });
+      }
+      return out;
+    }
     function execTech(st, u, def, p, pick, noExp) {
       const { o, side } = techSides(def, u, p);
       const tgt = pick.unit && pick.unit.alive ? pick.unit : void 0;
@@ -1973,6 +2002,7 @@
       techOf,
       techPartners,
       techOptions,
+      techBlocked,
       techArea,
       leapTile,
       useTech,

@@ -14,6 +14,7 @@
   const storyOn = () => S.CFG.rules.story === 'orig';
   let mode = 'title'; // idle | move | menu | target | heal | forecast
   let sel = null, reach = null, moveSet = null, atkSet = null, origin = null, targets = [], pendingTarget = null;
+  let techOpt = null, techPicks = [], techArea = null, techLand = null, cantoUnit = null, cantoDone = null; // 改訂版の奥義(ART2)
   let inspect = null, hover = null, dangerOn = false, dangerSet = null, busy = 0, fast = false, soundOn = true;
   const floats = [];
 
@@ -243,6 +244,14 @@
     if (dangerOn && dangerSet) fillSet(dangerSet, 'rgba(255,40,90,.22)', 'rgba(255,80,120,.5)');
     if (inspect) { fillSet(inspect.threat, 'rgba(255,70,70,.32)'); fillSet(inspect.move, 'rgba(255,170,60,.38)'); }
     if (mode === 'move') { fillSet(atkSet, sel.weapon.type === 'staff' ? 'rgba(70,220,120,.32)' : 'rgba(255,70,70,.32)'); fillSet(moveSet, 'rgba(70,150,255,.45)', 'rgba(190,220,255,.65)'); }
+    if (mode === 'canto' && moveSet) fillSet(moveSet, 'rgba(70,150,255,.45)', 'rgba(190,220,255,.65)');
+    if (techArea && techArea.length) fillSet(new Set(techArea.map((p) => key(p.x, p.y))), 'rgba(255,150,40,.40)', 'rgba(255,220,140,.9)');
+    if (mode === 'tech' || (mode === 'forecast' && artFc === 'tech')) {
+      const pulse = 0.45 + Math.sin(now / 180) * 0.15;
+      ctx.fillStyle = `rgba(255,205,90,${pulse + 0.15})`; ctx.strokeStyle = 'rgba(255,240,170,.95)'; ctx.lineWidth = 2;
+      for (const t of techPicks) { diamond(t.x, t.y, 2); ctx.fill(); ctx.stroke(); }
+      if (techLand) { ctx.fillStyle = 'rgba(120,200,255,.6)'; diamond(techLand.x, techLand.y, 6); ctx.fill(); }
+    }
     if (mode === 'target' || mode === 'heal' || mode === 'forecast' || mode === 'art' || mode === 'combo' || mode === 'comboP') {
       const pulse = 0.45 + Math.sin(now / 180) * 0.15;
       ctx.fillStyle = mode === 'heal' ? `rgba(70,220,120,${pulse})` : mode === 'art' || mode === 'combo' || mode === 'comboP' || (mode === 'forecast' && artFc) ? `rgba(255,205,90,${pulse})` : `rgba(255,60,60,${pulse})`;
@@ -280,9 +289,17 @@
     const st6 = [[w.magic ? '魔力' : '力', ms ? u.pow + (u.bonus || 0) : u.pow], ['技', u.skl], ['速さ', u.spd], ['守備', u.def], ['魔防', u.res], ['移動', u.mov]];
     const R = S.CFG.rules;
     const extra = u.zoc && R.fionaZoc ? 'ZOC(隣接の敵は移動終了)' : isP && w.type === 'staff' && R.selfHeal ? '自己回復可' : '';
-    const skillLine = [c && c.skill ? `${c.skillName}:${c.skillDesc}` : '', extra, u.bulwark ? '不落の大盾:効果中' : ''].filter(Boolean).join(' ◆ ');
+    // 改訂版(ART2)の効果は、いつまで続くかも見せる
+    const nm = (uid) => (st.units.find((x) => x.uid === uid) || {}).name;
+    const fx = R.art2 || R.combo2 ? [
+      u.bulwark ? `${u.bulwarkOnly ? `白銀の誓剣(${u.bulwarkOnly.map(nm).join('・')}をかばう)` : '不落の白百合'}:次の敵フェイズの終わりまで` : '',
+      u.bulwarkCounter ? `${nm(u.bulwarkCounter.by)}が特殊反撃(${u.bulwarkCounter.mode === 'magic' ? '魔法100%' : '必ず必殺'})` : '',
+      u.stance ? `紅椿の構え:確定回避${u.stance.left === null ? '無制限' : `あと${u.stance.left}回`}${u.stance.crit ? '・次の反撃は必ず必殺' : ''}・次の敵フェイズの終わりまで` : '',
+      u.coverFor ? `${nm(u.coverFor)}をかばって必ず回避:次の敵フェイズの終わりまで` : '',
+    ] : [u.bulwark ? '不落の大盾:効果中' : ''];
+    const skillLine = [c && c.skill ? `${c.skillName}:${c.skillDesc}` : '', extra, ...fx].filter(Boolean).join(' ◆ ');
     // 奥義(rules.art)。使用済みでも名前は見せる
-    const artDef = isP && R.art && C.artOf ? (u.artUsed ? null : C.artOf(u)) : null;
+    const artDef = isP && R.art && R.art2 && C.techOf ? C.techOf(u) : isP && R.art && C.artOf ? (u.artUsed ? null : C.artOf(u)) : null;
     let artLine = isP && R.art && c && c.skill ? (artDef ? `✦ 奥義 ${artDef.name}:${artDef.desc}` : u.artUsed ? '✦ 奥義:使用済み' : '') : '';
     // 支援(rules.support): 絆の段階と、今の位置での命中・回避の加算
     if (isP && R.support && C.bondRank) {
@@ -307,13 +324,13 @@
         <img src="${faceSrc(u)}"><div class="pn"><i>${S.WEAPON_ICON[u.weapon.type]}</i>${u.name}</div>
         <div class="ph">HP<b>${u.alive ? `${u.hp}/${u.maxhp}` : '撤退'}</b></div><div class="bar"><i style="width:${u.alive ? (u.hp / u.maxhp) * 100 : 0}%"></i></div></div>`).join('');
   }
-  const HINTS = { idle: '味方ユニットを選択', move: '移動先を選択', menu: '行動を選択', target: '攻撃する相手を選択', heal: '回復する味方を選択', forecast: '戦闘予測を確認', art: '奥義の相手を選択', comboP: '合体奥義の相方を選択', combo: '合体奥義の相手を選択' };
+  const HINTS = { idle: '味方ユニットを選択', move: '移動先を選択', menu: '行動を選択', target: '攻撃する相手を選択', heal: '回復する味方を選択', forecast: '戦闘予測を確認', art: '奥義の相手を選択', comboP: '合体奥義の相方を選択', combo: '合体奥義の相手を選択', tech: '奥義の相手・マスを選択', canto: '再移動するマスを選択(今のマスで終了)' };
   let panelKey = '', partyKey = '';
   function updatePanels() {
     if (!st) return;
     const hu = hover ? C.unitAt(st, hover.x, hover.y) : null;
     const u = hu || sel || inspect?.unit || C.lord(st);
-    const k = u ? [u.uid, u.hp, u.exp, u.lv, u.potions, u.x, u.y, u.artUsed, u.bulwark, st && st.log.length].join('|') : '';
+    const k = u ? [u.uid, u.hp, u.exp, u.lv, u.potions, u.x, u.y, u.artUsed, u.bulwark, JSON.stringify(u.stance || ''), u.coverFor, st && st.log.length].join('|') : '';
     if (u && k !== panelKey) { $('unitPanel').innerHTML = unitHtml(u); panelKey = k; }
     const pk = st.units.filter((p) => p.team === 'player').map((p) => [p.uid, p.hp, p.acted, p.alive, p === sel].join(':')).join('|') + st.phase;
     if (pk !== partyKey) { $('partyBar').innerHTML = partyHudHtml(); partyKey = pk; }
@@ -329,7 +346,7 @@
     $('turninfo').textContent = st.turn;
     $('objective').textContent = C.objectiveText(st);
     $('loseCond').textContent = C.loseText();
-    $('btnCancel').classList.toggle('hidden', !pp || !!busy || !(mode === 'move' || mode === 'target' || mode === 'heal' || mode === 'art' || mode === 'combo' || mode === 'comboP'));
+    $('btnCancel').classList.toggle('hidden', !pp || !!busy || !(mode === 'move' || mode === 'target' || mode === 'heal' || mode === 'art' || mode === 'combo' || mode === 'comboP' || mode === 'tech' || mode === 'canto'));
     $('cmdHint').textContent = !pp || busy ? '……' : HINTS[mode] || '';
     $('btnEnd').disabled = !pp || !!busy || !(mode === 'idle' || mode === 'move');
     $('btnUndo').disabled = !pp || !!busy || mode !== 'idle' || !undoStack.length;
@@ -427,11 +444,12 @@
     busy++;
     // 奥義「不落の大盾」: 隣の味方への攻撃を代わりに受ける(エンジンの resolveCombat も同じ相手に差し替える)
     const cover = C.coverFor ? C.coverFor(st, a, d) : d;
-    if (cover !== d) { toast(`${cover.name}が${d.name}をかばった!`); float(cover, '不落', '#ffd866'); d = cover; await sleep(450); }
+    if (cover !== d) { const an = C.coverArt ? C.coverArt(cover, d) : null; toast(`${cover.name}が${d.name}をかばった!${an ? `(${an})` : ''}`); float(cover, an === '椿の見守る庭' ? '紅椿' : '不落', '#ffd866'); d = cover; await sleep(450); }
     const boss = a.boss ? a : d.boss ? d : null;
     if (boss && !boss.quoted && storyOn()) { boss.quoted = true; await playScene([[boss.id, S.BOSSES[boss.id].pre]], null, true); }
     const hp0 = new Map(st.units.map((u) => [u, u.hp])), log0 = st.log.length;
     const r = C.resolveCombat(st, a, d);
+    const evadeAt = new Map(st.log.slice(log0).filter((l) => l.type === 'evade').map((l) => [l.unit, l.why])); // 改訂版の確定回避
     // 守りの交代(rules.guardSwap): エンジンが乱数で受ける相手を替えた
     if (r.defender && r.defender !== d) { toast(`${r.defender.name}が${d.name}の前に出た!`); float(r.defender, '交代', '#9fd8ff'); d = r.defender; await sleep(450); }
     const L = a.team === 'enemy' ? a : d, R = L === a ? d : a;
@@ -442,15 +460,16 @@
     await sleep(450);
     for (const ev of r.events) {
       const link = ev.role === 'link'; // 連携攻撃(rules.link): 3人目の味方の追い打ち
-      const ts = ev.tgt === L ? 'bL' : 'bR', as = link ? null : ev.att === L ? 'bL' : 'bR';
-      if (link) toast(`${ev.att.name}の連携攻撃!`); else $(as).classList.add(as === 'bL' ? 'lungeL' : 'lungeR');
+      const third = !link && ev.att !== L && ev.att !== R; // 紅蓮の城壁・白百合と紅椿: 3人目の味方の特殊反撃
+      const ts = ev.tgt === L ? 'bL' : 'bR', as = link || third ? null : ev.att === L ? 'bL' : 'bR';
+      if (link) toast(`${ev.att.name}の連携攻撃!`); else if (third) toast(`${ev.att.name}の特殊反撃!`); else $(as).classList.add(as === 'bL' ? 'lungeL' : 'lungeR');
       await sleep(200);
       if (ev.hit) {
         if (ev.crit) { sfx.crit(); $('battle').classList.remove('flash'); void $('battle').offsetWidth; $('battle').classList.add('flash'); } else sfx.hit();
         $(ts).classList.add('shake');
         pop(ts, (link ? '連携 ' : '') + (ev.crit ? '必殺! ' : '') + (ev.shield ? '大盾 ' : '') + ev.dmg, ev.crit ? 'crit' : '');
         setCardHp(ts, ev.tgtHp, ev.tgt.maxhp);
-      } else { sfx.miss(); pop(ts, 'MISS', 'miss'); }
+      } else { sfx.miss(); pop(ts, evadeAt.has(ev.tgt.uid) && ev.att.team === 'enemy' ? (evadeAt.get(ev.tgt.uid) === 'cover' ? '見守り 回避' : '紅椿 回避') : 'MISS', 'miss'); }
       await sleep(260); if (as) $(as).classList.remove('lungeL', 'lungeR');
       await sleep(380); $(ts).classList.remove('shake');
       if (ev.kill) { $(ts).classList.add('dead'); await sleep(450); }
@@ -495,7 +514,7 @@
 
   // ---------- プレイヤー操作 ----------
   function refreshDanger() { dangerSet = dangerOn && st ? C.dangerZone(st) : null; }
-  function clearSel() { sel = null; reach = moveSet = atkSet = null; origin = null; targets = []; pendingTarget = null; mode = 'idle'; hideMenu(); $('forecast').classList.add('hidden'); }
+  function clearSel() { sel = null; reach = moveSet = atkSet = null; origin = null; targets = []; pendingTarget = null; techOpt = null; techPicks = []; techArea = null; techLand = null; mode = 'idle'; hideMenu(); $('forecast').classList.add('hidden'); }
   function hideMenu() { $('menu').classList.add('hidden'); }
 
   function selectUnit(u) {
@@ -513,11 +532,16 @@
     mode = 'menu'; targets = [];
     const m = $('menu'); m.innerHTML = '';
     const ICON = { 制圧: '♛', 攻撃: '⚔', 回復: '✚', 傷薬: '✿', 待機: '⌛', 戻る: '↩', 奥義: '✦', 合体: '✦' };
-    const add = (label, fn, cls) => { const b = document.createElement('button'); b.innerHTML = `<i>${ICON[label.slice(0, 2)] || ''}</i>${label}`; if (cls) b.className = cls; b.onclick = (e) => { e.stopPropagation(); sfx.select(); fn(); }; m.appendChild(b); };
+    const add = (label, fn, cls, title, sub) => { const b = document.createElement('button'); b.innerHTML = `<i>${ICON[label.slice(0, 2)] || ''}</i>${label}${sub ? `<small class="why">${sub}</small>` : ''}`; if (cls) b.className = cls; if (title) b.title = title; b.onclick = (e) => { e.stopPropagation(); sfx.select(); fn(); }; m.appendChild(b); };
     const foes = foesInRange(u), heals = healable(u);
     if (C.canSeize(st, u)) add('制圧', async () => { hideMenu(); st.seized = true; u.acted = true; C.endAction(st, u, 'seize', movedFrom(u)); sel = null; mode = 'idle'; await checkEnd(); }, 'primary');
     if (foes.length) add('攻撃', () => { hideMenu(); mode = 'target'; targets = foes; });
     if (heals.length) add('回復', () => { hideMenu(); mode = 'heal'; targets = heals; });
+    // 改訂版の奥義・合体奥義(rules.art2 / combo2)。使える技は押せるボタン、使えない技は理由つきの押せないボタン
+    if (C.techOptions && S.CFG.rules.art && (S.CFG.rules.art2 || S.CFG.rules.combo2)) {
+      for (const o of C.techOptions(st, u)) add(`${o.partner ? '合体' : '奥義'} ${o.def.name}${o.partner ? `(${o.partner.name})` : ''}`, () => { hideMenu(); startTech(u, o); }, 'art', o.def.desc);
+      for (const b of C.techBlocked(st, u)) add(`${b.partner ? '合体' : '奥義'} ${b.def.name}${b.partner ? `(${b.partner.name})` : ''}`, () => toast(b.reason), 'art off', `使えない: ${b.reason}`, b.reason);
+    }
     // 奥義(設定の rules.art が ON の時だけ。1戦闘に1回)
     const art = C.artOf ? C.artOf(u) : null, artTs = art ? C.artTargets(st, u) : [];
     if (art && artTs.length) add(`奥義 ${art.name}`, () => {
@@ -639,12 +663,107 @@
     await finishAction(u, 'art');
   }
 
+  // ---------- 改訂版の奥義・合体奥義(ART2。rules.art2 / combo2) ----------
+  // 予測はエンジンの previewTech(実際の処理を盤面の写しで動かしたもの)なので、表示と結果が一致する。
+  // 演出は結果(TechResult の steps)を順に見せるだけで、戦闘の処理には関わらない(早送り・省略でも結果は同じ)。
+  S.uiState = () => ({ mode, techPicks, techArea, techLand, sel: sel && sel.name }); // 確認用(演出・テストから今の操作状態を読む)
+  function startTech(u, o) {
+    techOpt = o; techArea = null; techLand = null;
+    if (o.def.pick === 'self' && o.picks.length === 1) { showTechForecast(u, o, o.picks[0]); return; }
+    mode = 'tech'; techPicks = o.picks;
+    const near = o.picks.slice().sort((a, b) => C.dist(u.x, u.y, a.x, a.y) - C.dist(u.x, u.y, b.x, b.y))[0];
+    if (near) focusTile(near.x, near.y, true); // 画面の外の相手も見えるように
+    toast(o.def.pick === 'tile' ? '範囲の中心にするマスを選ぶ(空きマスも選べる)' : o.def.pick === 'ally' ? '味方を選ぶ' : '相手を選ぶ');
+  }
+  const SURE = '<span class="sure">確定</span>', MAYBE = '<span class="maybe">確率</span>';
+  function techStepHtml(r) {
+    const rows = [];
+    for (const s of r.steps) {
+      if (s.k === 'strike') rows.push(`<li>${SURE} ${s.att.name} → ${s.tgt.name}: ${s.crit ? '<b class="crit">必殺</b> ' : ''}${s.dmg}ダメージ${s.rate !== 1 ? `(${Math.round(s.rate * 100)}%)` : ''}${s.kill ? ' <b>撃破</b>' : ` 残りHP ${s.hp}`}</li>`);
+      else if (s.k === 'heal') rows.push(`<li>${SURE} ${s.unit.name} HP+${s.amt}</li>`);
+      else if (s.k === 'move') rows.push(`<li>${SURE} ${s.unit.name}が踏み込む(青いマス)</li>`);
+      else if (s.k === 'react') rows.push(`<li>${SURE} ${s.unit.name}が再行動できる(奥義は戻らない)</li>`);
+      else if (s.k === 'canto') rows.push(`<li>${SURE} ${s.unit.name}が移動${s.mov}まで再移動できる(しなくてもよい・その後は攻撃・回復・道具なし)</li>`);
+      else if (s.k === 'effect') rows.push(`<li>${SURE} ${s.unit.name}: ${s.text}(次の敵フェイズの終わりまで)</li>`);
+    }
+    if (r.id === 'camellia2' || r.id === 'C12') rows.push(`<li>${MAYBE} 反撃の命中・ダメージは敵の攻撃の時に通常どおり判定(必殺の確定は上のとおり)</li>`);
+    if (r.id === 'C13' || r.id === 'C14') rows.push(`<li>${MAYBE} 特殊反撃は、担当者の反撃射程にいる敵だけ。担当者が倒れていればフィオナが通常の反撃</li>`);
+    if (r.id === 'bulwark2' || r.id === 'C03' || r.id === 'C10') rows.push(`<li>${MAYBE} フィオナの反撃は通常どおり判定</li>`);
+    if (!rows.length) rows.push('<li>効果のある相手がいない</li>');
+    return `<ul class="techsteps">${rows.join('')}</ul>`;
+  }
+  function showTechForecast(u, o, pk) {
+    mode = 'forecast'; artFc = 'tech';
+    const r = C.previewTech(st, u, o.def.id, pk, o.partner);
+    techArea = r.area; techLand = null;
+    for (const s of r.steps) if (s.k === 'move') techLand = s.to;
+    const cost = o.partner ? `${u.name}と${o.partner.name}の2人の奥義を使い、2人とも行動を終える` : `${u.name}の奥義を使い、行動を終える`;
+    const exp = r.steps.some((s) => s.k === 'strike') ? `経験値は${u.name}だけ(撃破・ダメージで変わる)` : r.heals.length ? `経験値は${u.name}だけ(回復1回ぶん)` : '経験値なし';
+    $('forecast').innerHTML = `<div class="artname">✦ ${o.def.name}</div><div class="artsub">${o.def.desc}</div>
+      ${techStepHtml(r)}<div class="artsub">${cost}${r.react ? '(再行動を除く)' : ''}。${exp}</div>
+      <div class="btns"><button class="primary" id="fcGo">放つ</button><button id="fcNo">やめる</button></div>`;
+    const fc = $('forecast'); fc.classList.remove('hidden');
+    fc.style.top = (center(pk.x, pk.y).y - camY > 330 ? 62 : 368) + 'px';
+    $('fcGo').onclick = async (ev) => { ev.stopPropagation(); fc.classList.add('hidden'); mode = 'busy'; techPicks = []; await runTech(u, o, pk); };
+    $('fcNo').onclick = (ev) => { ev.stopPropagation(); cancel(); };
+  }
+  async function runTech(u, o, pk) {
+    busy++;
+    const t = pk.unit;
+    if (t && t.boss && !t.quoted && storyOn()) { t.quoted = true; await playScene([[t.id, S.BOSSES[t.id].pre]], null, true); }
+    const log0 = st.log.length;
+    await artCutIn(u, { name: o.def.name }, o.partner);
+    const r = C.useTech(st, u, o.def.id, pk, o.partner);
+    S.lastTech = r; // 演出の差し替え用: 技ID・名前・使用者・相方・手順・対象・座標・量をそのまま読める
+    for (const s of r.steps) {
+      if (s.k === 'strike') {
+        float(s.att, '⚔', '#ffd866'); await sleep(fast ? 120 : 260);
+        if (s.crit) sfx.crit(); else sfx.hit();
+        float(s.tgt, (s.crit ? '必殺! ' : '') + (s.dmg || 0), '#ffb15e');
+        await sleep(fast ? 250 : 520);
+      } else if (s.k === 'heal') { sfx.heal(); float(s.unit, '+' + s.amt); await sleep(fast ? 150 : 300); }
+      else if (s.k === 'move') { const to = s.unit; const end = { x: to.x, y: to.y }; to.x = s.from.x; to.y = s.from.y; await animateMove(to, [s.from, end]); to.x = end.x; to.y = end.y; }
+      else if (s.k === 'effect') { sfx.select(); float(s.unit, '✦', '#ffd866'); toast(`${s.unit.name}: ${s.text}`); await sleep(fast ? 300 : 700); }
+      else if (s.k === 'react') { sfx.heal(); float(s.unit, '再行動', '#ffd866'); toast(`${s.unit.name}がもう一度行動できる`); await sleep(fast ? 200 : 400); }
+    }
+    techArea = null; techLand = null;
+    await sleep(300);
+    await showExp(r.exp);
+    await bondToasts(log0);
+    for (const x of new Set([u, o.partner, ...r.steps.filter((s) => s.k === 'strike').map((s) => s.tgt)].filter(Boolean))) {
+      if (x.alive || x.retreatShown) continue;
+      x.retreatShown = true;
+      if (x.boss) { if (storyOn()) await playScene([[x.id, S.BOSSES[x.id].death]], null, true); }
+      else if (x.team === 'player' && !x.lord) toast(`${x.name}は撤退した……(次の話で復帰)`);
+    }
+    refreshDanger();
+    busy--;
+    if (r.canto && r.canto.alive && !C.outcome(st)) {
+      // 再移動(流星一閃・風舞う紅椿)。終わったら行動を終える
+      cantoUnit = r.canto; moveSet = new Set(C.cantoTiles(st, cantoUnit).map((p) => key(p.x, p.y)));
+      reach = C.cantoReach(st, cantoUnit); mode = 'canto';
+      cantoDone = () => finishAction(u, 'art', r.react);
+      toast(`${cantoUnit.name}は移動${cantoUnit.canto}まで再移動できる(今のマスを押すとその場で終了)`);
+      return;
+    }
+    await finishAction(u, 'art', r.react);
+  }
+  async function doCanto(x, y) {
+    const m = cantoUnit, path = C.pathTo(reach, x, y);
+    mode = 'busy'; busy++; await animateMove(m, path); busy--;
+    m.x = path[0].x; m.y = path[0].y; // animateMove が動かした位置を戻し、エンジンで動かす
+    C.useCanto(st, m, x, y);
+    endCanto();
+  }
+  function stayCanto() { if (!cantoUnit) return; C.useCanto(st, cantoUnit, cantoUnit.x, cantoUnit.y); endCanto(); }
+  function endCanto() { const done = cantoDone; cantoUnit = null; cantoDone = null; moveSet = null; reach = null; if (done) done(); }
   const movedFrom = (u) => !!origin && (origin.x !== u.x || origin.y !== u.y);
-  async function finishAction(u, kind) {
+  async function finishAction(u, kind, react) {
     if (pendingSnap) { undoStack.push({ snap: pendingSnap, name: u.name }); pendingSnap = null; }
     hideMenu(); $('forecast').classList.add('hidden');
     C.endAction(st, u, kind, movedFrom(u));
     if (u.alive) u.acted = true;
+    if (react && react === u && u.alive) u.acted = false; // 祈りの剣: リリアは再行動(奥義は戻らない)
     sel = null; reach = moveSet = atkSet = null; origin = null; targets = []; mode = 'idle';
     refreshDanger();
     if (await checkEnd()) return;
@@ -654,6 +773,9 @@
   function cancel() {
     if (busy) return;
     sfx.cancel();
+    if (mode === 'canto') { stayCanto(); return; }
+    if (mode === 'forecast' && artFc === 'tech') { $('forecast').classList.add('hidden'); techArea = null; techLand = null; if (techOpt.picks.length === 1 && techOpt.def.pick === 'self') openMenu(sel); else mode = 'tech'; return; }
+    if (mode === 'tech') { techPicks = []; openMenu(sel); return; }
     if (mode === 'forecast') { $('forecast').classList.add('hidden'); mode = artFc === 'combo' ? 'combo' : artFc ? 'art' : 'target'; pendingTarget = null; }
     else if (mode === 'target' || mode === 'heal' || mode === 'art' || mode === 'combo' || mode === 'comboP') { openMenu(sel); }
     else if (mode === 'menu') { hideMenu(); if (origin) { sel.x = origin.x; sel.y = origin.y; } const u = sel; selectUnit(u); }
@@ -687,6 +809,12 @@
         if (u.team === 'enemy') showArtForecast(sel, u);
         else { mode = 'busy'; targets = []; await runArt(sel, u); }
       }
+    } else if (mode === 'tech') {
+      const pk = techPicks.find((p) => p.x === x && p.y === y);
+      if (pk) { sfx.select(); showTechForecast(sel, techOpt, pk); }
+    } else if (mode === 'canto') {
+      if (moveSet && moveSet.has(key(x, y))) await doCanto(x, y);
+      else if (cantoUnit && x === cantoUnit.x && y === cantoUnit.y) stayCanto();
     } else if (mode === 'comboP') {
       if (u && targets.includes(u)) { sfx.select(); comboPartner = u; mode = 'combo'; targets = C.comboTargets(st, sel); }
     } else if (mode === 'combo') {

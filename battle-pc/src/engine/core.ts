@@ -650,6 +650,27 @@ export function createCore(S: GameData) {
       return out;
     });
   }
+  const NO_PICK: Partial<Record<Tech2Id, string>> = {
+    rally: '2マス以内に行動済みの味方がいない', meteor2: '1〜4マスに敵がいない', sanctuary: '2マス以内に負傷者がいない',
+    inferno2: '十字の範囲に敵を入れられるマスがない', C01: '踏み込める空きマスのある敵が1〜4マスにいない', C06: '1〜5マスの味方とその隣に負傷者がいない',
+    C07: '2〜6マスに敵がいない', C08: '3×3の範囲に敵を入れられるマスがない', C11: '4マス以内に負傷者がいない',
+  };
+  /** (x,y) に立った u の、今使えない技とその理由(画面の表示用)。相方は隣にいて合体奥義の組がある味方だけを見る */
+  function techBlocked(st: BattleState, u: Unit, x?: number, y?: number): { def: Tech2Def; partner?: Unit; reason: string }[] {
+    if (u.team !== 'player' || !R().art) return [];
+    if (x === undefined || y === undefined) { x = u.x; y = u.y; }
+    const ux = x, uy = y, out: { def: Tech2Def; partner?: Unit; reason: string }[] = [];
+    const id = u.skill ? ART_BY_PASSIVE[u.skill] : undefined;
+    const usable = new Set(techOptions(st, u, ux, uy).map((o) => o.def.id));
+    if (art2On() && id && !usable.has(ART2[id].id)) out.push({ def: ART2[id], reason: u.artUsed ? '奥義は使用済み(この戦闘)' : NO_PICK[ART2[id].id] || '相手がいない' });
+    if (combo2On()) for (const g of alive(st, 'player')) {
+      const d = g !== u && dist(ux, uy, g.x, g.y) === 1 ? combo2Of(u.id, g.id) : null;
+      if (!d || usable.has(d.id)) continue;
+      const reason = u.artUsed ? '奥義は使用済み(この戦闘)' : g.acted ? `${g.name}は行動済み` : g.artUsed ? `${g.name}は奥義を使用済み` : NO_PICK[d.id] || '相手がいない';
+      out.push({ def: d, partner: g, reason });
+    }
+    return out;
+  }
   /** 技を実際に処理する(u は今の位置から)。行動の終わりの記録(endAction の 'art')と、操作した人の acted は呼ぶ側が行う */
   function execTech(st: BattleState, u: Unit, def: Tech2Def, p: Unit | undefined, pick: TechPick, noExp?: boolean): TechResult {
     const { o, side } = techSides(def, u, p);
@@ -995,6 +1016,6 @@ export function createCore(S: GameData) {
     threatTiles, dangerZone, planEnemy, syncRoster,
     coverFor, artOf, artTargets, artSplash, artForecast, useArt,
     bondRank, supportBonus, linkFor, comboPartners, comboTargets, comboForecast, comboNameOf, useCombo,
-    techOf, techPartners, techOptions, techArea, leapTile, useTech, previewTech, cantoReach, cantoTiles, useCanto, coverArt,
+    techOf, techPartners, techOptions, techBlocked, techArea, leapTile, useTech, previewTech, cantoReach, cantoTiles, useCanto, coverArt,
   };
 }

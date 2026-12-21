@@ -137,6 +137,9 @@
     ['link', '連携攻撃(実験)', '味方が自分から攻撃した後、相手に武器が届く別の味方1人が追い打ち(必ず当たる・通常の半分のダメージ・反撃なし)', 'bool'],
     ['support', '支援(実験)', '2マス以内の味方との絆の段階×5だけ命中・回避が上がる。隣で3回戦うと絆が1段階上がる(最大A)。第6話から絆C、第11話から絆Bで始まる', 'bool'],
     ['combo', '合体奥義(実験)', '隣のまだ動いていない味方と2人で、必ず当たる攻撃を1回ずつ(反撃なし)。2人とも奥義を使ったことになる。奥義(実験)も ON の時だけ', 'bool'],
+    ['art2', '奥義の改訂版(ART2・実験)', 'ON で個人奥義が改訂版になる(流星一閃=射程1〜4・攻撃後に移動2の再移動、紅蓮の魔方陣=空きマスも中心にできる十字70%、紅椿=次の敵フェイズの終わりまでの構え、不落の白百合)。OFF なら上の「奥義」のまま。奥義(実験)も ON の時だけ', 'bool'],
+    ['combo2', '合体奥義の改訂版(ART2・実験)', 'ON で合体奥義が15組それぞれの技になる(銀花流星・祈りの剣・白銀の誓剣ほか)。個人奥義と使用権は共通。OFF なら上の「合体奥義」のまま。奥義(実験)も ON の時だけ', 'bool'],
+    ['camelliaCap', '紅椿の確定回避の上限(ART2)', '構えの間に必ず回避する回数。空欄か0=無制限(R3)、1=R1、2=R2', 'num', 0, 9],
     ['guardSwap', '守りの交代(実験)', '敵が味方を攻撃した時、HPの多い隣の味方が25%で代わりに受ける', 'bool'],
     ['lose', '敗北条件', '', [['lord', '主人公離脱'], ['all', '味方全員戦闘不能']]],
     ['potionHeal', '傷薬の回復量', '', 'num', 0, 99],
@@ -147,7 +150,7 @@
     const rows = RULES.map(([k, label, hint, type, a, b, step]) => {
       const p = `rules.${k}`, head = `<span>${esc(label)}${hint ? `<small>${esc(hint)}</small>` : ''}</span>`;
       if (type === 'bool') return `<label class="lab-rule">${head}<input type="checkbox" data-p="${p}" ${r[k] ? 'checked' : ''}></label>`;
-      if (type === 'num') return `<label class="lab-rule">${head}<input type="number" inputmode="decimal" data-p="${p}" value="${esc(r[k])}" min="${a}" max="${b}" step="${step || 1}"></label>`;
+      if (type === 'num') return `<label class="lab-rule">${head}<input type="number" inputmode="decimal" data-p="${p}" value="${esc(r[k] === undefined || r[k] === null ? '' : r[k])}" min="${a}" max="${b}" step="${step || 1}"></label>`;
       return `<label class="lab-rule">${head}<select data-p="${p}">${type.map(([v, t]) => `<option value="${v}" ${r[k] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
     }).join('');
     const pot = `<div class="lab-rule"><span>傷薬の所持数(1人あたり)<small>第1話〜第${r.potionCount.length}話</small></span><div class="lab-six">${r.potionCount.map((v, i) => `<input type="number" inputmode="numeric" data-p="rules.potionCount.${i}" value="${esc(v)}" min="0" max="9" title="第${i + 1}話">`).join('')}</div></div>`;
