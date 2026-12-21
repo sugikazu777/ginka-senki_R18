@@ -2185,7 +2185,11 @@
       validate,
       // 設定を差し替える。エンジンを作り直し、S の実行時データを入れ替える(原本の K.apply と同じ見え方)
       apply(cfg) {
-        engine = createEngine(cfg);
+        return K2.use(createEngine(cfg));
+      },
+      /** 作ってあるエンジン(本編の戦場を足したものなど)に差し替える。設定の差し替え apply と同じ見え方になる */
+      use(e) {
+        engine = e;
         S2.CFG = engine.cfg;
         S2.CHAR_ORDER = engine.data.CHAR_ORDER;
         S2.CHARS = engine.data.CHARS;
