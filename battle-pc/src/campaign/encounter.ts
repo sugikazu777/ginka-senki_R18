@@ -4,7 +4,7 @@ import {
   restoreLabBattle,
   type LabBattle,
 } from '../engine/battle/lab-rules';
-import type { Snapshot } from '../engine/battle/api';
+import { stableHash, type Snapshot } from '../engine/battle/api';
 import type {
   CampaignState,
   GrowthRecord,
@@ -14,7 +14,8 @@ import v6Config from '../../../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v6.j
 import previousConfig from '../engine/data/lab/ginka_patch_v5_challenge.json';
 export const defaultRules = 'ginka_v7';
 const engines = {
-  ginka_v7: createEngine(v7Config),
+  // 本編では手動発動の奥義だけを追加。LABのプリセットと自動発動ルールはそのまま。
+  ginka_v7: createEngine({...v7Config, rules: {...v7Config.rules, art: true, combo: true}}),
   ginka_v6: createEngine(v6Config),
   'v5-B': createEngine(previousConfig),
 };
@@ -23,6 +24,14 @@ export const usesLab = (value: unknown): value is CampaignRules => typeof value 
 export const engineFor = (rules: CampaignRules) => engines[rules];
 
 export const campaignEngine = engines[defaultRules];
+/** 奥義追加前の同じ戦場だけを移行する。他の設定・地形の不一致は復元時に拒否する。 */
+export function campaignSnapshot(engine: typeof campaignEngine, stage: Episode, saved: Snapshot) {
+  const {cfg, data} = engine, map = data.STAGES[stage].map;
+  if (!cfg.rules.art || !cfg.rules.combo) return saved;
+  const {art, combo, ...rules} = cfg.rules;
+  if (saved.defHash !== stableHash({cfg: {...cfg, rules}, map})) return saved;
+  return {...saved, defHash: stableHash({cfg, map})};
+}
 export const encounters = ['ep01-east-farm', 'ep02-hollow'] as const;
 export type Episode = 0 | 1;
 export type BattleProgress = {
@@ -83,7 +92,7 @@ export function openEncounter(
   if (snapshot) {
     if (snapshot.battleId !== encounters[stage])
       throw new Error('この話の戦闘記録ではありません');
-    return restoreLabBattle(engine, snapshot);
+    return restoreLabBattle(engine, rules === defaultRules ? campaignSnapshot(engine, stage, snapshot) : snapshot);
   }
   const core = engine.core;
   const roster = core.standardRoster(stage).map((fresh) => {

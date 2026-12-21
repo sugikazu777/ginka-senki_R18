@@ -13,7 +13,7 @@ export function battleCues(p:Progress,events:BattleEvent[],maxHp:number,opening=
   }
   if(opening)once(1,2,3,4);
   for(const e of events){
-    if(e.type==='healed'&&e.source==='staff'&&e.unit==='eris'){
+    if(e.type==='healed'&&(e.source==='staff'||e.source==='art')&&e.unit==='eris'){
       once(5);
       if(e.target==='lilia'){
         p.ch2_battle_healed=true;
