@@ -27,7 +27,7 @@ import {
 import { CampaignStore } from './store';
 import { initial as initialOne, load as loadOne, store as storeOne } from '../ep01/progress';
 import { initial as initialTwo, load as loadTwo, store as storeTwo } from '../ep02/progress';
-import { fieldImage, propImages, generatedTiles, portraits, unitImages, characterRoles, iconMarkup, iconAtlas, roleIcons } from '../s01/art';
+import { fieldImage, propImages, generatedTiles, portraits, detailPortraits, unitImages, characterRoles, iconMarkup, iconAtlas, roleIcons } from '../s01/art';
 import { enemyIdleArt } from '../s01/enemyArt';
 import { WalkVideo } from '../s01/walkVideo';
 import { walkPose, walkStepMs, STEP_MS, timeline } from '../s01/motion';
@@ -779,9 +779,10 @@ async function play() {
     if (u) {
       const ally = u.team === 'player', wagon = isWagon(u), id = gameId(u.id);
       const img = new Image();
-      img.src = ally ? portraits[id] : wagon ? wagonArt : enemyIdleArt.get(u.id)?.url ?? '';
+      img.src = ally ? detailPortraits[id] ?? portraits[id] : wagon ? wagonArt : enemyIdleArt.get(u.id)?.url ?? '';
       img.alt = u.team === 'enemy' ? names(u) : '';
       img.className = ally ? 'detail-portrait' : 'detail-portrait enemy-portrait';
+      if (ally) img.dataset.character = id;
       const body = document.createElement('div');
       body.className = 'detail-copy';
       const role = ally ? characterRoles[id] : wagon ? '補給' : u.boss ? '頭目' : '通常敵';
