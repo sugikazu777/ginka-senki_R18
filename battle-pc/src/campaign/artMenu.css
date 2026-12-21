@@ -28,3 +28,7 @@ dialog.arts-menu::backdrop { background:#09112278; }
 .arts-banner div {padding-inline:20px}
 .arts-banner small {font-size:18px;color:#fff}
 .arts-banner strong {display:block; font:bold 46px/1.4 "Yu Mincho",serif;letter-spacing:.12em}
+.arts-menu section > p {margin-top:8px; color:#ffe9bd}
+.arts-menu small.arts-why {display:inline; margin-left:8px; color:#f0b8a0; font-size:13px}
+.arts-menu section button:disabled {opacity:.45}
+.arts-menu .arts-sure {margin-left:10px; padding:1px 8px; border-radius:9px; background:#3b6a49; color:#e9ffe9; font-size:13px; vertical-align:2px}

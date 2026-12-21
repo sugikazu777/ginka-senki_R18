@@ -348,7 +348,9 @@
     oneOf(r, "doubleMode", ["both", "active", "none"], "rules");
     int(r, "doubleSpd", 1, 99, "rules");
     ["playerDouble", "enemyDouble", "playerSureHit", "playerEvade", "playerCrit", "enemyCrit", "triangle", "autoWeapon", "healPassive", "shieldPassive", "fionaZoc", "selfHeal"].forEach((k) => bool(r, k, "rules"));
-    for (const k of ["art", "flank", "link", "support", "combo", "guardSwap"]) if (r[k] !== void 0) bool(r, k, "rules");
+    for (const k of ["art", "flank", "link", "support", "combo", "guardSwap", "art2", "combo2"]) if (r[k] !== void 0) bool(r, k, "rules");
+    if (r.camelliaCap === null) delete r.camelliaCap;
+    else if (r.camelliaCap !== void 0) int(r, "camelliaCap", 0, 9, "rules");
     num(r, "critMult", 1, 10, "rules");
     oneOf(r, "critOrder", ["after", "before"], "rules");
     oneOf(r, "growth", ["random", "fixed"], "rules");
@@ -629,6 +631,38 @@
     evade: "camellia",
     crit: "camellia"
   };
+  const CANTO_MOV = 2;
+  const AREA2 = 2;
+  const INFERNO2_RATE = 0.7;
+  const ART2 = {
+    rally: { id: "rally", name: "銀花の号令", pick: "ally", group: "support", desc: "2マス以内の行動済みの味方1人を、もう一度行動させる(自分は対象外。対象の奥義は戻らない)" },
+    meteor: { id: "meteor2", name: "流星一閃", pick: "enemy", group: "attack", desc: "射程1〜4の敵1体に、通常の100%のダメージ。必ず当たり、反撃・必殺・追撃なし。攻撃後に移動力2まで再移動できる" },
+    sanctuary: { id: "sanctuary", name: "聖域の祈り", pick: "self", group: "heal", desc: "2マス以内の味方全員(自分を含む)のHPを、最大HPの50%回復する。範囲にHPの減った味方がいる時だけ" },
+    bulwark: { id: "bulwark2", name: "不落の白百合", pick: "self", group: "guard", desc: "次の敵フェイズの終わりまで、隣の味方への敵の攻撃をすべて代わりに受け、大盾が必ず発動する(反撃は反撃射程に入っている時だけ)" },
+    inferno: { id: "inferno2", name: "紅蓮の魔方陣", pick: "tile", group: "attack", desc: "射程内のマス(敵がいなくてもよい)を中心に、その上下左右の5マスの敵全員に通常の70%の魔法ダメージ。必ず当たり、反撃・必殺・追撃なし" },
+    camellia: { id: "camellia2", name: "紅椿", pick: "self", group: "guard", desc: "構え。次の敵フェイズの終わりまで、反撃できる距離から受ける攻撃を必ず回避し、最初の反撃が必ず必殺になる" }
+  };
+  const C = (id, a, b, origin, name, pick, group, desc) => ({ id, pair: [a, b], origin, name, pick, group, desc });
+  const COMBO2 = [
+    C("C01", "lilia", "mina", "mina", "銀花流星", "enemy", "attack", "ミーナが射程1〜4の敵に100%の射撃。リリアが相手の隣へ踏み込み、150%の斬撃"),
+    C("C02", "lilia", "eris", "lilia", "祈りの剣", "enemy", "support", "リリアが150%の攻撃。エリスがリリアを全回復し、リリアはもう一度行動できる"),
+    C("C03", "lilia", "fiona", "lilia", "白銀の誓剣", "enemy", "guard", "リリアが150%、フィオナが100%の攻撃。次の敵フェイズの終わりまで、フィオナが隣のリリアをかばい、大盾が必ず発動する"),
+    C("C04", "lilia", "serena", "lilia", "紅銀の閃光", "enemy", "attack", "リリアが150%の攻撃。続けて、相手のいたマスを中心とする十字の範囲に、セレナが80%の魔法攻撃"),
+    C("C05", "lilia", "rosa", "lilia", "双花の剣舞", "enemy", "attack", "リリアとローザが交互に2回ずつ、75%の攻撃を計4回"),
+    C("C06", "mina", "eris", "mina", "花露の便り", "ally", "heal", "ミーナから1〜5マスの味方1人を全回復し、その上下左右の味方を最大HPの50%回復する"),
+    C("C07", "mina", "fiona", "mina", "盾越しの流星", "enemy", "attack", "ミーナが射程2〜6の敵に180%の狙撃"),
+    C("C08", "mina", "serena", "mina", "星火の雨", "tile", "attack", "ミーナから2〜4マスのマス(敵がいなくてもよい)を中心に、3×3の範囲の敵全員に、ミーナの物理50%とセレナの魔法50%"),
+    C("C09", "mina", "rosa", "rosa", "風舞う紅椿", "enemy", "attack", "ミーナが100%の射撃、ローザが必ず必殺の攻撃。攻撃後、ローザは移動力2まで再移動できる"),
+    C("C10", "eris", "fiona", "eris", "白百合の聖域", "self", "guard", "エリスから2マス以内の味方全員を50%回復し、フィオナが「不落の白百合」を発動する"),
+    C("C11", "eris", "serena", "eris", "春風の花園", "self", "heal", "エリスから4マス以内の味方全員を60%回復する。範囲にHPの減った味方がいる時だけ"),
+    C("C12", "eris", "rosa", "eris", "椿の見守る庭", "self", "guard", "エリスから2マス以内の味方全員を50%回復。次の敵フェイズの終わりまで、隣のローザがエリスへの攻撃を代わりに受け、必ず回避する"),
+    C("C13", "fiona", "serena", "fiona", "紅蓮の城壁", "self", "guard", "フィオナが「不落の白百合」を発動。フィオナ(とかばった味方)を攻撃した敵に、セレナが100%の魔法で反撃する"),
+    C("C14", "fiona", "rosa", "fiona", "白百合と紅椿", "self", "guard", "フィオナが「不落の白百合」を発動。フィオナが攻撃を受け止め、ローザが必ず必殺の反撃をする"),
+    C("C15", "serena", "rosa", "rosa", "紅蓮椿", "enemy", "attack", "ローザが必ず必殺の攻撃。続けて、相手のいたマスを中心とする十字の範囲に、セレナが100%の魔法攻撃")
+  ];
+  const BY_PAIR = new Map(COMBO2.map((d) => [[...d.pair].sort().join("|"), d]));
+  const combo2Of = (a, b) => BY_PAIR.get([a, b].sort().join("|")) || null;
+  const TECH2 = Object.fromEntries([...Object.values(ART2), ...COMBO2].map((d) => [d.id, d]));
   const key = (x, y) => x + "," + y;
   const dist = (ax, ay, bx, by) => Math.abs(ax - bx) + Math.abs(ay - by);
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -1094,13 +1128,23 @@
     }
     function coverFor(st, a, d) {
       if (a.team !== "enemy" || d.bulwark) return d;
-      return st.units.find((g) => g.alive && g.bulwark && g !== d && g.team === d.team && dist(g.x, g.y, d.x, d.y) === 1) || d;
+      const g = st.units.find((g2) => g2.alive && g2.bulwark && g2 !== d && g2.team === d.team && dist(g2.x, g2.y, d.x, d.y) === 1 && (!g2.bulwarkOnly || g2.bulwarkOnly.includes(d.uid)));
+      if (g) return g;
+      return st.units.find((g2) => g2.alive && g2.coverFor === d.uid && g2 !== d && g2.team === d.team && dist(g2.x, g2.y, d.x, d.y) === 1) || d;
+    }
+    function coverArt(cover, d) {
+      if (cover.coverFor === d.uid && !cover.bulwark) return TECH2.C12.name;
+      if (cover.bulwarkOnly) return TECH2.C03.name;
+      return cover.bulwark && R().art2 ? ART2.bulwark.name : void 0;
     }
     function resolveCombat(st, a, d, rng) {
       const roll = rng || st.rng;
       const cover = coverFor(st, a, d);
+      let byCover = false;
       if (cover !== d) {
-        st.log.push({ type: "cover", t: st.turn, unit: cover.uid, for: d.uid, by: a.uid });
+        const art = coverArt(cover, d);
+        byCover = cover.coverFor === d.uid && !cover.bulwark;
+        st.log.push({ type: "cover", t: st.turn, unit: cover.uid, for: d.uid, by: a.uid, ...art ? { art } : {} });
         d = cover;
       } else if (R().guardSwap && a.team === "enemy" && d.team === "player") {
         let g = null;
@@ -1114,10 +1158,23 @@
       const events = [];
       const dealt = /* @__PURE__ */ new Map([[a, false], [d, false]]);
       const doStrike = striker(st, roll, events, dealt);
-      doStrike(a, d, f.a, "active");
-      if (f.d) doStrike(d, a, f.d, "counter");
-      if (f.a.double) doStrike(a, d, f.a, "follow");
-      else if (f.d && f.d.double) doStrike(d, a, f.d, "counterFollow");
+      const two = a.team === "enemy" && d.team === "player" && (!!d.stance || byCover || !!d.bulwarkCounter);
+      const special = two ? artCounterFor(st, a, d) : null;
+      const hitD = (s, role) => {
+        if (a.alive && d.alive) doStrike(a, d, two ? evadeAdj(st, a, d, s, byCover) : s, role);
+      };
+      hitD(f.a, "active");
+      if (special) {
+        st.log.push({ type: "artCounter", t: st.turn, unit: special.unit.uid, for: d.uid, by: a.uid });
+        doStrike(special.unit, a, special.s, "counter", true);
+      } else if (f.d) {
+        const sureCrit = two && d.stance && d.stance.crit && f.d.critDmg > 0;
+        const n = events.length;
+        doStrike(d, a, sureCrit ? { ...f.d, crit: 100 } : f.d, "counter");
+        if (sureCrit && events[n] && events[n].hit) d.stance.crit = false;
+      }
+      if (f.a.double) hitD(f.a, "follow");
+      else if (!special && f.d && f.d.double) doStrike(d, a, f.d, "counterFollow");
       if (a.alive) {
         const lk = linkFor(st, a, d);
         if (lk) doStrike(lk.unit, d, lk.s, "link", true);
@@ -1134,7 +1191,7 @@
     const artRange = (u, art) => art.range || [u.weapon.rmin, u.weapon.rmax];
     function artTargets(st, u, x, y) {
       const art = artOf(u);
-      if (!art) return [];
+      if (!art || R().art2) return [];
       if (x === void 0 || y === void 0) {
         x = u.x;
         y = u.y;
@@ -1166,7 +1223,7 @@
       return { a: { ...f.a, dmg, critDmg: dmg, hit: 100, crit: 0, double: false }, d: null };
     }
     function comboPartners(st, u, x, y) {
-      if (!R().combo || !artOf(u)) return [];
+      if (!R().combo || R().combo2 || !artOf(u)) return [];
       if (x === void 0 || y === void 0) {
         x = u.x;
         y = u.y;
@@ -1250,6 +1307,461 @@
       out.exp = combatExp(st, u, best, dealt, roll);
       return out;
     }
+    const art2On = () => !!(R().art && R().art2);
+    const combo2On = () => !!(R().art && R().combo2);
+    const techReady = (u) => u.team === "player" && u.alive && !u.artUsed;
+    function techOf(u) {
+      if (!art2On() || !techReady(u) || !u.skill) return null;
+      const id = ART_BY_PASSIVE[u.skill];
+      return id ? ART2[id] : null;
+    }
+    function techPartners(st, u, x, y) {
+      if (!combo2On() || !techReady(u)) return [];
+      if (x === void 0 || y === void 0) {
+        x = u.x;
+        y = u.y;
+      }
+      const ux = x, uy = y;
+      return alive(st, "player").filter((g) => g !== u && !g.acted && techReady(g) && dist(ux, uy, g.x, g.y) === 1 && !!combo2Of(u.id, g.id));
+    }
+    const onMap = (st, x, y) => x >= 0 && y >= 0 && x < st.w && y < st.h;
+    const crossTiles = (st, x, y) => [[0, 0], ...DIRS].map(([dx, dy]) => ({ x: x + dx, y: y + dy })).filter((p) => onMap(st, p.x, p.y));
+    const squareTiles = (st, x, y) => {
+      const o = [];
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (onMap(st, x + dx, y + dy)) o.push({ x: x + dx, y: y + dy });
+      return o;
+    };
+    const enemiesOn = (st, tiles) => alive(st, "enemy").filter((e) => tiles.some((p) => p.x === e.x && p.y === e.y));
+    const hurt = (t) => t.alive && t.hp < t.maxhp;
+    function techArea(st, id, x, y) {
+      if (id === "inferno2" || id === "C04" || id === "C15") return crossTiles(st, x, y);
+      if (id === "C08") return squareTiles(st, x, y);
+      return [];
+    }
+    function withPos(u, x, y, fn) {
+      const ox = u.x, oy = u.y;
+      u.x = x;
+      u.y = y;
+      try {
+        return fn();
+      } finally {
+        u.x = ox;
+        u.y = oy;
+      }
+    }
+    function leapTile(st, L, t) {
+      const reach = reachable(st, L);
+      let best = null, bs = -Infinity;
+      for (const [dx, dy] of DIRS) {
+        const x = t.x + dx, y = t.y + dy, n = reach.get(key(x, y));
+        if (!n || !canStop(st, L, x, y)) continue;
+        const tt = terrain(st, x, y), sc = (tt.def + tt.avo / 10) * 100 - n.cost;
+        if (sc > bs) {
+          bs = sc;
+          best = { x, y };
+        }
+      }
+      return best;
+    }
+    function techSides(def, u, p) {
+      const side = (id) => u.id === id ? u : p && p.id === id ? p : u;
+      return { o: def.origin ? side(def.origin) : u, side };
+    }
+    const pickOf = (u) => ({ x: u.x, y: u.y, unit: u });
+    function techPicks(st, def, u, p) {
+      const { o, side } = techSides(def, u, p);
+      const foesAt = (lo, hi) => (o.weapon.type === "staff" && def.id === "meteor2" ? [] : alive(st, "enemy").filter((e) => {
+        const d = dist(o.x, o.y, e.x, e.y);
+        return d >= lo && d <= hi;
+      })).map(pickOf);
+      const inWeapon = () => o.weapon.type === "staff" ? [] : alive(st, "enemy").filter((e) => inRange(o.weapon, dist(o.x, o.y, e.x, e.y))).map(pickOf);
+      const self = (ok) => ok ? [pickOf(o)] : [];
+      const anyHurt = (r) => alive(st, "player").some((t) => hurt(t) && (t === o || dist(o.x, o.y, t.x, t.y) <= r));
+      const tilePicks = (lo, hi, area) => {
+        const out = [];
+        for (let y = 0; y < st.h; y++) for (let x = 0; x < st.w; x++) {
+          const d = dist(o.x, o.y, x, y);
+          if (d < lo || d > hi || !enemiesOn(st, area(x, y)).length) continue;
+          const e = unitAt(st, x, y);
+          out.push({ x, y, ...e && e.team === "enemy" ? { unit: e } : {} });
+        }
+        return out;
+      };
+      switch (def.id) {
+        case "rally":
+          return alive(st, "player").filter((t) => t !== u && t.acted && dist(u.x, u.y, t.x, t.y) <= AREA2).map(pickOf);
+        case "meteor2":
+          return foesAt(1, 4);
+        case "sanctuary":
+          return self(anyHurt(AREA2));
+        case "bulwark2":
+        case "camellia2":
+          return self(true);
+        case "inferno2":
+          return u.weapon.type === "staff" ? [] : tilePicks(u.weapon.rmin, u.weapon.rmax, (x, y) => crossTiles(st, x, y));
+        case "C01": {
+          const L = side("lilia");
+          return foesAt(1, 4).filter((pk) => !!leapTile(st, L, pk.unit));
+        }
+        case "C02":
+        case "C03":
+        case "C04":
+        case "C05":
+        case "C09":
+        case "C15":
+          return inWeapon();
+        case "C06":
+          return alive(st, "player").filter((a) => {
+            const d = dist(o.x, o.y, a.x, a.y);
+            return a !== o && d >= 1 && d <= 5 && (hurt(a) || alive(st, "player").some((n) => n !== a && hurt(n) && dist(n.x, n.y, a.x, a.y) === 1));
+          }).map(pickOf);
+        case "C07":
+          return foesAt(2, 6);
+        case "C08":
+          return tilePicks(2, 4, (x, y) => squareTiles(st, x, y));
+        case "C10":
+        case "C12":
+        case "C13":
+        case "C14":
+          return self(true);
+        case "C11":
+          return self(anyHurt(4));
+      }
+      return [];
+    }
+    function techOptions(st, u, x, y) {
+      if (x === void 0 || y === void 0) {
+        x = u.x;
+        y = u.y;
+      }
+      const ux = x, uy = y;
+      return withPos(u, ux, uy, () => {
+        const out = [];
+        const d = techOf(u);
+        if (d) {
+          const picks = techPicks(st, d, u);
+          if (picks.length) out.push({ def: d, picks });
+        }
+        for (const p of techPartners(st, u, ux, uy)) {
+          const d2 = combo2Of(u.id, p.id), picks = techPicks(st, d2, u, p);
+          if (picks.length) out.push({ def: d2, partner: p, picks });
+        }
+        return out;
+      });
+    }
+    const NO_PICK = {
+      rally: "2マス以内に行動済みの味方がいない",
+      meteor2: "1〜4マスに敵がいない",
+      sanctuary: "2マス以内に負傷者がいない",
+      inferno2: "十字の範囲に敵を入れられるマスがない",
+      C01: "踏み込める空きマスのある敵が1〜4マスにいない",
+      C06: "1〜5マスの味方とその隣に負傷者がいない",
+      C07: "2〜6マスに敵がいない",
+      C08: "3×3の範囲に敵を入れられるマスがない",
+      C11: "4マス以内に負傷者がいない"
+    };
+    function techBlocked(st, u, x, y) {
+      if (u.team !== "player" || !R().art) return [];
+      if (x === void 0 || y === void 0) {
+        x = u.x;
+        y = u.y;
+      }
+      const ux = x, uy = y, out = [];
+      const id = u.skill ? ART_BY_PASSIVE[u.skill] : void 0;
+      const usable = new Set(techOptions(st, u, ux, uy).map((o) => o.def.id));
+      if (art2On() && id && !usable.has(ART2[id].id)) out.push({ def: ART2[id], reason: u.artUsed ? "奥義は使用済み(この戦闘)" : NO_PICK[ART2[id].id] || "相手がいない" });
+      if (combo2On()) for (const g of alive(st, "player")) {
+        const d = g !== u && dist(ux, uy, g.x, g.y) === 1 ? combo2Of(u.id, g.id) : null;
+        if (!d || usable.has(d.id)) continue;
+        const reason = u.artUsed ? "奥義は使用済み(この戦闘)" : g.acted ? `${g.name}は行動済み` : g.artUsed ? `${g.name}は奥義を使用済み` : NO_PICK[d.id] || "相手がいない";
+        out.push({ def: d, partner: g, reason });
+      }
+      return out;
+    }
+    function execTech(st, u, def, p, pick, noExp) {
+      const { o, side } = techSides(def, u, p);
+      const tgt = pick.unit && pick.unit.alive ? pick.unit : void 0;
+      u.artUsed = true;
+      if (p) {
+        p.artUsed = true;
+        p.acted = true;
+      }
+      st.log.push({ type: "tech", t: st.turn, unit: u.uid, ...p ? { partner: p.uid } : {}, id: def.id, x: pick.x, y: pick.y, ...tgt ? { tgt: tgt.uid } : {} });
+      const out = { id: def.id, name: def.name, user: u, ...p ? { partner: p } : {}, origin: o, pick: { x: pick.x, y: pick.y, ...tgt ? { unit: tgt } : {} }, steps: [], events: [], heals: [], exp: null, area: techArea(st, def.id, pick.x, pick.y) };
+      const steps = out.steps, victims = /* @__PURE__ */ new Set(), dealt = /* @__PURE__ */ new Map();
+      const doStrike = striker(st, st.rng, out.events, dealt);
+      let healed = false;
+      const hit = (att, t, rate, crit) => {
+        if (!att.alive || !t.alive) return;
+        const fa = forecast(st, att, t).a, dmg = crit ? fa.critDmg : Math.floor(fa.dmg * rate);
+        const s = { ...fa, dmg, critDmg: dmg, hit: 100, crit: crit && dmg > 0 ? 100 : 0 };
+        const n = out.events.length;
+        doStrike(att, t, s, "active", true);
+        const ev = out.events[n];
+        if (ev) {
+          victims.add(t);
+          steps.push({ k: "strike", att, tgt: t, dmg: ev.dmg, crit: ev.crit, kill: !!ev.kill, hp: t.hp, rate: crit ? 1 : rate });
+        }
+      };
+      const heal = (by, t, amt) => {
+        amt = Math.min(amt, t.maxhp - t.hp);
+        if (!t.alive || amt <= 0) return;
+        t.hp += amt;
+        healed = true;
+        out.heals.push({ unit: t, amt });
+        steps.push({ k: "heal", by, unit: t, amt });
+        st.log.push({ type: "heal", t: st.turn, unit: by.uid, tgt: t.uid, amt, src: "art" });
+      };
+      const healArea = (by, r, rate) => {
+        for (const t of alive(st, "player")) if (t === by || dist(by.x, by.y, t.x, t.y) <= r) heal(by, t, Math.ceil(t.maxhp * rate));
+      };
+      const effect = (unit, text) => steps.push({ k: "effect", unit, text, until: "enemyPhaseEnd" });
+      const fullBulwark = (f) => {
+        f.bulwark = true;
+        effect(f, `${ART2.bulwark.name}: 隣の味方への攻撃を代わりに受け、大盾が必ず発動`);
+      };
+      const canto = (m) => {
+        if (m.alive) {
+          m.canto = CANTO_MOV;
+          out.canto = m;
+          steps.push({ k: "canto", unit: m, mov: CANTO_MOV });
+        }
+      };
+      switch (def.id) {
+        case "rally":
+          if (tgt) {
+            tgt.acted = false;
+            out.react = tgt;
+            steps.push({ k: "react", unit: tgt });
+          }
+          break;
+        case "meteor2":
+          if (tgt) hit(u, tgt, 1);
+          canto(u);
+          break;
+        case "sanctuary":
+          healArea(u, AREA2, SANCTUARY_RATE);
+          break;
+        case "bulwark2":
+          fullBulwark(u);
+          break;
+        case "inferno2":
+          for (const e of enemiesOn(st, out.area)) hit(u, e, INFERNO2_RATE);
+          break;
+        case "camellia2": {
+          const cap = R().camelliaCap || 0;
+          u.stance = { left: cap > 0 ? cap : null, crit: true };
+          effect(u, `構え: 反撃できる距離からの攻撃を必ず回避${cap > 0 ? `(${cap}回まで)` : ""}・最初の反撃が必ず必殺`);
+          break;
+        }
+        case "C01": {
+          const M = side("mina"), L = side("lilia");
+          if (!tgt) break;
+          const land = leapTile(st, L, tgt);
+          hit(M, tgt, 1);
+          if (tgt.alive && land) {
+            const from = { x: L.x, y: L.y };
+            if (from.x !== land.x || from.y !== land.y) {
+              L.x = land.x;
+              L.y = land.y;
+              st.log.push({ type: "leap", t: st.turn, unit: L.uid, from: [from.x, from.y], to: [land.x, land.y] });
+              steps.push({ k: "move", unit: L, from, to: land });
+            }
+            hit(L, tgt, 1.5);
+          }
+          break;
+        }
+        case "C02": {
+          const L = side("lilia"), E = side("eris");
+          if (tgt) hit(L, tgt, 1.5);
+          heal(E, L, L.maxhp - L.hp);
+          if (L.alive) {
+            L.acted = false;
+            out.react = L;
+            steps.push({ k: "react", unit: L });
+          }
+          break;
+        }
+        case "C03": {
+          const L = side("lilia"), F = side("fiona");
+          if (tgt) {
+            hit(L, tgt, 1.5);
+            hit(F, tgt, 1);
+          }
+          F.bulwark = true;
+          F.bulwarkOnly = [L.uid];
+          effect(F, `${L.name}をかばい、大盾が必ず発動`);
+          break;
+        }
+        case "C04": {
+          const L = side("lilia"), Se = side("serena");
+          if (tgt) hit(L, tgt, 1.5);
+          for (const e of enemiesOn(st, out.area)) hit(Se, e, 0.8);
+          break;
+        }
+        case "C05": {
+          const L = side("lilia"), Ro = side("rosa");
+          if (tgt) for (let k = 0; k < 4; k++) hit(k % 2 ? Ro : L, tgt, 0.75);
+          break;
+        }
+        case "C06": {
+          const E = side("eris"), a = tgt;
+          if (!a) break;
+          heal(E, a, a.maxhp - a.hp);
+          for (const n of alive(st, "player")) if (n !== a && dist(n.x, n.y, a.x, a.y) === 1) heal(E, n, Math.ceil(n.maxhp * 0.5));
+          break;
+        }
+        case "C07":
+          if (tgt) hit(side("mina"), tgt, 1.8);
+          break;
+        case "C08": {
+          const M = side("mina"), Se = side("serena"), vs = enemiesOn(st, out.area);
+          for (const e of vs) hit(M, e, 0.5);
+          for (const e of vs) hit(Se, e, 0.5);
+          break;
+        }
+        case "C09": {
+          const M = side("mina"), Ro = side("rosa");
+          if (tgt) {
+            hit(M, tgt, 1);
+            hit(Ro, tgt, 1, true);
+          }
+          canto(Ro);
+          break;
+        }
+        case "C10":
+          healArea(side("eris"), AREA2, 0.5);
+          fullBulwark(side("fiona"));
+          break;
+        case "C11":
+          healArea(side("eris"), 4, 0.6);
+          break;
+        case "C12": {
+          const E = side("eris"), Ro = side("rosa");
+          healArea(E, AREA2, 0.5);
+          Ro.coverFor = E.uid;
+          effect(Ro, `隣にいる間、${E.name}への攻撃を代わりに受け、必ず回避`);
+          break;
+        }
+        case "C13":
+        case "C14": {
+          const F = side("fiona"), by = side(def.id === "C13" ? "serena" : "rosa");
+          fullBulwark(F);
+          F.bulwarkCounter = { by: by.uid, mode: def.id === "C13" ? "magic" : "crit" };
+          effect(by, `${F.name}を攻撃した敵に${def.id === "C13" ? "100%の魔法" : "必ず必殺"}で反撃`);
+          break;
+        }
+        case "C15": {
+          const Ro = side("rosa"), Se = side("serena");
+          if (tgt) hit(Ro, tgt, 1, true);
+          for (const e of enemiesOn(st, out.area)) hit(Se, e, 1);
+          break;
+        }
+      }
+      for (const t of victims) if (t.ai === "guard") t.ai = "charge";
+      if (!noExp) {
+        if (victims.size) {
+          let best = null;
+          for (const t of victims) if (!best || expFor(u, t, true, !t.alive) > expFor(u, best, true, !best.alive)) best = t;
+          const any = steps.some((s) => s.k === "strike" && s.dmg > 0);
+          out.exp = combatExp(st, u, best, /* @__PURE__ */ new Map([[u, any]]), st.rng);
+          for (const q of p ? [u, p] : [u]) if (q.alive) growBonds(st, q);
+        } else if (healed) {
+          const before = { lv: u.lv, exp: u.exp }, e = X().heal;
+          out.exp = { unit: u, amt: e, before, ups: addExp(u, e, st.rng, st, "heal") };
+        }
+      }
+      return out;
+    }
+    function findTech(st, u, id, pick, partner) {
+      const opt = techOptions(st, u).find((o) => o.def.id === id && o.partner === partner);
+      if (!opt) throw new Error(`${u.name}: ${TECH2[id] ? TECH2[id].name : id}を使えない`);
+      const pk = opt.picks.find((q) => q.x === pick.x && q.y === pick.y);
+      if (!pk) throw new Error(`${u.name}: ${opt.def.name}で選べないマス(${pick.x},${pick.y})`);
+      return { def: opt.def, pick: pk };
+    }
+    function useTech(st, u, id, pick, partner) {
+      const f = findTech(st, u, id, pick, partner);
+      return execTech(st, u, f.def, partner, f.pick);
+    }
+    function previewTech(st, u, id, pick, partner, x, y) {
+      const back = /* @__PURE__ */ new Map();
+      const units = st.units.map((o) => {
+        const c = { ...o, ...o.stance ? { stance: { ...o.stance } } : {}, ...o.bulwarkOnly ? { bulwarkOnly: [...o.bulwarkOnly] } : {}, ...o.bulwarkCounter ? { bulwarkCounter: { ...o.bulwarkCounter } } : {} };
+        back.set(c, o);
+        return c;
+      });
+      const rng = makeRng(1);
+      rng.setState(st.rng.getState());
+      const cs = { ...st, units, log: [], rng, ...st.bonds ? { bonds: JSON.parse(JSON.stringify(st.bonds)) } : {} };
+      const cu = units[st.units.indexOf(u)], cp = partner ? units[st.units.indexOf(partner)] : void 0;
+      if (x !== void 0 && y !== void 0) {
+        cu.x = x;
+        cu.y = y;
+      }
+      const f = findTech(cs, cu, id, pick, cp);
+      const r = execTech(cs, cu, f.def, cp, f.pick, true);
+      const B = (v) => back.get(v) || v;
+      const steps = r.steps.map((s) => {
+        switch (s.k) {
+          case "strike":
+            return { ...s, att: B(s.att), tgt: B(s.tgt) };
+          case "heal":
+            return { ...s, by: B(s.by), unit: B(s.unit) };
+          default:
+            return { ...s, unit: B(s.unit) };
+        }
+      });
+      return {
+        ...r,
+        user: u,
+        ...partner ? { partner } : {},
+        origin: B(r.origin),
+        pick: { x: r.pick.x, y: r.pick.y, ...r.pick.unit ? { unit: B(r.pick.unit) } : {} },
+        steps,
+        events: r.events.map((e) => ({ ...e, att: B(e.att), tgt: B(e.tgt) })),
+        heals: r.heals.map((h) => ({ ...h, unit: B(h.unit) })),
+        ...r.react ? { react: B(r.react) } : {},
+        ...r.canto ? { canto: B(r.canto) } : {}
+      };
+    }
+    function cantoReach(st, u) {
+      return u.canto ? reachable(st, { x: u.x, y: u.y, mov: u.canto, team: u.team, armor: u.armor }) : /* @__PURE__ */ new Map();
+    }
+    function cantoTiles(st, u) {
+      return [...cantoReach(st, u).values()].filter((n) => canStop(st, u, n.x, n.y)).map((n) => ({ x: n.x, y: n.y }));
+    }
+    function useCanto(st, u, x, y) {
+      if (!u.canto) throw new Error(`${u.name}: 再移動できない`);
+      if (!cantoTiles(st, u).some((p) => p.x === x && p.y === y)) throw new Error(`${u.name}: (${x},${y}) へは再移動できない`);
+      st.log.push({ type: "canto", t: st.turn, unit: u.uid, from: [u.x, u.y], to: [x, y], stay: x === u.x && y === u.y });
+      u.x = x;
+      u.y = y;
+      delete u.canto;
+    }
+    function evadeAdj(st, a, d, s, byCover) {
+      if (byCover) {
+        st.log.push({ type: "evade", t: st.turn, unit: d.uid, by: a.uid, why: "cover" });
+        return { ...s, hit: 0 };
+      }
+      const k = d.stance;
+      if (!k || d.weapon.type === "staff") return s;
+      const dd = dist(a.x, a.y, d.x, d.y);
+      if (dd < d.weapon.crmin || dd > d.weapon.crmax || k.left !== null && k.left <= 0) return s;
+      if (k.left !== null) k.left--;
+      st.log.push({ type: "evade", t: st.turn, unit: d.uid, by: a.uid, why: "stance" });
+      return { ...s, hit: 0 };
+    }
+    function artCounterFor(st, a, d) {
+      const bc = d.bulwarkCounter;
+      if (!bc) return null;
+      const P = st.units.find((g) => g.uid === bc.by);
+      if (!P || !P.alive || P.weapon.type === "staff") return null;
+      const dd = dist(P.x, P.y, a.x, a.y);
+      if (dd < P.weapon.crmin || dd > P.weapon.crmax) return null;
+      const sp = strike(st, P, a, P.x, P.y, false), dmg = bc.mode === "crit" ? sp.critDmg : sp.dmg;
+      return { unit: P, s: { ...sp, dmg, critDmg: dmg, hit: 100, crit: bc.mode === "crit" && dmg > 0 ? 100 : 0, double: false } };
+    }
     const healAmount = (h) => atkBase(h) + 10;
     function healTargets(st, h, x, y) {
       if (h.weapon.type !== "staff") return [];
@@ -1275,6 +1787,7 @@
       return amt;
     }
     function endAction(st, u, kind, moved) {
+      if (u.canto !== void 0) delete u.canto;
       st.log.push({ type: "action", t: st.turn, unit: u.uid, kind, moved: !!moved });
     }
     function finish(st, result) {
@@ -1287,8 +1800,13 @@
       st.phase = team;
       const heals = [];
       st.log.push(team === "player" ? { type: "turn", t: st.turn, alive: alive(st, "player").map((u) => u.uid) } : { type: "enemyPhase", t: st.turn });
-      if (team === "player") {
-        for (const u of st.units) if (u.bulwark) u.bulwark = false;
+      if (team === "player") for (const u of st.units) {
+        if (u.bulwark) u.bulwark = false;
+        if (u.bulwarkOnly) delete u.bulwarkOnly;
+        if (u.bulwarkCounter) delete u.bulwarkCounter;
+        if (u.stance) delete u.stance;
+        if (u.coverFor) delete u.coverFor;
+        if (u.canto !== void 0) delete u.canto;
       }
       for (const u of alive(st, team)) {
         u.acted = false;
@@ -1480,12 +1998,24 @@
       comboTargets,
       comboForecast,
       comboNameOf,
-      useCombo
+      useCombo,
+      techOf,
+      techPartners,
+      techOptions,
+      techBlocked,
+      techArea,
+      leapTile,
+      useTech,
+      previewTech,
+      cantoReach,
+      cantoTiles,
+      useCanto,
+      coverArt
     };
   }
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const r1 = (v) => Math.round(v * 10) / 10;
-  function createLab(S2, C) {
+  function createLab(S2, C2) {
     function unitInfo(u) {
       return { uid: u.uid, name: u.name, cls: u.cls, lv: u.lv, hp: u.maxhp, pow: u.pow, skl: u.skl, spd: u.spd, def: u.def, res: u.res, mov: u.mov, weapon: u.weapon.name, range: [u.weapon.rmin, u.weapon.rmax], ai: u.ai, ...u.bonus === void 0 ? {} : { powBonus: u.bonus } };
     }
@@ -1567,7 +2097,7 @@
       }
       const enemies = st.units.filter((u) => u.team === "enemy");
       return {
-        result: st.result || C.outcome(st) || "unfinished",
+        result: st.result || C2.outcome(st) || "unfinished",
         turns: st.turn,
         playerUnits: ids.length,
         enemiesTotal: enemies.length,
@@ -1592,7 +2122,7 @@
         stageTitle: st.stage.title,
         objective: st.stage.objective,
         seed: st.seed,
-        result: st.result || C.outcome(st) || "unfinished",
+        result: st.result || C2.outcome(st) || "unfinished",
         turns: st.turn,
         startRoster: m.startRoster || null,
         endRoster: rosterNow(st),
@@ -1668,11 +2198,11 @@
     S2.Config = K2;
     S2.engine = () => engine;
     const probe = createEngine(preset("ginka_base"));
-    const C = { key, dist, makeRng, triangle };
-    for (const name of Object.keys(probe.core)) if (!(name in C)) C[name] = (...a) => engine.core[name](...a);
+    const C2 = { key, dist, makeRng, triangle };
+    for (const name of Object.keys(probe.core)) if (!(name in C2)) C2[name] = (...a) => engine.core[name](...a);
     const L = {};
     for (const name of Object.keys(probe.lab)) L[name] = (...a) => engine.lab[name](...a);
-    S2.core = C;
+    S2.core = C2;
     S2.lab = L;
     K2.apply(preset("ginka_base"));
     return S2;

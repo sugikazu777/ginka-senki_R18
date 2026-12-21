@@ -15,7 +15,8 @@ import {
 } from './api';
 import type { Engine } from '../index';
 import { ARTS, ART_AREA, SANCTUARY_RATE } from '../arts';
-import type { StrikeForecast } from '../types';
+import { TECH2, type Tech2Def, type Tech2Id } from '../arts2';
+import type { StrikeForecast, TechPick } from '../types';
 import { TURN_GUARD } from '../campaign';
 import { makeRng } from '../core';
 import type { BattleState, LogEntry, RosterEntry, Unit } from '../types';
@@ -37,16 +38,23 @@ export interface LabBattle extends Battle {
   predict(cmd: ActionCommand): (Prediction & { art?: ArtPreview }) | null;
   /** LAB の集計(engine.lab.aggregate など)に渡すための生の盤面。書き換えないこと */
   raw(): BattleState;
+  /** 技の後の再移動が残っていれば、動く人と行けるマス(今のマスを含む)。残っている間は canto 以外の操作はできない */
+  canto(): { unit: string; tiles: Pos[] } | null;
 }
 export interface ArtPreview {
   name: string;
   changes: { unit: string; hp: number; remaining: number }[];
   counter?: StrikeForecast;
+  /** 改訂版の技: ダメージ・回復以外に起きること(踏み込み・かばう・再行動・再移動) */
+  notes?: string[];
 }
+/** 改訂版の技を使った後、再移動を待っている状態。user=技を使った人、mover=再移動する人 */
+interface CantoWait { user: string; mover: string; moved: boolean; react?: string }
 interface LabSaved {
   stageIdx: number; turn: number; phase: BattleState['phase']; units: Unit[]; bossDefeated: boolean;
   log: LogEntry[]; eseq: number; seized?: boolean; result?: string; meta?: BattleState['meta'];
   guard: number; turnLimit: number; chapterId: string; battleId: string;
+  canto?: CantoWait;
 }
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
@@ -59,7 +67,9 @@ const RESULT: Record<string, BattleResult> = { win: 'victory', lose: 'defeat', t
 export function labEvent(e: LogEntry, statKeys: readonly string[], hpAfter: number): BattleEvent | null {
   switch (e.type) {
     case 'art': return { type: 'artUsed', unit: e.unit, target: e.tgt, name: ARTS[e.art].name };
-    case 'cover': return { type: 'intercepted', by: e.unit, attacker: e.by, target: e.for, skill: e.swap ? '守りの交代' : ARTS.bulwark.name };
+    case 'tech': return { type: 'artUsed', unit: e.unit, target: e.tgt ?? e.unit, name: TECH2[e.id].name, ...(e.partner ? { partner: e.partner } : {}) };
+    case 'leap': return { type: 'moved', unit: e.unit, from: { x: e.from[0], y: e.from[1] }, to: { x: e.to[0], y: e.to[1] }, path: [], provisional: false };
+    case 'cover': return { type: 'intercepted', by: e.unit, attacker: e.by, target: e.for, skill: e.art ?? (e.swap ? '守りの交代' : ARTS.bulwark.name) };
     case 'strike': return { type: 'strike', attacker: e.att, target: e.tgt, role: e.role, skill: null, hit: e.hit, crit: e.crit, shield: e.shield, damage: e.dmg, targetHp: e.hp, defeated: e.kill };
     case 'retreat': return { type: 'unitDefeated', unit: e.unit, by: e.by, side: 'ally' };
     case 'exp': return { type: 'expGained', unit: e.unit, amount: e.amt, source: e.src, level: e.lv, exp: e.exp };
@@ -75,10 +85,11 @@ export function labEvent(e: LogEntry, statKeys: readonly string[], hpAfter: numb
   }
 }
 
-function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimit: number; chapterId: string; battleId: string }): LabBattle {
+function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimit: number; chapterId: string; battleId: string; canto?: CantoWait }): LabBattle {
   const C = engine.core, S = engine.data;
   const defHash = stableHash({ cfg: engine.cfg, map: st.stage.map });
   let guard = extra.guard;
+  let wait: CantoWait | undefined = extra.canto;
   const tiles: ViewTile[] = [];
   for (let y = 0; y < st.h; y++) for (let x = 0; x < st.w; x++) { const t = C.terrain(st, x, y); tiles.push({ x, y, kind: t.id, walk: t.cost < 99, h: 0 }); }
   deepFreeze(tiles);
@@ -89,10 +100,29 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
   const supplier = (x: number, y: number): Unit | undefined => st.units.find((w) => w.alive && w.team === 'neutral' && (w.supplies ?? 0) > 0 && C.dist(x, y, w.x, w.y) === 1);
   const at = <T>(u: Unit, p: Pos, f: () => T): T => { const ox = u.x, oy = u.y; u.x = p.x; u.y = p.y; try { return f(); } finally { u.x = ox; u.y = oy; } };
 
+  /** 改訂版の技の操作を、技・相方・選ぶもの に直す。使えなければ理由を返す。u は to に立っているとして考える */
+  function resolveTech(u: Unit, to: Pos, cmd: ActionCommand): { def: Tech2Def; partner?: Unit; pick: TechPick } | string {
+    const p = cmd.partner !== undefined ? unit(cmd.partner) : undefined;
+    if (cmd.partner !== undefined && !p) return 'この相手とは合体できない';
+    const opt = C.techOptions(st, u, to.x, to.y).find((o) => o.def.id === cmd.tech && o.partner === p);
+    if (!opt) return 'この技はいま使えない';
+    const t = cmd.target !== undefined ? unit(cmd.target) : undefined;
+    if (cmd.target !== undefined && !t) return 'この対象に技を使えない';
+    const at = cmd.pick ?? (t ? { x: t.x, y: t.y } : undefined);
+    const pick = at ? opt.picks.find((q) => q.x === at.x && q.y === at.y && (!t || q.unit === t)) : opt.picks.length === 1 ? opt.picks[0] : undefined;
+    return pick ? { def: opt.def, ...(p ? { partner: p } : {}), pick } : 'この対象に技を使えない';
+  }
+
   /** 合法でなければ理由を返す。合法なら null */
   function why(cmd: Command): string | null {
     if (st.result) return '戦闘は終了している';
     if (st.phase !== 'player') return '味方フェイズではない';
+    if (wait) {
+      if (cmd.type !== 'canto') return '再移動の場所を先に決める';
+      const m = unit(wait.mover)!;
+      return cmd.unit === m.uid && C.cantoTiles(st, m).some((q) => q.x === cmd.to.x && q.y === cmd.to.y) ? null : `${cmd.unit} は (${cmd.to.x},${cmd.to.y}) へ再移動できない`;
+    }
+    if (cmd.type === 'canto') return '再移動できる味方はいない';
     if (cmd.type === 'endPhase') return null;
     if (cmd.type === 'move' || cmd.type === 'cancelMove' || cmd.type === 'undo' || cmd.type === 'clearUndo' || cmd.type === 'respond') return `このルールセットに ${cmd.type} はない`;
     const u = unit(cmd.unit);
@@ -103,6 +133,7 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
     switch (cmd.type) {
       case 'wait': return null;
       case 'art': {
+        if (cmd.tech !== undefined) { const r = resolveTech(u, to, cmd); return typeof r === 'string' ? r : null; }
         if (cmd.partner === undefined)
           return t && C.artTargets(st, u, to.x, to.y).includes(t) ? null : 'この対象に技を使えない';
         const p = unit(cmd.partner);
@@ -142,6 +173,28 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
     return out;
   };
 
+  /** 改訂版の技の予測。盤面の写しで実際の処理を動かすので、結果と食い違わない(乱数も消費しない) */
+  function predictTech(cmd: ActionCommand): (Prediction & { art?: ArtPreview }) | null {
+    const u = unit(cmd.unit)!, to = cmd.to ?? { x: u.x, y: u.y };
+    const f = resolveTech(u, to, cmd);
+    if (typeof f === 'string') return null;
+    const r = C.previewTech(st, u, f.def.id as Tech2Id, f.pick, f.partner, to.x, to.y);
+    const hp = new Map<Unit, { hp: number; remaining: number }>(), notes: string[] = [];
+    const track = (v: Unit, after: number) => { const c = hp.get(v); if (c) c.remaining = after; else hp.set(v, { hp: v.hp, remaining: after }); };
+    for (const s of r.steps) {
+      if (s.k === 'strike') track(s.tgt, s.hp);
+      else if (s.k === 'heal') track(s.unit, Math.min(s.unit.maxhp, (hp.get(s.unit)?.remaining ?? s.unit.hp) + s.amt));
+      else if (s.k === 'move') notes.push(`${s.unit.name}が相手の隣へ踏み込む`);
+      else if (s.k === 'effect') notes.push(`${s.unit.name}: ${s.text}`);
+      else if (s.k === 'react') notes.push(`${s.unit.name}がもう一度行動できる`);
+      else if (s.k === 'canto') notes.push(`${s.unit.name}が移動力${s.mov}まで再移動できる`);
+    }
+    const preview: ArtPreview = { name: r.name, changes: [...hp].map(([v, c]) => ({ unit: v.uid, ...c })), notes };
+    const t = f.pick.unit ?? u, c = hp.get(t);
+    const remaining = c ? c.remaining : t.hp;
+    return { heal: f.def.group === 'heal', amount: Math.abs(t.hp - remaining), remaining, bonus: null, art: preview };
+  }
+
   function apply(cmd: Command): CommandResult {
     const reason = why(cmd);
     if (reason) return { ok: false, reason };
@@ -173,6 +226,26 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
       return { ok: true, events };
     }
 
+    /** 行動の終わり(移動の有無は、技の前の移動) */
+    const finish = (u: Unit, kind: Parameters<typeof C.endAction>[2], moved: boolean, react?: Unit) => {
+      C.endAction(st, u, kind, moved);
+      u.acted = true;
+      if (react === u && u.alive) u.acted = false; // 祈りの剣: リリアは再行動(奥義は戻らない)
+      settle();
+      flush();
+      return { ok: true as const, events };
+    };
+
+    if (cmd.type === 'canto') {
+      const w = wait!, m = unit(w.mover)!, from = { x: m.x, y: m.y };
+      const path = C.pathTo(C.cantoReach(st, m), cmd.to.x, cmd.to.y);
+      C.useCanto(st, m, cmd.to.x, cmd.to.y);
+      wait = undefined;
+      if (from.x !== m.x || from.y !== m.y) events.push({ type: 'moved', unit: m.uid, from, to: { x: m.x, y: m.y }, path, provisional: false });
+      mark = st.log.length; // 再移動の記録は上の moved で出した
+      return finish(unit(w.user)!, 'art', w.moved, w.react ? unit(w.react) : undefined);
+    }
+
     const a = cmd as ActionCommand, u = unit(a.unit)!, x0 = u.x, y0 = u.y;
     if (a.to && (a.to.x !== x0 || a.to.y !== y0)) {
       const path = C.pathTo(C.reachable(st, u), a.to.x, a.to.y);
@@ -181,6 +254,21 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
     }
     const moved = u.x !== x0 || u.y !== y0;
     if (a.type === 'attack') C.resolveCombat(st, u, unit(a.target!)!);
+    else if (a.type === 'art' && a.tech !== undefined) {
+      const f = resolveTech(u, { x: u.x, y: u.y }, a) as Exclude<ReturnType<typeof resolveTech>, string>;
+      const r = C.useTech(st, u, f.def.id, f.pick, f.partner);
+      flush();
+      for (const s of r.steps) {
+        if (s.k === 'effect') events.push({ type: 'techNote', unit: s.unit.uid, text: s.text });
+        else if (s.k === 'react') events.push({ type: 'techNote', unit: s.unit.uid, text: 'もう一度行動できる' });
+        else if (s.k === 'canto') events.push({ type: 'techNote', unit: s.unit.uid, text: `移動力${s.mov}まで再移動できる` });
+      }
+      if (r.canto && r.canto.alive && !C.outcome(st)) {
+        wait = { user: u.uid, mover: r.canto.uid, moved, ...(r.react ? { react: r.react.uid } : {}) };
+        return { ok: true, events };
+      }
+      return finish(u, 'art', moved, r.react);
+    }
     else if (a.type === 'art') {
       const t = unit(a.target!)!;
       if (a.partner !== undefined) C.useCombo(st, u, unit(a.partner)!, t);
@@ -195,15 +283,12 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
       u.hp += amt; w.supplies = (w.supplies ?? 0) - 1;
       st.log.push({ type: 'supply', t: st.turn, unit: u.uid, from: w.uid, amt });
     }
-    C.endAction(st, u, a.type === 'skill' ? 'heal' : a.type === 'item' ? 'potion' : a.type, moved);
-    u.acted = true;
-    settle();
-    flush();
-    return { ok: true, events };
+    return finish(u, a.type === 'skill' ? 'heal' : a.type === 'item' ? 'potion' : a.type, moved);
   }
 
   function legalActions(): Command[] {
     if (st.result || st.phase !== 'player') return [];
+    if (wait) { const m = unit(wait.mover)!; return C.cantoTiles(st, m).map((to) => ({ type: 'canto' as const, unit: m.uid, to })); }
     const out: Command[] = [];
     for (const u of C.alive(st, 'player')) {
       if (u.acted) continue;
@@ -218,6 +303,9 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
           if (enemies.length) for (const p of C.comboPartners(st, u, n.x, n.y))
             for (const t of enemies) out.push({ type: 'art', unit: u.uid, to, partner: p.uid, target: t.uid });
         }
+        for (const o of C.techOptions(st, u, n.x, n.y))
+          for (const q of o.picks)
+            out.push({ type: 'art', unit: u.uid, to, tech: o.def.id, ...(o.partner ? { partner: o.partner.uid } : {}), ...(q.unit ? { target: q.unit.uid } : {}), pick: { x: q.x, y: q.y } });
         if (u.weapon.type === 'staff') for (const t of C.healTargets(st, u, n.x, n.y)) out.push({ type: 'skill', unit: u.uid, to, target: t.uid });
         else for (const e of foes) if (C.inRange(u.weapon, C.dist(n.x, n.y, e.x, e.y))) out.push({ type: 'attack', unit: u.uid, to, target: e.uid });
         if (u.potions! > 0 && u.hp < u.maxhp) out.push({ type: 'item', unit: u.uid, to });
@@ -254,6 +342,7 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
     },
     predict(cmd) {
       if (why(cmd)) return null; // 合法な操作にだけ予測を返す
+      if (cmd.type === 'art' && cmd.tech !== undefined) return predictTech(cmd);
       const u = unit(cmd.unit), t = cmd.target ? unit(cmd.target) : undefined;
       if (!u || !t) return null;
       const to = cmd.to ?? { x: u.x, y: u.y };
@@ -289,8 +378,9 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
       return { heal: false, amount: f.a.dmg, remaining: Math.max(0, t.hp - f.a.dmg), bonus: null, detail: f };
     },
     threatCells() { return [...C.dangerZone(st)]; },
+    canto() { if (!wait) return null; const m = unit(wait.mover)!; return { unit: m.uid, tiles: C.cantoTiles(st, m) }; },
     snapshot(): Snapshot {
-      const state: LabSaved = { stageIdx: st.stageIdx, turn: st.turn, phase: st.phase, units: st.units, bossDefeated: st.bossDefeated, log: st.log, eseq: st.eseq, seized: st.seized, result: st.result, meta: st.meta, guard, ...{ turnLimit: extra.turnLimit, chapterId: extra.chapterId, battleId: extra.battleId } };
+      const state: LabSaved = { stageIdx: st.stageIdx, turn: st.turn, phase: st.phase, units: st.units, bossDefeated: st.bossDefeated, log: st.log, eseq: st.eseq, seized: st.seized, result: st.result, meta: st.meta, guard, ...{ turnLimit: extra.turnLimit, chapterId: extra.chapterId, battleId: extra.battleId }, ...(wait ? { canto: wait } : {}) };
       return { schema: 1, battleId: extra.battleId, ruleset: 'lab', defHash, rng: { seed: st.seed, state: st.rng.getState() }, state: clone(state) };
     },
     raw: () => st,
@@ -314,7 +404,7 @@ export function restoreLabBattle(engine: Engine, snapshot: Snapshot): LabBattle 
   if (s.seized !== undefined) st.seized = s.seized;
   if (s.result !== undefined) st.result = s.result;
   if (s.meta !== undefined) st.meta = s.meta;
-  const b = build(engine, st, { guard: s.guard, turnLimit: s.turnLimit, chapterId: s.chapterId, battleId: s.battleId });
+  const b = build(engine, st, { guard: s.guard, turnLimit: s.turnLimit, chapterId: s.chapterId, battleId: s.battleId, ...(s.canto ? { canto: s.canto } : {}) });
   if (b.snapshot().defHash !== snapshot.defHash) throw new Error('スナップショットの設定が現在の設定と違います');
   return b;
 }

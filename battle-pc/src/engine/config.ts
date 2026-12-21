@@ -214,7 +214,9 @@ export function validate(input: unknown): ValidateResult {
   };
   oneOf(r, 'doubleMode', ['both', 'active', 'none'], 'rules'); int(r, 'doubleSpd', 1, 99, 'rules');
   ['playerDouble', 'enemyDouble', 'playerSureHit', 'playerEvade', 'playerCrit', 'enemyCrit', 'triangle', 'autoWeapon', 'healPassive', 'shieldPassive', 'fionaZoc', 'selfHeal'].forEach((k) => bool(r, k, 'rules'));
-  for (const k of ['art', 'flank', 'link', 'support', 'combo', 'guardSwap']) if (r[k] !== undefined) bool(r, k, 'rules'); // 奥義(LAB の実験ルール)。既定値に入れないのは、今までの設定の出力を変えないため
+  for (const k of ['art', 'flank', 'link', 'support', 'combo', 'guardSwap', 'art2', 'combo2']) if (r[k] !== undefined) bool(r, k, 'rules'); // 奥義(LAB の実験ルール)。既定値に入れないのは、今までの設定の出力を変えないため
+  // 紅椿(改訂版)の確定回避の上限。0 = 無制限。設定画面で空欄にした時(null)は項目を消す
+  if (r.camelliaCap === null) delete r.camelliaCap; else if (r.camelliaCap !== undefined) int(r, 'camelliaCap', 0, 9, 'rules');
   num(r, 'critMult', 1, 10, 'rules'); oneOf(r, 'critOrder', ['after', 'before'], 'rules');
   oneOf(r, 'growth', ['random', 'fixed'], 'rules'); oneOf(r, 'lose', ['lord', 'all'], 'rules'); oneOf(r, 'story', ['orig', 'none'], 'rules');
   int(r, 'potionHeal', 0, 99, 'rules');

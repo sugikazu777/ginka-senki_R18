@@ -1,4 +1,5 @@
 import type { Engine, Unit } from '../engine';
+import type { TechPick } from '../engine/types';
 import type { ActionCommand, Pos } from '../engine/battle/api';
 import type { LabBattle } from '../engine/battle/lab-rules';
 import './artMenu.css';
@@ -9,11 +10,13 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '') {
   return el;
 }
 
-/** 仮移動先から使える手だけを表示。決定までは盤面・乱数・選択を変更しない。 */
+/**
+ * 仮移動先から使える技(奥義・合体奥義の改訂版)を表示。決定までは盤面・乱数・選択を変更しない。
+ * 使えない技も、理由を添えて押せない形で出す。
+ */
 export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit, to: Pos,
     names: (u: Unit) => string, commit: (cmd: ActionCommand) => void) {
-  const art = core.artOf(actor);
-  if (!art || actor.acted) return;
+  if (actor.acted) return;
   const s = battle.raw();
   const name = (id: string) => names(s.units.find(u => u.uid === id)!);
   const dialog = element('dialog');
@@ -31,7 +34,7 @@ export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit
   preview.className = 'arts-preview';
   preview.setAttribute('aria-live', 'polite');
   const buttons: HTMLButtonElement[] = [];
-  const option = (cmd: ActionCommand, label: string) => {
+  const option = (cmd: ActionCommand, label: string, combo: boolean) => {
     const forecast = battle.predict(cmd)?.art;
     if (!forecast) return;
     const button = element('button', label);
@@ -40,39 +43,54 @@ export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit
     choices.append(button);
     button.onclick = () => {
       for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
-      preview.replaceChildren(element('strong', forecast.name + '　' + label));
+      const head = element('strong', forecast.name + '　' + label);
+      const sure = element('span', '確定');
+      sure.className = 'arts-sure';
+      sure.title = '乱数を使わず、必ずこの結果になります';
+      preview.replaceChildren(head, sure);
       for (const change of forecast.changes)
-        preview.append(element('p', name(change.unit) + '　HP ' + change.hp + ' → ' + change.remaining));
-      if (art.target === 'enemy' || cmd.partner) {
-        const d = forecast.counter;
-        preview.append(element('p', d ? '反撃　' + d.dmg + 'ダメージ' + (d.double ? ' ×2' : '') + '　命中 ' + d.hit + '%' : '反撃なし'));
-      } else if (art.id === 'rally') preview.append(element('p', label + 'が再び行動可能になります。'));
-      else if (art.id === 'bulwark') preview.append(element('p', '次の敵フェーズ中、隣の味方をかばいます。'));
-      preview.append(element('small', cmd.partner ? '2人分の技の使用回数を消費し、2人とも行動を終了します。' : '技を使うと、このユニットの行動は終了します。'));
+        preview.append(element('p', name(change.unit) + '　HP ' + change.hp + ' → ' + change.remaining + (change.remaining === 0 ? '　撃破' : '')));
+      for (const note of forecast.notes ?? []) preview.append(element('p', note));
+      if (!forecast.changes.length && !forecast.notes?.length) preview.append(element('p', '効果はありません。'));
+      preview.append(element('small', combo
+        ? '2人とも奥義を使ったことになり、2人とも行動を終えます（再行動・再移動の効果は除く）。'
+        : '奥義を使うと、この戦闘ではもう使えません。行動も終わります（再行動・再移動の効果は除く）。'));
       run.disabled = false;
       run.onclick = () => { close(); commit(cmd); };
     };
   };
-  const targets = core.artTargets(s, actor, to.x, to.y);
-  choices.append(element('h3', art.name), element('p', art.desc));
-  for (const t of targets) option({type:'art', unit:actor.uid, to, target:t.uid}, t === actor ? '自分を中心に発動' : names(t));
-  if (!targets.length) choices.append(element('small', 'この位置では対象がいません。'));
-  const partners = core.comboPartners(s, actor, to.x, to.y);
-  if (actor.weapon.type !== 'staff' && partners.length) {
-    choices.append(element('h3', '合体技'), element('p', '隣の味方と1回ずつ必中攻撃。反撃は受けません。'));
-    const foes = core.comboTargets(s, actor, to.x, to.y);
-    if (!foes.length) choices.append(element('small', '武器の射程内に敵がいません。'));
-    for (const partner of partners)
-      for (const t of foes)
-        option({type:'art', unit:actor.uid, to, target:t.uid, partner:partner.uid}, names(partner) + 'と共闘　→　' + names(t));
-  } else if (actor.weapon.type !== 'staff') {
-    choices.append(element('small', '合体技には、まだ技を使っていない未行動の味方が隣に必要です。'));
-  } else {
-    choices.append(element('small', '杖の使い手は、隣の味方が発動する合体技に参加できます。'));
-  }
+  const pickLabel = (q: TechPick, self: boolean) =>
+    q.unit ? (self ? (q.unit === actor ? 'その場で発動' : names(q.unit) + 'の位置で発動') : names(q.unit)) : '(' + q.x + ', ' + q.y + ') を中心に';
+  const options = core.techOptions(s, actor, to.x, to.y);
+  const blocked = core.techBlocked(s, actor, to.x, to.y);
+  const section = (combo: boolean) => {
+    const mine = options.filter(o => !!o.partner === combo), ng = blocked.filter(b => !!b.partner === combo);
+    if (!mine.length && !ng.length) return;
+    choices.append(element('h3', combo ? '合体奥義' : '奥義'));
+    for (const o of mine) {
+      choices.append(element('p', (o.partner ? names(o.partner) + 'と　' : '') + o.def.name), element('small', o.def.desc));
+      for (const q of o.picks)
+        option({type:'art', unit:actor.uid, to, tech:o.def.id, ...(o.partner ? {partner:o.partner.uid} : {}),
+          ...(q.unit ? {target:q.unit.uid} : {}), pick:{x:q.x, y:q.y}},
+          (o.partner ? names(o.partner) + 'と　→　' : '') + pickLabel(q, o.def.pick === 'self'), combo);
+    }
+    for (const b of ng) {
+      const off = element('button', (b.partner ? names(b.partner) + 'と　' : '') + b.def.name);
+      off.disabled = true;
+      off.title = b.def.desc;
+      const why = element('small', b.reason);
+      why.className = 'arts-why';
+      choices.append(off, why);
+    }
+  };
+  section(false);
+  section(true);
+  if (!options.length && !blocked.length) choices.append(element('small', 'この位置では使える技がありません。'));
+  if (!options.some(o => o.partner) && !blocked.some(b => b.partner))
+    choices.append(element('small', '合体奥義には、上下左右の隣に、まだ行動しておらず奥義を残した味方が必要です。'));
   const actions = element('footer');
   actions.append(back, run);
-  dialog.append(element('h2', names(actor) + 'の技'), element('small', '個人技・合体技を合わせて、1戦闘につき各自1回まで'), choices, preview, actions);
+  dialog.append(element('h2', names(actor) + 'の技'), element('small', '奥義と合体奥義を合わせて、1戦闘につき各自1回まで。必ず当たり、反撃は受けません'), choices, preview, actions);
   document.body.append(dialog);
   if (buttons.length) buttons[0].click();
   else preview.textContent = '移動先や行動順を変えると、使える技が変わります。';

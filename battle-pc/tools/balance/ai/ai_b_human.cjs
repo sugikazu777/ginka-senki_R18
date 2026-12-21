@@ -36,12 +36,14 @@ const ART_CODE = `
   const ART = GO.art === undefined ? true : !!GO.art, ARTCOST = Number(GO.artCost === undefined ? 6 : GO.artCost);
   function rallyGain(ctx, t) {
     if (!ctx.rally) ctx.rally = new Map();
-    if (!ctx.rally.has(t)) ctx.rally.set(t, Math.max(0, bestFor(ctx, t, false).gain));
+    if (!ctx.rally.has(t)) { const was = ctx.inRally; ctx.inRally = true; try { ctx.rally.set(t, Math.max(0, bestFor(ctx, t, false).gain)); } finally { ctx.inRally = was; } }
     return ctx.rally.get(t);
   }
   function artCands(ctx, u, i, masks, pos) {
     if (!ART || !C.artOf) return [];
-    const art = C.artOf(u); if (!art) return [];
+    const two = techCands(ctx, u, i, masks, pos); // 改訂版(rules.art2 / combo2)。旧版とは同時に使わない
+    if (R().art2) return two;
+    const art = C.artOf(u); if (!art) return two;
     const st = ctx.st, o = st.stage.objective, out = [];
     if (art.id === 'sanctuary') {
       const hp = new Map(); let gain = 0;
@@ -83,7 +85,99 @@ const ART_CODE = `
         out.push({ score: attackScore(ctx, u, e, f, masks, pos) - 2 * ARTCOST - COMBO_PARTNER, i, kind: 'combo', target: e, partner: p });
       }
     }
+    return out.concat(two);
+  }
+  // ---------- 改訂版の技(rules.art2 / combo2) ----------
+  // 技ごとに、エンジンの予測(previewTech。実際の処理を盤面の写しで動かしたもの)から評価する。固定のボーナスは足さない。
+  //   攻撃: 与えるダメージ・撃破(撃破した敵は次の敵フェイズの予測から外す)。勝利になる撃破は WIN
+  //   回復: 回復した割合 × 12(杖の回復と同じ重み)、回復後の HP で敵フェイズを予測し直す
+  //   守り: 白百合(隣の味方)・白銀の誓剣(リリア)・紅椿(ローザ)・椿の見守る庭(エリス)は、守られる人が狙われないとして予測する(近似。特殊反撃の与えるダメージは見込まない)
+  //   再行動: 号令と同じく、その味方がもう一度動いた時の改善幅。再移動: 敵の攻撃が届くマスにいて、2マスで届かないマスへ逃げられるなら 6(近似)
+  //   温存の価値: 個人奥義は ARTCOST、合体奥義は 2人ぶん(2 × ARTCOST)と相方の行動ぶん(COMBO_PARTNER)
+  // AI は行動済みの味方を pending で管理し acted を立てないので、技の条件を調べる間だけ acted を pending に合わせる
+  function withActed(ctx, u, fn) {
+    const st = ctx.st, saved = [];
+    for (const p of C.alive(st, 'player')) { saved.push([p, p.acted]); p.acted = p !== u && !!ctx.pending && !ctx.pending.has(p); }
+    try { return fn(); } finally { for (const [p, v] of saved) p.acted = v; }
+  }
+  // 再行動の改善幅(rallyGain)を見積もる間は、技を候補に入れない(再帰を防ぐ。祈りの剣の後のリリアは奥義を使い切っているので正しい。
+  // 号令で再行動する味方が奥義を残している場合は、その奥義のぶんを低く見積もる)
+  function techCands(ctx, u, i, masks, pos) {
+    if (!C.techOptions || !(R().art2 || R().combo2) || ctx.inRally) return [];
+    const st = ctx.st, out = [];
+    withActed(ctx, u, () => {
+      for (const o of C.techOptions(st, u, u.x, u.y)) {
+        if (o.partner && (!ctx.pending || !ctx.pending.has(o.partner))) continue;
+        (st._art2opp || (st._art2opp = new Set())).add(o.def.id); // 集計用: この戦闘で一度でも候補になった技(選択率の分母)
+        const cost = o.partner ? 2 * ARTCOST + COMBO_PARTNER : ARTCOST;
+        for (const pk of o.picks) {
+          const r = C.previewTech(st, u, o.def.id, pk, o.partner);
+          out.push({ score: techScore(ctx, u, r, masks, pos) - cost, i, kind: 'tech', tech: o.def.id, pick: { x: pk.x, y: pk.y }, partner: o.partner, target: pk.unit });
+        }
+      }
+    });
     return out;
+  }
+  const PROTECT = { bulwark2: 'adjF', C10: 'adjF', C13: 'adjF', C14: 'adjF', C03: 'lilia', camellia2: 'rosa', C12: 'eris' };
+  function techScore(ctx, u, r, masks, pos) {
+    const st = ctx.st, o = st.stage.objective, hp = new Map(), gone = new Set(), by = new Map();
+    let sc = 0, win = false, healed = 0;
+    for (const s of r.steps) if (s.k === 'strike' && s.tgt.team === 'enemy') { const d = by.get(s.tgt) || { dmg: 0, kill: false }; d.dmg += s.dmg; d.kill = d.kill || s.kill; by.set(s.tgt, d); }
+    for (const [e, d] of by) {
+      const thr = ctx.thr.get(e) || 0, goalBoss = e.boss && (o === 'boss' || o === 'seize');
+      const kv = (25 + 30 * thr + (e.boss ? 20 : 0) + (goalBoss ? 300 : 0)) * (o === 'survive' ? 0.5 : 1);
+      sc += (Math.min(d.dmg, e.hp) / e.maxhp) * 8;
+      if (d.kill) { sc += kv; gone.add(e); if (winsIfKilled(st, e)) win = true; }
+      else {
+        const regen = Math.ceil(e.maxhp * (ctx.g.heal[e.y * ctx.g.W + e.x] || 0));
+        const feas = Math.max(0, Math.min(1, (((ctx.potential.get(e) || 0) - regen) * FEAS_TURNS) / e.hp));
+        sc += (d.dmg / e.hp) * kv * feas * feas * 0.8;
+      }
+    }
+    if (o === 'rout' && by.size && !C.pendingReinforce(st) && C.alive(st, 'enemy').every((e) => gone.has(e))) win = true;
+    if (win) sc += WIN;
+    for (const s of r.steps) if (s.k === 'heal') { hp.set(s.unit, (hp.has(s.unit) ? hp.get(s.unit) : s.unit.hp) + s.amt); healed += s.amt / s.unit.maxhp; }
+    if (healed > 0) sc += healed * 12 + 1.5;
+    const who = (id) => [u, r.partner].find((x) => x && x.id === id);
+    const pr = PROTECT[r.id];
+    if (pr === 'adjF') { const F = who('fiona'); if (F) for (const t of C.alive(st, 'player')) if (t !== F && C.dist(t.x, t.y, F.x, F.y) === 1) gone.add(t); }
+    else if (pr) { const t = who(pr); if (t) gone.add(t); }
+    for (const s of r.steps) if (s.k === 'react' && s.unit !== u) sc += rallyGain(ctx, s.unit);
+    if (r.react === u) sc += rallyGain(ctx, u);
+    if (r.canto) sc += cantoValue(ctx, r.canto);
+    // 踏み込み(銀花流星)で動く人は、動いた先で敵フェイズを予測する
+    const moved = [];
+    for (const s of r.steps) if (s.k === 'move') { moved.push([s.unit, s.unit.x, s.unit.y]); s.unit.x = s.to.x; s.unit.y = s.to.y; }
+    try { sc -= predict(ctx, masks, hp, gone); } finally { for (const [m, x, y] of moved) { m.x = x; m.y = y; } }
+    return sc - pos;
+  }
+  function dangerSet(ctx) { if (!ctx.danger) ctx.danger = C.dangerZone(ctx.st); return ctx.danger; }
+  function cantoValue(ctx, m) {
+    const dz = dangerSet(ctx);
+    if (!dz.has(m.x + ',' + m.y)) return 0;
+    const reach = C.reachable(ctx.st, { x: m.x, y: m.y, mov: 2, team: m.team, armor: m.armor });
+    for (const n of reach.values()) if (C.canStop(ctx.st, m, n.x, n.y) && !dz.has(n.x + ',' + n.y)) return 6;
+    return 0;
+  }
+  /** 技を実際に使う。相方は pending から外し、再行動する人は pending に戻す。再移動は、敵フェイズの予測がいちばん良いマスへ */
+  function runTech(ctx, u, a, pending) {
+    const st = ctx.st;
+    const r = withActed(ctx, u, () => C.useTech(st, u, a.tech, a.pick, a.partner));
+    if (r.partner) pending.delete(r.partner);
+    if (r.react && r.react.alive) pending.add(r.react);
+    if (r.canto && r.canto.alive && !C.outcome(st)) {
+      refresh(ctx); ctx.danger = null;
+      const m = r.canto, x0 = m.x, y0 = m.y;
+      let best = null;
+      for (const p of C.cantoTiles(st, m)) {
+        m.x = p.x; m.y = p.y;
+        const v = predict(ctx, new Map()) + posCost(ctx, m, p.y * ctx.g.W + p.x);
+        if (!best || v < best.v - 1e-9) best = { v, p };
+      }
+      m.x = x0; m.y = y0;
+      C.useCanto(st, m, best ? best.p.x : x0, best ? best.p.y : y0);
+    }
+    return r;
   }
   const COMBO_PARTNER = 4;
   // 攻撃の評価(AI-B の evalTile の攻撃と同じ式)
@@ -171,10 +265,11 @@ const HUMAN = [
   ["      else if (a.kind === 'seize') st.seized = true;",
     "      else if (a.kind === 'seize') st.seized = true;\n" +
     "      else if (a.kind === 'art') { if (a.target !== u) a.target.acted = true; C.useArt(st, u, a.target); if (a.target !== u && a.target.team === 'player') pending.add(a.target); }\n" +
-    "      else if (a.kind === 'combo') { C.useCombo(st, u, a.partner, a.target); pending.delete(a.partner); }"],
-  ['      C.endAction(st, u, a.kind, moved);', "      C.endAction(st, u, a.kind === 'combo' ? 'art' : a.kind, moved);"],
+    "      else if (a.kind === 'combo') { C.useCombo(st, u, a.partner, a.target); pending.delete(a.partner); }\n" +
+    "      else if (a.kind === 'tech') runTech(ctx, u, a, pending);"],
+  ['      C.endAction(st, u, a.kind, moved);', "      C.endAction(st, u, a.kind === 'combo' || a.kind === 'tech' ? 'art' : a.kind, moved);"],
   ['    ctx.cache.clear(); ctx.masks.clear(); ctx.thr.clear();',
-    '    ctx.cache.clear(); ctx.masks.clear(); ctx.thr.clear(); ctx.rally = null;'],
+    '    ctx.cache.clear(); ctx.masks.clear(); ctx.thr.clear(); ctx.rally = null; ctx.danger = null;'],
   // 奥義の評価の本体(ほかの差分と文面が重ならないよう、最後に当てる)
   ['  function bestFor(ctx, u, refineAll) {', ART_CODE + '\n  function bestFor(ctx, u, refineAll) {'],
 ];
