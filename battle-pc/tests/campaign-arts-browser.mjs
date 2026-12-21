@@ -40,8 +40,9 @@ try {
   await p.locator('#commands').getByRole('button',{name:'技',exact:true}).click();
   await p.emulateMedia({reducedMotion:'no-preference'});
   await dialog.getByText('発動する',{exact:true}).click();
-  await p.locator('.arts-banner').waitFor();
-  await p.locator('.arts-banner').waitFor({state:'detached'});
+  await p.locator('.rally-cut.playing').waitFor();
+  await p.getByRole('button',{name:'演出をスキップ'}).click();
+  await p.locator('#battle-hud footer:not([inert])').waitFor();
   await p.reload();
   await card('リリア').waitFor();
   assert.ok(await card('リリア').evaluate(e=>e.classList.contains('acted')));

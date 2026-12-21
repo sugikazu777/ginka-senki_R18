@@ -33,12 +33,12 @@ try {
       await p.getByRole('button',{name:'演出をスキップ'}).click();
     }
     if(mode==='full') {
-      const subtitle = p.locator('.meteor-cut.speaking .meteor-line');
+      const subtitle = p.locator('.meteor-cut.speaking .art-line');
       await subtitle.filter({hasText:'ちょっと、見ててね！'}).waitFor();
       await p.locator('.meteor-cut.calling:not(.finishing)').waitFor();
       await p.locator('.meteor-cut.calling.finishing').waitFor();
       await p.waitForFunction(()=>document.querySelector('.meteor-cut.firing'));
-      const release = await p.locator('.meteor-frame video').evaluate(v=>v.currentTime);
+      const release = await p.locator('.art-frame video').evaluate(v=>v.currentTime);
       assert.ok(release >= 5.8 && release < 6.2);
       await subtitle.filter({hasText:'どう？　すごいでしょ！'}).waitFor();
     }

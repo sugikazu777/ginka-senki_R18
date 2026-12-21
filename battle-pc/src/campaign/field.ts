@@ -5,6 +5,7 @@ import { PortraitFx } from './portraitFx';
 import { CombatSound } from './combatSound';
 import { playHeal } from './healFx';
 import {playMeteor} from './meteor';
+import {playRally, showRallyTarget} from './rally';
 import {feet, floatResult, playStrike} from './combatFx';
 import { playDefeat } from './defeatFx';
 import { layoutMapHp } from './mapHp';
@@ -1045,6 +1046,23 @@ async function play() {
         portraitsFx?.clear();
       }
       if (e.type === 'artUsed' && !reduced) {
+        if (tech === 'rally' && !e.partner) {
+          const played = await playRally(piece(e.unit), bgm, !!two?.muted);
+          if (!played) await showArtBanner(hud, e.name, [{name:'リリア', portrait:portraits.lilia}]);
+          // Clear the movement preview and show the restored ally before the burst.
+          render();
+          const ally = battle.raw().units.find(u => u.uid === e.target);
+          const node = piece(e.target);
+          if (ally && node) {
+            const pos = at(ally), k = scale();
+            const x = pos.x*k + pan.x, y = pos.y*k + pan.y;
+            camera({x:pan.x + clamp(x,180,board.clientWidth-180)-x, y:pan.y + clamp(y,Math.max(250,160*k+65),420)-y});
+            const card = el('cards').querySelector<HTMLElement>('[data-uid="' + CSS.escape(e.target) + '"]');
+            el('notice').textContent = names(ally) + 'がもう一度行動できる！';
+            await showRallyTarget(numbers, node, card, names(ally), !!two?.muted);
+          }
+          continue;
+        }
         if (tech === 'meteor2' && !e.partner) {
           const cut = await playMeteor(piece(e.unit), bgm, !!two?.muted);
           meteor = {actor:e.unit, impact:cut.impact};
@@ -1438,7 +1456,19 @@ async function play() {
       if (target === recipient) return;
     }
   }
-  if (artReview && stage === 2 && params.get('demo') === 'meteor') {
+  if (artReview && stage === 2 && demo === 'rally') {
+    const lilia = party.find(u => u.id === 'lilia');
+    const mina = party.find(u => u.id === 'mina');
+    if (lilia && mina) {
+      mina.acted = true;
+      select(lilia, false);
+      const point = at(mina), k = scale();
+      camera({x:centerX-point.x*k,y:270-point.y*k});
+      openArtMenu(battle, campaignEngine.core, lilia, {x:lilia.x,y:lilia.y}, names, act);
+      return;
+    }
+  }
+  if (artReview && stage === 2 && demo === 'meteor') {
     const mina = battle.raw().units.find(u => u.id === 'mina');
     const to = {x:9, y:4};
     if (mina && battle.reachable(mina.uid).some(t => t.x === to.x && t.y === to.y)) {
