@@ -47,6 +47,46 @@ try {
     for (let n=0;n<7;n++) await p.click('#zoom-out');
     assert.equal(await p.locator('#zoom-reset').innerText(),'30%');
     assert.ok(await p.isDisabled('#zoom-out'));
+    const route = p.locator('.move-route');
+    const tile = p.locator('.cell.reachable:not(.chosen)').first();
+    await tile.hover();
+    await route.waitFor({state:'attached'});
+    // The preview shares the board transform and never intercepts a click.
+    assert.ok(await tile.evaluate(cell=>{
+      const r=cell.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
+      const line=document.querySelector('.move-route polyline');
+      const end=line.points.getItem(line.points.length-1).matrixTransform(line.getScreenCTM());
+      return Math.hypot(end.x-x,end.y-y)<1 && document.elementFromPoint(x,y).closest('.cell')===cell;
+    }));
+    await p.mouse.move(0,0);
+    assert.equal(await route.count(),0);
+    if (episode === 'ep03') {
+      await p.emulateMedia({reducedMotion:'no-preference'});
+      const start=await p.locator('.cell.chosen').getAttribute('data-cell');
+      const goal=p.locator('.cell.reachable[data-cell="2,2"]');
+      await goal.hover();
+      const line=route.locator('polyline').first();
+      const length=()=>line.evaluate(el=>el.points.numberOfItems);
+      const pointCount=await length();
+      assert.ok(pointCount>2);
+      await goal.click();
+      await p.mouse.move(0,0);
+      await p.waitForFunction(n=>{
+        const points=document.querySelector('.move-route polyline')?.points;
+        return points && points.numberOfItems<n;
+      },pointCount);
+      await p.locator('.cell.arrived[data-cell="2,2"]').waitFor();
+      assert.equal(await p.locator('.move-route,.step-dust').count(),0);
+      await p.emulateMedia({reducedMotion:'reduce'});
+      await p.keyboard.press('Escape');
+      await p.locator(`.cell.chosen[data-cell="${start}"]`).waitFor();
+      await goal.focus();
+      assert.equal(await length(),pointCount);
+      assert.equal(await route.evaluate(el=>el.getAnimations({subtree:true}).length),0);
+      await goal.blur();
+      assert.equal(await route.count(),0);
+      assert.equal(await p.locator('#zoom-reset').innerText(),'30%');
+    }
     // 敵の絵とHP表示のどちらからでも、選択中の味方を維持して個体を確認できる。
     const enemies = p.locator('.piece.enemy');
     const details = p.locator('#details');
@@ -128,6 +168,24 @@ try {
       assert.match(await p.innerText('#notice'),/攻撃.*命中/);
       await near.locator('img').click();
       await p.locator('.piece[data-unit="lilia"].acted').waitFor();
+    }
+    if (episode === 'ep03') {
+      await p.emulateMedia({reducedMotion:'no-preference'});
+      const banner = p.locator('.phase-banner');
+      assert.equal(await banner.count(),0);
+      await p.click('#end');
+      for (const [side,label,turn] of [['enemy','敵フェーズ',1],['ally','味方フェーズ',2]]) {
+        const phase = p.locator(`.phase-banner[data-side="${side}"]`);
+        await phase.waitFor({timeout:20000});
+        assert.equal(await phase.locator('strong').textContent(),label);
+        assert.equal(await phase.locator('small').textContent(),'TURN 0'+turn);
+        assert.equal(await p.innerText('#round'),label+'　'+turn);
+      }
+      await banner.waitFor({state:'detached'});
+      await p.waitForFunction(()=>!document.querySelector('footer').inert);
+      assert.match(await p.innerText('#remaining'),/行動可能/);
+      await cards.first().click();
+      await p.locator('.cell.reachable').first().waitFor();
     }
     assert.deepEqual(errors,[]);
     console.log(episode,'OK');
