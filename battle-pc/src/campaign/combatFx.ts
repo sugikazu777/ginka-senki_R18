@@ -124,6 +124,31 @@ function projectile(c: Brush, x: number, y: number, t: number, shot: 'arrow' | '
   c.restore();
 }
 
+// The cinematic already shows the release. Continue the same shot across the board.
+function meteorTrail(c: Brush, x: number, y: number, travel: number) {
+  if (travel >= 2.5) return;
+  c.save();
+  const distance = Math.hypot(x, y);
+  c.rotate(Math.atan2(-y, -x));
+  c.translate(-distance * Math.max(0, 1 - travel), 0);
+  c.globalAlpha = clamp((2.5 - travel) / 1.5);
+  const tail = c.createLinearGradient(-distance, 0, 0, 0);
+  tail.addColorStop(0, '#44ffb700');
+  tail.addColorStop(.8, '#73ffcd');
+  tail.addColorStop(1, '#ffffff');
+  c.shadowColor = '#36ffab';
+  c.shadowBlur = 15;
+  c.fillStyle = tail;
+  c.beginPath();
+  c.moveTo(-distance, 0);
+  c.lineTo(-9, -6);
+  c.lineTo(8, 0);
+  c.lineTo(-9, 6);
+  c.fill();
+  flare(c, 26, '#95ffd1');
+  c.restore();
+}
+
 function impact(c: Brush, t: number, color: string, shield: boolean, crit: boolean) {
   c.save();
   c.globalAlpha = 1 - t;
@@ -208,7 +233,9 @@ export async function playStrike(
   attacker: Unit,
   event: Strike,
   onContact: () => void,
+  effect?: 'meteor',
 ) {
+  const meteor = effect === 'meteor';
   const a = feet(source),
     b = feet(target),
     dx = b.x - a.x,
@@ -220,11 +247,11 @@ export async function playStrike(
   const shot = ally
     ? bow ? 'arrow' : ['magic', 'staff'].includes(attacker.weapon.type) ? 'magic' : undefined
     : motion?.shot;
-  const color = event.crit || event.shield || bow ? gold : ally ? silver : amber;
+  const color = meteor ? '#7effc6' : event.crit || event.shield || bow ? gold : ally ? silver : amber;
   const figure = source.querySelector<HTMLElement>('.map-figure');
   const idle = figure ?? source.querySelector('img')!;
   const victim = target.querySelector<HTMLElement>('.map-figure, img')!;
-  const atlas = figure && battlePose(gameId(attacker.id), a, b).url;
+  const atlas = !meteor && figure ? battlePose(gameId(attacker.id), a, b).url : undefined;
   // Do not hide the original pose until the replacement sheet is available.
   const sheet = new Image();
   const url = motion?.url ?? atlas;
@@ -241,7 +268,7 @@ export async function playStrike(
   const model = sprite ?? idle;
   const fx = document.createElement('canvas');
   fx.className = 'combat-fx';
-  fx.dataset.effect = shot ?? (ally ? 'sword' : 'claw');
+  fx.dataset.effect = effect ?? shot ?? (ally ? 'sword' : 'claw');
   const height = target.classList.contains('player') ? 82 : 42;
   const x0 = Math.min(a.x, b.x) - 170,
     y0 = Math.min(a.y, b.y) - 220;
@@ -267,18 +294,19 @@ export async function playStrike(
       event.crit ? 900 : 760,
       () => 1,
       (p) => {
+        if (meteor) p = release + (1 - release) * p;
         const windup = clamp(p / contact),
           after = clamp((p - contact) / (1 - contact));
         if (!struck && p >= contact) {
           struck = true;
           onContact();
         }
-        const push = Math.sin(Math.PI * clamp((p - 0.14) / 0.66)) ** 2;
+        const push = meteor ? 0 : Math.sin(Math.PI * clamp((p - 0.14) / 0.66)) ** 2;
         const lunge = motion?.travel ?? (shot ? 0.035 : ally ? 0.14 : 0.41);
         const lift = (motion?.lift ?? (ally ? 0 : 21)) * push;
         model.style.translate =
           dx * lunge * push -
-          side * 7 * Math.sin(windup * Math.PI) +
+          side * (meteor ? 0 : 7) * Math.sin(windup * Math.PI) +
           'px ' +
           (dy * lunge * push - lift) +
           'px';
@@ -295,7 +323,9 @@ export async function playStrike(
         c.clearRect(x0 - b.x, y0 - b.y + height, fx.width, fx.height);
         c.save();
         c.scale(side, 1);
-        if (shot)
+        if (meteor)
+          meteorTrail(c, -Math.abs(dx), -dy + height - 100, (p - release) / (contact - release));
+        else if (shot)
           projectile(
             c,
             -Math.max(18, Math.abs(dx) - 36),

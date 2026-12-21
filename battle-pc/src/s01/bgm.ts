@@ -11,6 +11,14 @@ export class StageBgm {
  private releaseMs=100;private active=true;private disposed=false;
  private suspendTimer=0;private failure=false;private startedAt=0;private starts=0;
  volume=.35;
+ // Temporary mix for cut-ins. Never change the user's volume or loop position.
+ private duck=1;
+ setDucking(factor:number){
+  if(this.duck===factor)return;
+  this.duck=factor;
+  if(this.active && this.context && this.gain && !this.disposed)
+   this.gain.gain.setTargetAtTime(this.volume*factor,this.context.currentTime,.03);
+ }
  constructor(){try{const value=localStorage.getItem(KEY);if(value!==null&&Number.isFinite(Number(value)))this.volume=Math.max(0,Math.min(1,Number(value)))}catch{}}
  unlock(){
   if(this.disposed)return;
@@ -39,7 +47,7 @@ export class StageBgm {
  private sync(){
   const c=this.context,g=this.gain;if(!c||!g||this.disposed)return;
   clearTimeout(this.suspendTimer);g.gain.cancelScheduledValues(c.currentTime);
-  g.gain.setTargetAtTime(this.active?this.volume:0,c.currentTime,this.active ? .025 : this.releaseMs/4000);
+  g.gain.setTargetAtTime(this.active?this.volume*this.duck:0,c.currentTime,this.active ? .025 : this.releaseMs/4000);
   if(this.active)void c.resume().catch(()=>{});
   else this.suspendTimer=window.setTimeout(()=>{if(!this.active&&!this.disposed)void c.suspend().catch(()=>{})},this.releaseMs);
  }
