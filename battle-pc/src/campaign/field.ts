@@ -1059,7 +1059,7 @@ async function play() {
         if (e.side === 'ally' && battle.raw().result) continue;
         el('round').textContent = phaseLabel(e.side) + '　' + e.round;
         el('remaining').textContent = e.side === 'enemy' ? '敵行動中' : '';
-        await showPhaseBanner(root, e.side, e.round);
+        await showPhaseBanner(root, e.side, e.round, combatSound.play);
       }
       if (e.type === 'moved') {
         stances.delete(e.unit);
@@ -1396,6 +1396,21 @@ async function play() {
   render();
   // Rehearsal links use the unsaved bridge only. The same buttons resolve real actions.
   const demo = params.get('demo');
+  if (artReview && stage === 2 && demo === 'phase') {
+    // Start on a gesture so the same audio context as a normal battle is unlocked.
+    busy = footer.inert = true;
+    const start = document.createElement('button');
+    start.className = 'phase-demo-start';
+    start.textContent = '音付きでフェーズ切り替えを試す';
+    root.append(start);
+    await new Promise<void>(resolve => start.onclick = () => resolve());
+    start.remove();
+    await Promise.allSettled([document.fonts.ready, ...Array.from(root.querySelectorAll('img'), img => img.decode())]);
+    await new Promise(resolve => setTimeout(resolve, 900));
+    busy = footer.inert = false;
+    await act({type:'endPhase'});
+    return;
+  }
   if (artReview && stage === 2 && demo === 'levelup') {
     // Rehearse the next level from the actual growth curve without awarding XP.
     const hero = party.find(u => gameId(u.id) === params.get('hero')) ?? party[0];

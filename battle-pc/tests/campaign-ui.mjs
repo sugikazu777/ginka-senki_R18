@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {readFileSync} from 'node:fs';
+
+const cues = JSON.parse(readFileSync(new URL('../src/campaign/combatCues.json', import.meta.url), 'utf8'));
 
 // Run against Vite with SLG_BASE=http://127.0.0.1:4219. Each tab has an isolated save.
 const base = process.env.SLG_BASE ?? 'http://127.0.0.1:4219';
@@ -223,15 +226,29 @@ try {
       await p.emulateMedia({reducedMotion:'no-preference'});
       const banner = p.locator('.phase-banner');
       assert.equal(await banner.count(),0);
+      await p.evaluate(() => {
+        window.phaseSounds = [];
+        const start = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function(...args) {
+          const phase = document.querySelector('.phase-banner');
+          if (phase && args.length === 3) window.phaseSounds.push([phase.dataset.side, args[1], args[2]]);
+          return start.call(this, ...args);
+        };
+      });
       await p.click('#end');
       for (const [side,label,turn] of [['enemy','敵フェーズ',1],['ally','味方フェーズ',2]]) {
         const phase = p.locator(`.phase-banner[data-side="${side}"]`);
         await phase.waitFor({timeout:20000});
         assert.equal(await phase.locator('strong').textContent(),label);
+        assert.equal(await phase.locator('.phase-claws i').count(),side === 'enemy' ? 3 : 0);
+        assert.equal(await phase.locator('.phase-petal').count() > 0,side === 'ally');
         assert.equal(await phase.locator('small').textContent(),'TURN 0'+turn);
         assert.equal(await p.innerText('#round'),label+'　'+turn);
       }
       await banner.waitFor({state:'detached'});
+      assert.deepEqual(await p.evaluate(() => window.phaseSounds), [
+        ['enemy', ...cues.phaseEnemy], ['ally', ...cues.phaseAlly],
+      ]);
       await p.waitForFunction(()=>!document.querySelector('footer').inert);
       assert.match(await p.innerText('#remaining'),/行動可能/);
       await cards.first().click();

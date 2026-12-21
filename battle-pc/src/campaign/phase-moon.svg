@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 132">
+  <defs>
+    <linearGradient id="gold" x2=".2" y2="1">
+      <stop stop-color="#fff7ca"/><stop offset=".24" stop-color="#edab61"/>
+      <stop offset=".5" stop-color="#fff5cc"/><stop offset=".73" stop-color="#a84a21"/>
+      <stop offset="1" stop-color="#ffde8a"/>
+    </linearGradient>
+    <radialGradient id="moon" cx=".32" cy=".31" r=".72">
+      <stop stop-color="#ffbd8d"/><stop offset=".36" stop-color="#ff6946"/>
+      <stop offset=".72" stop-color="#bc2030"/><stop offset=".94" stop-color="#680e26"/>
+      <stop offset="1" stop-color="#e84a2b"/>
+    </radialGradient>
+    <path id="wing" d="M58 76Q39 76 25 52Q35 57 47 55Q39 53 28 38Q42 47 57 46L54 51Q44 51 40 48Q46 56 56 57L55 60Q42 62 36 60Q45 70 56 71ZM58 83Q37 75 19 86Q30 82 40 85Q44 97 67 95Q55 92 48 86L61 88Z"/>
+  </defs>
+  <g stroke="#562419" stroke-width="1" fill="url(#gold)">
+    <use href="#wing"/><use href="#wing" transform="translate(200) scale(-1 1)"/>
+    <path d="M100 4L107 27H93ZM100 128L92 102H108Z"/>
+    <circle cx="100" cy="65" r="46"/>
+    <circle cx="100" cy="65" r="42" fill="#47111e"/>
+    <circle cx="100" cy="65" r="39" fill="url(#moon)" stroke="#ffe7a2"/>
+  </g>
+  <path fill="#fff0cf" opacity=".6" d="M66 65Q75 32 107 30Q70 25 66 65"/>
+  <g fill="#300b1c" stroke="url(#gold)" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M116 15Q77 35 60 89Q65 80 74 74Q85 40 116 15Z"/>
+    <path d="M139 14Q94 40 73 114Q82 99 90 94Q104 49 139 14Z"/>
+    <path d="M148 39Q115 59 97 112Q104 103 114 98Q121 71 148 39Z"/>
+  </g>
+</svg>
