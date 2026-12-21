@@ -1,5 +1,6 @@
 import {fieldScene, isFieldPreview, type FieldStage} from './fieldScene';
 import {openArtMenu, showArtBanner} from './artMenu';
+import { BattleVoice } from './battleVoice';
 import { CombatSound } from './combatSound';
 import { playHeal } from './healFx';
 import {playMeteor} from './meteor';
@@ -142,10 +143,15 @@ async function play() {
   el('notice').textContent = scene.notice;
   // The preview can start in the art dialog, which is outside #field.
   const combatSound = new CombatSound();
+  const voices = two?.muted ? undefined : new BattleVoice();
   function startMusic() {
     document.removeEventListener('pointerdown', startMusic, true);
     document.removeEventListener('keydown', startMusic, true);
-    if (!two?.muted) void combatSound.load(bgm.unlock());
+    if (!two?.muted) {
+      const context = bgm.unlock();
+      combatSound.load(context);
+      voices?.unlock(context);
+    }
   }
   document.addEventListener('pointerdown', startMusic, true);
   document.addEventListener('keydown', startMusic, true);
@@ -235,7 +241,7 @@ async function play() {
     parent.append(b);
     return b;
   }
-  function select(u: Unit) {
+  function select(u: Unit, announce = true) {
     if (positioned) return;
     selectedTile = undefined;
     inspected = u;
@@ -244,6 +250,7 @@ async function play() {
     actor = destination = undefined;
     if (u.team === 'player' && !u.acted) {
       actor = u;
+      if (announce) voices?.say(u.id, u.hp <= u.maxhp*.3 ? 'low' : 'select', .65);
       walking.preload(gameId(u.id));
       destination = { x: u.x, y: u.y };
     }
@@ -559,6 +566,7 @@ async function play() {
     busy = true;
     try {
       path = cell.path;
+      if (path.length>1) voices?.say(actor.id,'move',.45);
       await walkPath(actor, path);
       destination = p;
       positioned = true;
@@ -594,7 +602,7 @@ async function play() {
       inspected = actor;
     } else if (positioned && actor) {
       await rollback(actor);
-      select(actor);
+      select(actor, false);
       return;
     } else {
       selectedTile = undefined;
@@ -916,7 +924,7 @@ async function play() {
       return;
     }
     const move = button(commands, '移動', () => {
-      if (actor) select(actor);
+      if (actor) select(actor, false);
     });
     move.disabled = !actor || positioned;
     move.classList.toggle('active', !!actor && !positioned && !target);
@@ -1021,6 +1029,7 @@ async function play() {
       board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(id) + '"]');
     let meteor: {actor: string; impact?: HTMLAudioElement} | undefined;
     for (const e of events) {
+      if (e.type === 'artUsed') voices?.stop();
       if (e.type === 'artUsed' && !reduced) {
         if (tech === 'meteor2' && !e.partner) {
           const cut = await playMeteor(piece(e.unit), bgm, !!two?.muted);
@@ -1064,15 +1073,25 @@ async function play() {
         if (!node) continue;
         const impact=()=>{
           showHp(node,u,e.targetHp,reduced);
-          if (e.type==='strike') el('notice').textContent=names(u)+'　'+strikeText(e);
+          if (e.type==='strike') {
+            el('notice').textContent=names(u)+'　'+strikeText(e);
+            if (!tech && u.team === 'player' && !e.defeated) {
+              if (!e.hit) voices?.say(u.id,'evade',.65);
+              else if (e.damage > 0) voices?.say(u.id,'hurt',.7);
+            }
+          }
           if (!reduced) floatResult(numbers,node,e);
         };
         if (e.type === 'healed') {
           const caster = piece(e.unit);
+          const healer = e.source === 'staff' && battle.raw().units.find(unit => unit.uid === e.unit);
+          const afterHeal = voices && healer && Math.random() < .32;
+          if (healer && !afterHeal) voices?.say(healer.id,'heal');
           if (!reduced && e.source === 'staff' && caster) {
             focusOn(u);
             await playHeal(world, caster, node, impact, combatSound.play);
           } else impact();
+          if (healer && afterHeal) voices.say(healer.id,'relief');
           continue;
         }
         const source = piece(e.attacker);
@@ -1081,6 +1100,8 @@ async function play() {
           // Face the opponent throughout the exchange, including counterattacks.
           // Displayed feet account for preview moves and earlier enemy moves.
           const attacking = attacker.team === 'player';
+          if (!tech && attacking && (e.role === 'active' || e.role === 'counter'))
+            voices?.say(attacker.id, 'attack', .8);
           const ally = attacking ? attacker : u;
           const hero = attacking ? source : node;
           const figure = hero.querySelector<HTMLElement>('.map-figure');
@@ -1142,6 +1163,10 @@ async function play() {
             }
           }
           node.hidden = true;
+          if (voices && !tech && u.team === 'enemy') {
+            const winner = battle.raw().units.find(unit => unit.uid === e.attacker);
+            if (winner?.team === 'player') voices.say(winner.id,'finish',.55);
+          }
         }
       }
     }
@@ -1252,6 +1277,7 @@ async function play() {
     }
   }
   function retry() {
+    voices?.stop();
     numbers.replaceChildren();
     stances.clear();
     battle = startBattle();
@@ -1299,6 +1325,7 @@ async function play() {
       if(line.speaker==='システム')bubble.style.paddingLeft='34px';
       else bubble.append(face);
       bubble.append(copy);
+      voices?.stop();
       talkBox.replaceChildren(bubble);
       const audio = line.voice && !two?.muted ? new Audio(two?.storyVersion?line.voice:audioUrl(line.voice)) : undefined;
       if (audio) {
