@@ -1,6 +1,7 @@
 import {fieldScene, isFieldPreview, type FieldStage} from './fieldScene';
 import {openArtMenu, showArtBanner} from './artMenu';
 import { BattleVoice } from './battleVoice';
+import { PortraitFx } from './portraitFx';
 import { CombatSound } from './combatSound';
 import { playHeal } from './healFx';
 import {playMeteor} from './meteor';
@@ -143,7 +144,14 @@ async function play() {
   el('notice').textContent = scene.notice;
   // The preview can start in the art dialog, which is outside #field.
   const combatSound = new CombatSound();
-  const voices = two?.muted ? undefined : new BattleVoice();
+  const party = battle.raw().units.filter(u => u.team === 'player');
+  const portraitsFx = params.get('portraits') === 'trial'
+    ? new PortraitFx(root, party.map(u => gameId(u.id))) : undefined;
+  const voices = two?.muted ? undefined : new BattleVoice((id,event) => {
+    if (!portraitsFx || ['attack','heal','evade','hurt'].includes(event)) return;
+    const unit = party.find(u => u.id === id);
+    if (unit) portraitsFx.react(unit.uid,'voice');
+  });
   function startMusic() {
     document.removeEventListener('pointerdown', startMusic, true);
     document.removeEventListener('keydown', startMusic, true);
@@ -1028,8 +1036,12 @@ async function play() {
     const piece = (id: string) =>
       board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(id) + '"]');
     let meteor: {actor: string; impact?: HTMLAudioElement} | undefined;
+    let cutShown = false;
     for (const e of events) {
-      if (e.type === 'artUsed') voices?.stop();
+      if (e.type === 'artUsed') {
+        voices?.stop();
+        portraitsFx?.clear();
+      }
       if (e.type === 'artUsed' && !reduced) {
         if (tech === 'meteor2' && !e.partner) {
           const cut = await playMeteor(piece(e.unit), bgm, !!two?.muted);
@@ -1073,6 +1085,11 @@ async function play() {
         if (!node) continue;
         const impact=()=>{
           showHp(node,u,e.targetHp,reduced);
+          if (!tech && u.team === 'player' && portraitsFx) {
+            if (e.type === 'healed') portraitsFx.react(u.uid,'recover');
+            else if (!e.hit) portraitsFx.react(u.uid,'evade');
+            else if (e.damage > 0) portraitsFx.react(u.uid,'hurt');
+          }
           if (e.type==='strike') {
             el('notice').textContent=names(u)+'　'+strikeText(e);
             if (!tech && u.team === 'player' && !e.defeated) {
@@ -1089,6 +1106,10 @@ async function play() {
           if (healer && !afterHeal) voices?.say(healer.id,'heal');
           if (!reduced && e.source === 'staff' && caster) {
             focusOn(u);
+            if (!tech && healer && portraitsFx) {
+              portraitsFx.react(healer.uid,'heal');
+              portraitsFx.cutIn(gameId(healer.id),caster,node,true);
+            }
             await playHeal(world, caster, node, impact, combatSound.play);
           } else impact();
           if (healer && afterHeal) voices.say(healer.id,'relief');
@@ -1118,6 +1139,13 @@ async function play() {
             // Only move the camera when the impact would be behind the HUD or outside the map.
             if (x<65 || x>board.clientWidth-65 || y<130 || y>495)
               camera({x:pan.x+clamp(x,180,board.clientWidth-180)-x,y:pan.y+clamp(y,225,400)-y});
+            if (!tech && attacking && portraitsFx) {
+              portraitsFx.react(attacker.uid,'attack');
+              if (e.role === 'active' && !cutShown) {
+                portraitsFx.cutIn(gameId(attacker.id),source,node);
+                cutShown = true;
+              }
+            }
             if (meteor && meteor.actor === e.attacker) {
               const sound = meteor.impact;
               await playStrike(world,source,node,attacker,e,() => {
@@ -1277,6 +1305,7 @@ async function play() {
     }
   }
   function retry() {
+    portraitsFx?.clear();
     voices?.stop();
     numbers.replaceChildren();
     stances.clear();
@@ -1326,6 +1355,7 @@ async function play() {
       else bubble.append(face);
       bubble.append(copy);
       voices?.stop();
+      portraitsFx?.clear();
       talkBox.replaceChildren(bubble);
       const audio = line.voice && !two?.muted ? new Audio(two?.storyVersion?line.voice:audioUrl(line.voice)) : undefined;
       if (audio) {

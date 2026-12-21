@@ -8,8 +8,8 @@
       "revision": "rev_8383a2025ea54759be44c96a21d4929a",
       "sha256": "fcd324f30ebd984f284feb2d4187ca95b884cb95c9cc9d6e4da11f4655543f87",
       "detail": {
-        "source": "リリア_武装_右斜め_カメラ目線_GPT_20261221-13.png",
-        "sha256": "c2b0d03a32dc7a85bcee81a22d3477bbad4e8f8e558004436fe312ec7aefd0b1",
+        "source": "リリア_武装_右斜め_カメラ目線_GPT_20261221-18.png",
+        "sha256": "99acb11ca9e8222ef20d7e1847092c4dd9af0ed8d4ebcf8a3485d0d478e054bd",
         "turnaround": "リリア_武装三面図_顔基準反映_GPT_20261221-01.png"
       }
     },
@@ -20,8 +20,8 @@
       "revision": "rev_71e87d07512942c499e24bf4004fa791",
       "sha256": "4dee830f4c8bcf094cd12db1b5b43e66a24abd44f7d85a6a01500df24fd4e6f2",
       "detail": {
-        "source": "ミーナ_武装_右斜め_カメラ目線_GPT_20261221-02.png",
-        "sha256": "805663e35b8d43e189f37eecd82377bf9e754f2b7a9cc9bbd98cd6870616ef47",
+        "source": "ミーナ_武装_右斜め_カメラ目線_GPT_20261221-03.png",
+        "sha256": "2443b8eef63e05876c85d4fa14ad45ab0b20d31914a401934a0bdc7a40f82a9f",
         "turnaround": "ミーナ_武装三面図_顔基準反映_GPT_20261221-01.png"
       }
     },
@@ -32,8 +32,8 @@
       "revision": "rev_2c665688cc814f7f86111b0d654eb1c9",
       "sha256": "967877b4336d8c3bacb87d9fbbd2deb60c61ec5cc61b311c76af803dc564e4cd",
       "detail": {
-        "source": "エリス_武装_右斜め_カメラ目線_GPT_20261221-11.png",
-        "sha256": "296246399d404fbf16d86ebd65412b1e95cf4fd4a4140bcc37b3648106d16880",
+        "source": "エリス_武装_右斜め_カメラ目線_GPT_20261221-15.png",
+        "sha256": "cdf399ed7befb73eaecc9efb5262777c8f9eee110a87c9e51e0ff4f16d8dd495",
         "turnaround": "エリス_武装三面図_顔基準反映_GPT_20261221-01.png"
       },
       "front": {
@@ -48,8 +48,8 @@
       "revision": "rev_9e2e98d612624ebf99c68d470dc0257b",
       "sha256": "89b0089a3774a22d57b39e92b27ef5657de38dd29725373ca6bb268484652772",
       "detail": {
-        "source": "フィオナ_武装_右斜め_カメラ目線_GPT_20261221-02.png",
-        "sha256": "460958337d4e1ce5423dceeca04beed51caac2e9c98997ff1486091914b50f4c",
+        "source": "フィオナ_武装_右斜め_カメラ目線_GPT_20261221-05.png",
+        "sha256": "bff59e2f5baac956f5fbd8907edd71b3dbc137a109c9b96e2365cb937da22452",
         "turnaround": "フィオナ_武装三面図_顔基準反映_GPT_20261221-02.png",
         "turnaroundRevision": "rev_5bdd935a77d041cf8616ffdf6a45eb1b"
       }

@@ -16,6 +16,8 @@ export class BattleVoice {
   private generation = 0;
   private readonly previous = new Map<string, number>();
 
+  constructor(private readonly onPlay?: (unit: string, event: Line) => void) {}
+
   unlock(context?: AudioContext) {
     if (!context || this.context) return;
     this.context = context;
@@ -59,6 +61,7 @@ export class BattleVoice {
       this.playing = voice;
       this.previous.set(key,index);
       this.next = ctx.currentTime + Math.max(1.25,duration+.36);
+      this.onPlay?.(unit,event);
     });
   }
 }
