@@ -1,4 +1,5 @@
 import {fieldScene, isFieldPreview, type FieldStage} from './fieldScene';
+import {openArtMenu, showArtBanner} from './artMenu';
 import {idleMapFrame, mapSpriteHeight, feetAnchorY, motionAtlases} from '../s01/detailTextures';
 import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView } from '../s01/projection';
 import {usesLab, defaultRules} from './encounter';
@@ -841,12 +842,25 @@ async function play() {
         button(targets, (actor?.weapon.type === 'staff' ? '回復対象　' : '攻撃対象　') + names(unit), () => pick(unit));
       }
     }
-    for (const [type,label] of [['attack','攻撃'],['skill','技'],['wait','待機']] as const) {
+    const artsEnabled = campaignEngine.cfg.rules.art;
+    const primary = selected?.weapon.type === 'staff' ? 'skill' : 'attack';
+    const actions = artsEnabled ? [primary,'art','wait'] as const : ['attack','skill','wait'] as const;
+    for (const type of actions) {
+      if (type === 'art') {
+        const artDef = selected && campaignEngine.core.artOf(selected);
+        const artButton = button(commands, selected?.artUsed ? '技 済' : '技', () => {
+          if (selected && destination) openArtMenu(battle, campaignEngine.core, selected, destination, names, act);
+        });
+        artButton.disabled = !artDef;
+        artButton.title = artDef ? artDef.name + '　' + artDef.desc : selected?.artUsed ? 'この戦闘では使用済みです' : '味方を選択してください';
+        continue;
+      }
       const cmd = {type, unit:actor?.uid ?? '', to:destination, target:target?.uid};
       const valid = !!actor && battle.check(cmd).ok;
-      const canPick = !target && options.length > 0 && (type === 'skill' ? actor?.weapon.type === 'staff' : type === 'attack' && actor?.weapon.type !== 'staff');
+      const canPick = !target && options.length > 0 && type === primary;
       const prediction = valid && target ? battle.predict(cmd) : null;
-      const b = button(commands, type === 'skill' && valid ? '回復' : label, () => {
+      const label = {attack:'攻撃', skill:valid || artsEnabled ? '回復' : '技', wait:'待機'}[type];
+      const b = button(commands, label, () => {
         if (valid) void act(cmd);
         else if (canPick) pick(options[0]);
       });
@@ -883,6 +897,10 @@ async function play() {
     const piece = (id: string) =>
       board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(id) + '"]');
     for (const e of events) {
+      if (e.type === 'artUsed' && !reduced) {
+        const users = battle.raw().units.filter(u => u.uid === e.unit || u.uid === e.partner);
+        await showArtBanner(hud, e.name, users.map(u => ({name:names(u), portrait:portraits[gameId(u.id)]})));
+      }
       if (e.type === 'phaseStarted') {
         bgm.setPhase(e.side);
         el('round').textContent =
@@ -947,7 +965,7 @@ async function play() {
     const units = battle.raw().units,
       find = (id: string) => units.find((u) => u.uid === id)!;
     const healed = result.events.some(
-      (e) => e.type === 'healed' && e.source === 'staff',
+      (e) => e.type === 'healed' && (e.source === 'staff' || e.source === 'art'),
     );
     const treatment = two && healed && !two.ch2_battle_healed;
     if (two && !two.storyVersion && healed) two.ch2_battle_healed = true;
@@ -959,6 +977,9 @@ async function play() {
     await showActions(result.events.filter(e => !(e.type === 'moved' && e.unit === previewed)));
     render();
     const log = result.events.flatMap((e) => {
+      if (e.type === 'artUsed') return [names(find(e.unit)) + (e.partner ? ' ＆ ' + names(find(e.partner)) : '') + '　' + e.name];
+      if (e.type === 'intercepted') return [names(find(e.by)) + 'が' + names(find(e.target)) + 'をかばった'];
+      if (e.type === 'healed' && e.source === 'art') return [names(find(e.target)) + ' HP +' + e.amount];
       if (e.type === 'strike')
         return [
           names(find(e.attacker)) +

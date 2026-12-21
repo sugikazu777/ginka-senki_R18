@@ -1,0 +1,30 @@
+dialog.arts-menu {
+  box-sizing:border-box; width:min(510px,94vw); max-height:94dvh; overflow:auto;
+  padding:clamp(14px,2.5vh,26px); border:1px solid #cda66c; border-radius:10px;
+  background:linear-gradient(145deg,#243e56,#101d2d 72%); color:#fcf4df;
+  font:16px/1.55 "Yu Gothic UI",Meiryo,sans-serif; box-shadow:0 12px 55px #060d16bf,inset 0 0 0 4px #142133;
+}
+dialog.arts-menu::backdrop { background:#09112278; }
+.arts-menu :is(h2,h3,p){margin:0}
+.arts-menu h2 {font: bold 24px/1.4 "Yu Mincho",serif}
+.arts-menu h3 {font-size:18px; margin-top:12px; color:#ffdb99}
+.arts-menu small {color:#d4dfed; display:block; font-size:14px}
+.arts-menu section {max-height:37dvh; overflow:auto; margin:8px 0 12px; border-top:1px solid #e8cc963d}
+.arts-menu button {font:inherit; color:inherit; background:#253952; border:1px solid #8092a2; border-radius:5px; padding:6px 14px; cursor:pointer}
+.arts-menu section button {margin:6px 6px 1px 0}
+.arts-menu button:not(:disabled):is(:hover,:focus-visible,[aria-pressed=true]) {background:#395778; border-color:#fad699; color:#fff3c4}
+.arts-menu .arts-preview {padding:12px 16px; background:#0c1728b8; border-left:3px solid #c9a061}
+.arts-menu .arts-preview strong {color:#ffe3a8}
+.arts-menu footer {display:flex; justify-content:flex-end; gap:12px; margin-top:16px}
+.arts-menu footer button {min-width:108px}
+.arts-menu footer button:last-child:enabled {color:#142437; background:#efd4a0; border-color:#f9e6be; font-weight:700}
+.arts-menu button:disabled {opacity:.5;cursor:default}
+#battle-hud .arts-banner {
+  position:absolute; inset:32% 0 auto; height:132px; display:flex; gap:10px; align-items:center; justify-content:center;
+  pointer-events:none; z-index:80; background:linear-gradient(90deg,transparent,#10223afb 30% 70%,transparent);
+  color:#ffe0a3; text-shadow:0 2px 5px #090f1c;
+}
+.arts-banner img {height:100%; width:114px; object-fit:cover; object-position:50% 18%}
+.arts-banner div {padding-inline:20px}
+.arts-banner small {font-size:18px;color:#fff}
+.arts-banner strong {display:block; font:bold 46px/1.4 "Yu Mincho",serif;letter-spacing:.12em}

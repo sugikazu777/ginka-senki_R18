@@ -246,7 +246,7 @@ export function createLegacyBattle(def: BattleDef, opts: LegacyOptions = {}, res
   }
 
   function action(s: LegacyState, cmd: ActionCommand, emit: Emit): void {
-    if (cmd.type === 'item' || cmd.type === 'seize') reject(`このルールセットに ${cmd.type} はない`);
+    if (cmd.type === 'item' || cmd.type === 'seize' || cmd.type === 'art') reject(`このルールセットに ${cmd.type} はない`);
     const u = unit(s, cmd.unit);
     if (!canAct(s, u)) return reject(`${cmd.unit} は行動できない`);
     // 別のユニットが仮移動中なら戻す(旧画面で別のユニットを選んだ時と同じ)。移動先の指定があれば自分の仮移動もやり直す

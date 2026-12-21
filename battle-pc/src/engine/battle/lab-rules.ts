@@ -14,6 +14,8 @@ import {
   type Pos, type Prediction, type ReachCell, type Snapshot, type ViewTile,
 } from './api';
 import type { Engine } from '../index';
+import { ARTS, ART_AREA, SANCTUARY_RATE } from '../arts';
+import type { StrikeForecast } from '../types';
 import { TURN_GUARD } from '../campaign';
 import { makeRng } from '../core';
 import type { BattleState, LogEntry, RosterEntry, Unit } from '../types';
@@ -32,8 +34,14 @@ export interface LabBattleOptions {
   battleId?: string;
 }
 export interface LabBattle extends Battle {
+  predict(cmd: ActionCommand): (Prediction & { art?: ArtPreview }) | null;
   /** LAB の集計(engine.lab.aggregate など)に渡すための生の盤面。書き換えないこと */
   raw(): BattleState;
+}
+export interface ArtPreview {
+  name: string;
+  changes: { unit: string; hp: number; remaining: number }[];
+  counter?: StrikeForecast;
 }
 interface LabSaved {
   stageIdx: number; turn: number; phase: BattleState['phase']; units: Unit[]; bossDefeated: boolean;
@@ -50,6 +58,8 @@ const RESULT: Record<string, BattleResult> = { win: 'victory', lose: 'defeat', t
  */
 export function labEvent(e: LogEntry, statKeys: readonly string[], hpAfter: number): BattleEvent | null {
   switch (e.type) {
+    case 'art': return { type: 'artUsed', unit: e.unit, target: e.tgt, name: ARTS[e.art].name };
+    case 'cover': return { type: 'intercepted', by: e.unit, attacker: e.by, target: e.for, skill: e.swap ? '守りの交代' : ARTS.bulwark.name };
     case 'strike': return { type: 'strike', attacker: e.att, target: e.tgt, role: e.role, skill: null, hit: e.hit, crit: e.crit, shield: e.shield, damage: e.dmg, targetHp: e.hp, defeated: e.kill };
     case 'retreat': return { type: 'unitDefeated', unit: e.unit, by: e.by, side: 'ally' };
     case 'exp': return { type: 'expGained', unit: e.unit, amount: e.amt, source: e.src, level: e.lv, exp: e.exp };
@@ -92,6 +102,13 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
     const t = cmd.target ? unit(cmd.target) : undefined;
     switch (cmd.type) {
       case 'wait': return null;
+      case 'art': {
+        if (cmd.partner === undefined)
+          return t && C.artTargets(st, u, to.x, to.y).includes(t) ? null : 'この対象に技を使えない';
+        const p = unit(cmd.partner);
+        if (!p || !C.comboPartners(st, u, to.x, to.y).includes(p)) return 'この相手とは合体できない';
+        return t && C.comboTargets(st, u, to.x, to.y).includes(t) ? null : '合体技の対象外';
+      }
       case 'attack': return u.weapon.type === 'staff' ? `${u.uid} は攻撃できない` : !t || !t.alive || t.team !== 'enemy' || !C.inRange(u.weapon, C.dist(to.x, to.y, t.x, t.y)) ? `${u.uid} は ${cmd.target} を攻撃できない` : null;
       case 'skill': return t && C.healTargets(st, u, to.x, to.y).includes(t) ? null : `${u.uid} は ${cmd.target} を回復できない`;
       case 'item': return u.potions! > 0 && u.hp < u.maxhp ? null : `${u.uid} は傷薬を使えない`;
@@ -115,6 +132,10 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
     }
     const out: BattleEvent[] = [];
     entries.forEach((e, i) => {
+      if (e.type === 'combo') {
+        out.push({ type: 'artUsed', unit: e.unit, target: e.tgt, partner: e.partner, name: C.comboNameOf(unit(e.unit)!, unit(e.partner)!) });
+        return;
+      }
       if (e.type === 'reinforce') { for (const id of e.units) { const u = unit(id)!; out.push({ type: 'unitArrived', unit: id, side: 'enemy', at: { x: u.x, y: u.y }, restsThisRound: false }); } return; }
       const ev = labEvent(e, S.STAT_KEYS, after[i]); if (ev) out.push(ev);
     });
@@ -160,6 +181,11 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
     }
     const moved = u.x !== x0 || u.y !== y0;
     if (a.type === 'attack') C.resolveCombat(st, u, unit(a.target!)!);
+    else if (a.type === 'art') {
+      const t = unit(a.target!)!;
+      if (a.partner !== undefined) C.useCombo(st, u, unit(a.partner)!, t);
+      else C.useArt(st, u, t);
+    }
     else if (a.type === 'skill') C.doHeal(st, u, unit(a.target!)!);
     else if (a.type === 'item') C.usePotion(st, u);
     else if (a.type === 'seize') st.seized = true;
@@ -185,6 +211,13 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
       for (const n of C.reachable(st, u).values()) {
         if (!C.canStop(st, u, n.x, n.y)) continue;
         const to = { x: n.x, y: n.y };
+        if (C.artOf(u)) {
+          for (const t of C.artTargets(st, u, n.x, n.y))
+            out.push({ type: 'art', unit: u.uid, to, target: t.uid });
+          const enemies = C.comboTargets(st, u, n.x, n.y);
+          if (enemies.length) for (const p of C.comboPartners(st, u, n.x, n.y))
+            for (const t of enemies) out.push({ type: 'art', unit: u.uid, to, partner: p.uid, target: t.uid });
+        }
         if (u.weapon.type === 'staff') for (const t of C.healTargets(st, u, n.x, n.y)) out.push({ type: 'skill', unit: u.uid, to, target: t.uid });
         else for (const e of foes) if (C.inRange(u.weapon, C.dist(n.x, n.y, e.x, e.y))) out.push({ type: 'attack', unit: u.uid, to, target: e.uid });
         if (u.potions! > 0 && u.hp < u.maxhp) out.push({ type: 'item', unit: u.uid, to });
@@ -219,11 +252,37 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
       const reach = C.reachable(st, u);
       return [...reach.values()].filter((n) => C.canStop(st, u, n.x, n.y)).map((n) => ({ x: n.x, y: n.y, path: C.pathTo(reach, n.x, n.y) }));
     },
-    predict(cmd): Prediction | null {
+    predict(cmd) {
       if (why(cmd)) return null; // 合法な操作にだけ予測を返す
       const u = unit(cmd.unit), t = cmd.target ? unit(cmd.target) : undefined;
       if (!u || !t) return null;
       const to = cmd.to ?? { x: u.x, y: u.y };
+      if (cmd.type === 'art') return at(u, to, () => {
+        const def = C.artOf(u)!;
+        const preview: ArtPreview = { name: def.name, changes: [] };
+        const change = (v: Unit, delta: number) => preview.changes.push({
+          unit: v.uid, hp: v.hp, remaining: Math.min(v.maxhp, Math.max(0, v.hp + delta)),
+        });
+        const heal = !cmd.partner && def.id === 'sanctuary';
+        if (cmd.partner) {
+          const p = unit(cmd.partner)!;
+          preview.name = C.comboNameOf(u, p);
+          const f = C.comboForecast(st, u, p, t);
+          change(t, -f.a.dmg - (f.a.dmg < t.hp ? f.b.dmg : 0));
+        } else if (heal) {
+          for (const v of C.alive(st, 'player'))
+            if (v.hp < v.maxhp && C.dist(u.x, u.y, v.x, v.y) <= ART_AREA)
+              change(v, Math.ceil(v.maxhp * SANCTUARY_RATE));
+        } else if (def.target === 'enemy') {
+          for (const v of [t, ...C.artSplash(st, u, t)]) {
+            const f = C.artForecast(st, u, v);
+            change(v, -f.a.dmg);
+            if (v === t && f.d && f.a.dmg < t.hp) preview.counter = f.d;
+          }
+        }
+        const remaining = preview.changes.find(v => v.unit === t.uid)?.remaining ?? t.hp;
+        return { heal, amount: Math.abs(t.hp - remaining), remaining, bonus: null, art: preview };
+      });
       if (cmd.type === 'skill') { const amount = Math.min(C.healAmount(u), t.maxhp - t.hp); return { heal: true, amount, remaining: t.hp + amount, bonus: null }; }
       if (cmd.type !== 'attack') return null;
       const f = C.forecast(st, u, t, to.x, to.y);

@@ -16,7 +16,9 @@ export type BattleResult = 'victory' | 'defeat' | 'timeout';
 /** 行動(攻撃・スキル・道具・制圧・待機)。to を付けると「移動してから行動」を1操作で行う */
 export interface ActionCommand {
   /** supply は荷馬車からの補給(対応する戦闘のみ。隣接した荷馬車から受ける) */
-  type: 'attack' | 'skill' | 'item' | 'seize' | 'wait' | 'supply';
+  type: 'attack' | 'skill' | 'item' | 'seize' | 'wait' | 'supply' | 'art';
+  /** 技のみ。合体技では未行動の相方を指定する */
+  partner?: string;
   unit: string;
   /** 移動先。省略時はいまの位置(仮移動中ならその位置)で行動する */
   to?: Pos;
@@ -41,6 +43,7 @@ export type Command =
 /** link=連携攻撃(LAB の実験ルール rules.link。本編の設定では出ない) */
 export type StrikeRole = 'active' | 'counter' | 'follow' | 'counterFollow' | 'link';
 export type BattleEvent =
+  | { type: 'artUsed'; unit: string; target: string; name: string; partner?: string }
   | { type: 'moved'; unit: string; from: Pos; to: Pos; path: Pos[]; provisional: boolean }
   | { type: 'moveCancelled'; unit: string; from: Pos; to: Pos }
   | { type: 'strike'; attacker: string; target: string; role: StrikeRole; skill: string | null; hit: boolean; crit: boolean; shield: boolean; damage: number; targetHp: number; defeated: boolean; bonus?: string }

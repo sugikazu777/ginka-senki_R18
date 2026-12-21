@@ -13,7 +13,7 @@ import floatingGarden from '../../assets/images/collections/tactical-battle/east
 import { eastRoadEngine, type BattleLine } from './eastRoad';
 import type { Engine } from '../engine';
 import type { Progress as HollowProgress } from '../ep02/progress';
-import type { Episode } from './encounter';
+import { campaignSnapshot, type Episode } from './encounter';
 import type { Pos } from '../engine/battle/api';
 
 export type FieldStage = Episode | 2;
@@ -66,7 +66,7 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
     case 1: {
       const title = '倒木の窪み', reviewId = 'ep02-hollow-review';
       // 旧版の途中セーブでは、その戦闘の地形と勝利条件を保持する。
-      if (two?.labSnapshot?.defHash === stableHash({cfg:base.cfg, map:base.data.STAGES[1].map}))
+      if (two?.labSnapshot && campaignSnapshot(base, 1, two.labSnapshot).defHash === stableHash({cfg:base.cfg, map:base.data.STAGES[1].map}))
         return {title, reviewId, engine:base, objective:'銀爪の迅狼を撃破', notice};
       const image = art === 'hollow-den' ? (detail === 'original' ? hollowArt : hollowTrail) : hollowArtHD;
       const dx = 43.5, dy = 30.8;
