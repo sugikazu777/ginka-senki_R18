@@ -125,6 +125,40 @@ try {
     assert.equal(await details.locator('.enemy-portrait').count(),0);
     await p.click('#zoom-reset');
     assert.equal(await p.locator('#zoom-reset').innerText(),'100%');
+    if (episode === 'ep01') {
+      // Isolated chapter save. Lilia defeats the first wolf, then the second downs Mina.
+      await p.evaluate(async()=>{
+        const {initial,episodeKey}=await import('/src/ep01/progress.ts');
+        const {defaultRules}=await import('/src/campaign/encounter.ts');
+        localStorage.setItem(episodeKey,JSON.stringify({...initial(),rules:defaultRules,scene:7}));
+      });
+      await p.goto(base+'/campaign-battle.html?story=ep01&battle=old');
+      await cards.first().waitFor();
+      await p.evaluate(()=>{
+        const key='ginka.ep01.v1', save=JSON.parse(localStorage.getItem(key));
+        const unit=id=>save.labSnapshot.state.units.find(u=>u.uid===id);
+        Object.assign(unit('bandit#1'),{x:3,y:5,hp:1});
+        Object.assign(unit('bandit#2'),{x:1,y:6,skl:100});
+        unit('mina').hp=1;
+        localStorage.setItem(key,JSON.stringify(save));
+      });
+      await p.emulateMedia({reducedMotion:'no-preference'});
+      await p.reload();
+      await cards.first().click();
+      const wolf=p.locator('[data-unit="bandit#1"] img');
+      await wolf.click();
+      await wolf.click();
+      await p.locator('[data-effect="scatter"]').waitFor();
+      await p.locator('[data-unit="bandit#1"]').waitFor({state:'detached'});
+      await p.click('#end');
+      await p.locator('[data-effect="kneel"]').waitFor();
+      const fallen=p.locator('#cards [data-uid="mina"]');
+      assert.ok(await fallen.isDisabled());
+      assert.match(await fallen.innerText(),/戦闘不能/);
+      await p.waitForFunction(()=>!document.querySelector('footer').inert);
+      assert.equal(await p.locator('.combat-fx,[data-unit="mina"]').count(),0);
+      assert.match(await fallen.innerText(),/戦闘不能/);
+    }
     if (episode === 'ep02') {
       // Resume a battle with Mina down and Eris still available.
       await p.evaluate(async () => {
