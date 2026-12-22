@@ -593,6 +593,14 @@ header button .art-icon { margin-right:4px; }
   animation:battle-bubble-in .26s ease-out both;
 }
 .battle-bubble.leaving { animation:battle-bubble-out .22s ease-in both; }
+.battle-bubble.meteor-wink {
+  width:max-content; min-width:560px; margin-left:-10%; top:75px;
+  padding-left:285px; text-align:left; white-space:nowrap; pointer-events:auto; cursor:pointer;
+}
+.meteor-wink video {
+  position:absolute; left:0; bottom:-2px; width:258px; height:210px; object-fit:cover;
+  border:2px solid #ebcf91; border-radius:9px; box-shadow:0 4px 12px #08091388;
+}
 .battle-bubble img {
   position:absolute; left:4px; bottom:0; width:218px; height:230px;
   object-fit:contain; object-position:50% 100%;

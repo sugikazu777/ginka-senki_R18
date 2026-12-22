@@ -4,7 +4,7 @@ import { BattleVoice } from './battleVoice';
 import { PortraitFx } from './portraitFx';
 import { CombatSound } from './combatSound';
 import { playHeal } from './healFx';
-import {playMeteor} from './meteor';
+import {playMeteor, showMeteorWink} from './meteor';
 import {playRally, showRallyTarget} from './rally';
 import {playBulwark, showBulwark} from './bulwark';
 import {playSanctuary, showSanctuary} from './sanctuary';
@@ -1040,7 +1040,7 @@ async function play() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const piece = (id: string) =>
       board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(id) + '"]');
-    let meteor: {actor: string; impact?: HTMLAudioElement} | undefined;
+    let meteor: {actor: string; impact?: HTMLAudioElement; wink: boolean} | undefined;
     let sanctuary: Promise<void> | undefined;
     let cutShown = false;
     for (const e of events) {
@@ -1108,7 +1108,7 @@ async function play() {
         }
         if (tech === 'meteor2' && !e.partner) {
           const cut = await playMeteor(piece(e.unit), bgm, !!two?.muted);
-          meteor = {actor:e.unit, impact:cut.impact};
+          meteor = {actor:e.unit, impact:cut.impact, wink:cut.wink};
           if (cut.played) continue;
         }
         const users = battle.raw().units.filter(u => u.uid === e.unit || u.uid === e.partner);
@@ -1215,6 +1215,7 @@ async function play() {
                 impact();
                 void sound?.play().catch(() => {});
               }, 'meteor');
+              if (meteor.wink && e.hit) await showMeteorWink(talkBox, bgm, !!two?.muted);
               meteor = undefined;
             } else {
               const critical = e.hit && e.crit && !e.shield;

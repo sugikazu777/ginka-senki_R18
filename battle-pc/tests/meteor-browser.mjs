@@ -8,7 +8,7 @@ try {
     const p = await browser.newPage({reducedMotion:mode === 'reduced'?'reduce':'no-preference'});
     const errors=[];
     p.on('pageerror', e=>errors.push(e.message));
-    p.setDefaultTimeout(10000);
+    p.setDefaultTimeout(16000);
     await p.addInitScript(()=>{
       window.cues = {levels:[], clips:[]};
       const play=HTMLMediaElement.prototype.play;
@@ -26,7 +26,7 @@ try {
     await p.goto(url);
     const run=p.getByRole('button',{name:'発動する'});
     await run.waitFor();
-    assert.match(await p.locator('.arts-preview').innerText(),/黒狼 1.*21 → 10/s);
+    assert.match(await p.locator('.arts-preview').innerText(),/黒狼 1.*21 → 2\b/s);
     await run.click();
     if(mode==='skip'){
       await p.locator('.meteor-cut.playing').waitFor();
@@ -34,20 +34,24 @@ try {
     }
     if(mode==='full') {
       const subtitle = p.locator('.meteor-cut.speaking .art-line');
-      await subtitle.filter({hasText:'ちょっと、見ててね！'}).waitFor();
+      await subtitle.filter({hasText:'……逃がさないよ。'}).waitFor();
       await p.locator('.meteor-cut.calling:not(.finishing)').waitFor();
       await p.locator('.meteor-cut.calling.finishing').waitFor();
-      await p.waitForFunction(()=>document.querySelector('.meteor-cut.firing'));
-      const release = await p.locator('.art-frame video').evaluate(v=>v.currentTime);
-      assert.ok(release >= 5.8 && release < 6.2);
-      await subtitle.filter({hasText:'どう？　すごいでしょ！'}).waitFor();
+      const release = await (await p.waitForFunction(()=>document.querySelector('.meteor-cut.firing video')?.currentTime)).jsonValue();
+      assert.ok(release >= 8.33 && release < 8.5);
+      await p.locator('.meteor-wink').filter({hasText:'どう？　すごいでしょ！'}).waitFor();
+      assert.equal(await p.locator('.meteor-cut').count(),0);
+      assert.match(await p.locator('#notice').innerText(),/19ダメージ/);
+      await p.waitForFunction(()=>document.querySelector('.meteor-wink video')?.currentTime > 1);
     }
     const done=p.getByRole('button',{name:'その場で終える'});
+    await p.locator('#battle-hud footer:not([inert])').waitFor();
     await done.waitFor();
-    assert.equal(await p.locator('.meteor-cut').count(),0);
-    assert.match(await p.locator('[data-unit="soldier#1"]').innerText(),/10\/21/);
+    assert.equal(await p.locator('.meteor-cut, .meteor-wink').count(),0);
+    assert.match(await p.locator('[data-unit="soldier#1"]').innerText(),/2\/21/);
     const {clips,levels}=await p.evaluate(()=>window.cues);
-    assert.equal(clips.filter(s=>s.endsWith('.mp4')).length,mode==='reduced'?0:1);
+    assert.equal(clips.filter(s=>s.endsWith('/mina-meteor.mp4')).length,mode==='reduced'?0:1);
+    assert.equal(clips.filter(s=>s.endsWith('/mina-meteor-wink.mp4')).length,mode==='full'?1:0);
     assert.equal(clips.filter(s=>s.endsWith('.wav')).length,mode==='reduced'?0:1);
     if(mode==='full'){
       assert.ok(Math.min(...levels)<.12);
