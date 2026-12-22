@@ -6,7 +6,7 @@ import { CombatSound } from './combatSound';
 import { playHeal } from './healFx';
 import {playMeteor, showMeteorWink} from './meteor';
 import {playRally, showRallyTarget} from './rally';
-import {playBulwark, showBulwark} from './bulwark';
+import {fadeBulwark, playBulwark, showBulwark} from './bulwark';
 import {playSanctuary, showSanctuary} from './sanctuary';
 import {feet, floatResult, playStrike} from './combatFx';
 import { playDefeat } from './defeatFx';
@@ -747,6 +747,12 @@ async function play() {
           world.append(scenery);
         }
       }
+    // Evaluate protection at the displayed destination without committing a preview move.
+    const hasBulwark = !s.result && s.units.some(u => u.alive && u.bulwark);
+    const previewUnit = hasBulwark && positioned && actor && destination ? {...actor, ...destination} : undefined;
+    const formation = previewUnit
+      ? {...s, units: s.units.map(u => u === actor ? previewUnit : u)}
+      : s;
     for (const u of s.units.filter((unit) => unit.alive)) {
       const p = at(positioned && u === actor && destination ? destination : u),
         wagon = isWagon(u),
@@ -766,6 +772,18 @@ async function play() {
         'px;z-index:' +
         (2000 + Math.round(p.y));
       piece.dataset.unit = u.uid;
+      const guard = hasBulwark && u.team === 'player'
+        ? campaignEngine.core.coverFor(formation, {team:'enemy'}, u === actor && previewUnit ? previewUnit : u)
+        : undefined;
+      if (guard?.bulwark) {
+        const aura = document.createElement('span');
+        aura.className = 'bulwark-aura';
+        aura.classList.toggle('bulwark-protected', guard.uid !== u.uid);
+        aura.dataset.guard = guard.uid;
+        aura.setAttribute('role', 'img');
+        aura.setAttribute('aria-label', guard.uid === u.uid ? '不落の白百合 発動中' : names(guard) + 'が護衛中');
+        piece.append(aura);
+      }
       if (u.team === 'enemy') {
         piece.dataset.enemyCell = u.x + ',' + u.y;
         piece.classList.toggle('inspected', u === inspected);
@@ -1115,6 +1133,8 @@ async function play() {
         await showArtBanner(hud, e.name, users.map(u => ({name:names(u), portrait:portraits[gameId(u.id)]})));
       }
       if (e.type === 'phaseStarted') {
+        // The engine has resolved the entire enemy turn before its replay starts.
+        if (e.side === 'ally') await fadeBulwark(world, reduced);
         bgm.setPhase(e.side);
         // The engine can emit a new turn just before settling a turn-limit result.
         if (e.side === 'ally' && battle.raw().result) continue;
@@ -1255,6 +1275,7 @@ async function play() {
             }
           }
           node.hidden = true;
+          world.querySelectorAll(`.bulwark-aura[data-guard="${CSS.escape(e.target)}"]`).forEach(aura => aura.remove());
           if (voices && !tech && u.team === 'enemy') {
             const winner = battle.raw().units.find(unit => unit.uid === e.attacker);
             if (winner?.team === 'player') voices.say(winner.id,'finish',.55);
