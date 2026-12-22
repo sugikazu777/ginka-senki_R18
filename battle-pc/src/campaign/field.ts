@@ -5,6 +5,7 @@ import { PortraitFx } from './portraitFx';
 import { CombatSound } from './combatSound';
 import { playHeal } from './healFx';
 import {playMeteor, showMeteorWink} from './meteor';
+import {playGinka, showGinkaReply} from './ginka';
 import {playRally, showRallyTarget} from './rally';
 import {fadeBulwark, playBulwark, showBulwark} from './bulwark';
 import {playSanctuary, showSanctuary} from './sanctuary';
@@ -1096,6 +1097,8 @@ async function play() {
       board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(id) + '"]');
     let meteor: {actor: string; impact?: HTMLAudioElement; wink: boolean} | undefined;
     let sanctuary: Promise<void> | undefined;
+    let ginka: 'ended' | 'skipped' | false = false;
+    let pairHit = false;
     let cutShown = false;
     const arrivals: Unit[] = [];
     let arrivalMessage = '';
@@ -1166,6 +1169,14 @@ async function play() {
           }
           continue;
         }
+        if (tech === 'C01' && e.partner) {
+          // Keep the projected movement and attack ranges out of the return shot.
+          world.querySelectorAll('.cell').forEach(cell =>
+            cell.classList.remove('chosen', 'reachable', 'attack-range', 'targetable', 'arrived'));
+          const followUp = events.some(step => step.type === 'strike' && step.attacker === 'lilia');
+          ginka = await playGinka(piece('mina'), bgm, !!two?.muted, followUp);
+          if (ginka) continue;
+        }
         if (tech === 'meteor2' && !e.partner) {
           const cut = await playMeteor(piece(e.unit), bgm, !!two?.muted);
           meteor = {actor:e.unit, impact:cut.impact, wink:cut.wink};
@@ -1197,8 +1208,13 @@ async function play() {
             left: at(p).x + 'px',
             top: at(p).y + 'px',
           }));
+          const leap = ginka && e.unit === 'lilia';
+          if (leap) positions.splice(1, 0, {
+            left: (at(e.from).x + dest.x) / 2 + 'px',
+            top: (at(e.from).y + dest.y) / 2 - 68 + 'px',
+          });
           await node.animate(positions, {
-            duration: Math.min(480, 100 * e.path.length),
+            duration: leap ? 340 : Math.min(480, 100 * e.path.length),
             easing: 'ease-in-out',
           }).finished;
         }
@@ -1274,7 +1290,12 @@ async function play() {
                 cutShown = true;
               }
             }
-            if (meteor && meteor.actor === e.attacker) {
+            if (ginka && (attacker.id === 'mina' || attacker.id === 'lilia')) {
+              const arrow = attacker.id === 'mina';
+              await playStrike(world, source, node, attacker, e, impact,
+                arrow ? 'ginka-arrow' : 'ginka-blade', combatSound.play);
+              pairHit ||= e.hit;
+            } else if (meteor && meteor.actor === e.attacker) {
               const sound = meteor.impact;
               await playStrike(world,source,node,attacker,e,() => {
                 impact();
@@ -1329,6 +1350,7 @@ async function play() {
       }
     }
     if (sanctuary) await sanctuary;
+    if (ginka === 'ended' && pairHit) await showGinkaReply(talkBox, bgm, !!two?.muted);
     return arrivalMessage;
   }
   async function showGrowth(unit: Unit, level: number, gains: number[]) {
@@ -1369,7 +1391,10 @@ async function play() {
     const talk = stage === 0 && !artReview ? recordBattleEvents(campaignEngine, battle.raw(), result.events, seen, flags) : [];
     save();
     footer.inert = true;
-    const arrival = await showActions(result.events.filter(e => !(e.type === 'moved' && e.unit === previewed)),
+    // Only the approach was previewed. A later leap by the acting knight must still play.
+    const cast = result.events.findIndex(e => e.type === 'artUsed');
+    const arrival = await showActions(result.events.filter((e, i) =>
+      e.type !== 'moved' || e.unit !== previewed || (cast >= 0 && i > cast)),
       cmd.type === 'art' ? cmd.tech : undefined);
     render();
     const log = result.events.flatMap((e) => {
@@ -1527,6 +1552,24 @@ async function play() {
   render();
   // Rehearsal links use the unsaved bridge only. The same buttons resolve real actions.
   const demo = params.get('demo');
+  if (artReview && stage === 2 && (demo === 'ginka' || demo === 'ginka-arrow')) {
+    const lilia = party.find(u => u.id === 'lilia');
+    const mina = party.find(u => u.id === 'mina');
+    if (lilia && mina) {
+      // Rehearsal only: place the duo together at the bridge, then use the normal art menu.
+      lilia.x = 8; lilia.y = 4;
+      mina.x = 7; mina.y = 4;
+      if (demo === 'ginka-arrow') {
+        const wolf = battle.raw().units.find(u => u.team === 'enemy' && u.x === 11 && u.y === 4);
+        if (wolf) wolf.hp = 1;
+      }
+      select(mina, false);
+      const point = at({x:9, y:4});
+      camera({x:centerX-point.x*scale(), y:368-point.y*scale()});
+      openArtMenu(battle, campaignEngine.core, mina, {x:mina.x,y:mina.y}, names, act, 'C01');
+      return;
+    }
+  }
   if (artReview && stage === 2 && demo === 'phase') {
     // Start on a gesture so the same audio context as a normal battle is unlocked.
     busy = footer.inert = true;

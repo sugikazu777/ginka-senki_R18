@@ -15,7 +15,7 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '') {
  * 使えない奥義も、理由を添えて押せない形で出す。
  */
 export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit, to: Pos,
-    names: (u: Unit) => string, commit: (cmd: ActionCommand) => void) {
+    names: (u: Unit) => string, commit: (cmd: ActionCommand) => void, preferredTech?: string) {
   if (actor.acted) return;
   const s = battle.raw();
   const name = (id: string) => names(s.units.find(u => u.uid === id)!);
@@ -34,12 +34,14 @@ export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit
   preview.className = 'arts-preview';
   preview.setAttribute('aria-live', 'polite');
   const buttons: HTMLButtonElement[] = [];
+  let preferred: HTMLButtonElement | undefined;
   const option = (cmd: ActionCommand, label: string, combo: boolean) => {
     const forecast = battle.predict(cmd)?.art;
     if (!forecast) return;
     const button = element('button', label);
     button.setAttribute('aria-pressed', 'false');
     buttons.push(button);
+    if (cmd.type === 'art' && cmd.tech === preferredTech) preferred ??= button;
     choices.append(button);
     button.onclick = () => {
       for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
@@ -96,10 +98,10 @@ export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit
   usage.append(element('span', '必ず当たり、反撃は受けません。'));
   dialog.append(element('h2', names(actor) + 'の奥義'), usage, choices, preview, actions);
   document.body.append(dialog);
-  if (buttons.length) buttons[0].click();
+  if (buttons.length) (preferred ?? buttons[0]).click();
   else preview.textContent = '移動先や行動順を変えると、使える奥義が変わります。';
   dialog.showModal();
-  (buttons[0] ?? back).focus();
+  (preferred ?? buttons[0] ?? back).focus();
 }
 
 export async function showArtBanner(host: HTMLElement, name: string, users: {name:string; portrait:string}[]) {
