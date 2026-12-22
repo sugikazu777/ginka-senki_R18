@@ -11,21 +11,52 @@ export function playBulwark(actor: HTMLElement | null, bgm: StageBgm, muted: boo
   return playArtMovie({
     id: 'bulwark', hero: 'フィオナ', title: ['不落の', '白百合'], movieUrl,
     lines: [
-      {start: .65, end: 1.55, text: '大丈夫！'},
-      {start: 1.71, end: 3.14, text: '私の後ろにいてね！'},
-      {start: 9.2, end: 10.08, text: 'ね？'},
+      {start: 1.45, end: 2.25, text: '大丈夫！'},
+      {start: 2.45, end: 3.87, text: '私の後ろにいてね！'},
+      {start: 9.41, end: 10, text: 'ね？'},
     ],
-    // Shield impact at frame 80. The lily opens on the first syllable of 不落の.
-    call: 4.69, finish: 5.44, flash: 80 / 24, titleEnd: 6.76,
+    // Shield meets the ground at frame 105. Reveal 白百合 as the petals unfurl.
+    call: 5.32, finish: 5.99, flash: 105 / 24, titleEnd: 7.54,
     gain(t) {
-      const db = -6 * ramp(t, .12, .44) - 5 * ramp(t, 4.09, .46)
-        + 8 * ramp(t, 6.06, .89) - 4 * ramp(t, 7.15, .35) + 7 * ramp(t, 9.55, .53);
+      const db = -6 * ramp(t, .72, .60) - 5 * ramp(t, 3.91, .40)
+        + 8 * ramp(t, 6.68, .84) - 4 * ramp(t, 7.85, .40) + 7 * ramp(t, 9.72, .28);
       return 10 ** (db / 20);
     },
   }, actor, bgm, muted);
 }
 
+export async function fadeBulwark(world: HTMLElement, reduced: boolean) {
+  const auras = Array.from(world.querySelectorAll<HTMLElement>('.bulwark-aura'));
+  const motes: HTMLElement[] = [];
+  const flights: Animation[] = [];
+  for (const aura of auras) {
+    const badge = aura.parentElement?.querySelector<HTMLElement>('.map-hp');
+    if (reduced || !badge?.getClientRects().length) continue;
+    aura.classList.add('dissolving');
+    // Start in the actual HP badge so the light follows displaced labels at low zoom.
+    for (let i = 0; i < 10; i++) {
+      const mote = document.createElement('span');
+      mote.className = 'bulwark-mote';
+      mote.setAttribute('aria-hidden', 'true');
+      badge.append(mote);
+      motes.push(mote);
+      const x = Math.sin(i * 2.4) * (14 + 3 * i);
+      const y = 24 + (i * 19) % 39;
+      flights.push(mote.animate([
+        {transform: 'scale(.35)', opacity: 0},
+        {transform: `translate(${x*.38}px, -10px) scale(1)`, opacity: 1, offset: .28},
+        {transform: `translate(${x}px, -${y}px) scale(.15)`, opacity: 0},
+      ], {delay: i * 12, duration: 440, easing: 'ease-out', fill: 'both'}));
+    }
+  }
+  await Promise.allSettled(flights.map(flight => flight.finished));
+  motes.forEach(mote => mote.remove());
+  auras.forEach(aura => aura.remove());
+}
+
 export async function showBulwark(layer: HTMLElement, actor: HTMLElement, guarded: HTMLElement[], muted: boolean) {
+  const auras = [actor, ...guarded].flatMap(unit => Array.from(unit.querySelectorAll('.bulwark-aura')));
+  auras.forEach(aura => aura.classList.add('forming'));
   const burst = document.createElement('div');
   const mark = (piece: HTMLElement, className: string) => {
     const el = document.createElement('div');
@@ -82,5 +113,6 @@ export async function showBulwark(layer: HTMLElement, actor: HTMLElement, guarde
     await light.finished.catch(() => {});
   } finally {
     burst.remove();
+    auras.forEach(aura => aura.classList.remove('forming'));
   }
 }

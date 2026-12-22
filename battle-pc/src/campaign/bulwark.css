@@ -1,5 +1,5 @@
 .bulwark-cut .art-frame::after {
-  background: radial-gradient(ellipse at 26% 46%, #fff6cead, transparent 45%);
+  background: radial-gradient(ellipse at 34% 89%, #fff6cead, transparent 45%);
 }
 .bulwark-cut .art-movie-title {
   left: auto; right: 6%; bottom: 17%;
@@ -8,6 +8,62 @@
   border-image: linear-gradient(90deg, #ffe797, #e2fcff, transparent) 1;
 }
 .bulwark-cut .art-movie-title span { color: #fff1bd; }
+.bulwark-aura {
+  position: absolute;
+  left: 50%; bottom: 0; translate: -50% 40%;
+  width: 120px; height: 55px; border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #fff9cdb0, #ffcf5366 48%, transparent 72%);
+  border: 2px solid #ffec9f;
+  box-shadow: 0 0 5px #ad640a, 0 0 14px #ffde68, inset 0 0 12px #ffe589;
+}
+.bulwark-aura.bulwark-protected {
+  background: radial-gradient(ellipse, #f7fcffad, #79dbff63 48%, transparent 72%);
+  border-color: #b5edff;
+  box-shadow: 0 0 5px #376ba8, 0 0 14px #7adeff, inset 0 0 12px #acdeff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bulwark-aura { animation: lily-glow 2.6s ease-in-out infinite alternate; }
+  @keyframes lily-glow { from { opacity: .68; } to { opacity: 1; } }
+  .bulwark-aura.forming, .bulwark-aura.forming ~ .map-hp::before {
+    animation: lily-settle .36s 1.03s ease-out both;
+  }
+  @keyframes lily-settle {
+    from { scale: 1.4; opacity: 0; filter: brightness(2); }
+    to { scale: 1; opacity: 1; filter: brightness(1); }
+  }
+  .bulwark-aura.dissolving, .bulwark-aura.dissolving ~ .map-hp::before {
+    animation: lily-dissolve .35s ease-out forwards;
+  }
+  @keyframes lily-dissolve {
+    25% { filter: brightness(1.8); }
+    to { opacity: 0; scale: .8; }
+  }
+}
+/* Both emblems participate in HP layout, including during the dome transition. */
+.bulwark-aura ~ .map-hp {
+  --ward-light: #ffda6c;
+  --ward-icon: url('./bulwark-gold.svg');
+}
+.bulwark-protected ~ .map-hp {
+  --ward-light: #94e4ff;
+  --ward-icon: url('./bulwark-lily.svg');
+}
+.piece .bulwark-aura:not(.forming):not(.dissolving) ~ .map-hp {
+  border-color: var(--ward-light);
+  box-shadow: 0 0 5px var(--ward-light);
+}
+.bulwark-aura ~ .map-hp::before {
+  content: ''; display: inline-block;
+  width: 1.2em; height: 1.27em; vertical-align: -.24em; margin-right: .18em;
+  background: var(--ward-icon) center / contain no-repeat;
+}
+.bulwark-mote {
+  position: absolute; left: calc(2px + .6em); top: .55em;
+  width: 4px; height: 5px; border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 3px 1px var(--ward-light), 0 0 9px 2px var(--ward-light);
+}
 .bulwark-dome, .bulwark-ward {
   position: absolute; pointer-events: none;
 }

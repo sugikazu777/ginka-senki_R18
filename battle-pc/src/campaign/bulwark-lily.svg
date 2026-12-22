@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 40">
+  <path fill="#8cd7fa" stroke="#ddfaff" stroke-width="2.6" d="M18 2Q25 7 33 7Q33 29 18 38Q3 29 3 7Q11 7 18 2Z"/>
+  <path fill="#63acd9" d="M18 5V35Q30 26 30 10Q24 9 18 5Z"/>
+  <path fill="white" stroke="#286591" stroke-width="2.3" paint-order="stroke"
+    d="M18 6Q10 14 18 23Q26 14 18 6ZM16 23Q10 9 5 15Q4 21 11 21Q8 17 14 23Z
+       M20 23Q26 9 31 15Q32 21 25 21Q28 17 22 23Z
+       M12 22H24V25H20L21 28L18 32L15 28L16 25H12Z"/>
+</svg>
