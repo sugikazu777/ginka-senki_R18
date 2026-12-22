@@ -100,17 +100,19 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
   const supplier = (x: number, y: number): Unit | undefined => st.units.find((w) => w.alive && w.team === 'neutral' && (w.supplies ?? 0) > 0 && C.dist(x, y, w.x, w.y) === 1);
   const at = <T>(u: Unit, p: Pos, f: () => T): T => { const ox = u.x, oy = u.y; u.x = p.x; u.y = p.y; try { return f(); } finally { u.x = ox; u.y = oy; } };
 
-  /** 改訂版の技の操作を、技・相方・選ぶもの に直す。使えなければ理由を返す。u は to に立っているとして考える */
+  const invalidArtTarget = 'この対象に奥義を使えない';
+  const invalidPartner = 'この相手とは合体奥義を使えない';
+  /** 改訂版の奥義の操作を、奥義・相方・選ぶもの に直す。使えなければ理由を返す。u は to に立っているとして考える */
   function resolveTech(u: Unit, to: Pos, cmd: ActionCommand): { def: Tech2Def; partner?: Unit; pick: TechPick } | string {
     const p = cmd.partner !== undefined ? unit(cmd.partner) : undefined;
-    if (cmd.partner !== undefined && !p) return 'この相手とは合体できない';
+    if (cmd.partner !== undefined && !p) return invalidPartner;
     const opt = C.techOptions(st, u, to.x, to.y).find((o) => o.def.id === cmd.tech && o.partner === p);
-    if (!opt) return 'この技はいま使えない';
+    if (!opt) return 'この奥義はいま使えない';
     const t = cmd.target !== undefined ? unit(cmd.target) : undefined;
-    if (cmd.target !== undefined && !t) return 'この対象に技を使えない';
+    if (cmd.target !== undefined && !t) return invalidArtTarget;
     const at = cmd.pick ?? (t ? { x: t.x, y: t.y } : undefined);
     const pick = at ? opt.picks.find((q) => q.x === at.x && q.y === at.y && (!t || q.unit === t)) : opt.picks.length === 1 ? opt.picks[0] : undefined;
-    return pick ? { def: opt.def, ...(p ? { partner: p } : {}), pick } : 'この対象に技を使えない';
+    return pick ? { def: opt.def, ...(p ? { partner: p } : {}), pick } : invalidArtTarget;
   }
 
   /** 合法でなければ理由を返す。合法なら null */
@@ -135,10 +137,10 @@ function build(engine: Engine, st: BattleState, extra: { guard: number; turnLimi
       case 'art': {
         if (cmd.tech !== undefined) { const r = resolveTech(u, to, cmd); return typeof r === 'string' ? r : null; }
         if (cmd.partner === undefined)
-          return t && C.artTargets(st, u, to.x, to.y).includes(t) ? null : 'この対象に技を使えない';
+          return t && C.artTargets(st, u, to.x, to.y).includes(t) ? null : invalidArtTarget;
         const p = unit(cmd.partner);
-        if (!p || !C.comboPartners(st, u, to.x, to.y).includes(p)) return 'この相手とは合体できない';
-        return t && C.comboTargets(st, u, to.x, to.y).includes(t) ? null : '合体技の対象外';
+        if (!p || !C.comboPartners(st, u, to.x, to.y).includes(p)) return invalidPartner;
+        return t && C.comboTargets(st, u, to.x, to.y).includes(t) ? null : '合体奥義の対象外';
       }
       case 'attack': return u.weapon.type === 'staff' ? `${u.uid} は攻撃できない` : !t || !t.alive || t.team !== 'enemy' || !C.inRange(u.weapon, C.dist(to.x, to.y, t.x, t.y)) ? `${u.uid} は ${cmd.target} を攻撃できない` : null;
       case 'skill': return t && C.healTargets(st, u, to.x, to.y).includes(t) ? null : `${u.uid} は ${cmd.target} を回復できない`;

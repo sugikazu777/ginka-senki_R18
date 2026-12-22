@@ -12,6 +12,7 @@ try {
     ['ep01','floating-valley',2],
     ['ep02','floating-hollow',3],
     ['ep03','floating-bridge&detail=windows-hd',4],
+    ['ep04','floating-apiary',5],
   ]) {
     const p = await browser.newPage({viewport:{width:1672,height:941}});
     const errors = [];
@@ -25,7 +26,23 @@ try {
     await cards.first().waitFor();
     assert.equal(await cards.count(),count);
     assert.equal(await p.locator('.card-portrait-window .portrait').count(),count);
-    assert.equal(await p.locator('#zoom-reset').innerText(),'100%');
+    assert.equal(await p.locator('#zoom-reset').innerText(),episode==='ep04' ? '80%' : '100%');
+    if (episode === 'ep04') {
+      assert.equal(await p.locator('.piece.enemy').count(),11);
+      assert.equal(await p.locator('.cell').count(),176);
+      assert.equal(await p.locator('.cell.house[title*="木柵"]').count(),6);
+      assert.equal(await p.locator('.cell.throne[title*="森の祭壇"]').count(),1);
+      assert.match(await p.locator('#objective').textContent(),/敵を全て撃退/);
+      assert.match(await p.locator('#defeat').textContent(),/味方が全員戦闘不能/);
+      assert.equal(await p.locator('.cell.bridge').count(),5);
+      for (const bridge of await p.locator('.cell.bridge').all()) {
+        const r=await bridge.boundingBox();
+        assert.ok(r.x>=0 && r.x+r.width<=1672 && r.y>=0 && r.y+r.height<=675);
+      }
+      await cards.last().click();
+      assert.match(await p.locator('#details .unit-name').innerText(),/セレナ/);
+      await p.keyboard.press('Escape');
+    }
     const stats = await p.locator('#details .stats span').evaluateAll(items => items.map(e => {
       const {x,y} = e.getBoundingClientRect();
       return {x,y,label:e.firstChild.textContent};
@@ -58,12 +75,12 @@ try {
       getComputedStyle(node).minWidth === '66px' &&
       getComputedStyle(node,'::after').height === '6px'
     )));
-    for (let n=0;n<10;n++) await p.click('#zoom-in');
+    for (let n=0;n<(episode==='ep04'?12:10);n++) await p.click('#zoom-in');
     assert.equal(await p.locator('#zoom-reset').innerText(),'200%');
     assert.deepEqual(await hpSizes(),initialHp);
     await p.click('#zoom-reset');
-    for (let n=0;n<7;n++) await p.click('#zoom-out');
-    assert.equal(await p.locator('#zoom-reset').innerText(),'30%');
+    for (let n=0;n<(episode==='ep04'?8:7);n++) await p.click('#zoom-out');
+    assert.equal(await p.locator('#zoom-reset').innerText(),episode==='ep04' ? '27%' : '30%');
     assert.deepEqual(await hpSizes(),initialHp);
     assert.ok(await p.isDisabled('#zoom-out'));
     const route = p.locator('.move-route');
@@ -253,6 +270,41 @@ try {
       assert.match(await p.innerText('#remaining'),/行動可能/);
       await cards.first().click();
       await p.locator('.cell.reachable').first().waitFor();
+    }
+    if (episode === 'ep02' || episode === 'ep04') {
+      // End turns in an isolated preview. Check both a lone arrival and a shared camera shot.
+      await p.emulateMedia({reducedMotion:'reduce'});
+      await p.goto(base+'/campaign-battle.html?story='+episode+'&art='+art);
+      const ready = () => p.waitForFunction(() => !document.querySelector('footer').inert);
+      for (let turn = 2; turn <= 4; turn++) {
+        await p.click('#end');
+        await ready();
+        assert.equal(await p.innerText('#round'), '味方フェーズ　'+turn);
+        assert.doesNotMatch(await p.innerText('#notice'), /姿を現した/);
+      }
+      const message = episode === 'ep02' ? '荒狼が姿を現した！' : '迅狼と黒狼が姿を現した！';
+      const zoom = await p.innerText('#zoom-reset');
+      if (episode === 'ep04') await p.emulateMedia({reducedMotion:'no-preference'});
+      await p.click('#end');
+      if (episode === 'ep04') {
+        const cue = p.locator('.arrival-banner:not(.revealed)');
+        await cue.waitFor({timeout:20000});
+        assert.equal(await cue.innerText(),'新たな獣の気配がする……');
+      }
+      const banner = p.locator('.arrival-banner.revealed');
+      assert.equal(await banner.innerText(),message);
+      const marks = p.locator('.piece.enemy.arriving');
+      assert.equal(await marks.count(),episode === 'ep02' ? 1 : 2);
+      for (const piece of await marks.all()) {
+        const r = await piece.boundingBox();
+        assert.ok(Math.abs(r.x+r.width/2-836)<100 && Math.abs(r.y+r.height-433)<90);
+      }
+      await shot('arrivals');
+      await ready();
+      assert.equal(await p.innerText('#round'),'味方フェーズ　5');
+      assert.equal(await p.innerText('#zoom-reset'),zoom);
+      assert.ok((await p.innerText('#notice')).startsWith(message));
+      assert.equal(await p.locator('.arrival-banner,.arriving').count(),0);
     }
     assert.deepEqual(errors,[]);
     console.log(episode,'OK');
