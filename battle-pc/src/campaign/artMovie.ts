@@ -40,13 +40,14 @@ export async function playArtMovie(cut: ArtMovie, actor: HTMLElement | null, bgm
   document.body.append(dialog);
   let timer = 0, frame = 0;
   try {
-    const played = await new Promise<boolean>(resolve => {
-      const skip = () => resolve(true);
+    // Both outcomes suppress the fallback banner. Only a full viewing gets an encore.
+    const played = await new Promise<'ended' | 'skipped' | false>(resolve => {
+      const skip = () => resolve('skipped');
       const fallback = () => resolve(false);
       dialog.querySelector('button')!.onclick = skip;
       dialog.oncancel = e => { e.preventDefault(); skip(); };
       dialog.onkeydown = e => e.stopPropagation();
-      movie.onended = skip;
+      movie.onended = () => resolve('ended');
       movie.onerror = fallback;
       const update = () => {
         const t = movie.currentTime;
