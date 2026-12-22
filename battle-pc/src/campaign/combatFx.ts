@@ -2,6 +2,7 @@ import type { Sound } from './combatSound';
 import type { Unit } from '../engine';
 import type { BattleEvent } from '../engine/battle/api';
 import { battlePose } from './allyFacing';
+import { silverBloom } from './ginkaFx';
 import { attackFrame, timeline } from '../s01/motion';
 import { gameId } from './encounter';
 import { attackSprite, enemyMotion, poseStrike } from './enemyMotions';
@@ -126,7 +127,7 @@ function projectile(c: Brush, x: number, y: number, t: number, shot: 'arrow' | '
 }
 
 // The cinematic already shows the release. Continue the same shot across the board.
-function meteorTrail(c: Brush, x: number, y: number, travel: number) {
+function meteorTrail(c: Brush, x: number, y: number, travel: number, golden: boolean) {
   if (travel >= 2.5) return;
   c.save();
   const distance = Math.hypot(x, y);
@@ -134,10 +135,10 @@ function meteorTrail(c: Brush, x: number, y: number, travel: number) {
   c.translate(-distance * Math.max(0, 1 - travel), 0);
   c.globalAlpha = clamp((2.5 - travel) / 1.5);
   const tail = c.createLinearGradient(-distance, 0, 0, 0);
-  tail.addColorStop(0, '#44ffb700');
-  tail.addColorStop(.8, '#73ffcd');
+  tail.addColorStop(0, golden ? '#ffc45100' : '#44ffb700');
+  tail.addColorStop(.8, golden ? '#ffdf89' : '#73ffcd');
   tail.addColorStop(1, '#ffffff');
-  c.shadowColor = '#36ffab';
+  c.shadowColor = golden ? gold : '#36ffab';
   c.shadowBlur = 15;
   c.fillStyle = tail;
   c.beginPath();
@@ -146,7 +147,7 @@ function meteorTrail(c: Brush, x: number, y: number, travel: number) {
   c.lineTo(8, 0);
   c.lineTo(-9, 6);
   c.fill();
-  flare(c, 26, '#95ffd1');
+  flare(c, 26, golden ? '#ffe39a' : '#95ffd1');
   c.restore();
 }
 
@@ -234,10 +235,10 @@ export async function playStrike(
   attacker: Unit,
   event: Strike,
   onContact: () => void,
-  effect?: 'meteor',
+  effect?: 'meteor' | 'ginka-arrow' | 'ginka-blade',
   sound?: Sound,
 ) {
-  const meteor = effect === 'meteor';
+  const meteor = effect === 'meteor' || effect === 'ginka-arrow';
   const a = feet(source),
     b = feet(target),
     dx = b.x - a.x,
@@ -249,7 +250,7 @@ export async function playStrike(
   const shot = ally
     ? bow ? 'arrow' : ['magic', 'staff'].includes(attacker.weapon.type) ? 'magic' : undefined
     : motion?.shot;
-  const color = meteor ? '#7effc6' : event.crit || event.shield || bow ? gold : ally ? silver : amber;
+  const color = effect === 'meteor' ? '#7effc6' : event.crit || event.shield || bow ? gold : ally ? silver : amber;
   const figure = source.querySelector<HTMLElement>('.map-figure');
   const idle = figure ?? source.querySelector('img')!;
   const victim = target.querySelector<HTMLElement>('.map-figure, img')!;
@@ -291,7 +292,7 @@ export async function playStrike(
     figure.classList.add('atlas-step');
   }
   let struck = false, released = false;
-  const duration = event.crit ? 900 : 760;
+  const duration = effect === 'ginka-arrow' ? 590 : effect === 'ginka-blade' ? 980 : event.crit ? 900 : 760;
   const stop = !event.hit || meteor ? 0 : event.crit ? 105 : event.shield ? 76 : 58;
   const heavy = !ally && (attacker.id === 'armor' || attacker.id === 'ingrid');
   try {
@@ -337,6 +338,8 @@ export async function playStrike(
             }
           }
           onContact();
+          if (event.hit && effect === 'ginka-arrow') sound?.('pierce');
+          if (event.hit && effect === 'ginka-blade') sound?.('bloom', 1.12, .58);
         }
         const push = meteor ? 0 : Math.sin(Math.PI * clamp((p - 0.14) / 0.66)) ** 2;
         const lunge = motion?.travel ?? (shot ? 0.035 : ally ? 0.14 : 0.41);
@@ -362,7 +365,7 @@ export async function playStrike(
         c.save();
         c.scale(side, 1);
         if (meteor)
-          meteorTrail(c, -Math.abs(dx), -dy + height - 100, (p - release) / (contact - release));
+          meteorTrail(c, -Math.abs(dx), -dy + height - 100, (p - release) / (contact - release), effect === 'ginka-arrow');
         else if (shot)
           projectile(
             c,
@@ -376,6 +379,7 @@ export async function playStrike(
           // Let the first sparks open a little during hit stop.
           const spark = stop ? .1 * hold / stop + .9 * after : after;
           impact(c, spark, color, event.shield, event.crit);
+          if (effect === 'ginka-blade') silverBloom(c, spark, 132);
           if ((event.crit || event.shield) && spark < .68) {
             c.globalAlpha = .75 * (1 - spark / .68);
             c.strokeStyle = '#fff4bb';

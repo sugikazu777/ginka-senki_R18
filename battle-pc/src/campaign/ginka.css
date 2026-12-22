@@ -1,0 +1,23 @@
+/* The glint is already drawn into the flower. Avoid a second full-screen flash. */
+.ginka-cut .art-frame::after { content:none; }
+.ginka-cut .art-movie-title { color:#f3fbff; text-shadow:0 2px 4px #0b2843,0 0 .5em #72c8ff; }
+.ginka-cut .art-movie-title span { color:#ffe5a1; text-shadow:0 2px 4px #4c2b09,0 0 .48em #fbbe4b; }
+.ginka-reply { position:absolute; inset:auto -10% -129px; display:flex; justify-content:space-between; }
+.ginka-reply button {
+  width:287px; padding:0; cursor:pointer; overflow:hidden; background:#101e34;
+  border:2px solid #dac597; border-radius:9px; box-shadow:0 12px 26px #05102777;
+  color:#fff5dc; text-align:left; opacity:0; transform:translateX(-28px);
+  visibility:hidden; transition:opacity .18s, transform .26s ease-out, filter .35s;
+}
+.ginka-reply button:last-child { transform:translateX(28px); }
+.ginka-reply button.shown { visibility:visible; pointer-events:auto; opacity:1; transform:none; }
+.ginka-reply.answering button:first-child { filter:brightness(.84); transform:scale(.95); }
+.ginka-reply video { display:block; width:100%; aspect-ratio:5/4; object-fit:cover; }
+.ginka-reply button > span {
+  position:relative; display:block; border-top:1px solid #d9bd79; padding:10px 13px 12px;
+  font:21px/1.4 var(--battle-ui-font,sans-serif); background:linear-gradient(115deg,#162e4d,#0b172a);
+}
+.ginka-reply button:last-child > span { background:linear-gradient(115deg,#113831,#0b2026); }
+.ginka-reply button:last-child .reply-line { opacity:0; transition:opacity .1s; }
+.ginka-reply.laughing button:last-child .reply-line { opacity:1; }
+.ginka-reply b { font-size:17px; color:#ffde99; margin-right:12px; }
