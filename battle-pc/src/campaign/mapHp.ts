@@ -26,13 +26,16 @@ export function layoutMapHp(world:HTMLElement, scale:number) {
   if (scale <= 0) return;
   world.style.setProperty('--hp-inverse', String(1/scale));
   world.querySelectorAll('.hp-leader').forEach(line=>line.remove());
+  // In the five-person formation, reserve the full width of the front
+  // sprites so a bow or cloak cannot cover the middle unit's HP.
+  const allyWidth = world.querySelectorAll('.piece.player').length >= 5 ? 100 : 42;
   const labels = Array.from(world.querySelectorAll<HTMLElement>('.map-hp'), badge=>{
     const piece = badge.parentElement!;
     const p = feet(piece);
     const x = p.x * scale, y = p.y * scale;
     const ally = piece.classList.contains('player');
     const h = (ally ? 130 : piece.offsetHeight * .72) * scale;
-    const body = { x, y:y-h/2, w:(ally ? 42 : piece.offsetWidth * .76)*scale, h };
+    const body = { x, y:y-h/2, w:(ally ? allyWidth : piece.offsetWidth * .76)*scale, h };
     const anchor = y + (piece.classList.contains('wagon') ? 8*scale : 0);
     return { badge, body, x, y:anchor, w:badge.offsetWidth, h:badge.offsetHeight };
   });

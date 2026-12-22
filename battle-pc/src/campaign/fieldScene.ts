@@ -1,3 +1,7 @@
+import {apiaryEngine, apiaryTitle} from './apiary';
+import apiaryArt from '../../assets/images/collections/tactical-battle/ep04-forest-apiary.png?url';
+import {apiaryArtwork, apiaryMargin, boardGrid} from './apiaryArtwork';
+import type {ScenicMargin} from './raisedBoard';
 import { bridgeArtGrid, bridgeReviewEngine, bridgeTitle } from './bridgeReview';
 import { bridgeArtwork } from './bridgeArtwork';
 import bridgeArt from '../../assets/images/collections/tactical-battle/ep03-berna-footpaths.webp?url';
@@ -16,7 +20,7 @@ import type { Progress as HollowProgress } from '../ep02/progress';
 import { campaignSnapshot, type Episode } from './encounter';
 import type { Pos } from '../engine/battle/api';
 
-export type FieldStage = Episode | 2;
+export type FieldStage = Episode | 2 | 3;
 
 // 各話の戦場、初期配置を含むルール、目標、演出だけを定義する。
 // 枠・カード・能力値・ズームは全戦場で共通。focus は画面中央に寄せるマス。
@@ -28,12 +32,14 @@ type FieldScene = {
   notice: string;
   opening?: BattleLine;
   focus?: Pos;
+  initialZoom?: number;
   reviewId: string;
   map?: {
     image: string;
     valley?: boolean;
     den?: Pos;
     grid?: { ox:number; oy:number; dx:number; dy:number };
+    margin?: ScenicMargin;
     raisedArt?: () => Promise<string | HTMLCanvasElement>;
   };
 };
@@ -94,6 +100,18 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
         notice:'フィオナたちと古橋を'+turns+'ターン守ってください。',
         opening:{trigger:'bridgeStart', speaker:'システム',
           text:'古橋を'+turns+'ターン守り抜きましょう。橋の正面だけでなく、南の獣道から回り込む敵にも注意してください。'},
+      };
+    }
+    case 3: {
+      const engine = apiaryEngine(base.cfg);
+      const overview = ['30','fit'].includes(params.get('zoom') ?? '');
+      return {
+        title:apiaryTitle, engine, reviewId:'ep04-apiary-review',
+        map:{image:apiaryArt, grid:boardGrid, margin:apiaryMargin,
+          raisedArt:() => apiaryArtwork(apiaryArt, engine.data.STAGES[stage].map)},
+        // 両方の橋と自軍5人を同時に見せる。
+        focus:overview ? {x:7.5+apiaryMargin.columns/2,y:5} : {x:4.6,y:3.65}, initialZoom:overview ? .27 : .8,
+        objective:'敵を全て撃退（後から現れる敵を含む）', notice,
       };
     }
   }

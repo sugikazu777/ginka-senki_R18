@@ -55,12 +55,13 @@ import type {
 import forest from '../../assets/images/backgrounds/forest/hollow.webp?url';
 import valleyScenery from '../../assets/images/collections/tactical-battle/east-farm-valley-panorama.webp?url';
 
+const artCommand = '奥義';
 const params = new URLSearchParams(location.search);
 const story = params.get('story');
-const stage: FieldStage = story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
+const stage: FieldStage = story === 'ep04' ? 3 : story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
 const art = params.get('art');
-const artReview = stage === 2 || isFieldPreview(stage, art);
+const artReview = stage === 2 || stage === 3 || isFieldPreview(stage, art);
 const one: ReturnType<typeof loadOne> = stage === 0 && artReview ? {...initialOne(),scene:7,rules:defaultRules} : stage === 0 ? loadOne() : null,
   two: ReturnType<typeof loadTwo> = stage === 1 && artReview ? {...initialTwo(),mode:'battle',rules:defaultRules,storyVersion:art==='floating-hollow'?2:undefined} : stage === 1 ? loadTwo() : null;
 const state = one ?? two;
@@ -236,7 +237,7 @@ async function play() {
     b.textContent = label;
     if (parent === commands) {
       const action = label.split(' ')[0];
-      const index = ({移動:9, 攻撃:10, 技:11, 回復:11, 待機:12} as Record<string, number>)[action];
+      const index = ({移動:9, 攻撃:10, [artCommand]:11, 技:11, 回復:11, 待機:12} as Record<string, number>)[action];
       b.replaceChildren(textElement('span', label));
       if (index !== undefined) b.insertAdjacentHTML('afterbegin', iconMarkup(index));
       else if (action === '行動終了' || action === '取消') {
@@ -367,7 +368,7 @@ async function play() {
   board.append(world,numbers);
   for (const [key,url] of Object.entries(generatedTiles)) world.style.setProperty('--tile-'+key, 'url('+url+')');
   board.title = '左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。';
-  const minZoom = 0.3, maxZoom = 2;
+  const minZoom = map?.margin ? .27 : .3, maxZoom = 2;
   let zoom = 1;
   const placeHp = () => layoutMapHp(world, zoom * hud.getBoundingClientRect().height / 941);
   // pan is the screen position of the middle of the LAB grid, in field pixels.
@@ -406,9 +407,10 @@ async function play() {
   if (map?.raisedArt && map.grid) {
     const g = map.grid;
     const terrainArt = await map.raisedArt();
-    const terrain = await raisedBoard(terrainArt,battle.raw().w,battle.raw().h,g.ox,g.oy,g.dx,g.dy);
+    const terrain = await raisedBoard(terrainArt,battle.raw().w,battle.raw().h,g.ox,g.oy,g.dx,g.dy,map.margin);
     ground.style.background = 'none';
-    Object.assign(terrain.style,{position:'absolute',width:'100%',height:(1+2*boardPadding/artHeight)*100+'%',top:-boardPadding/artHeight*100+'%'});
+    const inset = Math.max(boardPadding,map.margin?.top ?? 0);
+    Object.assign(terrain.style,{position:'absolute',width:'100%',height:(1+2*boardPadding/artHeight)*100+'%',top:-inset/artHeight*100+'%'});
     ground.append(terrain);
     ground.classList.add('raised-hollow');
   }
@@ -454,8 +456,8 @@ async function play() {
   function startCamera() {
     const focus = scene.focus ?? battle.raw().units.find(u => u.team === 'player' && u.alive);
     const point = focus ? at(focus) : {x:0, y:0};
-    changeZoom(1);
-    camera({x:centerX-point.x*scale(), y:290-point.y*scale()});
+    changeZoom(scene.initialZoom ?? 1);
+    camera({x:centerX-point.x*scale(), y:(map?.margin && zoom === minZoom ? 270 : 290)-point.y*scale()});
   }
   startCamera();
   el('zoom-in').onclick = () => changeZoom((Math.floor(zoom*10+.00001)+1)/10);
@@ -514,7 +516,7 @@ async function play() {
   async function clickCell(p: Pos) {
     const wait = battle.canto();
     if (wait) {
-      // 技の後の再移動: 光っているマス(今のマスを含む)だけ選べる
+      // 奥義の後の再移動: 光っているマス(今のマスを含む)だけ選べる
       if (wait.tiles.some(t => t.x === p.x && t.y === p.y)) await act({type:'canto', unit:wait.unit, to:p});
       return;
     }
@@ -628,7 +630,7 @@ async function play() {
   const terrainMark: Record<string, string> = {
     forest: '林',
     mountain: '山',
-    house: '家',
+    house: stage === 3 ? '柵' : '家',
     fort: '砦',
   };
   function markDown(card: HTMLButtonElement) {
@@ -975,11 +977,11 @@ async function play() {
     for (const type of actions) {
       if (type === 'art') {
         const artDef = selected && campaignEngine.core.techOf(selected);
-        const artButton = button(commands, selected?.artUsed ? '技 済' : '技', () => {
+        const artButton = button(commands, selected?.artUsed ? artCommand + ' 済' : artCommand, () => {
           if (selected && destination) openArtMenu(battle, campaignEngine.core, selected, destination, names, act);
         });
         artButton.disabled = !artDef;
-        artButton.title = artDef ? artDef.name + '　' + artDef.desc : selected?.artUsed ? 'この戦闘では使用済みです' : '味方を選択してください';
+        artButton.title = artDef ? artDef.name + '　' + artDef.desc : selected?.artUsed ? 'この戦闘では奥義を使用済みです' : '味方を選択してください';
         continue;
       }
       const cmd = {type, unit:actor?.uid ?? '', to:destination, target:target?.uid};
@@ -1054,6 +1056,40 @@ async function play() {
       if (card) meter.setAttribute('aria-label',names(u)+' HP '+hp+'/'+u.maxhp);
     });
   }
+  async function revealEnemies(wave: Unit[], reduced: boolean) {
+    const species = [...new Set(wave.map(u => enemyIdleArt.get(u.id)?.name ?? names(u)))];
+    const message = species.join('と') + 'が姿を現した！';
+    const banner = textElement('div', reduced ? message : '新たな獣の気配がする……');
+    banner.className = 'arrival-banner';
+    banner.setAttribute('role', 'status');
+    root.append(banner);
+    // Use the actual spawn cells, including any displacement around occupied tiles.
+    const points = wave.map(at);
+    const xs = points.map(p => p.x), ys = points.map(p => p.y);
+    const from = world.style.transform;
+    camera({
+      x:centerX - (Math.min(...xs) + Math.max(...xs)) / 2 * scale(),
+      y:350 - (Math.min(...ys) + Math.max(...ys)) / 2 * scale(),
+    });
+    try {
+      if (!reduced) {
+        const frames = [{transform:from}, {transform:world.style.transform}];
+        await Promise.all([world, numbers].map(layer =>
+          layer.animate(frames, {duration:900, easing:'ease-in-out'}).finished));
+      }
+      render();
+      banner.textContent = message;
+      banner.classList.add('revealed');
+      for (const u of wave) {
+        world.querySelector('[data-unit="' + CSS.escape(u.uid) + '"]')?.classList.add('arriving');
+      }
+      await new Promise(resolve => setTimeout(resolve, 1450));
+    } finally {
+      banner.remove();
+      world.querySelectorAll('.arriving').forEach(node => node.classList.remove('arriving'));
+    }
+    return message;
+  }
   async function showActions(events: BattleEvent[], tech?: string) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const piece = (id: string) =>
@@ -1061,7 +1097,13 @@ async function play() {
     let meteor: {actor: string; impact?: HTMLAudioElement; wink: boolean} | undefined;
     let sanctuary: Promise<void> | undefined;
     let cutShown = false;
+    const arrivals: Unit[] = [];
+    let arrivalMessage = '';
     for (const e of events) {
+      if (e.type === 'unitArrived' && e.side === 'enemy') {
+        const unit = battle.raw().units.find(u => u.uid === e.unit && u.alive);
+        if (unit) arrivals.push(unit);
+      }
       if (e.type === 'artUsed') {
         voices?.stop();
         portraitsFx?.clear();
@@ -1135,9 +1177,12 @@ async function play() {
       if (e.type === 'phaseStarted') {
         // The engine has resolved the entire enemy turn before its replay starts.
         if (e.side === 'ally') await fadeBulwark(world, reduced);
-        bgm.setPhase(e.side);
         // The engine can emit a new turn just before settling a turn-limit result.
         if (e.side === 'ally' && battle.raw().result) continue;
+        if (e.side === 'ally' && arrivals.length) {
+          arrivalMessage = await revealEnemies(arrivals.splice(0), reduced);
+        }
+        bgm.setPhase(e.side);
         el('round').textContent = phaseLabel(e.side) + '　' + e.round;
         el('remaining').textContent = e.side === 'enemy' ? '敵行動中' : '';
         await showPhaseBanner(root, e.side, e.round, combatSound.play);
@@ -1284,6 +1329,7 @@ async function play() {
       }
     }
     if (sanctuary) await sanctuary;
+    return arrivalMessage;
   }
   async function showGrowth(unit: Unit, level: number, gains: number[]) {
     portraitsFx?.clear();
@@ -1323,7 +1369,7 @@ async function play() {
     const talk = stage === 0 && !artReview ? recordBattleEvents(campaignEngine, battle.raw(), result.events, seen, flags) : [];
     save();
     footer.inert = true;
-    await showActions(result.events.filter(e => !(e.type === 'moved' && e.unit === previewed)),
+    const arrival = await showActions(result.events.filter(e => !(e.type === 'moved' && e.unit === previewed)),
       cmd.type === 'art' ? cmd.tech : undefined);
     render();
     const log = result.events.flatMap((e) => {
@@ -1341,7 +1387,7 @@ async function play() {
         ];
       if (e.type === 'expGained')
         return [names(find(e.unit)) + ' EXP +' + e.amount];
-      if (e.type === 'unitArrived') return ['増援 ' + names(find(e.unit))];
+      if (e.type === 'unitArrived' && e.side === 'ally') return [names(find(e.unit)) + 'が合流した！'];
       if (e.type === 'itemUsed' && e.item === 'supply') return [names(find(e.unit)) + ' 補給を受けた HP +' + e.amount];
       return [];
     });
@@ -1351,6 +1397,7 @@ async function play() {
       if (isWagon(fallen)) log.push('荷馬車が壊された。補給は受けられません');
       else if (stage === 0 && fallen.boss) log.push(names(fallen) + 'は、群れを率いて森へ退いた');
     }
+    if (arrival) log.unshift(arrival);
     if (log.length && !battle.raw().result)
       el('notice').textContent = log.join(' ／ ');
     if (battle.canto() && !battle.raw().result)

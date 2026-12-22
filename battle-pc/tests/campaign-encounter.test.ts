@@ -1,3 +1,4 @@
+import { apiaryEngine } from '../src/campaign/apiary';
 import { bridgeReviewEngine } from '../src/campaign/bridgeReview';
 import { fileURLToPath } from 'node:url';
 import { firstDiff, loadReference, loadPort, playChapter } from '../tools/lab/parity/harness';
@@ -253,4 +254,43 @@ test('古橋の試遊は本編の地形を変えず、8ターンの防衛と味�
   battle.turn = 7;
   for (const unit of battle.units) if (unit.team === 'player') unit.alive = false;
   assert.equal(core.outcome(battle), 'lose');
+});
+
+test('森の養蜂場はLAB第4話の配置・地形効果を維持し、増援込みの敵全滅と味方全滅を判定する', () => {
+  const {core} = apiaryEngine(campaignEngine.cfg);
+  const battle = core.createBattle(3,core.standardRoster(3),307);
+  const lab = campaignEngine.core.createBattle(3,campaignEngine.core.standardRoster(3),307);
+  assert.equal(lab.stage.objective,'seize');
+  assert.equal(battle.stage.objective,'rout');
+  assert.deepEqual(battle.units,lab.units);
+  assert.deepEqual(battle.stage.map,lab.stage.map);
+  assert.deepEqual(battle.stage.reinforce,lab.stage.reinforce);
+  assert.equal(core.alive(battle,'player').length,5);
+  assert.equal(core.alive(battle,'enemy').length,11);
+  assert.equal(core.terrain(battle,2,0).name,'木柵');
+  assert.equal(campaignEngine.core.terrain(lab,2,0).name,'民家');
+  for (let y=0;y<battle.h;y++) for (let x=0;x<battle.w;x++) {
+    const tile = core.terrain(battle,x,y);
+    assert.deepEqual(tile,{...campaignEngine.core.terrain(lab,x,y),name:tile.name});
+  }
+  const lord = core.lord(battle);
+  Object.assign(lord,{x:14,y:1});
+  assert.equal(core.canSeize(battle,lord),false);
+  battle.bossDefeated = true;
+  core.alive(battle,'enemy').find(u => u.boss)!.alive=false;
+  lord.alive = false;
+  assert.equal(core.outcome(battle),null);
+  for (const u of core.alive(battle,'enemy')) u.alive=false;
+  battle.turn=4;
+  assert.equal(core.outcome(battle),null);
+  battle.turn=5;
+  const reinforcements=core.spawnReinforcements(battle);
+  assert.equal(reinforcements.length,2);
+  reinforcements[0].alive=false;
+  assert.equal(core.outcome(battle),null);
+  reinforcements[1].alive=false;
+  assert.equal(core.outcome(battle),'win');
+  reinforcements[1].alive=true;
+  for (const u of core.alive(battle,'player')) u.alive=false;
+  assert.equal(core.outcome(battle),'lose');
 });

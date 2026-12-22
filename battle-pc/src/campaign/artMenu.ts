@@ -11,8 +11,8 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '') {
 }
 
 /**
- * 仮移動先から使える技(奥義・合体奥義の改訂版)を表示。決定までは盤面・乱数・選択を変更しない。
- * 使えない技も、理由を添えて押せない形で出す。
+ * 仮移動先から使える個人奥義・合体奥義を表示。決定までは盤面・乱数・選択を変更しない。
+ * 使えない奥義も、理由を添えて押せない形で出す。
  */
 export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit, to: Pos,
     names: (u: Unit) => string, commit: (cmd: ActionCommand) => void) {
@@ -21,7 +21,7 @@ export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit
   const name = (id: string) => names(s.units.find(u => u.uid === id)!);
   const dialog = element('dialog');
   dialog.className = 'arts-menu';
-  dialog.setAttribute('aria-label', '技の選択');
+  dialog.setAttribute('aria-label', '奥義の選択');
   const back = element('button', '戻る');
   const run = element('button', '発動する');
   run.disabled = true;
@@ -66,7 +66,7 @@ export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit
   const section = (combo: boolean) => {
     const mine = options.filter(o => !!o.partner === combo), ng = blocked.filter(b => !!b.partner === combo);
     if (!mine.length && !ng.length) return;
-    choices.append(element('h3', combo ? '合体奥義' : '奥義'));
+    choices.append(element('h3', combo ? '合体奥義' : '個人奥義'));
     for (const o of mine) {
       choices.append(element('p', (o.partner ? names(o.partner) + 'と　' : '') + o.def.name), element('small', o.def.desc));
       for (const q of o.picks)
@@ -80,20 +80,24 @@ export function openArtMenu(battle: LabBattle, core: Engine['core'], actor: Unit
       off.title = b.def.desc;
       const why = element('small', b.reason);
       why.className = 'arts-why';
-      choices.append(off, why);
+      const row = element('div');
+      row.append(off, why);
+      choices.append(row);
     }
   };
   section(false);
   section(true);
-  if (!options.length && !blocked.length) choices.append(element('small', 'この位置では使える技がありません。'));
+  if (!options.length && !blocked.length) choices.append(element('small', 'この位置では使える奥義がありません。'));
   if (!options.some(o => o.partner) && !blocked.some(b => b.partner))
     choices.append(element('small', '合体奥義には、上下左右の隣に、まだ行動しておらず奥義を残した味方が必要です。'));
   const actions = element('footer');
   actions.append(back, run);
-  dialog.append(element('h2', names(actor) + 'の技'), element('small', '奥義と合体奥義を合わせて、1戦闘につき各自1回まで。必ず当たり、反撃は受けません'), choices, preview, actions);
+  const usage = element('small', '個人奥義と合体奥義を合わせて、1戦闘につき各自1回まで。');
+  usage.append(element('span', '必ず当たり、反撃は受けません。'));
+  dialog.append(element('h2', names(actor) + 'の奥義'), usage, choices, preview, actions);
   document.body.append(dialog);
   if (buttons.length) buttons[0].click();
-  else preview.textContent = '移動先や行動順を変えると、使える技が変わります。';
+  else preview.textContent = '移動先や行動順を変えると、使える奥義が変わります。';
   dialog.showModal();
   (buttons[0] ?? back).focus();
 }
