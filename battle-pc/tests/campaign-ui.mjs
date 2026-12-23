@@ -13,6 +13,7 @@ try {
     ['ep02','floating-hollow',3],
     ['ep03','floating-bridge&detail=windows-hd',4],
     ['ep04','floating-apiary',5],
+    ['ep05','floating-honey-pass',6],
   ]) {
     const p = await browser.newPage({viewport:{width:1672,height:941}});
     const errors = [];
@@ -26,7 +27,18 @@ try {
     await cards.first().waitFor();
     assert.equal(await cards.count(),count);
     assert.equal(await p.locator('.card-portrait-window .portrait').count(),count);
-    assert.equal(await p.locator('#zoom-reset').innerText(),episode==='ep04' ? '80%' : '100%');
+    const wide = episode === 'ep04' || episode === 'ep05';
+    assert.equal(await p.locator('#zoom-reset').innerText(),wide ? '80%' : '100%');
+    if (episode === 'ep05') {
+      assert.equal(await p.locator('.piece.enemy').count(),15);
+      assert.equal(await p.locator('.cell').count(),176);
+      assert.equal(await p.locator('.cell.fort[title*="回復の泉"]').count(),2);
+      assert.match(await p.textContent('#objective'),/白傷の大熊を撃破/);
+      assert.match(await p.textContent('#defeat'),/味方が全員戦闘不能/);
+      await cards.last().click();
+      assert.match(await p.innerText('#details .unit-name'),/ローザ/);
+      await p.keyboard.press('Escape');
+    }
     if (episode === 'ep04') {
       assert.equal(await p.locator('.piece.enemy').count(),11);
       assert.equal(await p.locator('.cell').count(),176);
@@ -75,12 +87,12 @@ try {
       getComputedStyle(node).minWidth === '66px' &&
       getComputedStyle(node,'::after').height === '6px'
     )));
-    for (let n=0;n<(episode==='ep04'?12:10);n++) await p.click('#zoom-in');
+    for (let n=0;n<(wide?12:10);n++) await p.click('#zoom-in');
     assert.equal(await p.locator('#zoom-reset').innerText(),'200%');
     assert.deepEqual(await hpSizes(),initialHp);
     await p.click('#zoom-reset');
-    for (let n=0;n<(episode==='ep04'?8:7);n++) await p.click('#zoom-out');
-    assert.equal(await p.locator('#zoom-reset').innerText(),episode==='ep04' ? '27%' : '30%');
+    for (let n=0;n<(wide?8:7);n++) await p.click('#zoom-out');
+    assert.equal(await p.locator('#zoom-reset').innerText(),wide ? '27%' : '30%');
     assert.deepEqual(await hpSizes(),initialHp);
     assert.ok(await p.isDisabled('#zoom-out'));
     const route = p.locator('.move-route');

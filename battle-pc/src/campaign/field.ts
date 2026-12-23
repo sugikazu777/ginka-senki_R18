@@ -19,7 +19,7 @@ import {idleMapFrame, mapSpriteHeight, feetAnchorY, motionAtlases} from '../s01/
 import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView } from '../s01/projection';
 import {usesLab, defaultRules} from './encounter';
 import {battleCues, defenseLine} from '../ep02/defense';
-import {artHeight, boardPadding, raisedBoard} from './raisedBoard';
+import {artHeight, artWidth, boardPadding, raisedBoard} from './raisedBoard';
 import {audioUrl} from '../ep01/adoptedAudio';
 import {battleLines, beginBattleFlags, isWagon, recordBattleEvents, wagonOf, type BattleLine} from './eastRoad';
 import {normalizeRouteFlags} from '../ep01/routeFlags';
@@ -59,10 +59,10 @@ import valleyScenery from '../../assets/images/collections/tactical-battle/east-
 const artCommand = '奥義';
 const params = new URLSearchParams(location.search);
 const story = params.get('story');
-const stage: FieldStage = story === 'ep04' ? 3 : story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
+const stage: FieldStage = story === 'ep05' ? 4 : story === 'ep04' ? 3 : story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
 const art = params.get('art');
-const artReview = stage === 2 || stage === 3 || isFieldPreview(stage, art);
+const artReview = stage === 2 || stage === 3 || stage === 4 || isFieldPreview(stage, art);
 const one: ReturnType<typeof loadOne> = stage === 0 && artReview ? {...initialOne(),scene:7,rules:defaultRules} : stage === 0 ? loadOne() : null,
   two: ReturnType<typeof loadTwo> = stage === 1 && artReview ? {...initialTwo(),mode:'battle',rules:defaultRules,storyVersion:art==='floating-hollow'?2:undefined} : stage === 1 ? loadTwo() : null;
 const state = one ?? two;
@@ -411,7 +411,8 @@ async function play() {
     const terrain = await raisedBoard(terrainArt,battle.raw().w,battle.raw().h,g.ox,g.oy,g.dx,g.dy,map.margin);
     ground.style.background = 'none';
     const inset = Math.max(boardPadding,map.margin?.top ?? 0);
-    Object.assign(terrain.style,{position:'absolute',width:'100%',height:(1+2*boardPadding/artHeight)*100+'%',top:-inset/artHeight*100+'%'});
+    const side = (map.margin?.side ?? 0)/artWidth;
+    Object.assign(terrain.style,{position:'absolute',left:-side*100+'%',width:(1+2*side)*100+'%',height:(1+2*boardPadding/artHeight)*100+'%',top:-inset/artHeight*100+'%'});
     ground.append(terrain);
     ground.classList.add('raised-hollow');
   }
@@ -632,7 +633,7 @@ async function play() {
     forest: '林',
     mountain: '山',
     house: stage === 3 ? '柵' : '家',
-    fort: '砦',
+    fort: stage === 4 ? '泉' : '砦',
   };
   function markDown(card: HTMLButtonElement) {
     card.disabled = true;
