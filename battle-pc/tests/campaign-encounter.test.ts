@@ -1,4 +1,5 @@
 import { apiaryEngine } from '../src/campaign/apiary';
+import { honeyPassEngine } from '../src/campaign/honeyPass';
 import { bridgeReviewEngine } from '../src/campaign/bridgeReview';
 import { fileURLToPath } from 'node:url';
 import { firstDiff, loadReference, loadPort, playChapter } from '../tools/lab/parity/harness';
@@ -291,6 +292,40 @@ test('森の養蜂場はLAB第4話の配置・地形効果を維持し、増援�
   reinforcements[1].alive=false;
   assert.equal(core.outcome(battle),'win');
   reinforcements[1].alive=true;
+  for (const u of core.alive(battle,'player')) u.alive=false;
+  assert.equal(core.outcome(battle),'lose');
+});
+
+test('峠の蜜蔵はLAB第5話の配置・地形・増援を引き継ぎ、大熊撃破で勝利し味方全滅で敗北する', () => {
+  const {core} = honeyPassEngine(campaignEngine.cfg);
+  const battle = core.createBattle(4,core.standardRoster(4),507);
+  const lab = campaignEngine.core.createBattle(4,campaignEngine.core.standardRoster(4),507);
+  assert.equal(battle.stage.title,'峠の蜜蔵');
+  assert.deepEqual(battle.units,lab.units);
+  assert.deepEqual(battle.stage.map,lab.stage.map);
+  assert.deepEqual(battle.stage.reinforce,lab.stage.reinforce);
+  assert.equal(core.alive(battle,'player').length,6);
+  assert.equal(core.alive(battle,'enemy').length,15);
+  assert.equal(core.terrain(battle,12,3).name,'回復の泉');
+  assert.equal(core.terrain(battle,6,9).name,'回復の泉');
+  assert.equal(campaignEngine.core.terrain(lab,0,0).name,'山');
+  for (let y=0;y<battle.h;y++) for (let x=0;x<battle.w;x++) {
+    const tile = core.terrain(battle,x,y);
+    assert.deepEqual(tile,{...campaignEngine.core.terrain(lab,x,y),name:tile.name});
+  }
+  const bear = battle.units.find(u => u.boss)!;
+  assert.deepEqual([bear.id,bear.x,bear.y],['ingrid',12,3]);
+  for (const turn of [4,7]) {
+    battle.turn = turn;
+    assert.equal(core.spawnReinforcements(battle).length,2);
+  }
+  core.lord(battle).alive=false;
+  assert.equal(core.outcome(battle),null);
+  bear.alive=false;
+  battle.bossDefeated=true;
+  assert.equal(core.outcome(battle),'win');
+  bear.alive=true;
+  battle.bossDefeated=false;
   for (const u of core.alive(battle,'player')) u.alive=false;
   assert.equal(core.outcome(battle),'lose');
 });

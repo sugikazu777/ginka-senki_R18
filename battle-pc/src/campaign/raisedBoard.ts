@@ -1,7 +1,7 @@
 import soilUrl from '../../assets/images/collections/tactical-battle/diorama-soil-faces.webp?url';
 
 export const boardPadding = 96;
-export type ScenicMargin = {columns:number; top:number};
+export type ScenicMargin = {columns:number; top:number; side?:number; bottom?:number};
 export const artWidth = 1672, artHeight = 941;
 const soilDepth = 18;
 
@@ -38,13 +38,15 @@ export async function raisedBoard(art:string | HTMLCanvasElement, width:number, 
   originX:number, originY:number, dx:number, dy:number, margin?:ScenicMargin) {
   const [picture, soil] = await Promise.all([typeof art === 'string' ? loadImage(art) : art,loadImage(soilUrl)]);
   const canvas = document.createElement('canvas');
-  const resolution = Math.min(3, Math.max(1,picture.width/artWidth));
-  canvas.width = Math.round(artWidth * resolution);
+  const side = margin?.side ?? 0;
+  const widthWithSides = artWidth + 2*side;
+  const resolution = Math.min(3, Math.max(1,picture.width/widthWithSides));
+  canvas.width = Math.round(widthWithSides * resolution);
   canvas.height = Math.round((artHeight + 2*boardPadding) * resolution);
   const ctx = canvas.getContext('2d')!;
-  ctx.scale(canvas.width/artWidth,canvas.height/(artHeight+2*boardPadding));
+  ctx.scale(canvas.width/widthWithSides,canvas.height/(artHeight+2*boardPadding));
   const inset = Math.max(boardPadding,margin?.top ?? 0);
-  ctx.translate(0,inset);
+  ctx.translate(side,inset);
   const point = (x:number,y:number) => ({x:originX+dx*(x+y), y:originY+dy*(y-x)});
   const back = width+.5+(margin?.columns ?? 0);
   const left = point(-1.5,-1.5), top = point(back,-1.5);
@@ -57,7 +59,7 @@ export async function raisedBoard(art:string | HTMLCanvasElement, width:number, 
   ctx.closePath();
   ctx.clip();
   const extra = margin?.top ?? 0;
-  ctx.drawImage(picture,0,-extra,artWidth,artHeight+extra);
+  ctx.drawImage(picture,-side,-extra,widthWithSides,artHeight+extra+(margin?.bottom ?? 0));
   if (!extra) {
     // The outer scenic margin can cross the original painting's upper edge.
     ctx.save();
@@ -73,7 +75,7 @@ export async function raisedBoard(art:string | HTMLCanvasElement, width:number, 
     fade.addColorStop(0,'black');
     fade.addColorStop(1,'transparent');
     ctx.fillStyle = fade;
-    ctx.fillRect(0,-inset,artWidth,artHeight+2*boardPadding);
+    ctx.fillRect(-side,-inset,widthWithSides,artHeight+2*boardPadding);
   }
   ctx.restore();
   return canvas;

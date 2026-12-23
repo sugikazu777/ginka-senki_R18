@@ -1,6 +1,9 @@
 import {apiaryEngine, apiaryTitle} from './apiary';
 import apiaryArt from '../../assets/images/collections/tactical-battle/ep04-forest-apiary.png?url';
 import {apiaryArtwork, apiaryMargin, boardGrid} from './apiaryArtwork';
+import {honeyPassEngine, honeyPassGrid, honeyPassTitle} from './honeyPass';
+import {honeyPassArtwork, honeyPassMargin} from './honeyPassArtwork';
+import honeyPassArt from '../../assets/images/collections/tactical-battle/ep05-honey-pass.png?url';
 import type {ScenicMargin} from './raisedBoard';
 import { bridgeArtGrid, bridgeReviewEngine, bridgeTitle } from './bridgeReview';
 import { bridgeArtwork } from './bridgeArtwork';
@@ -20,7 +23,7 @@ import type { Progress as HollowProgress } from '../ep02/progress';
 import { campaignSnapshot, type Episode } from './encounter';
 import type { Pos } from '../engine/battle/api';
 
-export type FieldStage = Episode | 2 | 3;
+export type FieldStage = Episode | 2 | 3 | 4;
 
 // 各話の戦場、初期配置を含むルール、目標、演出だけを定義する。
 // 枠・カード・能力値・ズームは全戦場で共通。focus は画面中央に寄せるマス。
@@ -112,6 +115,16 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
         // 両方の橋と自軍5人を同時に見せる。
         focus:overview ? {x:7.5+apiaryMargin.columns/2,y:5} : {x:4.6,y:3.65}, initialZoom:overview ? .27 : .8,
         objective:'敵を全て撃退（後から現れる敵を含む）', notice,
+      };
+    }
+    case 4: {
+      const overview = ['30','fit'].includes(params.get('zoom') ?? '');
+      return {
+        title:honeyPassTitle, engine:honeyPassEngine(base.cfg), reviewId:'ep05-honey-pass-review',
+        map:{image:honeyPassArt, grid:honeyPassGrid, raisedArt:() => honeyPassArtwork(honeyPassArt),
+          margin:honeyPassMargin},
+        focus:overview ? {x:8.6,y:5} : {x:4.6,y:4.25}, initialZoom:overview ? .27 : .8,
+        objective:'白傷の大熊を撃破', notice,
       };
     }
   }
