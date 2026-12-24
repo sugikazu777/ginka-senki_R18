@@ -1,0 +1,49 @@
+.spring-water, .spring-emblem { position:absolute; pointer-events:none; }
+.spring-wave { opacity:.85; transform:scale(.55); }
+.spring-wave.late { transform:scale(.9); opacity:.55; }
+.spring-current { stroke:white; }
+.spring-spark { fill:#ffffda; transform:translateY(-32px); }
+.spring-spark:nth-child(even) { transform:translateY(-62px); }
+.spring-emblem {
+  z-index:3000;
+  width:36px;
+  height:43px;
+  transform:translate(-50%,-50%) scale(clamp(.78,calc(.54 * var(--hp-inverse,1)),3));
+}
+.spring-emblem svg {
+  display:block;
+  filter:drop-shadow(0 1px 2px #074337) drop-shadow(0 0 5px #65ffe3);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .spring-light { animation:spring-breathe 3.6s ease-in-out infinite alternate; }
+  .spring-current { animation:spring-flow .45s linear infinite; }
+  .spring-glints { animation:spring-shimmer 2.6s ease-in-out infinite alternate; }
+  .spring-splash { animation:spring-splash .81s linear infinite; }
+  .spring-wave { animation:spring-ripple 2s ease-out infinite; }
+  .spring-wave.late { animation-delay:-1s; }
+  .spring-spark { animation:spring-rise 3.2s linear infinite; }
+  .spring-emblem svg { animation:spring-hover 2.4s ease-in-out infinite alternate; }
+}
+@keyframes spring-breathe { from { opacity:.42; } to { opacity:.9; } }
+@keyframes spring-flow { to { stroke-dashoffset:-15; } }
+@keyframes spring-shimmer {
+  from { stroke-dashoffset:0; opacity:.35; }
+  to { stroke-dashoffset:16; opacity:.95; }
+}
+@keyframes spring-splash {
+  0% { transform:translate(calc(-1 * var(--dx)),3px); opacity:0; }
+  35% { transform:translate(calc(-.6 * var(--dx)),-5px); opacity:1; }
+  55% { transform:translate(calc(-.4 * var(--dx)),-5px); }
+  100% { transform:translate(0,5px); opacity:0; }
+}
+@keyframes spring-ripple {
+  from { transform:scale(.15); opacity:1; }
+  to { transform:scale(1); opacity:0; }
+}
+@keyframes spring-rise {
+  0% { transform:translate(0,0) scale(.35); opacity:0; }
+  24%,65% { opacity:1; }
+  50% { transform:translate(5px,-43px) scale(1); }
+  100% { transform:translate(-2px,-92px) scale(.5); opacity:0; }
+}
+@keyframes spring-hover { from { transform:translateY(2px); } to { transform:translateY(-3px); } }

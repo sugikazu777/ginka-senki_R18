@@ -40,6 +40,11 @@ export function layoutMapHp(world:HTMLElement, scale:number) {
     return { badge, body, x, y:anchor, w:badge.offsetWidth, h:badge.offsetHeight };
   });
   const placed:{from:Box; box:Box}[] = [];
+  // 回復地点の印にはHP札を重ねない。座標は札と同じく盤面原点からの画面ピクセル。
+  const emblems = Array.from(world.querySelectorAll<HTMLElement>('.spring-emblem'), mark => {
+    const {width:w,height:h} = mark.getBoundingClientRect();
+    return {x:mark.offsetLeft*scale, y:mark.offsetTop*scale, w, h};
+  });
   for (const item of labels) {
     const {badge, x, y, w, h} = item;
     // Ease the badge below the feet at low zoom to keep the sprite visible.
@@ -50,6 +55,7 @@ export function layoutMapHp(world:HTMLElement, scale:number) {
       if (cost >= best) break;
       const next = {x:x+dx, y:y+base+dy, w, h};
       if (placed.some(o=>touches(o.box,next))) continue;
+      if (emblems.some(mark=>touches(mark,next))) continue;
       if (dy<0 && touches(item.body,next)) continue;
       let score = cost;
       if (labels.some(o=>o!==item && touches(o.body,next))) score += 120;

@@ -28,6 +28,20 @@ try {
     assert.equal(await cards.count(),count);
     assert.equal(await p.locator('.card-portrait-window .portrait').count(),count);
     const wide = episode === 'ep04' || episode === 'ep05';
+    const checkSprings = async () => {
+      const marks = p.locator('.spring-emblem');
+      assert.equal(await marks.count(),episode === 'ep05' ? 2 : 0);
+      assert.equal(await p.locator('.spring-water').count(),episode === 'ep05' ? 2 : 0);
+      assert.ok(await marks.evaluateAll(nodes => nodes.every(mark => {
+        const a = mark.getBoundingClientRect();
+        return getComputedStyle(mark).pointerEvents === 'none' &&
+          [...document.querySelectorAll('.map-hp')].every(hp => {
+            const b = hp.getBoundingClientRect();
+            return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+          });
+      })));
+    };
+    await checkSprings();
     assert.equal(await p.locator('#zoom-reset').innerText(),wide ? '80%' : '100%');
     if (episode === 'ep05') {
       assert.equal(await p.locator('.piece.enemy').count(),15);
@@ -89,10 +103,12 @@ try {
     )));
     for (let n=0;n<(wide?12:10);n++) await p.click('#zoom-in');
     assert.equal(await p.locator('#zoom-reset').innerText(),'200%');
+    await checkSprings();
     assert.deepEqual(await hpSizes(),initialHp);
     await p.click('#zoom-reset');
     for (let n=0;n<(wide?8:7);n++) await p.click('#zoom-out');
     assert.equal(await p.locator('#zoom-reset').innerText(),wide ? '27%' : '30%');
+    await checkSprings();
     assert.deepEqual(await hpSizes(),initialHp);
     assert.ok(await p.isDisabled('#zoom-out'));
     const route = p.locator('.move-route');
