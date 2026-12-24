@@ -5,8 +5,8 @@ import { BattleVoice } from './battleVoice';
 import { PortraitFx } from './portraitFx';
 import { CombatSound } from './combatSound';
 import { playHeal } from './healFx';
-import {playMeteor, showMeteorWink} from './meteor';
-import {playGinka, showGinkaReply} from './ginka';
+import {playMeteor} from './meteor';
+import {playGinka} from './ginka';
 import {playRally, showRallyTarget} from './rally';
 import {fadeBulwark, playBulwark, showBulwark} from './bulwark';
 import {playSanctuary, showSanctuary} from './sanctuary';
@@ -25,7 +25,7 @@ import {audioUrl} from '../ep01/adoptedAudio';
 import {battleLines, beginBattleFlags, isWagon, recordBattleEvents, wagonOf, type BattleLine} from './eastRoad';
 import {normalizeRouteFlags} from '../ep01/routeFlags';
 import wagonArt from '../../assets/images/collections/tactical-battle/v2/prop-cart.webp?url';
-import {createLabBattle} from '../engine/battle/lab-rules';
+import {createLabBattle, restoreLabBattle} from '../engine/battle/lab-rules';
 import forestAnimal from '../../assets/images/creatures/forest-animals/forest-animal-parent.webp?url';
 import forestKit from '../../assets/images/creatures/forest-animals/forest-animal-young.webp?url';
 import './field.css';
@@ -103,7 +103,7 @@ async function play() {
   const den = map?.den;
   const hasGround = !!map || stage === 0;
   // リリアルートのフラグと、この戦闘でもう表示した会話(どちらも進行データと一緒に保存する)
-  const flags = normalizeRouteFlags(one?.routeFlags);
+  let flags = normalizeRouteFlags(one?.routeFlags);
   const seen = new Set<string>(one?.battleEvents ?? []);
   if (one) one.routeFlags = flags;
   const hasWagon = (snapshot: NonNullable<NonNullable<typeof progress>['labSnapshot']>) =>
@@ -134,7 +134,7 @@ async function play() {
   const walking = new WalkVideo();
   let positioned = false;
   const board = el('board'),
-    commands = el('commands');
+    commands = el('action-list');
   const names = (u: Unit) => two?.storyVersion && u.boss ? '銀爪の迅狼' : isWagon(u) ? u.name : actorName(u, enemyIdleArt.get(u.id)?.name);
   const at = (p: Pos) => ({
     x: (p.x + p.y - (battle.raw().w + battle.raw().h - 2) / 2) * CELL_X,
@@ -156,7 +156,7 @@ async function play() {
     ? new PortraitFx(root, party.map(u => gameId(u.id))) : undefined;
   const voices = two?.muted ? undefined : new BattleVoice((id,event) => {
     if (!portraitsFx || ['attack','heal','evade','hurt'].includes(event)) return;
-    const unit = party.find(u => u.id === id);
+    const unit = battle.raw().units.find(u => u.team === 'player' && u.id === id);
     if (unit) portraitsFx.react(unit.uid,'voice');
   });
   function startMusic() {
@@ -205,6 +205,7 @@ async function play() {
     }
   }
   function showMenu(page?: MenuPage, pin = false) {
+    el('terrain-info').hidden = true;
     shownPage = page;
     pinned = pin;
     panel.hidden = !page;
@@ -234,10 +235,66 @@ async function play() {
     if (one) { one.routeFlags = flags; one.battleEvents = [...seen]; storeOne(one); }
     if (two) storeTwo(two);
   }
+  // 戦闘内だけの履歴。朝の分岐や会話の既読状態も、盤面と同じ時点へ戻す。
+  const rewind = el('rewind') as HTMLButtonElement;
+  let resumedTurn = !artReview && progress?.labSnapshot && (stage !== 0 || hasWagon(progress.labSnapshot))
+    ? battle.raw().turn : undefined;
+  function checkpoint() {
+    return {
+      turn: battle.raw().turn, snapshot: battle.snapshot(), stances: new Map(stances),
+      flags: structuredClone(flags), seen: [...seen],
+      ep02: two && {ch2_battle_healed: two.ch2_battle_healed, belowHalf: two.belowHalf,
+        battleEvents: two.battleEvents?.slice()},
+      pan: {...pan}, zoom,
+    };
+  }
+  const history: ReturnType<typeof checkpoint>[] = [];
+  function restoreTurn(point: ReturnType<typeof checkpoint>) {
+    battle = restoreLabBattle(campaignEngine, point.snapshot);
+    history.splice(history.indexOf(point));
+    flags = point.flags;
+    seen.clear();
+    point.seen.forEach(id => seen.add(id));
+    if (two && point.ep02) Object.assign(two, point.ep02);
+    clearPresentation();
+    point.stances.forEach((pose,id) => stances.set(id,pose));
+    changeZoom(point.zoom);
+    camera(point.pan);
+    save();
+    render();
+    el('notice').textContent = point.turn === resumedTurn
+      ? '戦闘の再開時点に戻りました。' : '第' + point.turn + 'ターンの開始時に戻りました。';
+  }
+  rewind.onclick = () => {
+    if (busy || !history.length) return;
+    showMenu();
+    hideTerrain();
+    const dialog = document.createElement('dialog');
+    dialog.className = 'field-confirm rewind';
+    dialog.setAttribute('aria-label','ターンを巻き戻す');
+    const choices = document.createElement('div');
+    dialog.append(textElement('h2','ターンを巻き戻す'),
+      textElement('p','選んだ時点より後の行動と戦闘結果は取り消されます。'), choices);
+    for (const point of [...history].reverse()) {
+      const label = point.turn === resumedTurn ? '再開時点' : '開始時';
+      const choice = button(choices, '第' + point.turn + 'ターンの' + label + 'に戻す', () => {
+        dialog.close();
+        restoreTurn(point);
+      });
+      choice.className = 'accept';
+    }
+    const cancelButton = button(choices, 'やめる', () => dialog.close());
+    dialog.onkeydown = event => event.stopPropagation();
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+    cancelButton.focus();
+  };
   function button(parent: HTMLElement, label: string, click: () => void) {
     const b = document.createElement('button');
     b.textContent = label;
     if (parent === commands) {
+      b.className = 'command';
       const action = label.split(' ')[0];
       const index = ({移動:9, 攻撃:10, [artCommand]:11, 技:11, 回復:11, 待機:12} as Record<string, number>)[action];
       b.replaceChildren(textElement('span', label));
@@ -369,7 +426,7 @@ async function play() {
   numbers.setAttribute('aria-hidden','true');
   board.append(world,numbers);
   for (const [key,url] of Object.entries(generatedTiles)) world.style.setProperty('--tile-'+key, 'url('+url+')');
-  board.title = '左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。';
+  board.setAttribute('aria-description','左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。');
   const minZoom = map?.margin ? .27 : .3, maxZoom = 2;
   let zoom = 1;
   const placeHp = () => layoutMapHp(world, zoom * hud.getBoundingClientRect().height / 941);
@@ -482,17 +539,76 @@ async function play() {
     placeHp();
   });
   let press: {id: number; button: number; x: number; y: number; start: Pos; cell?: string; dragging: boolean} | undefined;
-  const cellUnder = (e: PointerEvent) => {
-    const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-cell], [data-enemy-cell]');
+  const info = el('terrain-info');
+  const hideTerrain = () => { info.hidden = true; };
+  // ホバー、読み上げ、クリックで同じ地形補正を案内する。
+  function terrainDetails(x:number,y:number) {
+    const s = battle.raw();
+    const tile = campaignEngine.core.terrain(s,x,y);
+    const name = tile.name.replace(/（進入不可）$/,'');
+    const stats = tile.cost >= 99 ? [] :
+      [['移動コスト',String(tile.cost)],['守備','+'+tile.def],['回避','+'+tile.avo]];
+    const notes = [];
+    if (tile.heal) notes.push('HP回復 ' + Math.round(tile.heal * 100) + '%');
+    if (tile.noArmor) notes.push('重装進入不可');
+    if (den && x === den.x && y === den.y) notes.push('森の小獣の窪み（防衛地点）');
+    if (s.stage.enemyBlock?.x === x && s.stage.enemyBlock.y === y) notes.push('苦い草・敵進入不可');
+    return {name,stats,notes,heal:tile.heal};
+  }
+  // 敵の絵・HP札と地面で、クリックしたときと同じマスを参照する。
+  function cellKey(element:Element | null) {
+    const hit = element?.closest<HTMLElement>('[data-cell], [data-enemy-cell]');
     return hit?.dataset.enemyCell ?? hit?.dataset.cell;
+  }
+  function previewTerrain(event:PointerEvent | FocusEvent) {
+    const target = event.target as HTMLElement;
+    const key = cellKey(target);
+    const s = battle.raw();
+    if (!key || busy || press || shownPage || s.result ||
+        (event instanceof PointerEvent ? event.pointerType === 'touch' : !target.matches(':focus-visible'))) {
+      hideTerrain();
+      return;
+    }
+    if (!info.hidden && info.dataset.at === key) return;
+    const [x,y] = key.split(',').map(Number);
+    const {name,stats,notes,heal} = terrainDetails(x,y);
+    const row = document.createElement('div');
+    info.replaceChildren(textElement('strong',name));
+    if (notes.length) {
+      const note = textElement('span',notes.join('　'));
+      note.className = heal ? 'recovery' : 'restriction';
+      info.append(note);
+    }
+    if (!stats.length) row.append(textElement('b','進入不可'));
+    for (const [label,value] of stats) {
+      const stat = textElement('span',label);
+      stat.append(textElement('b',value));
+      row.append(stat);
+    }
+    info.append(row);
+    info.dataset.at = key;
+    // 左上のマスを調べるときだけ反対側へ退避する。
+    const point = at({x,y}), k = scale();
+    info.classList.toggle('opposite',point.x*k+pan.x < 340 && point.y*k+pan.y < 175);
+    info.hidden = false;
+  }
+  board.addEventListener('pointerover',previewTerrain);
+  board.addEventListener('pointerleave',hideTerrain);
+  board.addEventListener('focusin',previewTerrain);
+  board.addEventListener('focusout',hideTerrain);
+  window.addEventListener('blur',hideTerrain);
+  const cellUnder = (e: PointerEvent) => {
+    return cellKey(document.elementFromPoint(e.clientX,e.clientY));
   };
   board.addEventListener('pointerdown', e => {
+    hideTerrain();
     if (press || !e.isPrimary || (e.button !== 0 && e.button !== 2)) return;
     press = {id:e.pointerId, button:e.button, x:e.clientX, y:e.clientY, start:pan, cell:cellUnder(e), dragging:false};
     board.setPointerCapture(e.pointerId);
   });
   board.addEventListener('pointermove', e => {
-    if (!press || press.id !== e.pointerId) return;
+    if (!press) return previewTerrain(e);
+    if (press.id !== e.pointerId) return;
     const dx = e.clientX - press.x, dy = e.clientY - press.y;
     if (!press.dragging && Math.hypot(dx,dy) <= 5) return;
     if (!press.dragging && !busy) clearPreview();
@@ -577,7 +693,7 @@ async function play() {
     if (!actor || !cell) {
       actor = inspected = destination = undefined;
       selectedTile = p;
-      el('notice').textContent = board.querySelector<HTMLElement>(`[data-cell="${p.x},${p.y}"]`)?.title ?? '';
+      el('notice').textContent = board.querySelector(`[data-cell="${p.x},${p.y}"]`)?.getAttribute('aria-label') ?? '';
       render();
       return;
     }
@@ -647,6 +763,8 @@ async function play() {
     card.append(status);
   }
   function render() {
+    hideTerrain();
+    rewind.disabled = busy || !history.length;
     const s = battle.raw();
     world.replaceChildren();
     if (hasGround) world.append(ground);
@@ -726,16 +844,14 @@ async function play() {
           cell.onfocus = () => { if (cell.matches(':focus-visible')) preview(); };
           cell.onpointerleave = cell.onblur = () => { if (!busy) clearPreview(); };
         }
-        cell.title =
-          (u ? names(u) + '　' : '') + tile.name + ' (' + x + ', ' + y + ')';
-        cell.title += '　守備 +' + tile.def + '　回避 +' + tile.avo + (tile.heal ? '　回復 ' + Math.round(tile.heal * 100) + '%' : '');
-        if (den && x === den.x && y === den.y) cell.title = '森の小獣の窪み（防衛地点）　' + cell.title;
-        cell.setAttribute('aria-label', cell.title);
+        const {name,stats,notes} = terrainDetails(x,y);
+        const effects = stats.length ? stats.map(stat => stat.join(' ')) : ['進入不可'];
+        const description = [(u ? names(u) + '　' : '') + name + ' (' + x + ', ' + y + ')', ...effects,...notes];
+        cell.setAttribute('aria-label',description.join('　'));
         const mark = document.createElement('small');
         mark.textContent = terrainMark[tile.id] ?? '';
         cell.append(mark);
         if(s.stage.enemyBlock?.x===x && s.stage.enemyBlock.y===y){
-          cell.title+='　苦い草（狼は通行不可）';
           cell.classList.add('herb-block');
         }
         cell.onclick = event => {
@@ -1014,7 +1130,9 @@ async function play() {
     }
     targets.hidden = !targets.childElementCount;
     button(commands, '行動終了', () => void act({type:'endPhase'})).disabled = positioned;
-    button(commands, '取消', cancel).disabled = !actor && !inspected && !selectedTile;
+    const undo = button(commands, '取消', cancel);
+    undo.title = '確定前の移動や選択を取り消します';
+    undo.disabled = !actor && !inspected && !selectedTile;
   }
   function strikeText(e: Extract<BattleEvent, {type:'strike'}>) {
     if (!e.hit) return e.target === wagonOf(battle.raw())?.uid ? '外れた' : '回避';
@@ -1099,10 +1217,9 @@ async function play() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const piece = (id: string) =>
       board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(id) + '"]');
-    let meteor: {actor: string; impact?: HTMLAudioElement; wink: boolean} | undefined;
+    let meteor: {actor: string; impact?: HTMLAudioElement} | undefined;
     let sanctuary: Promise<void> | undefined;
     let ginka: 'ended' | 'skipped' | false = false;
-    let pairHit = false;
     let cutShown = false;
     const arrivals: Unit[] = [];
     let arrivalMessage = '';
@@ -1177,13 +1294,12 @@ async function play() {
           // Keep the projected movement and attack ranges out of the return shot.
           world.querySelectorAll('.cell').forEach(cell =>
             cell.classList.remove('chosen', 'reachable', 'attack-range', 'targetable', 'arrived'));
-          const followUp = events.some(step => step.type === 'strike' && step.attacker === 'lilia');
-          ginka = await playGinka(piece('mina'), bgm, !!two?.muted, followUp);
+          ginka = await playGinka(piece('mina'), bgm, !!two?.muted);
           if (ginka) continue;
         }
         if (tech === 'meteor2' && !e.partner) {
           const cut = await playMeteor(piece(e.unit), bgm, !!two?.muted);
-          meteor = {actor:e.unit, impact:cut.impact, wink:cut.wink};
+          meteor = {actor:e.unit, impact:cut.impact};
           if (cut.played) continue;
         }
         const users = battle.raw().units.filter(u => u.uid === e.unit || u.uid === e.partner);
@@ -1298,14 +1414,12 @@ async function play() {
               const arrow = attacker.id === 'mina';
               await playStrike(world, source, node, attacker, e, impact,
                 arrow ? 'ginka-arrow' : 'ginka-blade', combatSound.play);
-              pairHit ||= e.hit;
             } else if (meteor && meteor.actor === e.attacker) {
               const sound = meteor.impact;
               await playStrike(world,source,node,attacker,e,() => {
                 impact();
                 void sound?.play().catch(() => {});
               }, 'meteor');
-              if (meteor.wink && e.hit) await showMeteorWink(talkBox, bgm, !!two?.muted);
               meteor = undefined;
             } else {
               const critical = e.hit && e.crit && !e.shield;
@@ -1354,7 +1468,6 @@ async function play() {
       }
     }
     if (sanctuary) await sanctuary;
-    if (ginka === 'ended' && pairHit) await showGinkaReply(talkBox, bgm, !!two?.muted);
     return arrivalMessage;
   }
   async function showGrowth(unit: Unit, level: number, gains: number[]) {
@@ -1377,8 +1490,13 @@ async function play() {
   async function act(cmd: Command) {
     if (busy) return;
     const previewed = positioned ? actor?.uid : undefined;
+    // apply が敵フェーズまで進める場合がある。仮移動と失敗したコマンドは記録しない。
+    const start = history.at(-1)?.turn === battle.raw().turn ? undefined : checkpoint();
     const result = battle.apply(cmd);
     if (!result.ok) return;
+    if (start) history.push(start);
+    while (history.length && history[0].turn < battle.raw().turn - 1) history.shift();
+    rewind.disabled = true;
     clearPreview();
     busy = true;
     positioned = false;
@@ -1440,6 +1558,7 @@ async function play() {
     say(talk);
     narrate(lines);
     busy = false;
+    rewind.disabled = !history.length;
     footer.inert = false;
     if (!two?.storyVersion && !artReview && treatment && !battle.raw().result && parent !== window)
       parent.postMessage('ep02:treatment', location.origin);
@@ -1465,21 +1584,29 @@ async function play() {
       parent.postMessage('ep02:withdrawal', location.origin);
     }
   }
-  function retry() {
+  function clearPresentation() {
     portraitsFx?.clear();
     voices?.stop();
     numbers.replaceChildren();
     stances.clear();
+    actor = inspected = target = destination = selectedTile = undefined;
+    positioned = false;
+    path = [];
+    generation++;
+    talkBox.querySelector('audio')?.pause();
+    talkBox.replaceChildren();
+    talking = Promise.resolve();
+    bgm.setPhase('ally');
+  }
+  function retry() {
+    clearPresentation();
+    history.length = 0;
+    resumedTurn = undefined;
     battle = startBattle();
-    actor = inspected = target = destination = undefined;
     if (two) {
       two.ch2_battle_healed=false;
       two.belowHalf=false;
       two.battleEvents=[];
-      generation++;
-      talkBox.querySelector('audio')?.pause();
-      talkBox.replaceChildren();
-      talking=Promise.resolve();
     }
     save();
     startCamera();
@@ -1533,7 +1660,8 @@ async function play() {
     });
   }
   function say(triggers: string[]) {
-    for (const line of triggers.flatMap(battleLines)) talking = talking.then(() => showLine(line));
+    const token = generation;
+    for (const line of triggers.flatMap(battleLines)) talking = talking.then(() => token === generation ? showLine(line) : undefined);
   }
   /** 戦闘開始時の会話(一戦闘につき一度) */
   function opening() {
