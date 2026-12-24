@@ -1,4 +1,5 @@
 import {fieldScene, isFieldPreview, type FieldStage} from './fieldScene';
+import {addSpringWater, springEmblem} from './honeyPassSprings';
 import {openArtMenu, showArtBanner} from './artMenu';
 import { BattleVoice } from './battleVoice';
 import { PortraitFx } from './portraitFx';
@@ -414,6 +415,7 @@ async function play() {
     const side = (map.margin?.side ?? 0)/artWidth;
     Object.assign(terrain.style,{position:'absolute',left:-side*100+'%',width:(1+2*side)*100+'%',height:(1+2*boardPadding/artHeight)*100+'%',top:-inset/artHeight*100+'%'});
     ground.append(terrain);
+    if (stage === 4) addSpringWater(ground);
     ground.classList.add('raised-hollow');
   }
   // Outline of the raised board and its two exposed soil faces on the painted master.
@@ -740,6 +742,7 @@ async function play() {
           if (event.detail === 0 && !busy && !s.result) clickCell({ x, y });
         };
         world.append(cell);
+        if (stage === 4 && tile.id === 'fort' && tile.heal) world.append(springEmblem(p.x,p.y));
         const prop = tile.id === 'forest' ? propImages.tree : tile.id === 'house' ? propImages.barn : undefined;
         if (prop && !u && !map) {
           const scenery = document.createElement('img');
