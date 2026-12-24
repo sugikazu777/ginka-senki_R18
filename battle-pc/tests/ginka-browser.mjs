@@ -38,10 +38,13 @@ try {
       await p.locator('.ginka-cut.speaking .art-line').filter({hasText:'いつもの'}).waitFor();
       await p.locator('.ginka-cut.calling.finishing .art-movie-title').waitFor();
       assert.equal(await p.locator('.ginka-cut canvas').count(), 0);
-      await p.locator('.ginka-reply button.shown').filter({hasText:'さすが'}).waitFor();
-      await p.locator('.ginka-reply.laughing button.shown b').filter({hasText:'ミーナ'}).waitFor();
+      const subtitle = p.locator('.ginka-cut.speaking .art-line');
+      await subtitle.filter({hasText:'さすが、ミーナ！'}).waitFor();
+      await subtitle.filter({hasText:'えへへっ'}).waitFor();
+      assert.deepEqual(await p.evaluate(()=>window.fx), []);
+      await p.locator('.ginka-cut').waitFor({state:'detached'});
       const t = await p.evaluate(() => window.lastCutTime);
-      assert.ok(mode === 'arrow' ? t > 4.08 && t < 4.35 : t > 6.5, 'movie stopped at ' + t);
+      assert.ok(t > 9.9, 'movie stopped at ' + t);
     }
     await p.locator('#battle-hud footer:not([inert])').waitFor();
     assert.equal(await p.locator('.art-movie, .ginka-reply').count(), 0);

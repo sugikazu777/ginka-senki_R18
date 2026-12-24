@@ -28,6 +28,7 @@ try {
     assert.equal(await cards.count(),count);
     assert.equal(await p.locator('.card-portrait-window .portrait').count(),count);
     const wide = episode === 'ep04' || episode === 'ep05';
+    const terrainInfo = p.locator('#terrain-info');
     const checkSprings = async () => {
       const marks = p.locator('.spring-emblem');
       assert.equal(await marks.count(),episode === 'ep05' ? 2 : 0);
@@ -42,11 +43,35 @@ try {
       })));
     };
     await checkSprings();
+    const layout = await p.evaluate(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const commands = box('#action-list'), notice = box('#notice');
+      const zoom = box('.map-zoom'), rewind = box('#rewind'), cancel = box('#cancel');
+      const rows = [...document.querySelectorAll('#commands .command, #commands .map-zoom')].map(b=>b.getBoundingClientRect());
+      return {
+        count: rows.length, heights: rows.map(r=>r.height),
+        aligned: Math.abs(commands.top-notice.top)<1 && notice.right<commands.left,
+        bottomRow: commands.bottom<zoom.top && zoom.top===rewind.top && zoom.right<rewind.left &&
+          Math.abs(rewind.left-cancel.left)<1 && rewind.top>cancel.bottom && rewind.bottom<=innerHeight,
+      };
+    });
+    assert.equal(layout.count,8);
+    assert.ok(layout.aligned && layout.bottomRow && Math.max(...layout.heights)-Math.min(...layout.heights)<1,JSON.stringify(layout));
     assert.equal(await p.locator('#zoom-reset').innerText(),wide ? '80%' : '100%');
     if (episode === 'ep05') {
       assert.equal(await p.locator('.piece.enemy').count(),15);
       assert.equal(await p.locator('.cell').count(),176);
-      assert.equal(await p.locator('.cell.fort[title*="回復の泉"]').count(),2);
+      assert.equal(await p.locator('.cell.fort[aria-label*="回復の泉"]').count(),2);
+      const notice = await p.innerText('#notice');
+      for (const child of ['img','.map-hp']) {
+        await p.locator('[data-enemy-cell="6,9"] '+child).hover();
+        assert.equal(await terrainInfo.locator('strong').innerText(),'回復の泉');
+        assert.equal(await terrainInfo.locator('.recovery').innerText(),'HP回復 20%');
+        assert.deepEqual(await terrainInfo.locator('div b').allTextContents(),['1','+2','+20']);
+      }
+      assert.equal(await p.innerText('#notice'),notice);
+      await p.mouse.move(0,0);
+      assert.ok(await terrainInfo.isHidden());
       assert.match(await p.textContent('#objective'),/白傷の大熊を撃破/);
       assert.match(await p.textContent('#defeat'),/味方が全員戦闘不能/);
       await cards.last().click();
@@ -56,8 +81,8 @@ try {
     if (episode === 'ep04') {
       assert.equal(await p.locator('.piece.enemy').count(),11);
       assert.equal(await p.locator('.cell').count(),176);
-      assert.equal(await p.locator('.cell.house[title*="木柵"]').count(),6);
-      assert.equal(await p.locator('.cell.throne[title*="森の祭壇"]').count(),1);
+      assert.equal(await p.locator('.cell.house[aria-label*="木柵"]').count(),6);
+      assert.equal(await p.locator('.cell.throne[aria-label*="森の祭壇"]').count(),1);
       assert.match(await p.locator('#objective').textContent(),/敵を全て撃退/);
       assert.match(await p.locator('#defeat').textContent(),/味方が全員戦闘不能/);
       assert.equal(await p.locator('.cell.bridge').count(),5);
@@ -115,6 +140,9 @@ try {
     const tile = p.locator('.cell.reachable:not(.chosen)').first();
     await tile.hover();
     await route.waitFor({state:'attached'});
+    assert.ok(await terrainInfo.isVisible());
+    assert.equal(await terrainInfo.getAttribute('data-at'),await tile.getAttribute('data-cell'));
+    assert.equal(await cards.first().getAttribute('aria-pressed'),'true');
     // The preview shares the board transform and never intercepts a click.
     assert.ok(await tile.evaluate(cell=>{
       const r=cell.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;

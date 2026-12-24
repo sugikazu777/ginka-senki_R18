@@ -9,6 +9,7 @@
     <main id="field">
       <header>
         <h1 class="glass"></h1>
+        <aside id="terrain-info" aria-label="地形効果" hidden></aside>
         <div class="glass phase"><strong id="round" aria-live="polite" aria-atomic="true"></strong><small id="remaining"></small></div>
         <div hidden><span id="objective"></span><small id="defeat"></small></div>
         <nav aria-label="戦場メニュー">
@@ -23,10 +24,22 @@
       <section id="board" aria-label="戦術マップ"></section>
       <div id="battle-hud">
       <footer>
-        <div class="map-zoom" role="group" aria-label="マップの表示倍率"><button id="zoom-out" aria-label="マップを縮小" title="縮小">−</button><button id="zoom-reset" aria-label="等倍に戻す" title="等倍に戻す">100%</button><button id="zoom-in" aria-label="マップを拡大" title="拡大">＋</button></div>
         <section id="details" class="glass" aria-label="ユニット詳細"></section>
         <section id="party" class="party glass" aria-label="銀花の仲間たち"><div id="cards"></div><aside id="unit-context" aria-label="スキルと足元の地形"></aside></section>
-        <section class="glass" id="commands" aria-label="戦闘コマンド"></section>
+        <section id="commands" aria-label="戦闘操作">
+          <div id="action-list" class="glass" role="group" aria-label="戦闘コマンド"></div>
+          <div class="map-zoom" role="group" aria-label="マップの表示倍率">
+            <button id="zoom-out" aria-label="マップを縮小" title="縮小">−</button>
+            <button id="zoom-reset" aria-label="等倍に戻す" title="等倍に戻す">100%</button>
+            <button id="zoom-in" aria-label="マップを拡大" title="拡大">＋</button>
+          </div>
+          <button id="rewind" class="command" aria-label="ターンを巻き戻す" title="現在または前のターンの開始時に戻します" aria-haspopup="dialog" disabled>
+            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/>
+            </svg>
+            <span>巻き戻し</span>
+          </button>
+        </section>
       </footer>
       <div class="glass" id="notice" role="status"></div>
       <section class="glass" id="targets" aria-label="対象と追加行動" hidden></section>

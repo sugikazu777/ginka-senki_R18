@@ -4,7 +4,6 @@ import './artMovie.css';
 type ArtMovie = {
   id: 'meteor' | 'rally' | 'bulwark' | 'sanctuary' | 'ginka';
   duo?: boolean;
-  endAt?: number;
   hero: string;
   title: [string, string];
   movieUrl: string;
@@ -43,7 +42,7 @@ export async function playArtMovie(cut: ArtMovie, actor: HTMLElement | null, bgm
   document.body.append(dialog);
   let timer = 0, frame = 0;
   try {
-    // Both outcomes suppress the fallback banner. Only a full viewing gets an encore.
+    // Both playback and an intentional skip suppress the fallback banner.
     const played = await new Promise<'ended' | 'skipped' | false>(resolve => {
       const skip = () => resolve('skipped');
       const fallback = () => resolve(false);
@@ -54,7 +53,6 @@ export async function playArtMovie(cut: ArtMovie, actor: HTMLElement | null, bgm
       movie.onerror = fallback;
       const update = () => {
         const t = movie.currentTime;
-        if (cut.endAt !== undefined && t >= cut.endAt) { resolve('ended'); return; }
         bgm.setDucking(cut.gain(t));
         const line = cut.lines.find(({start, end}) => t >= start && t < end);
         if (line && subtitle.textContent !== line.text) subtitle.textContent = line.text;
