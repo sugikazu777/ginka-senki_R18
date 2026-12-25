@@ -1,13 +1,15 @@
-export type VoiceClip={src:string;durationMs:number};
+export type VoiceClip={src:string;durationMs:number;gain?:number};
 /** One dialogue channel. Scene time drives the watchdog and the post-line pause. */
 export class DialogueVoice{
+ private volume=1;private gain=.8;
+ setVolume(level:number){this.volume=level;if(this.element)this.element.volume=this.gain*level}
  private element?:HTMLAudioElement;
  private state:'idle'|'ready'|'playing'|'paused'|'ended'|'failed'='idle';
  private elapsed=0;private limit=0;private tail=0;private muted=false;
  constructor(private host:HTMLElement){}
  prepare(clip?:VoiceClip){
   this.stop();if(!clip)return;
-  const audio=new Audio();audio.className='spatial-voice';audio.hidden=true;audio.preload='auto';audio.muted=this.muted;audio.volume=.8;
+  const audio=new Audio();audio.className='spatial-voice';audio.hidden=true;audio.preload='auto';audio.muted=this.muted;this.gain=clip.gain??.8;audio.volume=this.gain*this.volume;
   this.element=audio;this.state='ready';this.limit=clip.durationMs+10000;
   audio.onended=()=>{if(this.element===audio){this.state='ended';this.tail=350;this.publish()}};
   audio.onerror=()=>{if(this.element===audio)this.fail()};

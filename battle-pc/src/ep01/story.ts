@@ -226,13 +226,13 @@ export function startEpisode(resume:boolean, previewStart?:1|2|3|5|8|11|12, prev
   const startBeat=post?staged.beats.findIndex((_,i)=>originalIndex(i)===s.line):n===3?staged.beats.findIndex((_,i)=>originalIndex(i)>=s.line):s.line;
   const previousNumber=n===8?6:n-1;
   const hasPrevious=n!==1&&n!==5&&n!==previewStart;
-  const player=new SpatialPlayer(staged,{previousScene:hasPrevious?()=>{
+  const player=new SpatialPlayer(staged,{readingLabel:road?'第一話　戦闘前':post?'第一話　戦闘後':'第一話',previousScene:hasPrevious?()=>{
    if(n===10 && !previewStart){s.scene=5;s.line=999+postRoadScene(flags).beats.length;run();return}
    const previous=previousNumber>=8?innScene(previousNumber-7,actor):episodeOneScene(previousNumber,landingReview,replyReview,returnVersion);
    const last=previous.beats.map(beat=>!!beat.text).lastIndexOf(true);
    s.scene=previousNumber;s.line=previousNumber===3?dialogue[2].findIndex(line=>line.id===previous.beats[last].id):Math.max(0,last);
    run();
-  }:undefined,autoStart:previewStart===5,startBeat:Math.max(0,startBeat),onBeat:i=>{s.line=originalIndex(i);if(road && i>=21)s.minaMet=true;if(n===3&&s.line>=9)s.minaMet=true;if(n===5&&i>=(post?32:9))s.minaTrustEstablished=true;if(!previewStart)store(s)},onClose:()=>location.assign(returnVersion?'./chapter01.html?preview=return':replyReview?'./chapter01.html?preview=reply-quality':landingReview?'./chapter01.html?preview='+(landingReview.startsWith('search-')?'seeds':(landingReview.startsWith('high-')||landingReview==='previous')?'high':'landing'):'./chapter01.html'),onContinue:next,onEnd:next});
+  }:undefined,startBeat:Math.max(0,startBeat),onBeat:i=>{s.line=originalIndex(i);if(road && i>=21)s.minaMet=true;if(n===3&&s.line>=9)s.minaMet=true;if(n===5&&i>=(post?32:9))s.minaTrustEstablished=true;if(!previewStart)store(s)},onClose:()=>location.assign(returnVersion?'./chapter01.html?preview=return':replyReview?'./chapter01.html?preview=reply-quality':landingReview?'./chapter01.html?preview='+(landingReview.startsWith('search-')?'seeds':(landingReview.startsWith('high-')||landingReview==='previous')?'high':'landing'):'./chapter01.html'),onContinue:next,onEnd:next});
   if(n===5 && !post){
    const cg=player.root.querySelector<HTMLElement>('[data-layer=sunlit]')!;
    player.root.querySelector('.spatial-world')!.after(cg);
@@ -243,7 +243,7 @@ export function startEpisode(resume:boolean, previewStart?:1|2|3|5|8|11|12, prev
  }
  async function visitTown(){
   const play=(place:'dining'|'entrance')=>new Promise<boolean>(resolve=>{
-   const player=new SpatialPlayer(returnVisitScene(place),{onClose:()=>resolve(false),onEnd:()=>resolve(true),onContinue:()=>resolve(true)});
+   const player=new SpatialPlayer(returnVisitScene(place),{readingLabel:'第一話　帰宿',onClose:()=>resolve(false),onEnd:()=>resolve(true),onContinue:()=>resolve(true)});
    player.root.classList.add('episode-one','inn-return',place==='dining'?'ep-scene-11':'ep-scene-12');
   });
   await chooseDestination([

@@ -108,6 +108,7 @@ function showStory() {
     showStory();
   };
   const p = new SpatialPlayer(scene, {
+    readingLabel: '第二話　'+scene.title.split('『')[0],
     previousScene:state.mode==='adv' && state.scene>1 && state.scene!==5 ? ()=>{
       automatic=false;
       state.scene--;

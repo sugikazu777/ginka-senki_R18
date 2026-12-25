@@ -328,10 +328,10 @@ function command(mode:'move'|'attack'|'skill'){const a=battle.selected;if(!battl
  addEventListener('keydown',e=>{
   const delta=scrollKeys[e.key];
   if(!delta||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||paused||drawer||view.dragging
-     ||document.querySelector('dialog[open],.adv-root')||(e.target instanceof Element&&e.target.closest('input,select,textarea,[contenteditable=true]')))return;
+     ||document.querySelector('dialog[open],.spatial-root')||(e.target instanceof Element&&e.target.closest('input,select,textarea,[contenteditable=true]')))return;
   e.preventDefault();view.panTo(view.pan.x+delta.x,view.pan.y+delta.y);
  });
- addEventListener('keydown',e=>{if(e.key==='Home'&&!document.querySelector('dialog[open],.adv-root')){e.preventDefault();view.panTo(0,homePanY())}if(e.key==='Escape'&&!document.querySelector('dialog[open]'))cancel()});
+ addEventListener('keydown',e=>{if(e.key==='Home'&&!document.querySelector('dialog[open],.spatial-root')){e.preventDefault();view.panTo(0,homePanY())}if(e.key==='Escape'&&!document.querySelector('dialog[open]'))cancel()});
  view.onCell=cell;view.canTarget=()=>!busy&&!paused&&battle.phase==='ally';
  async function boot(){
  if(ep02){document.title='銀花戦記 — 倒木の窪み・防衛戦';document.querySelector('header h1')!.textContent='倒木の窪み・防衛戦';for(const el of Array.from(document.querySelectorAll('.title small,#result small')))el.textContent='STAGE 2';const icons=document.querySelectorAll('.objectives i');icons[0].nextSibling!.textContent=' 勝利：4ターン防衛／野狼2頭の退却';icons[1].nextSibling!.textContent=' 敗北：窪みへの侵入／味方の戦闘不能';$('map').setAttribute('aria-label','倒木の窪み・戦術マップ')}

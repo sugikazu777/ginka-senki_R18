@@ -9,6 +9,7 @@ export class ActorClips {
  private manual=false;
  private muted=false;
  private audible=false;
+ setVolume(value:number){for(const video of this.cache.values())video.volume=value}
  private offset=0;
  setMuted(value:boolean){this.muted=value;if(this.active)this.active.muted=value||!this.audible}
  get position(){return this.active?.currentTime}

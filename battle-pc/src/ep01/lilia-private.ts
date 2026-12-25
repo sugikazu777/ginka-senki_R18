@@ -39,7 +39,7 @@ export async function playLiliaPrivate(): Promise<boolean> {
       title: '第1話　リリアの私室', background: beats[0].image!, actors: [], beats,
       soundFiles: Object.fromEntries(rows.filter(row => row.effect).map(row => [row.effect!, assets[row.effect!]])),
       music: assets[rows[0].music!],
-    }, {onClose: () => resolve(false), onEnd: () => resolve(true), onContinue: () => resolve(true)});
+    }, {readingLabel:'第一話　私室',onClose: () => resolve(false), onEnd: () => resolve(true), onContinue: () => resolve(true)});
     player.root.classList.add('episode-one', 'pre-road');
     player.root.querySelector('.spatial-background')!.setAttribute('alt', '銀の小鹿亭、リリアの私室');
     player.root.querySelector('.spatial-loading')!.textContent = 'リリアの私室を読み込み中…';

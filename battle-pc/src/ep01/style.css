@@ -76,10 +76,7 @@
 .episode-one.pre-road .spatial-world { inset: 0; background: #10161d; }
 .pre-road .spatial-background, .pre-road .spatial-shot { object-fit: contain; background: #10161d; }
 .pre-road .spatial-sun, .pre-road .story-prior { display: none; }
-.episode-one.pre-road .story-current {
-  left: 50% !important; top: auto !important; bottom: 4.5rem; transform: translateX(-50%);
-  width: min(88%, 58rem) !important; max-width: none !important; height: auto !important;
-}
+
 .pre-road[data-beat="road-56"] .spatial-fade { background: white; }
 
 /* Hold on Lilia until Mina lands; omit the foreground figure on the right. */
