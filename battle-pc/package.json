@@ -16,6 +16,7 @@
     "balance:report": "node --import tsx tools/balance/report.ts",
     "battle:sim": "node --import tsx tools/battle/sim.ts",
     "battle:mutation": "node --import tsx tools/battle/mutation-check.ts",
+    "test:adv:browser": "node tests/adv-reading-browser.mjs",
     "test:ch01:browser": "node tests/ch01-browser.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:ep02:browser": "node tests/ep02-browser.mjs && node tests/ep02-display.mjs",

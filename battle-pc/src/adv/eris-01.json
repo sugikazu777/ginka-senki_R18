@@ -1,0 +1,427 @@
+{
+  "chapter": "第一章",
+  "title": "ご挨拶",
+  "slot": "R-ERI-001",
+  "placement": "S04",
+  "source": "R-ERI-001 / ER1-001〜037",
+  "music": "EP01_POST-001_BGM-03",
+  "ambience": "RER_ER1-001_SE-01",
+  "beats": [
+    {
+      "id": "ER1-001",
+      "role": "場タイトル",
+      "text": "『ご挨拶』",
+      "visual": 1,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-002",
+      "role": "ト書き",
+      "text": "ベルナの宿の廊下は、夕暮れどきになると古びた木の匂いと、厨房からのスープの香りで満たされる。",
+      "visual": 1,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-003",
+      "role": "ト書き",
+      "text": "帳簿の控えを部屋へ戻す途中、少し薄暗くなった窓辺のあたりで、私は思わず足を止めた。床の上に、小さな影が座り込んでいる。",
+      "visual": 1,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-004",
+      "role": "ト書き",
+      "text": "エリスさんの相棒の、ルルさんだ。",
+      "visual": 4,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-005",
+      "role": "ト書き",
+      "text": "見知らぬ人間の前では、すぐにエリスさんの肩へ逃げ帰ると聞いていた。けれど今夜は、動く気配がない。",
+      "visual": 4,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-006",
+      "role": "ト書き",
+      "text": "私は書類を脇に挟み、どうしたものか少し迷ってから、床に片膝をついた。目の高さを合わせてみると、思っていたより小さかった。",
+      "visual": 6,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-007",
+      "role": "従者",
+      "text": "「……先ほどは、ありがとうございました」",
+      "visual": 6,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-008",
+      "role": "ルル",
+      "text": "「きゅ？」",
+      "visual": 6,
+      "voice": null,
+      "se": "EP02_S01-017_SE-LULU-02"
+    },
+    {
+      "id": "ER1-009",
+      "role": "従者",
+      "text": "「包帯を運んでいただいたでしょう。あのときは、ずいぶん助かりました」",
+      "visual": 6,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-010",
+      "role": "ト書き",
+      "text": "小さな首が、反対側へ傾いた。",
+      "visual": 6,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-011",
+      "role": "従者",
+      "text": "「お礼と言っては何ですが、厨房で木の実を少し分けていただけるそうです。後ほど、お持ちしますね」",
+      "visual": 6,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-012",
+      "role": "ルル",
+      "text": "「きゅっ！」",
+      "visual": 6,
+      "voice": null,
+      "se": "EP02_S01-007_SE-LULU-01"
+    },
+    {
+      "id": "ER1-013",
+      "role": "ト書き",
+      "text": "分かったらしい。",
+      "visual": 6,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-014",
+      "role": "ト書き",
+      "text": "ルルさんがふわりと浮き上がり、私の肩先をかすめて一回りした。",
+      "visual": 14,
+      "voice": null,
+      "se": "RER_ER1-014_SE-02"
+    },
+    {
+      "id": "ER1-015",
+      "role": "ト書き",
+      "text": "驚いて、少し笑ってしまう。気づいて、手の甲で口元を押さえた。",
+      "visual": 14,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-016",
+      "role": "ト書き",
+      "text": "立ち上がって一礼したところで、階段の陰の人影に気づいた。薬草の布袋を胸に抱えて、エリスさんが立っていた。",
+      "visual": 16,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-017",
+      "role": "エリス",
+      "text": "「……す、すみません」",
+      "visual": 16,
+      "voice": "RER_ER1-017_VO-ELIS",
+      "se": null
+    },
+    {
+      "id": "ER1-018",
+      "role": "従者",
+      "text": "「いえ。……いつから、いらっしゃいましたか」",
+      "visual": 16,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-019",
+      "role": "エリス",
+      "text": "「ええと……」",
+      "visual": 19,
+      "voice": "RER_ER1-019_VO-ELIS",
+      "se": null
+    },
+    {
+      "id": "ER1-020",
+      "role": "エリス",
+      "text": "「……お二人が、見つめ合っていらっしゃるところから……」",
+      "visual": 19,
+      "voice": "RER_ER1-020_VO-ELIS",
+      "se": null
+    },
+    {
+      "id": "ER1-021",
+      "role": "ト書き",
+      "text": "最初からだった。",
+      "visual": 19,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-022",
+      "role": "従者",
+      "text": "「……そうですか」",
+      "visual": 22,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-023",
+      "role": "エリス",
+      "text": "「ふふっ……ごめんなさい。だって、あまりにもお二人とも、真剣なお顔をなさっていたので……」",
+      "visual": 22,
+      "voice": "RER_ER1-023_VO-ELIS",
+      "se": null
+    },
+    {
+      "id": "ER1-024",
+      "role": "ト書き",
+      "text": "ルルさんが私の肩を離れ、彼女の腕の中へ収まった。",
+      "visual": 24,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-025",
+      "role": "エリス",
+      "text": "「あの……ルルにまで、ご丁寧にありがとうございます」",
+      "visual": 24,
+      "voice": "RER_ER1-025_VO-ELIS",
+      "se": null
+    },
+    {
+      "id": "ER1-026",
+      "role": "従者",
+      "text": "「いえ。ルルさんも、同じ隊の仲間ですから」",
+      "visual": 26,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-027",
+      "role": "ト書き",
+      "text": "布袋を胸元へ引き寄せる。それから、腕の中のルルさんに顔を近づけた。",
+      "visual": 26,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-028",
+      "role": "エリス",
+      "text": "「……よかったね、ルル」",
+      "visual": 28,
+      "voice": "RER_ER1-028_VO-ELIS",
+      "se": null
+    },
+    {
+      "id": "ER1-029",
+      "role": "ルル",
+      "text": "「きゅっ」",
+      "visual": 28,
+      "voice": null,
+      "se": "EP02_S01-007_SE-LULU-01"
+    },
+    {
+      "id": "ER1-030",
+      "role": "エリス",
+      "text": "「ルルさん、ですって」",
+      "visual": 28,
+      "voice": "RER_ER1-030_VO-ELIS",
+      "se": null
+    },
+    {
+      "id": "ER1-031",
+      "role": "ルル",
+      "text": "「きゅうっ」",
+      "visual": 28,
+      "voice": null,
+      "se": "EP02_S05-023_SE-LULU-04"
+    },
+    {
+      "id": "ER1-032",
+      "role": "エリス",
+      "text": "「……ふふっ」",
+      "visual": 28,
+      "voice": "RER_ER1-032_VO-ELIS",
+      "se": null
+    },
+    {
+      "id": "ER1-033",
+      "role": "ト書き",
+      "text": "私がそこにいることを、もう忘れてしまったのではないかと思うほど、楽しそうだった。その腕の中で、ルルさんが喉を鳴らしていた。",
+      "visual": 28,
+      "voice": null,
+      "se": "RER_ER1-033_SE-LULU-01"
+    },
+    {
+      "id": "ER1-034",
+      "role": "従者",
+      "text": "「それでは、私はこれで」",
+      "visual": 28,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-035",
+      "role": "エリス",
+      "text": "「あっ、はい。お疲れさまでした」",
+      "visual": 28,
+      "voice": "RER_ER1-035_VO-ELIS",
+      "se": null
+    },
+    {
+      "id": "ER1-036",
+      "role": "ト書き",
+      "text": "階段を下りかけたところで、背後から小さな声が聞こえた。",
+      "visual": 1,
+      "voice": null,
+      "se": null
+    },
+    {
+      "id": "ER1-037",
+      "role": "エリス",
+      "text": "「……優しい人だね、ルル」",
+      "visual": 1,
+      "voice": "RER_ER1-037_VO-ELIS",
+      "se": null
+    }
+  ],
+  "assets": {
+    "1": {
+      "path": "eris-01/RER_ER1-001_BG-01_GPT_20261224-01.png",
+      "id": "ast_4c3b868d23da4404ae5131626eaf6ac1",
+      "revision": "rev_b0c9cefef9f44e09bcbf20451f5c6da3"
+    },
+    "4": {
+      "path": "eris-01/RER_ER1-004_CG-01_GPT_20261224-01.png",
+      "id": "ast_acbb1a27015348659aa94e651d46da8f",
+      "revision": "rev_05421c10983b41989a50d87e1f1c9073"
+    },
+    "6": {
+      "path": "eris-01/RER_ER1-004_CG-01_GPT_20261224-02.png",
+      "id": "ast_2ac4c3cfc6334e7dbaf9e539c233fcfc",
+      "revision": "rev_9930e66eb1bf451b9138e9905c6c2905"
+    },
+    "14": {
+      "path": "eris-01/RER_ER1-004_CG-01_GPT_20261224-03.png",
+      "id": "ast_37ce7167b50c418a9157db2f0017e8fd",
+      "revision": "rev_ebc2d49aee7c4e3f8b5a9142e73f2997"
+    },
+    "16": {
+      "path": "eris-01/RER_ER1-016_CG-02_GPT_20261224-02.png",
+      "id": "ast_3ef2d69b4ea945779960e1ff67212b85",
+      "revision": "rev_dfb4c95a064f4ab29f45749be29c68fc"
+    },
+    "19": {
+      "path": "eris-01/RER_ER1-019_ST-01_GPT_20261224-06.png",
+      "id": "ast_647e3b714f2148b28c8afbb6477463b9",
+      "revision": "rev_8df53a5be6934ec8a5f1678f21c0e024"
+    },
+    "22": {
+      "path": "eris-01/RER_ER1-019_ST-01_GPT_20261224-07.png",
+      "id": "ast_b18dfa43721a4b07b9b3fc710301aeb4",
+      "revision": "rev_a840e0a6e2aa4cfab15a8848632d4c65"
+    },
+    "24": {
+      "path": "eris-01/RER_ER1-019_ST-01_LOCAL_20261225-01.png",
+      "id": "ast_34064866dcb745839749cf43e21e2929",
+      "revision": "rev_8295f917969e416d876e456db7399480"
+    },
+    "26": {
+      "path": "eris-01/RER_ER1-019_ST-01_GPT_20261224-11.png",
+      "id": "ast_e3da87c837da4417904dbf640cc45385",
+      "revision": "rev_39dcff2f778249fbb98cf6823ecfd202"
+    },
+    "28": {
+      "path": "eris-01/RER_ER1-019_ST-01_GPT_20261225-01.png",
+      "id": "ast_c3761bd643f94a12a74532fb7a4ded52",
+      "revision": "rev_42cd2bbf0b0a4786b252bee0c0212700"
+    },
+    "EP02_S01-007_SE-LULU-01": {
+      "path": "ep02/EP02_S01-007_SE-LULU-01.wav",
+      "durationMs": 2043
+    },
+    "EP02_S01-017_SE-LULU-02": {
+      "path": "ep02/EP02_S01-017_SE-LULU-02.wav",
+      "durationMs": 2043
+    },
+    "EP02_S05-023_SE-LULU-04": {
+      "path": "ep02/EP02_S05-023_SE-LULU-04.wav",
+      "durationMs": 2043
+    },
+    "EP01_POST-001_BGM-03": {
+      "path": "eris-01/EP01_POST-001_BGM-03_Claude_20261220-01.mp3",
+      "durationMs": 119160
+    },
+    "RER_ER1-017_VO-ELIS": {
+      "path": "eris-01/RER_ER1-017_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2980
+    },
+    "RER_ER1-019_VO-ELIS": {
+      "path": "eris-01/RER_ER1-019_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2090
+    },
+    "RER_ER1-020_VO-ELIS": {
+      "path": "eris-01/RER_ER1-020_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 6090
+    },
+    "RER_ER1-023_VO-ELIS": {
+      "path": "eris-01/RER_ER1-023_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 10510
+    },
+    "RER_ER1-025_VO-ELIS": {
+      "path": "eris-01/RER_ER1-025_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 6530
+    },
+    "RER_ER1-028_VO-ELIS": {
+      "path": "eris-01/RER_ER1-028_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2046
+    },
+    "RER_ER1-030_VO-ELIS": {
+      "path": "eris-01/RER_ER1-030_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1560
+    },
+    "RER_ER1-032_VO-ELIS": {
+      "path": "eris-01/RER_ER1-032_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 910
+    },
+    "RER_ER1-035_VO-ELIS": {
+      "path": "eris-01/RER_ER1-035_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3530
+    },
+    "RER_ER1-037_VO-ELIS": {
+      "path": "eris-01/RER_ER1-037_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2850
+    },
+    "RER_ER1-001_SE-01": {
+      "path": "eris-01/RER_ER1-001_SE-01_Claude_20261224-01.wav",
+      "durationMs": 30093
+    },
+    "RER_ER1-014_SE-02": {
+      "path": "eris-01/RER_ER1-014_SE-02_Claude_20261224-01.wav",
+      "durationMs": 2043
+    },
+    "RER_ER1-033_SE-LULU-01": {
+      "path": "eris-01/RER_ER1-033_SE-LULU-01_Claude_20261224-01.wav",
+      "durationMs": 2972
+    }
+  }
+}

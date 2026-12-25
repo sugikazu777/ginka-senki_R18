@@ -15,6 +15,10 @@ export class DialogueBubbles{
   this.observer.observe(root);
  }
  show(text:string,speaker:string|undefined,prior?:{speaker:string;name:string;text:string}){
+  if(this.root.classList.contains('reading-ui')){
+   this.current.dataset.speaker=speaker??'';
+   return;
+  }
   this.fullText=text;
   this.previous.replaceChildren();this.previous.hidden=!prior;
   this.current.dataset.speaker=speaker??'';this.previous.dataset.speaker=prior?.speaker??'';

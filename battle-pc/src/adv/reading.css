@@ -1,0 +1,110 @@
+.spatial-root.finale .spatial-world {container-type:size}
+.spatial-root:is(.finale,.eris-story) :is(.spatial-sun,.spatial-fire,.spatial-steam) {display:none}
+.eris-story .spatial-scene-layer {object-fit:contain;left:4%}
+.spatial-root.finale .adv-flash {z-index:2100}
+.spatial-root.finale.adv-leaving .reading-frame {display:none}
+/* The standing art review can still opt into bubble positioning. */
+.reading-ui :is(.spatial-header,.story-prior) {display:none}
+.reading-frame {
+  position:absolute;inset:0;z-index:1500;pointer-events:none;container-type:size;
+  font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+  color:#fff7e8;font-weight:500;
+}
+.reading-frame::before {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(0deg,rgba(13,10,10,.65),rgba(20,15,16,.64) 10%,rgba(23,17,19,.55) 19%,rgba(26,17,18,.30) 26%,transparent 35%);
+}
+.reading-frame.is-long::before {
+  background:linear-gradient(0deg,rgba(13,10,10,.65),rgba(20,15,16,.64) 11%,rgba(23,17,19,.56) 24%,rgba(26,17,18,.30) 32%,transparent 41%);
+}
+.reading-ui[data-art-view] .reading-frame,
+.reading-ui:has(.spatial-end:not([hidden])) .reading-frame,
+.reading-ui:has(.spatial-loading:not([hidden])) .reading-frame {display:none}
+.reading-ui .reading-frame :is(.story-current,.spatial-toolbar) {
+  --unit:min(1cqw,1.777778cqh);
+}
+.reading-ui.story-bubbles .reading-frame .story-current {
+  display:block;position:absolute;inset:auto 10% calc(4.95 * var(--unit));transform:none;
+  width:auto;max-width:none;min-height:0;height:auto;
+  background:transparent!important;border:0!important;box-shadow:none;border-radius:0;padding:0;margin:0;
+  color:#fffbef;font:500 calc(1.83 * var(--unit))/1.7 "Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif!important;
+  text-align:left;letter-spacing:.055em;text-shadow:0 .08em .18em #10090a,0 .04em .42em #090506a8;
+  pointer-events:auto;
+}
+.reading-ui.story-bubbles .reading-frame .story-current::before,
+.reading-ui.story-bubbles .reading-frame .story-current::after {display:none!important}
+.reading-ui .reading-frame .story-current b {
+  display:flex;position:static;align-items:center;gap:calc(1.25 * var(--unit));border:0;padding:0;
+  min-height:calc(2.6 * var(--unit));margin:0 0 calc(.37 * var(--unit));line-height:1.4;
+  color:#f5d398;letter-spacing:.26em;font-size:calc(1.73 * var(--unit));font-weight:600;
+}
+.reading-ui .reading-frame .story-current b:empty {display:none}
+.reading-frame .story-current b::after {
+  content:"";width:calc(8.3 * var(--unit));height:1px;background:linear-gradient(90deg,#ecc588,transparent);
+}
+.reading-frame .story-current span {
+  display:block;color:inherit;white-space:pre-wrap;line-break:strict;min-height:3.4em;
+}
+.reading-frame.is-speech .story-current span {text-indent:-.48em}
+.reading-ui .reading-frame .story-current i {
+  display:block;position:absolute;right:calc(-2 * var(--unit));bottom:var(--unit);
+  width:calc(.85 * var(--unit));height:calc(.85 * var(--unit));font-size:0;
+  border:solid #ffdc93;border-width:0 2px 2px 0;transform:rotate(45deg);animation:none;
+}
+.reading-ui .reading-frame nav {
+  position:absolute;inset:auto 6.4% calc(.68 * var(--unit));display:flex;align-items:center;
+  gap:calc(1.52 * var(--unit));border-top:1px solid #debd794d;padding:calc(.34 * var(--unit)) 0 0;
+  font-size:calc(1.08 * var(--unit));color:#efddbe;pointer-events:auto;white-space:nowrap;
+  text-shadow:0 1px 3px #0a0505,0 0 5px #0a0505a6;
+}
+.reading-ui .reading-frame nav>span {
+  display:block;margin:0 auto 0 0;letter-spacing:.11em;color:#d2b990;font-size:inherit;
+  font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;
+}
+.reading-ui .reading-frame nav button {
+  min-height:calc(3.1 * var(--unit));padding:0 .22em;letter-spacing:.05em;
+  font:inherit;color:inherit;background:none;border:0;box-shadow:none;text-shadow:inherit;
+}
+.reading-ui .reading-frame nav button:is(:hover,:focus-visible,[aria-pressed=true]) {
+  color:#ffdf98;text-shadow:0 1px 3px #0a0505,0 0 12px #f6d298;
+}
+.reading-frame nav button[aria-pressed=true]::before {content:'◆ ';font-size:.65em}
+.reading-frame nav button:disabled {opacity:.42}
+.reading-ui .reading-frame.is-title::before {background:#180d084a}
+.reading-ui .reading-frame.is-title nav,
+.reading-ui .reading-frame.is-title .story-current i {display:none}
+.reading-ui.story-bubbles .reading-frame.is-title .story-current {
+  inset:50% 3% auto;transform:translateY(-50%);text-align:center;letter-spacing:.22em;
+  font-size:calc(3.95 * var(--unit))!important;text-shadow:0 2px 13px black;
+}
+.reading-frame.is-title .story-current span {min-height:0}
+.reading-ui.story-bubbles .reading-frame.is-title .story-current::before {
+  display:block!important;content:attr(data-chapter);position:static;font-size:.38em;
+  margin-bottom:var(--unit);letter-spacing:.25em;color:#ffe3ae;
+}
+.reading-ui :is(.spatial-log,.reading-mix,dialog.berna-return) {
+  z-index:2000;color:#fff2da;background:linear-gradient(135deg,#1b2923fa,#131917fd);
+  border:1px solid #d3b67a79;overflow:auto;
+}
+.reading-ui :is(.spatial-log,.reading-mix,dialog.berna-return) button {
+  border:1px solid #d3b67a79;background:#213832;color:#fff2da;
+}
+.reading-ui :is(.spatial-log,.reading-mix,dialog.berna-return) button:is(:hover,:focus-visible) {background:#355143}
+.reading-ui .reading-mix {width:min(480px,92vw);max-height:91dvh;padding:clamp(16px,3vw,34px);font:14px/1.6 "Yu Mincho",serif}
+.reading-mix::backdrop {background:#0503029c}
+.reading-mix header {display:flex;align-items:center;justify-content:space-between;font-size:1.24em;color:#ffdfa6;border-bottom:1px solid #dbc18c55;padding-bottom:.6em}
+.reading-mix input {accent-color:#dfc08b;min-width:0}
+.reading-mix label {display:grid;grid-template-columns:5em 1fr 2em;gap:10px;margin:16px 0}
+@container (max-width:900px) {
+  .reading-ui.story-bubbles .reading-frame:not(.is-title) .story-current {bottom:5.1cqw}
+  .reading-ui .reading-frame nav {font-size:1.38cqw;gap:1.2cqw}
+  .reading-ui .reading-frame nav button {min-height:3.3cqw}
+}
+@container (aspect-ratio < 4/3) {
+  .reading-ui .reading-frame nav {font-size:clamp(12px,2.3cqw,16px);flex-wrap:wrap;justify-content:center;gap:.25em .65em;bottom:1cqw}
+  .reading-ui .reading-frame nav>span {display:none}
+  .reading-ui .reading-frame nav button {min-height:2.35em}
+  .reading-ui.story-bubbles .reading-frame:not(.is-title) .story-current {bottom:max(14cqw,84px);font-size:clamp(15px,2.7cqw,23px)!important}
+  .reading-ui .reading-frame .story-current b {font-size:.93em}
+  .reading-frame:not(.is-title)::before {background:linear-gradient(0deg,#0d0a0aa6,#140f10a3 25%,transparent 58%)}
+}

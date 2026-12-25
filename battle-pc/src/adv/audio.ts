@@ -1,8 +1,13 @@
 /** Small original procedural score. No external music or voice recordings. */
 export class AdvAudio {
+ private volume=1;
+ setLevels({music}:{music:number}){
+  this.volume=music/100;
+  if(this.master)this.master.gain.setTargetAtTime(this.muted?0:.17*this.volume,this.context!.currentTime,.05);
+ }
  private context?:AudioContext;private master?:GainNode;private timer=0;private beat=0;private track='';muted=false;
  unlock(){try{this.context??=new AudioContext();if(!this.master){this.master=this.context.createGain();this.master.connect(this.context.destination);this.master.gain.value=.17}void this.context.resume()}catch{/* Reading remains available without audio hardware. */}}
- toggle(){this.muted=!this.muted;if(this.master)this.master.gain.setTargetAtTime(this.muted?0:.17,this.context!.currentTime,.05);return this.muted}
+ toggle(){this.muted=!this.muted;if(this.master)this.master.gain.setTargetAtTime(this.muted?0:.17*this.volume,this.context!.currentTime,.05);return this.muted}
  private note(f:number,length:number,level:number,type:OscillatorType='sine'){
   const c=this.context;if(!c||!this.master)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=type;o.frequency.value=f;o.connect(g);g.connect(this.master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+length);o.start(t);o.stop(t+length+.03);o.onended=()=>{o.disconnect();g.disconnect()};
  }

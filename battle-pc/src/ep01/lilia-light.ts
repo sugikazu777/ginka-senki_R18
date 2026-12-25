@@ -71,7 +71,7 @@ export async function playLiliaLight(options: LiliaLightOptions = standalone()):
   return new Promise(resolve => {
     const player = new SpatialPlayer({
       title: '第1話　リリアライト · 装備手入れ室', background: beats[0].image!, actors: [], beats, music: bgm03, soundFiles: {...soundFiles, ...sceneEffects(rows)},
-    }, { onClose: () => resolve(false), onEnd: () => resolve(true), onContinue: () => resolve(true) });
+    }, { readingLabel:'第一話　翌朝', onClose: () => resolve(false), onEnd: () => resolve(true), onContinue: () => resolve(true) });
     player.root.classList.add('episode-one', 'pre-road');
     player.root.querySelector('.spatial-loading')!.textContent = '装備手入れ室を読み込み中…';
   });

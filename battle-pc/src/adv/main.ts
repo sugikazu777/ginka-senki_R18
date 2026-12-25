@@ -1,24 +1,24 @@
 import './style.css';
-import {AdvPlayer} from './player';
+import {playFinale} from './player';
 import {asset,story,savedProgress} from './data';
 const root=document.querySelector<HTMLElement>('#chapter-title')!;
 root.style.backgroundImage=`linear-gradient(90deg,rgba(11,23,39,.92),rgba(11,23,39,.05)),url("${asset('bg-street.webp')}")`;
 const saved=savedProgress();const name=document.querySelector<HTMLInputElement>('#player-name')!;
 try{name.value=localStorage.getItem('ginka.playerName')||''}catch{}
-function start(resume=false){const playerName=(resume?saved?.name:name.value)?.trim().slice(0,20)||'従者';try{localStorage.setItem('ginka.playerName',playerName)}catch{}root.hidden=true;new AdvPlayer({entry:resume&&saved?saved.id:story.entries.scene1,name:playerName,onComplete:()=>{location.href=`./stage01.html?story=ch01${new URLSearchParams(location.search).has('debug')?'&debug=1':''}`}})}
+function start(resume=false){const playerName=(resume?saved?.name:name.value)?.trim().slice(0,20)||'従者';try{localStorage.setItem('ginka.playerName',playerName)}catch{}root.hidden=true;playFinale({entry:resume&&saved?saved.id:story.entries.scene1,name:playerName,onComplete:()=>{location.href=`./stage01.html?story=ch01${new URLSearchParams(location.search).has('debug')?'&debug=1':''}`}})}
 document.querySelector<HTMLButtonElement>('#begin')!.onclick=()=>start();const cont=document.querySelector<HTMLButtonElement>('#continue')!;cont.disabled=!saved;cont.onclick=()=>start(true);
 if(new URLSearchParams(location.search).get('entry')==='inn')start();
 
 const cinemaButton=document.querySelector<HTMLButtonElement>('#cinema-begin')!;
-cinemaButton.onclick=async()=>{cinemaButton.disabled=true;try{const {BreakfastCinema}=await import('./cinema');root.hidden=true;new BreakfastCinema({onClose:()=>{root.hidden=false},onContinue:()=>{new AdvPlayer({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{cinemaButton.disabled=false}};
+cinemaButton.onclick=async()=>{cinemaButton.disabled=true;try{const {playBreakfast}=await import('./cinema');root.hidden=true;playBreakfast({onClose:()=>{root.hidden=false},onContinue:()=>{playFinale({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{cinemaButton.disabled=false}};
 
 const spatialButton=document.querySelector<HTMLButtonElement>('#spatial-begin')!;
-spatialButton.onclick=async()=>{spatialButton.disabled=true;try{const [{SpatialPlayer},{breakfastSpatial}]=await Promise.all([import('./spatial/player'),import('./spatial/breakfast')]);root.hidden=true;new SpatialPlayer(breakfastSpatial,{onClose:()=>{root.hidden=false;spatialButton.focus()},onContinue:()=>{new AdvPlayer({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{spatialButton.disabled=false}};
+spatialButton.onclick=async()=>{spatialButton.disabled=true;try{const [{SpatialPlayer},{breakfastSpatial}]=await Promise.all([import('./spatial/player'),import('./spatial/breakfast')]);root.hidden=true;new SpatialPlayer(breakfastSpatial,{readingLabel:'第一章　朝の食卓',onClose:()=>{root.hidden=false;spatialButton.focus()},onContinue:()=>{playFinale({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{spatialButton.disabled=false}};
 const spatialV3Button=document.querySelector<HTMLButtonElement>('#spatial-v3-begin')!;
-spatialV3Button.onclick=async()=>{spatialV3Button.disabled=true;try{const [{SpatialPlayer},{breakfastV3}]=await Promise.all([import('./spatial/player'),import('./spatial/breakfastV3')]);root.hidden=true;new SpatialPlayer(breakfastV3,{onClose:()=>{root.hidden=false;spatialV3Button.focus()},onContinue:()=>{new AdvPlayer({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{spatialV3Button.disabled=false}};
+spatialV3Button.onclick=async()=>{spatialV3Button.disabled=true;try{const [{SpatialPlayer},{breakfastV3}]=await Promise.all([import('./spatial/player'),import('./spatial/breakfastV3')]);root.hidden=true;new SpatialPlayer(breakfastV3,{readingLabel:'第一章　朝の食卓',onClose:()=>{root.hidden=false;spatialV3Button.focus()},onContinue:()=>{playFinale({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{spatialV3Button.disabled=false}};
 
 const spatialV4Button=document.querySelector<HTMLButtonElement>('#spatial-v4-begin')!;
-spatialV4Button.onclick=async()=>{spatialV4Button.disabled=true;try{const [{SpatialPlayer},{breakfastV4}]=await Promise.all([import('./spatial/player'),import('./spatial/breakfastV4')]);root.hidden=true;new SpatialPlayer(breakfastV4,{onClose:()=>{root.hidden=false;spatialV4Button.focus()},onContinue:()=>{new AdvPlayer({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{spatialV4Button.disabled=false}};
+spatialV4Button.onclick=async()=>{spatialV4Button.disabled=true;try{const [{SpatialPlayer},{breakfastV4}]=await Promise.all([import('./spatial/player'),import('./spatial/breakfastV4')]);root.hidden=true;new SpatialPlayer(breakfastV4,{readingLabel:'第一章　朝の食卓',onClose:()=>{root.hidden=false;spatialV4Button.focus()},onContinue:()=>{playFinale({entry:'ch01-choice',name:name.value.trim()||'従者',onComplete:()=>{location.href='./stage01.html?story=ch01'}})}})}finally{spatialV4Button.disabled=false}};
 
 const dinnerButton=document.querySelector<HTMLButtonElement>('#dinner-begin')!;
 dinnerButton.onclick=async()=>{dinnerButton.disabled=true;try{const [{SpatialPlayer},{dinnerScene}]=await Promise.all([import('./spatial/player'),new URLSearchParams(location.search).get('dinner')==='v1'?import('./spatial/dinnerV1'):new URLSearchParams(location.search).get('dinner')==='v2'?import('./spatial/dinnerV2'):import('./spatial/dinner')]);root.hidden=true;const done=()=>{root.hidden=false;dinnerButton.focus()};new SpatialPlayer({...dinnerScene,ending:{...dinnerScene.ending!,continueLabel:'行き先を選ぶ',closeLabel:'タイトルへ'}},{onClose:done,onContinue:async()=>{try{const {afterDinnerMenu}=await import('./postBattle');await afterDinnerMenu()}finally{done()}}})}finally{dinnerButton.disabled=false}};
@@ -61,6 +61,23 @@ if(preview==='lilia-light'||preview==='lilia-private'){
    localStorage.setItem('ginka.playerName',name.value.trim().slice(0,20)||'従者');
    root.hidden=true;await play();
   }finally{root.hidden=false;launch.disabled=false;launch.focus()}
+ };
+}
+if(preview==='eris-01'){
+ const launch=document.querySelector<HTMLButtonElement>('#episode-begin')!;
+ root.querySelector('h2')!.textContent='エリス 第一章「ご挨拶」';
+ root.querySelector('p')!.textContent='夕暮れのベルナ、銀の小鹿亭。';
+ for(const el of Array.from(root.querySelectorAll<HTMLElement>('button,a,label,input,#episode-clear,.adv-title-copy > small:last-child'))){
+  if(el!==launch)el.hidden=true;
+ }
+ launch.textContent='物語を始める　→';
+ launch.onclick=async()=>{
+  launch.disabled=true;
+  try{
+   const {playEris}=await import('./eris');
+   playEris(()=>{root.hidden=false;launch.focus()});
+   root.hidden=true;
+  }finally{launch.disabled=false}
  };
 }
 if(preview==='inn-return'){

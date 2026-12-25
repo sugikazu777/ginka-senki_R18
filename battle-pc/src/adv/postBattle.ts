@@ -52,7 +52,7 @@ export async function playReturnEvent(id:ReturnEventId,outcome:string):Promise<b
  if(id!=='stage1-dinner')return handlers.get(id)?.()??false;
  const [{SpatialPlayer},{dinnerScene}]=await Promise.all([import('./spatial/player'),import('./spatial/dinner')]);
  const ending={...dinnerScene.ending!,continueLabel:'行き先を選ぶ'};
- const completed=await new Promise<boolean>(resolve=>{new SpatialPlayer({...dinnerScene,ending},{onClose:()=>resolve(false),onContinue:()=>resolve(true)})});
+ const completed=await new Promise<boolean>(resolve=>{new SpatialPlayer({...dinnerScene,ending},{readingLabel:'第一話　夕食',onClose:()=>resolve(false),onContinue:()=>resolve(true)})});
  if(completed)await afterDinnerMenu();
  return completed;
 }

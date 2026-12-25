@@ -26,15 +26,15 @@
 .dinner-illustration .spatial-world { transform: none !important; }
 .dinner-illustration .spatial-background { transform: scale(1.12); }
 .dinner-illustration :is(.spatial-actor:not([data-actor="landlady"]), .spatial-prop, .spatial-steam, .spatial-fire, .spatial-sun) { visibility: hidden; }
-.dinner-illustration :is(.story-current,.story-prior)[data-speaker="serena"] {
+.dinner-illustration:not(.reading-ui) :is(.story-current,.story-prior)[data-speaker="serena"] {
   left: 46% !important;
   top: auto !important;
   bottom: min(78%, calc(100% - 8px - 6em)) !important;
   transform: translateX(-50%) !important;
   --tail-x: 50% !important;
 }
-.dinner-illustration :is(.story-current,.story-prior)[data-speaker="serena"][data-tail="up"]::after,
-.dinner-illustration :is(.story-current,.story-prior)[data-speaker="serena"][data-tail="up"]::before {
+.dinner-illustration:not(.reading-ui) :is(.story-current,.story-prior)[data-speaker="serena"][data-tail="up"]::after,
+.dinner-illustration:not(.reading-ui) :is(.story-current,.story-prior)[data-speaker="serena"][data-tail="up"]::before {
   top: 100% !important;
   bottom: auto !important;
   scale: 1 -1;
