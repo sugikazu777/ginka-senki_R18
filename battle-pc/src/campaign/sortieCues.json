@@ -1,0 +1,42 @@
+{
+  "bridge": {
+    "start": 0.0,
+    "duration": 2.554195,
+    "text": "この橋は、絶対に渡しません！"
+  },
+  "mina": {
+    "start": 2.834195,
+    "duration": 1.75161,
+    "text": "リリア、合わせるよ！"
+  },
+  "lilia": {
+    "start": 4.865805,
+    "duration": 1.346757,
+    "text": "ええ、お願い！"
+  },
+  "fiona": {
+    "start": 6.492562,
+    "duration": 1.090068,
+    "text": "ここは私が！"
+  },
+  "eris": {
+    "start": 7.86263,
+    "duration": 1.346757,
+    "text": "ありがとうございます！"
+  },
+  "rosa": {
+    "start": 9.489388,
+    "duration": 1.631565,
+    "text": "セレナ、行くよ！"
+  },
+  "serena": {
+    "start": 11.400952,
+    "duration": 2.121678,
+    "text": "ええ、任せて。"
+  },
+  "depart": {
+    "start": 13.80263,
+    "duration": 1.625397,
+    "text": "みんな、行きましょう！"
+  }
+}
