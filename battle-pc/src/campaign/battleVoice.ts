@@ -1,4 +1,5 @@
 import cues from './voiceCues.json';
+import sortie from './sortieCues.json';
 
 import exchanges from './exchangeCues.json';
 
@@ -21,6 +22,8 @@ const bank = new URL('../../assets/audio/voice/combat-drama3.mp3', import.meta.u
 export class BattleVoice {
   private readonly recording = fetch(bank).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
   private callsReady?:Promise<AudioBuffer|null>;
+  private sortieReady?:Promise<AudioBuffer|null>;
+  private optional=false;
   private dialogueReady?: Promise<AudioBuffer|null>;
   private context?: AudioContext;
   private ready?: Promise<AudioBuffer | null>;
@@ -34,6 +37,8 @@ export class BattleVoice {
   unlock(context?: AudioContext) {
     if (!context || this.context) return;
     this.context = context;
+    this.sortieReady=fetch(new URL('../../assets/audio/voice/sortie-drama3.mp3',import.meta.url))
+      .then(r=>r.ok?r.arrayBuffer():null).then(data=>data?context.decodeAudioData(data):null).catch(()=>null);
     this.callsReady = fetch(calls).then(r=>r.ok?r.arrayBuffer():null)
       .then(data=>data?context.decodeAudioData(data):null).catch(()=>null);
     this.dialogueReady = fetch(dialogueBank).then(r=>r.ok?r.arrayBuffer():null)
@@ -41,7 +46,26 @@ export class BattleVoice {
     this.ready = this.recording.then(data => data ? context.decodeAudioData(data) : null).catch(() => null);
   }
 
+  // Optional lines must yield immediately to voiced events and never replay after input.
+  interruptAside(){
+    if(this.optional)this.stop();
+  }
+
+  aside(first:keyof typeof sortie,second?:keyof typeof sortie){
+    const ctx=this.context,token=this.generation;
+    if(!this.sortieReady||!ctx||this.playing||document.hidden)return;
+    this.optional=true;
+    const start=sortie[first].start,last=sortie[second??first];
+    const requested=performance.now();
+    void this.sortieReady.then(buffer=>{
+      if(!buffer||token!==this.generation||this.playing||ctx.state!=='running'||document.hidden||
+        performance.now()-requested>240||document.querySelector('.meteor-cut, dialog[open], #battle-talk > :not([data-trigger="bridgeStart"])'))return;
+      this.play(ctx,buffer,start,last.start+last.duration-start);
+    });
+  }
+
   stop() {
+    this.optional=false;
     this.generation++;
     this.playing?.stop();
     this.playing = undefined;
@@ -68,7 +92,7 @@ export class BattleVoice {
     voice.onended=()=>{
       voice.disconnect();
       volume.disconnect();
-      if (this.playing===voice) this.playing=undefined;
+      if (this.playing===voice) {this.playing=undefined;this.optional=false;}
     };
     voice.start(0,start,duration);
     this.playing=voice;
@@ -76,6 +100,7 @@ export class BattleVoice {
   }
 
   say(unit: string, event: Line, chance = 1) {
+    this.interruptAside();
     const id = unit === 'celia' ? 'rosa' : unit;
     if (!Object.hasOwn(cues,id)) return;
     const lines: Lines = cues[id as Hero];

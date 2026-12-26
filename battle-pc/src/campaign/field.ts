@@ -35,7 +35,9 @@ import forestAnimal from '../../assets/images/creatures/forest-animals/forest-an
 import forestKit from '../../assets/images/creatures/forest-animals/forest-animal-young.webp?url';
 import './field.css';
 import {clearForecast, ending, entrance, exchange, Exchanges, forecastBar, inDanger, lockOn, victoryPhrase, type Phrase} from './battlePolish';
-import {expression} from './fatigue';
+import {expression, liveFace, closeCard} from './fatigue';
+import {deploy,linkGesture} from './sortie';
+import {acknowledge, beastIdle, condition, posture, stir, terrainLife, witness} from './fieldLife';
 import {decorateField} from './scenery';
 import stageLayout from '../s01/style.css?inline';
 import stageArt from '../s01/art.css?inline';
@@ -400,7 +402,15 @@ async function play() {
           if (step !== lastStep) {
             footfall(world, screen, step % 2 ? 1 : -1);
             const tile=path[step];
-            if(tile && stage===2 && battle.raw().stage.map[tile.y][tile.x]==='B') air.play('bridge');
+            if(tile) {
+              const code=battle.raw().stage.map[tile.y][tile.x];
+              if(code==='B'){
+                if(stage===2)air.play('bridge');
+                stir(world,screen,'bridge');
+                world.querySelector<HTMLElement>('[data-cell="'+tile.x+','+tile.y+'"]')?.animate(
+                  [{translate:'0 0'},{backgroundColor:'#4c301e44',translate:'0 2px'},{translate:'0 0'}],{duration:225});
+              }else if(code==='.'||campaignEngine.core.terrain(battle.raw(),tile.x,tile.y).id==='forest')stir(world,screen,'grass');
+            }
             lastStep = step;
           }
           node.style.left = screen.x + 'px';
@@ -731,7 +741,8 @@ async function play() {
     busy = true;
     try {
       path = cell.path;
-      if (path.length>1) voices?.say(actor.id,'move',.45);
+      const linked=!battle.canto() && campaignEngine.core.techOptions(battle.raw(),actor,p.x,p.y).some(o=>o.partner);
+      if(path.length>1 && !linked)voices?.say(actor.id,'move',.45);
       await walkPath(actor, path);
       destination = p;
       positioned = true;
@@ -742,10 +753,22 @@ async function play() {
       walking.stop();
       busy = false;
       render();
-      if (positioned) world.querySelector('.cell.chosen')?.classList.add('arrived');
+      if (positioned) {
+        world.querySelector('.cell.chosen')?.classList.add('arrived');
+        if(path.length>1 && !battle.canto()){
+          const partner=campaignEngine.core.techOptions(battle.raw(),actor,p.x,p.y).find(o=>o.partner)?.partner;
+          if(partner)linkGesture(world,actor,partner,voices,demo==='living');
+          else {
+            const nearby=battle.raw().units.find(v=>v.team==='player'&&v!==actor&&v.alive&&Math.abs(v.x-p.x)+Math.abs(v.y-p.y)===1);
+            if(nearby)linkGesture(world,actor,nearby);
+          }
+        }
+      }
     }
   }
   async function rollback(unit: Unit) {
+    voices?.interruptAside();
+    world.querySelectorAll('.turned-ally').forEach(n=>n.remove());
     busy = true;
     try { await walkPath(unit, [...path].reverse()); }
     finally {
@@ -785,6 +808,7 @@ async function play() {
     fort: stage === 4 ? '泉' : '砦',
   };
   function markDown(card: HTMLButtonElement) {
+    closeCard(card);
     card.disabled = true;
     card.classList.remove('selected', 'acted','danger');
     card.setAttribute('aria-pressed', 'false');
@@ -868,6 +892,9 @@ async function play() {
         cell.style.left = p.x + 'px';
         cell.style.top = p.y + 'px';
         cell.dataset.cell = x + ',' + y;
+        const tiles=s.stage.map;
+        terrainLife(cell,stage,tile.id,tiles[y][x],x,y,tile.id==='water' &&
+          [tiles[y-1]?.[x],tiles[y+1]?.[x],tiles[y][x-1],tiles[y][x+1]].includes('B'));
         const route = reachable.get(cell.dataset.cell);
         if (wait && route && !u && !target) {
           const preview = () => {
@@ -936,6 +963,10 @@ async function play() {
         'px;z-index:' +
         (2000 + Math.round(p.y));
       piece.dataset.unit = u.uid;
+      if(u.team==='player'){
+        piece.dataset.hero=gameId(u.id);
+        posture(piece,u,u.hp);
+      }
       const guard = hasBulwark && u.team === 'player'
         ? campaignEngine.core.coverFor(guardState, {team:'enemy'}, u === actor && previewUnit ? previewUnit : u)
         : undefined;
@@ -977,6 +1008,10 @@ async function play() {
         img.src = art?.url ?? unitImages[id];
         img.alt = names(u);
         piece.append(img);
+        if(u.team==='enemy'){
+          piece.classList.toggle('alert',u===target||u===inspected);
+          beastIdle(piece,u.id,s.units.indexOf(u));
+        }
       }
       const badge = document.createElement('b');
       badge.className = 'map-hp';
@@ -1047,7 +1082,11 @@ async function play() {
       context.append(textElement('strong', '足元の地形　' + terrain.name), textElement('p', effects.join('　')));
     }
     const details = el('details');
+    details.querySelector('img')?.dispatchEvent(new Event('retire'));
     details.dataset.uid = u?.uid ?? '';
+    details.dataset.condition=u?condition(u.hp,u.maxhp):'well';
+    details.dataset.mood='';
+    details.classList.remove('art-lit');
     details.classList.toggle('danger',u?.team==='player' && inDanger(u.hp,u.maxhp));
     details.replaceChildren();
     details.classList.toggle('enemy-details', u?.team === 'enemy');
@@ -1111,6 +1150,7 @@ async function play() {
       }
       body.append(stats);
       details.append(img, body);
+      if(ally)liveFace(img,id);
     }
     if (s.result) {
       const won = s.result === 'win';
@@ -1138,6 +1178,7 @@ async function play() {
       type: selected.weapon.type === 'staff' ? 'skill' : 'attack', unit:selected.uid, to:destination, target:t.uid,
     }).ok) : [];
     const pick = (unit: Unit) => { inspected = target = unit; render(); };
+    if(selected && u===selected && positioned && options.some(t=>t.team==='enemy'))details.dataset.mood='intent';
     if (!target) {
       for (const unit of options) {
         button(targets, (actor?.weapon.type === 'staff' ? '回復対象　' : '攻撃対象　') + names(unit), () => pick(unit));
@@ -1154,7 +1195,11 @@ async function play() {
         });
         artButton.disabled = !artDef;
         artButton.title = artDef ? artDef.name + '　' + artDef.desc : selected?.artUsed ? 'この戦闘では奥義を使用済みです' : '味方を選択してください';
-        if(selected && artDef && destination && !target) formation.ready(s,selected,destination,artButton);
+        if(selected && artDef && destination && !target) {
+          formation.ready(s,selected,destination,artButton);
+          if(u===selected && campaignEngine.core.techOptions(s,selected,destination.x,destination.y).length)
+            details.classList.add('art-lit');
+        }
         continue;
       }
       const cmd = {type, unit:actor?.uid ?? '', to:destination, target:target?.uid};
@@ -1204,6 +1249,16 @@ async function play() {
     const badge=node.querySelector<HTMLElement>('.map-hp')!;
     const before=parseFloat(badge.style.getPropertyValue('--hp-fill'));
     updateMapHp(badge,u,hp);
+    if(u.team==='player'){
+      posture(node,u,hp);
+      const details=el('details');
+      if(details.dataset.uid===u.uid){
+        details.dataset.condition=condition(hp,u.maxhp);
+        details.dataset.mood=100*hp/u.maxhp>before?'relief':'';
+        if(100*hp/u.maxhp<before-.01)details.querySelector('img')?.dispatchEvent(new Event('flinch'));
+      }
+      if(hp>0 && hp*4<=u.maxhp && before>25)witness(world,node,'alarm',305);
+    }
     const after=100*hp/u.maxhp;
     if (!reduced && after>before) {
       badge.animate([
@@ -1293,6 +1348,10 @@ async function play() {
     let reacted=false;
     let arrivalMessage = '';
     for (const e of events) {
+      if(e.type==='intercepted'&&!tech){
+        acknowledge(piece(e.target),piece(e.by),'glance');
+        acknowledge(piece(e.by),piece(e.target),'alarm');
+      }
       if (e.type === 'unitArrived' && e.side === 'enemy') {
         const unit = battle.raw().units.find(u => u.uid === e.unit && u.alive);
         if (unit) arrivals.push(unit);
@@ -1418,6 +1477,7 @@ async function play() {
         node.style.left = dest.x + 'px';
         node.style.top = dest.y + 'px';
         node.style.zIndex = String(2000 + Math.round(dest.y));
+        if(node.dataset.beast==='armor'||node.dataset.beast==='ingrid')stir(world,dest,'stone');
         placeHp();
       }
       if (e.type === 'strike' || e.type === 'healed') {
@@ -1426,6 +1486,7 @@ async function play() {
         if (!node) continue;
         const impact=()=>{
           showHp(node,u,e.targetHp,reduced);
+          if(e.type==='healed' && e.source==='staff'&&!tech)acknowledge(node,piece(e.unit),'bow');
           if (!tech && u.team === 'player' && portraitsFx) {
             if (e.type === 'healed') portraitsFx.react(u.uid,'recover');
             else if (!e.hit) portraitsFx.react(u.uid,'evade');
@@ -1517,6 +1578,10 @@ async function play() {
         } else impact();
         dodgedBy=e.hit?undefined:e.target;
         if (e.defeated) {
+          if(!reduced && u.team==='enemy'){
+            if(!tech&&source)witness(world,source,'cheer',280);
+            if(u.boss||u.id==='armor')stir(world,feet(node),'gust');
+          }
           if (u.boss && !reduced && !tech) {
             bgm.setDucking(.22);
             try {
@@ -1582,6 +1647,8 @@ async function play() {
 
   async function act(cmd: Command) {
     if (busy) return;
+    voices?.interruptAside();
+    world.querySelectorAll('.turned-ally').forEach(n=>n.remove());
     const previewed = positioned ? actor?.uid : undefined;
     const approach = positioned && actor ? arrivalPose(gameId(actor.id)) : undefined;
     // apply が敵フェーズまで進める場合がある。仮移動と失敗したコマンドは記録しない。
@@ -1875,12 +1942,17 @@ async function play() {
   render();
   // Rehearsal links use the unsaved bridge only. The same buttons resolve real actions.
 
-  if(artReview && stage===2 && demo==='bonds'){
+  if(artReview && stage===2 && (demo==='bonds'||demo==='living')){
     const lilia=party.find(u=>u.id==='lilia')!,mina=party.find(u=>u.id==='mina')!;
     const other=party.find(u=>u!==lilia && u!==mina && u.x===6 && u.y===4);
     if(other)Object.assign(other,{x:mina.x,y:mina.y});
     Object.assign(lilia,{x:8,y:4});
     Object.assign(mina,{x:6,y:4});
+    if(demo==='living'){
+      lilia.hp=Math.floor(lilia.maxhp/4);
+      const shield=party.find(u=>u.id==='fiona');
+      if(shield)shield.hp=Math.floor(shield.maxhp/2);
+    }
     select(mina,false);
     const point=at({x:8,y:4});
     camera({x:centerX-point.x*scale(),y:322-point.y*scale()});
@@ -2063,5 +2135,20 @@ async function play() {
       }
     }
   }
+  if(artReview&&demo==='sortie'){
+    const start=document.createElement('button');
+    start.className='phase-demo-start';
+    start.textContent='音付きで出撃する';
+    root.append(start);
+    start.onclick=()=>{
+      start.remove();
+      deploy(root,world,stage,party,voices);
+    };
+    return;
+  }
+  // Keep the opening tutorial and spoken story cues intact. The first input
+  // dismisses the visual entrance without consuming the player's command.
+  if(!demo && resumedTurn===undefined && !battle.raw().result && !battle.canto())
+    deploy(root,world,stage,party,voices);
   opening();
 }

@@ -64,10 +64,28 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
       }
       ctx.restore();
     }
+    if(stage===1){
+      for(let i=0;i<3;i++){
+        const a=t*.39+2.1*i;
+        ctx.save();
+        ctx.translate(w*(.5+.39*Math.cos(a*.39+i))+22*Math.sin(4*a),h*(.41+.2*Math.sin(a))+12*Math.sin(3*a));
+        ctx.rotate(.5*Math.cos(2*a));
+        ctx.globalAlpha=.72;
+        for(const side of [-1,1]){
+          ctx.save();
+          ctx.scale(side*(.18+.82*Math.abs(Math.sin(t*8+i))),1);
+          ctx.fillStyle=i===1?'#ffe096':'#fff5ce';
+          ctx.beginPath();ctx.ellipse(4,-2,5,3,-.66,0,Math.PI*2);ctx.fill();
+          ctx.beginPath();ctx.ellipse(3,2,3,2,.6,0,Math.PI*2);ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+    }
     for(let i=1;i<=(stage===2?8:34);i++) {
       const u=(i*.618+t*(.035+.008*(i%4)))%1;
       const leaf=stage<2 && i%5===0;
-      const bee=stage===3 && i%9===0;
+      const bee=stage>=3 && i%9===0;
       const x=(w+110)*((i*.391+t*(leaf?.024:.009))%1)-55;
       const y=(leaf?u:1-u)*h;
       ctx.save();

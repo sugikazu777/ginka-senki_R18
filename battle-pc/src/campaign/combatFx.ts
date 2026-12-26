@@ -256,7 +256,9 @@ export async function playStrike(
   const shot = ally
     ? bow ? 'arrow' : ['magic', 'staff'].includes(attacker.weapon.type) ? 'magic' : undefined
     : motion?.shot;
-  const color = effect === 'meteor' ? '#7effc6' : event.crit || event.shield || bow ? gold : ally ? silver : amber;
+  const accents:Record<string,string>={lilia:silver,mina:gold,elis:'#88f3b6',fiona:'#ffc064',rosa:'#ff4266',serena:'#c09aff'};
+  const color = effect === 'meteor' ? '#7effc6' : event.shield ? gold :
+    personal && ally ? accents[gameId(attacker.id)]??silver : event.crit||bow ? gold : ally ? silver : amber;
   const figure = source.querySelector<HTMLElement>('.map-figure');
   const idle = figure ?? source.querySelector('img')!;
   const victim = target.querySelector<HTMLElement>('.map-figure, img')!;
@@ -398,7 +400,7 @@ export async function playStrike(
           // Let the first sparks open a little during hit stop.
           const spark = stop ? .1 * hold / stop + .9 * after : after;
           impact(c, spark, color, event.shield, event.crit);
-          if (personal && !event.skill && !event.shield && ally) signature(c,gameId(attacker.id),spark);
+          if (personal && !event.skill && !event.shield && ally) signature(c,gameId(attacker.id),spark,event.crit);
           if (personal && !ally && target.dataset.unit==='fiona' && event.shield) signature(c,'fiona',spark);
           if (effect === 'ginka-blade') silverBloom(c, spark, 132);
           if ((event.crit || event.shield) && spark < .68) {
