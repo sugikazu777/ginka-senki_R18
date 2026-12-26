@@ -30,6 +30,7 @@ function menu() {
   host.replaceChildren();
   host.hidden = true;
   title.hidden = false;
+  document.querySelector<HTMLElement>('#eris-entry')!.hidden = state.mode !== 'clear';
   resume.hidden = !load() || state.mode === 'clear';
   document.querySelector<HTMLElement>('#complete')!.hidden =
     state.mode !== 'clear';

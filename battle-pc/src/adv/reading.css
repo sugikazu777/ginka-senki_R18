@@ -1,6 +1,15 @@
 .spatial-root.finale .spatial-world {container-type:size}
 .spatial-root:is(.finale,.eris-story) :is(.spatial-sun,.spatial-fire,.spatial-steam) {display:none}
 .eris-story .spatial-scene-layer {object-fit:contain;left:4%}
+.eris-story .spatial-scene-layer[data-layer^="poseER"]:not([data-layer^="poseER2"]):not([data-layer^="poseER3"]) {left:0;object-fit:cover}
+.eris-story .spatial-shot {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;visibility:hidden;z-index:1}
+.eris-story .spatial-shot.playing {visibility:visible}
+@media (max-aspect-ratio: 1/1) {
+  .eris-story::before {content:"";position:absolute;inset:-10%;background:var(--backdrop) center/cover;filter:blur(28px) brightness(.4)}
+  .eris-story .spatial-world,.eris-story .spatial-shot {inset:36% 0 auto;height:56.25vw;margin-top:-28.125vw}
+  .eris-story[data-art-view] :is(.spatial-world,.spatial-shot) {top:50%}
+  .eris-story.reading-ui.story-bubbles .reading-frame.is-title .story-current {top:36%;font-size:6vw!important}
+}
 .spatial-root.finale .adv-flash {z-index:2100}
 .spatial-root.finale.adv-leaving .reading-frame {display:none}
 /* The standing art review can still opt into bubble positioning. */

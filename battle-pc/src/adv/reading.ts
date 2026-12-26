@@ -81,12 +81,12 @@ export function installReading(root: HTMLElement, controls: Controls) {
       button(id).click();
     }
   });
-  return (line: string, count: string, title = false, voiced = false) => {
+  return (line: string, count: string, title = false, voiced = false, label = controls.label) => {
     frame.classList.toggle('is-title', title);
     frame.classList.toggle('is-long', line.length > 77);
     frame.classList.toggle('is-speech', line.startsWith('「'));
-    if (title) text.dataset.chapter = controls.label.split('　')[0];
-    progress.textContent = controls.label + '　' + count;
+    if (title) text.dataset.chapter = label.split('　')[0];
+    progress.textContent = label + '　' + count;
     replay.disabled = !voiced;
   };
 }
