@@ -1,6 +1,8 @@
+import {dust,prepareReturn} from './fieldMotion';
 import type { Sound } from './combatSound';
 import type { Unit } from '../engine';
 import type { BattleEvent } from '../engine/battle/api';
+import { frontLeftStrip } from './frontLeft';
 import { battlePose } from './allyFacing';
 import {arrowWind,signature} from './signature';
 import { silverBloom } from './ginkaFx';
@@ -240,6 +242,7 @@ export async function playStrike(
   effect?: 'meteor' | 'ginka-arrow' | 'ginka-blade',
   sound?: Sound,
   personal = !effect,
+  dodged = false,
 ) {
   const meteor = effect === 'meteor' || effect === 'ginka-arrow';
   const a = feet(source),
@@ -257,7 +260,8 @@ export async function playStrike(
   const figure = source.querySelector<HTMLElement>('.map-figure');
   const idle = figure ?? source.querySelector('img')!;
   const victim = target.querySelector<HTMLElement>('.map-figure, img')!;
-  const atlas = !meteor && figure ? battlePose(gameId(attacker.id), a, b).url : undefined;
+  const pose = !meteor && figure ? battlePose(gameId(attacker.id), a, b) : undefined;
+  const atlas = pose?.url;
   // Do not hide the original pose until the replacement sheet is available.
   const sheet = new Image();
   const url = motion?.url ?? atlas;
@@ -291,14 +295,23 @@ export async function playStrike(
   }
   if (!ally && side > 0) model.style.scale = '-1 1';
   if (figure && ready) {
-    figure.style.backgroundImage = 'url("' + atlas + '")';
+    const strip = pose?.direction === 'front-left' ? frontLeftStrip(pose.id, sheet) : atlas;
+    figure.style.backgroundImage = 'url("' + strip + '")';
     figure.classList.add('atlas-step');
   }
   let struck = false, released = false;
-  const duration = effect === 'ginka-arrow' ? 590 : effect === 'ginka-blade' ? 980 : event.crit ? 900 : 760;
+  const heavy = !ally && (attacker.id === 'armor' || attacker.id === 'ingrid');
+  const reply=personal && !effect && event.role!=='active';
+  if(reply) {
+    prepareReturn(source,event.role,dodged && !shot);
+    if(!ally && !shot) {
+      sound?.(heavy?'bear':'wolf',1.14,.32);
+      if(!sprite)model.animate([{transform:'scaleY(.8)'},{transform:'scaleY(1)'}],{duration:145});
+    }
+  }
+  const duration = effect === 'ginka-arrow' ? 590 : effect === 'ginka-blade' ? 980 : event.crit ? 900 : reply ? (dodged ? 575 : 655) : 760;
   const bossFall = !effect && event.defeated && target.classList.contains('boss');
   const stop = !event.hit || meteor ? 0 : bossFall ? 175 : event.crit ? 105 : event.shield ? 76 : 58;
-  const heavy = !ally && (attacker.id === 'armor' || attacker.id === 'ingrid');
   try {
     if (!meteor) {
       if (bow) sound?.('draw');
@@ -341,12 +354,14 @@ export async function playStrike(
               }
             }
           }
+          if(personal && !effect && !shot) dust(target,side,!event.hit);
           onContact();
           if (event.hit && effect === 'ginka-arrow') sound?.('pierce');
           if (event.hit && effect === 'ginka-blade') sound?.('bloom', 1.12, .58);
         }
         const push = meteor ? 0 : Math.sin(Math.PI * clamp((p - 0.14) / 0.66)) ** 2;
-        const lunge = motion?.travel ?? (shot ? 0.035 : ally ? 0.14 : 0.41);
+        const lunge = (motion?.travel ?? (shot ? .035 : ally ? .14 : .41)) * (reply && !shot?1.18:1);
+        if(reply && !shot) model.style.rotate=side*(1-windup)*(dodged?13:7)+'deg';
         const lift = (motion?.lift ?? (ally ? 0 : 21)) * push;
         model.style.translate =
           dx * lunge * push -
@@ -400,6 +415,7 @@ export async function playStrike(
     );
   } finally {
     model.style.translate = victim.style.translate = victim.style.filter = '';
+    model.style.rotate = '';
     model.style.scale = idle.style.visibility = '';
     sprite?.remove();
     figure?.classList.remove('atlas-step');

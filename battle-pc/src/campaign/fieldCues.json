@@ -1,0 +1,70 @@
+{
+  "cries": {
+    "lilia": {
+      "start": 0.0,
+      "duration": 3.114422,
+      "id": "mina",
+      "text": "リリアっ！　ねえ、リリア！"
+    },
+    "mina": {
+      "start": 3.394422,
+      "duration": 2.229116,
+      "id": "lilia",
+      "text": "ミーナ！　大丈夫ですか！"
+    },
+    "fiona": {
+      "start": 5.903537,
+      "duration": 1.160998,
+      "id": "eris",
+      "text": "フィオナさん！"
+    },
+    "eris": {
+      "start": 7.344535,
+      "duration": 2.55424,
+      "id": "fiona",
+      "text": "エリス！　しっかりして！"
+    },
+    "rosa": {
+      "start": 10.178776,
+      "duration": 1.835465,
+      "id": "serena",
+      "text": "ローザ、返事を！"
+    },
+    "serena": {
+      "start": 12.29424,
+      "duration": 1.003696,
+      "id": "rosa",
+      "text": "セレナっ！"
+    },
+    "help": {
+      "start": 13.577937,
+      "duration": 1.370544,
+      "id": "lilia",
+      "text": "すぐに助けを！"
+    },
+    "help2": {
+      "start": 15.228481,
+      "duration": 2.507755,
+      "id": "eris",
+      "text": "待っていてください！　すぐに行きます！"
+    }
+  },
+  "beds": {
+    "woods": {
+      "start": 0.0,
+      "duration": 14.975329
+    },
+    "brook": {
+      "start": 15.255329,
+      "duration": 14.975329
+    },
+    "bell": {
+      "start": 30.510658,
+      "duration": 0.941088
+    },
+    "bridge": {
+      "start": 31.731746,
+      "duration": 0.367347
+    }
+  }
+}

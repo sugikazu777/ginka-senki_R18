@@ -1,3 +1,4 @@
+import { frontLeftStrip } from './frontLeft';
 import { motionAtlases } from '../s01/detailTextures';
 
 // All directions use 384×256 cells with the feet at y=230. The front-right
@@ -16,7 +17,7 @@ export function battlePose(id: string, from: Point, to: Point) {
   const back = motionAtlases[file as keyof typeof motionAtlases];
   const path = (left ? 'motion-left-v2/' : 'attack-front-right/') + file;
   const url = front ? fronts['../../assets/images/collections/tactical-battle/' + path] ?? back : back;
-  return { url, direction: (front ? 'front-' : 'back-') + (left ? 'left' : 'right') };
+  return { id, url, direction: (front ? 'front-' : 'back-') + (left ? 'left' : 'right') };
 }
 
 export type BattlePose = ReturnType<typeof battlePose>;
@@ -26,7 +27,8 @@ export function faceOpponent(figure: HTMLElement, pose: BattlePose) {
   const image = new Image();
   const apply = () => {
     if (figure.dataset.facing !== pose.direction) return;
-    figure.style.setProperty('--battle-pose', 'url("' + pose.url + '")');
+    const url = pose.direction === 'front-left' ? frontLeftStrip(pose.id, image, true) : pose.url;
+    figure.style.setProperty('--battle-pose', 'url("' + url + '")');
     figure.classList.add('facing-stance');
   };
   figure.dataset.facing = pose.direction;

@@ -3,7 +3,8 @@ import cues from './voiceCues.json';
 import exchanges from './exchangeCues.json';
 
 const dialogueBank = new URL('../../assets/audio/voice/battle-exchanges-drama3.mp3',import.meta.url).href;
-export type DialogueCue = {start:number; duration:number; text:string};
+const calls = new URL('../../assets/audio/voice/ally-fallen.mp3',import.meta.url).href;
+export type DialogueCue = {start:number; duration:number; text:string; call?:boolean};
 type DialogueKind = 'assist'|'guard'|'rescue'|'victory'|'wounded';
 const dialogue:Record<string,Partial<Record<DialogueKind,DialogueCue>>>=exchanges;
 export function dialogueCue(id:string, kind:DialogueKind) {
@@ -19,6 +20,7 @@ const bank = new URL('../../assets/audio/voice/combat-drama3.mp3', import.meta.u
 // One voice at a time. Never queue an old line behind a newer action.
 export class BattleVoice {
   private readonly recording = fetch(bank).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  private callsReady?:Promise<AudioBuffer|null>;
   private dialogueReady?: Promise<AudioBuffer|null>;
   private context?: AudioContext;
   private ready?: Promise<AudioBuffer | null>;
@@ -32,6 +34,8 @@ export class BattleVoice {
   unlock(context?: AudioContext) {
     if (!context || this.context) return;
     this.context = context;
+    this.callsReady = fetch(calls).then(r=>r.ok?r.arrayBuffer():null)
+      .then(data=>data?context.decodeAudioData(data):null).catch(()=>null);
     this.dialogueReady = fetch(dialogueBank).then(r=>r.ok?r.arrayBuffer():null)
       .then(data=>data?context.decodeAudioData(data):null).catch(()=>null);
     this.ready = this.recording.then(data => data ? context.decodeAudioData(data) : null).catch(() => null);
@@ -47,8 +51,9 @@ export class BattleVoice {
   speak(cue:DialogueCue) {
     this.stop();
     const ctx=this.context, token=this.generation;
-    if (!ctx || !this.dialogueReady) return;
-    void this.dialogueReady.then(buffer=>{
+    const bank=cue.call?this.callsReady:this.dialogueReady;
+    if (!ctx || !bank) return;
+    void bank.then(buffer=>{
       if (token!==this.generation || !buffer || ctx.state!=='running' || document.hidden ||
           document.querySelector('#battle-talk > :not(.field-exchange), .meteor-cut, dialog[open]')) return;
       this.play(ctx,buffer,cue.start,cue.duration);

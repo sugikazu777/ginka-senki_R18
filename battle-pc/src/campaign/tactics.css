@@ -1,0 +1,136 @@
+.bond-live,.plan-layer,.bond-live i,.plan-layer i,.rewind-petal,.strike-dust,.reply-mark {
+  position:absolute;pointer-events:none;font-style:normal;
+}
+.plan-layer,.bond-live {z-index:3200;overflow:visible}
+.proposing .bond-live {visibility:hidden}
+.thread {margin-top:0;clip-path:inset(0 21%);
+  transform-origin:0 50%;height:3px;border-radius:60%;
+  background:linear-gradient(90deg,var(--a),#fff 50%,var(--b));box-shadow:0 0 8px var(--b),0 0 3px white;
+}
+.linked-foot,.destination-halo {width:75px;height:34px;margin:-17px -37px;
+  border-radius:50%;box-shadow:inset 0 0 9px currentColor,0 0 7px currentColor;border:1px solid currentColor;}
+.linked-foot {opacity:.58}
+.bond-live .linked-foot {clip-path:inset(0 0 50% 0)}
+.bond-live .thread {height:2px}
+#field .proposing .piece.in-reach > img {filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #ff672f)}
+.bond-flower {margin-top:1px;width:0;height:0;filter:drop-shadow(0 0 6px var(--tint));scale:.77}
+.bond-flower b {position:absolute;bottom:-1px;left:-4px;width:9px;height:17px;
+  background:linear-gradient(95deg,var(--tint),white 47%,#eef8ff 60%,var(--tint));
+  border-radius:90% 12% 75% 18%;transform-origin:50% 100%;box-shadow:0 0 1px #b8894c;}
+.bond-flower::after {content:'';position:absolute;width:7px;height:7px;left:-3px;top:-3px;
+  border-radius:50%;background:#ffe189;box-shadow:0 0 6px white;}
+.bond-flower.star b {clip-path:polygon(50% 0,100% 100%,0 100%);height:22px;}
+.bond-flower.shield::before {content:'';position:absolute;inset:-21px -18px -24px;background:#75552dba;
+  clip-path:polygon(50% 0,100% 16%,89% 71%,50% 100%,11% 71%,0 16%)}
+#cards .card.paired,#field .command.paired {box-shadow:inset 0 0 0 2px #ffe288,0 0 10px #ffd976bd;}
+#battle-hud #commands .command.paired {background:linear-gradient(115deg,#f2c47136,transparent);position:relative}
+#battle-hud #commands .command.paired::after {content:'✧';position:absolute;right:8px;top:50%;translate:0 -50%;color:#ffe588;font-size:17px}
+#battle-hud #cards .card:is(.calling,.paired) {outline:2px solid #ffe8a0;outline-offset:-2px;box-shadow:0 0 11px #fbc5689e}
+#battle-hud #cards .card.calling {outline-color:#ffb594;filter:brightness(1.23)}
+#terrain-info:has(.plan-note):not(.opposite) {left:54px}
+.route-step {width:12px;height:6px;border-radius:75% 27% 48% 65%;background:currentColor;
+  margin:-3px -6px;box-shadow:0 0 5px #fff;}
+.destination-halo canvas {position:absolute;left:50%;translate:-50% 17px;opacity:.6;filter:drop-shadow(0 0 4px currentColor)}
+.guard-sign {width:34px;height:40px;background:url('./bulwark-lily.svg') center/contain no-repeat;translate:12px -50px;}
+.piece.enemy.in-reach img {filter:drop-shadow(0 0 3px white) drop-shadow(0 0 8px #ff6839)}
+#terrain-info .plan-note {padding-top:7px;margin:6px 0 0;border-top:1px solid #ebd09269;font-size:15px;font-weight:700;max-width:340px}
+.piece .map-figure,.piece > img {transform-origin:50% 91%}
+.map-figure canvas.flutter {display:none}
+/* Hold the two axes on the same clock. The final step is never painted. */
+.map-figure .idle-clip {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  .at-rest .piece:not(.walking) .idle-ready:not(.atlas-step) {background-image:none}
+  .at-rest .piece:not(.walking) .idle-ready:not(.atlas-step) > canvas {visibility:hidden}
+  .at-rest .piece:not(.walking) .idle-ready:not(.atlas-step) > .idle-clip {
+    display:block;position:absolute;top:0;width:calc(100% * 2 / 3);height:100%;
+    background-size:800% 1000%;background-repeat:no-repeat;
+    animation:idle-column calc(var(--idle-cycle) / 10) steps(8) var(--idle-offset) infinite,
+              idle-row var(--idle-cycle) steps(10) var(--idle-offset) infinite;
+  }
+}
+@keyframes idle-column {from {background-position-x:0} to {background-position-x:calc(800% / 7)}}
+@keyframes idle-row {from {background-position-y:0} to {background-position-y:calc(1000% / 9)}}
+@media (prefers-reduced-motion:no-preference) {
+  .at-rest .piece.enemy:not(.hunting) > img {
+    transform-origin:50% 100%;
+    /* The enemy image is also the click target. Hold each subpixel step. */
+    animation:idle-enemy 3900ms steps(16) var(--breath-offset) infinite;
+  }
+  .at-rest .piece:not(.walking) .breathing:not(.atlas-step) {
+    transform-origin:50% 89.84375%;
+    animation:idle-breath var(--breath) ease-in-out var(--breath-offset) infinite;
+    --overlap:1px;
+    --edge:0%;
+    --far:100%;
+  }
+  .at-rest .piece:not(.walking) .breathing.trail-right:not(.atlas-step) {--edge:100%;--far:0%;--overlap:-1px}
+  .at-rest .breathing.facing-stance:not(.atlas-step) {background-image:none}
+  .at-rest .breathing.facing-stance:not(.atlas-step)::before,
+  .at-rest .breathing.facing-stance:not(.atlas-step)::after {
+    content:'';position:absolute;inset:0;background:var(--battle-pose) 0 100% / 400% auto no-repeat;
+  }
+  .at-rest .breathing:not(.facing-stance,.atlas-step) > canvas:first-child,
+  .at-rest .breathing.facing-stance:not(.atlas-step)::before {
+    clip-path:polygon(var(--hinge) 0,var(--far) 0,var(--far) 100%,var(--edge) 100%,var(--edge) var(--hem),var(--hinge) var(--hem));
+  }
+  .at-rest .breathing:not(.facing-stance,.atlas-step) > canvas.flutter,
+  .at-rest .breathing.facing-stance:not(.atlas-step)::after {
+    display:block;position:absolute;inset:0;
+    --join:calc(var(--hinge) + var(--overlap));
+    --cover:calc(var(--hem) + 1.6%);
+    clip-path:polygon(var(--edge) 0,var(--join) 0,var(--join) var(--cover),var(--edge) var(--cover));
+    transform-origin:var(--hinge) 50%;
+    animation:idle-breeze var(--wind) ease-in-out var(--wind-offset) infinite;
+  }
+}
+@keyframes idle-breath {
+  0%,100% {transform:translateX(-50%) skewX(.59deg) scaleY(.9935)}
+  47% {transform:translateX(-50%) skewX(-.62deg) scaleY(1.0045)}
+}
+@keyframes idle-breeze {
+  0%,100% {transform:skewY(-5.4deg) scaleX(.968)}
+  42% {transform:skewY(6.5deg) scaleX(1.05)}
+  69% {transform:skewY(-1.3deg) scaleX(1.007)}
+}
+@keyframes idle-enemy {0%,100% {scale:1 .991} 47% {scale:1 1.006}}
+.reply-mark {bottom:68%;left:78%;font-size:19px;font-weight:bold;white-space:nowrap;color:#bbf4ff;
+  text-shadow:0 1px 2px black;background:linear-gradient(90deg,transparent,#132336e6 23% 73%,transparent);padding:1px 15px;}
+.reply-mark.hostile {color:#ffc286}
+.strike-dust {left:50%;bottom:3px;width:5px;height:4px;border-radius:55%;background:#fae2b6;}
+.rewind-petal {width:10px;height:22px;border-radius:100% 0;background:linear-gradient(65deg,#a4c7ee,white);filter:drop-shadow(0 0 5px #dfeaff);z-index:5000;}
+@media(prefers-reduced-motion:no-preference) {
+  .route-step {animation:foot-trace .19s backwards}
+  .resonate .bond-flower {animation:flower-open 1.08s ease-out}
+  .resonate .thread {animation:join-beam .65s ease-out}
+  .paired {animation:answer-glint .8s ease-out}
+  .war-record {animation:unseal .35s ease-out}
+}
+@keyframes foot-trace {from{opacity:.15;scale:.5}}
+@keyframes flower-open {0%{scale:.1;rotate:-24deg}32%,56%{scale:1.4;rotate:4deg}}
+@keyframes join-beam {0%{clip-path:inset(0 50%)}45%{clip-path:inset(0 21%);filter:brightness(1.6)}}
+@keyframes answer-glint {35%{filter:brightness(1.4)}}
+@keyframes unseal {from{opacity:0;translate:0 13px}}
+.war-record {
+  position:absolute;z-index:8000;left:162px;top:54px;width:956px;height:459px;display:grid;
+  grid-template-columns:290px 1fr;isolation:isolate;overflow:hidden;border:2px solid #ffe9aa;
+  outline:1px solid #866134;box-shadow:0 14px 55px #070f1ae6;
+  background:radial-gradient(ellipse at 69% 25%,#fffcf1,#f5e7c8 55%,#bea17b);color:#38291f;
+}
+.war-record::after {content:'';position:absolute;inset:6px;border:1px solid #b18d59aa;pointer-events:none}
+.war-record aside {position:relative;overflow:hidden;display:flex;align-items:center;justify-content:flex-end;
+  flex-direction:column;padding-bottom:36px;color:#fff0c3;background:radial-gradient(#486279,#142942);border-right:3px double #dcb775}
+.war-record aside img {position:absolute;top:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;mask-image:linear-gradient(black 48%,transparent 83%)}
+.war-record aside small,.war-record aside strong {position:relative;text-shadow:0 1px 5px #142637;letter-spacing:.17em}
+.war-record aside strong {font-size:34px;margin-top:7px}
+.war-record > div {position:relative;text-align:center;padding:21px 32px}
+.war-record div small {color:#72522e;letter-spacing:.15em}
+.war-record h2 {margin:1px 0;letter-spacing:.28em;font-size:30px}
+.war-record h2::before,.war-record h2::after {content:' ── ✧ ── ';font-size:15px;color:#97713f;vertical-align:middle;letter-spacing:.08em}
+.war-record .commendation {position:absolute;bottom:27px;left:32px;max-width:442px;color:#764c21;font-weight:600;font-size:15px}
+.war-record p {font-weight:bold;margin:3px 0 10px;font-size:16px}
+.war-record table {border-collapse:collapse;width:100%;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+.war-record tr {height:34px;border-bottom:1px solid #b093626e}
+.war-record tr:first-child {background:#24394b;color:#ffedbf;font-size:14px}
+.war-record .laureate {background:#d6a34340;color:#713b0a}
+#field .war-record button {position:absolute;bottom:21px;right:34px;color:#fff3d3;background:linear-gradient(#28465c,#132a40);
+  border:1px solid #ba985b;outline-offset:2px;padding:5px 24px;font:600 16px 'Yu Mincho',serif;cursor:pointer}
