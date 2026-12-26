@@ -46,13 +46,13 @@
       "revision": "rev_8488290647404c6db6568cf9f3b7f511"
     },
     "ER2-029": {
-      "path": "eris-route/RER_ER2-029_CG-03_Grok_20261226-01.png",
+      "path": "eris-route/RER_ER2-029_CG-03_GPT_20261226-05.png",
       "id": "ast_0eb1f5fc7fc14834ae2c0b08dbe3f048",
-      "revision": "rev_9ce9f6f0b57f49cb9eb40d51231c2fa7",
-      "sourceSha256": "704bd4866dcad3711a234d35a5435ad5a51ecf35ca39f1e755d91a5e3ec79c26",
-      "sha256": "cfa0c4e25baf6ba2555f202b30501a171ba05e415228a6e33da7dbb9c9f527b0",
+      "revision": "rev_ff92fe15e00a499584976b3c6254f097",
+      "sourceSha256": "9b92573620067e4abf3c39308272d58cbf1032eeec0c79f0cea88835dbfdb7b9",
+      "sha256": "9b92573620067e4abf3c39308272d58cbf1032eeec0c79f0cea88835dbfdb7b9",
       "source": "素材候補",
-      "sourceRow": 953
+      "sourceRow": 955
     },
     "ER3-002": {
       "path": "eris-route/RER_ER3-002_CG-01_GPT_20261225-01.png",
