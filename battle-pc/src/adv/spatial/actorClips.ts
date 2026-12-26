@@ -1,9 +1,11 @@
 import type {Beat} from './types';
 import type {SpatialStage} from './stage';
+import {continuousLoop} from './continuousLoop';
 
 /** Silent actor footage shares the sprite's floor anchor. Dialogue owns the audio. */
 export class ActorClips {
  private cache=new Map<string,HTMLVideoElement>();
+ private releaseLoops:Array<()=>void>=[];
  private active?:HTMLVideoElement;
  private playButton=document.createElement('button');
  private manual=false;
@@ -28,8 +30,12 @@ export class ActorClips {
    const video=document.createElement('video');
    video.muted=true;video.playsInline=true;video.preload='auto';video.className=clip.actor?'spatial-actor-clip':'spatial-shot';
    video.onplaying=()=>{if(this.active===video)video.classList.add('playing');if(this.active===video&&clip.actor)video.parentElement?.classList.add('clip-playing')};
+   if(clip.revealStillOnEnd)video.onended=()=>{if(this.active===video)this.stop()};
    video.onerror=()=>{if(this.active===video)this.stop()};
-   video.src=clip.src;this.cache.set(clip.src,video);
+   if(clip.cycleSeconds && clip.loop && !clip.audible){
+    this.releaseLoops.push(continuousLoop(video,clip.src,clip.cycleSeconds));
+   }else video.src=clip.src;
+   this.cache.set(clip.src,video);
   }
  }
  start(clip:Beat['clip']){
@@ -38,6 +44,7 @@ export class ActorClips {
   const host=clip.actor?this.stage.actors.get(clip.actor)?.el:this.root;
   this.offset=clip.startAt??0;this.audible=!!clip.audible;
   if(video)video.muted=this.muted||!this.audible;
+  if(video && this.active===video && clip.continueLoop && video.loop)return;
   // Adjacent beats can voice different lines over one uninterrupted shot.
   if(video && this.active===video && video.parentElement===host && clip.startAt!==undefined){
    if(Math.abs(video.currentTime-clip.startAt)>.25)video.currentTime=clip.startAt;
@@ -73,5 +80,5 @@ export class ActorClips {
   const video=this.active;if(!video)return;
   this.playButton.hidden=true;this.active=undefined;video.style.removeProperty('visibility');video.pause();video.classList.remove('playing');video.parentElement?.classList.remove('clip-playing');video.remove();
  }
- destroy(){this.stop();for(const video of this.cache.values()){video.removeAttribute('src');video.load()}this.cache.clear()}
+ destroy(){this.stop();for(const release of this.releaseLoops)release();this.releaseLoops=[];for(const video of this.cache.values()){video.removeAttribute('src');video.load()}this.cache.clear()}
 }

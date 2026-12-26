@@ -1,0 +1,3824 @@
+{
+  "assets": {
+    "ER2-001": {
+      "path": "eris-route/RER_ER2-001_BG-01_GPT_20261225-01.png",
+      "id": "ast_8dd684c016bd4d998746812f4bd1061e",
+      "revision": "rev_faf55cc9fa824f3993231f4f1d42a1b3"
+    },
+    "ER2-002": {
+      "path": "eris-route/RER_ER2-002_CG-01_GPT_20261225-01.png",
+      "id": "ast_8683ec799adc4588bc611038fb720dc9",
+      "revision": "rev_423bb14b5f9045f7bc1484c40b92f2dc"
+    },
+    "ER2-006": {
+      "path": "eris-route/RER_ER1-019_ST-01_GPT_20261225-02.png",
+      "id": "ast_c711f38d5681468bba42902c866fb2e7",
+      "revision": "rev_fe2c2c726c734e3c969c0eda4895e26b"
+    },
+    "ER2-008": {
+      "path": "eris-route/RER_ER2-008_CG-02_GPT_20261225-01.png",
+      "id": "ast_4f43c21cdae945248edb0d46f486e978",
+      "revision": "rev_94bf9cf7303942c8a6d7b0f0a50d85b0"
+    },
+    "ER2-011": {
+      "path": "eris-route/RER_ER2-008_CG-02_GPT_20261225-02.png",
+      "id": "ast_bd786060a77b47e282d78308cfa7acdf",
+      "revision": "rev_7f1cf70e36b7432695e86da2ba870ccf"
+    },
+    "ER2-014": {
+      "path": "eris-route/RER_ER2-008_CG-02_GPT_20261225-03.png",
+      "id": "ast_ca013a7962104848b7e2cfe81f22a698",
+      "revision": "rev_9d7bc90ccdf24edd8d0a80647edcacb2"
+    },
+    "ER2-018": {
+      "path": "eris-route/RER_ER1-019_ST-01_GPT_20261225-03.png",
+      "id": "ast_9b7b200bf2e94d24a4ca26825cae42b4",
+      "revision": "rev_5e75d292592b49f984a172030608a373"
+    },
+    "ER2-023": {
+      "path": "eris-route/RER_ER1-019_ST-01_GPT_20261225-04.png",
+      "id": "ast_d2bae688873a43de9224cfcd532ee4cc",
+      "revision": "rev_27a7ceb89f834e1c89b8ba79e41c73bd"
+    },
+    "ER2-025": {
+      "path": "eris-route/RER_ER1-019_ST-01_GPT_20261225-05.png",
+      "id": "ast_86211844aaa743028050cf4e0a0b2595",
+      "revision": "rev_8488290647404c6db6568cf9f3b7f511"
+    },
+    "ER2-029": {
+      "path": "eris-route/RER_ER2-029_CG-03_GPT_20261225-01.png",
+      "id": "ast_0eb1f5fc7fc14834ae2c0b08dbe3f048",
+      "revision": "rev_9ec9ae603f2148dda47a312eb7cf0fea"
+    },
+    "ER3-002": {
+      "path": "eris-route/RER_ER3-002_CG-01_GPT_20261225-01.png",
+      "id": "ast_f985af02eebd462d96a23423cfefce42",
+      "revision": "rev_ed3d0dea5d5b4dab9a493f68ec9824a3"
+    },
+    "ER3-010": {
+      "path": "eris-route/RER_ER3-002_CG-01_GPT_20261225-02.png",
+      "id": "ast_a24f5c2a69a14492986c1b35ae9f8314",
+      "revision": "rev_84004f951dcf4e0e9367d921a41005bc"
+    },
+    "ER3-011": {
+      "path": "eris-route/RER_ER3-002_CG-01_GPT_20261225-03.png",
+      "id": "ast_12547fe0523641d381eab3c871b50ec8",
+      "revision": "rev_2df2a925849b49e2858f45a6989a86ba"
+    },
+    "ER3-016": {
+      "path": "eris-route/RER_ER1-019_ST-01_GPT_20261225-06.png",
+      "id": "ast_d5c33a61c4c3410ba86679ed99d7803d",
+      "revision": "rev_60f4702ec70b4d0dbee72b2b53838fa5"
+    },
+    "ER3-021": {
+      "path": "eris-route/RER_ER3-021_CG-02_GPT_20261225-01.png",
+      "id": "ast_02572139d10d4895b767467a8b939160",
+      "revision": "rev_e781f7d4ef5545e99f5696e8545d4271"
+    },
+    "ER3-027": {
+      "path": "eris-route/RER_ER3-021_CG-02_GPT_20261225-02.png",
+      "id": "ast_fe43ce056c2f4f9aa331835e85b85564",
+      "revision": "rev_1007d9d32eea417f9f7d9a35999c3554"
+    },
+    "ER3-034": {
+      "path": "eris-route/RER_ER3-021_CG-02_GPT_20261225-03.png",
+      "id": "ast_61bf735313dc44ecb513f960d7544b6d",
+      "revision": "rev_d3d73b8ec0924736be39fefc90e459e1"
+    },
+    "ER4-001": {
+      "path": "eris-route/RER_ER4-001_BG-01_GPT_20261225-01.png",
+      "id": "ast_2badcdfcf75b420c928d12958c45c9dc",
+      "revision": "rev_e6d3916730d14242880e4aaee98daafe"
+    },
+    "ER4-004": {
+      "path": "eris-route/RER_ER4-004_ST-04_GPT_20261225-02.png",
+      "id": "ast_691f826b510d4f719b56a4a43dcac45f",
+      "revision": "rev_0c020fee2e1d44e9b71baeabfe21f5bd"
+    },
+    "ER4-006": {
+      "path": "eris-route/RER_ER1-019_ST-01_GPT_20261225-08.png",
+      "id": "ast_380d00908550403a8962755bd933c87a",
+      "revision": "rev_0435719eb0bc4273ad5cebbdadd23f91"
+    },
+    "ER4-008": {
+      "path": "eris-route/RER_ER4-008_CG-01_GPT_20261225-28.png",
+      "id": "ast_0cea7d5dd0944bb2929605e81d78450a",
+      "revision": "rev_c221b64608d2471db7cc87c11e50c558"
+    },
+    "ER4-013": {
+      "path": "eris-route/RER_ER4-008_CG-01_GPT_20261225-26.png",
+      "id": "ast_6a8aed80dff4442db8b32c520e4102a2",
+      "revision": "rev_18069dc8eaed44c0ad1004e5ad9f2f3a"
+    },
+    "ER4-017": {
+      "path": "eris-route/RER_ER4-008_CG-01_GPT_20261225-30.png",
+      "id": "ast_90b1972659e54bfc92f592d1601c8591",
+      "revision": "rev_25cb14e32f9042aa9b2bd2d20b364ab4"
+    },
+    "ER4-018": {
+      "path": "eris-route/RER_ER4-018_CG-02_GPT_20261225-06.png",
+      "id": "ast_5ef1d250a2a44a74a343642caff5bfc6",
+      "revision": "rev_09850da7c29c45e3a4cf2170bb02432b"
+    },
+    "ER4-019": {
+      "path": "eris-route/RER_ER4-018_CG-02_GPT_20261225-07.png",
+      "id": "ast_acfc6e96e4f34c5b96c81dd1d387cafb",
+      "revision": "rev_80bfc150aa544771b7f23e9eb6b52fed"
+    },
+    "ER4-020": {
+      "path": "eris-route/RER_ER4-018_CG-02_GPT_20261225-11.png",
+      "id": "ast_9651c7fb4093449da9c22bf4c2913928",
+      "revision": "rev_4943406593944b10b034fcfc167bc1de"
+    },
+    "ER4-023": {
+      "path": "eris-route/RER_ER4-018_CG-02_GPT_20261225-09.png",
+      "id": "ast_06eb4d48c2f840778d2bc68d2193b6db",
+      "revision": "rev_4e12ce02369a4e99a28657e739c87b6b"
+    },
+    "ER4-023b": {
+      "path": "eris-route/RER_ER4-018_CG-02_GPT_20261225-10.png",
+      "id": "ast_9e3db3f05d464a008b77122ca4d65a1f",
+      "revision": "rev_7c2342c54168448eb9593cf930bf503a"
+    },
+    "ER4-023e": {
+      "path": "eris-route/RER_ER4-008_CG-01_GPT_20261225-32.png",
+      "id": "ast_534a879b48ef4d1ba5fb8c82c6bb8c3a",
+      "revision": "rev_40181cc79cb94712a36f2e166b8eb175"
+    },
+    "ER4-023h": {
+      "path": "eris-route/RER_ER4-023i_CG-05_GPT_20261225-06.png",
+      "id": "ast_2addc0b01cf34adb8f326c523a67c97b",
+      "revision": "rev_d00bcf5ce26a49e5a3e605bd6c6ed30c"
+    },
+    "ER4-023i": {
+      "path": "eris-route/RER_ER4-023i_CG-05_GPT_20261225-07.png",
+      "id": "ast_8a1fbaf9a49146b7aa624eacd43cb7ed",
+      "revision": "rev_999f8204011341328c04b1b096cde348"
+    },
+    "ER4-023k": {
+      "path": "eris-route/RER_ER4-023i_CG-05_GPT_20261225-08.png",
+      "id": "ast_477a33dee66f48a59b015f80fcdd8a6c",
+      "revision": "rev_5fe4aec9e0e044baa8ebd30e8a0f0d7c"
+    },
+    "ER4-023k2": {
+      "path": "eris-route/RER_ER4-023i_CG-05_GPT_20261225-09.png",
+      "id": "ast_d8af4ba966194e94b5ce7625036b17cc",
+      "revision": "rev_f8ebc9c191bc4611bf66c6c50b69e9c0"
+    },
+    "ER4-023l": {
+      "path": "eris-route/RER_ER4-023i_CG-05_GPT_20261225-10.png",
+      "id": "ast_0d6099300ba943cdb96f89f93afc0dac",
+      "revision": "rev_4b8051f4fb2a4267b89e45fc2997cffd"
+    },
+    "ER4-023n": {
+      "path": "eris-route/RER_ER4-023n_CG-06_GPT_20261225-13.png",
+      "id": "ast_97139e94856b4956a5a49a407e71c330",
+      "revision": "rev_6920754da5bc445c8644677ca68ca7b6"
+    },
+    "ER4-024": {
+      "path": "eris-route/RER_ER4-023n_CG-06_GPT_20261225-09.png",
+      "id": "ast_15858d251bd041e49cc2af51afaa92a8",
+      "revision": "rev_1a6a4b0c6400427bba0d0cfc017e7213"
+    },
+    "ER4-025": {
+      "path": "eris-route/RER_ER4-023n_CG-06_GPT_20261225-14.png",
+      "id": "ast_42c99e5286ba40bf87aefc1a1dd67bd0",
+      "revision": "rev_1185795002f94225927401cec947357b"
+    },
+    "ER4-026a": {
+      "path": "eris-route/RER_ER4-023n_CG-06_GPT_20261225-15.png",
+      "id": "ast_8958bc924ec440efb23704c788f5646f",
+      "revision": "rev_06e9e485e95f4e9f95af4b0f7e5cafce"
+    },
+    "ER4-027": {
+      "path": "eris-route/RER_ER4-023n_CG-06_GPT_20261225-11.png",
+      "id": "ast_65fb651f229647a7bcdba0bfeadbef77",
+      "revision": "rev_4a249e6e6e1b46c7aeb0a001ec060d90"
+    },
+    "ER4-029": {
+      "path": "eris-route/RER_ER4-008_CG-01_GPT_20261225-33.png",
+      "id": "ast_7ac377134a7047d9a11d0d6eef0491ba",
+      "revision": "rev_efa406bb2a3042b0a7b5f1592e52751e"
+    },
+    "ER4-030": {
+      "path": "eris-route/RER_ER4-008_CG-01_GPT_20261225-34.png",
+      "id": "ast_9dcc188357bf435f85e743b9c2fd72e1",
+      "revision": "rev_305fcc1e6e774b19a9a72db7e8c5f56b"
+    },
+    "ER4-030b": {
+      "path": "eris-route/RER_ER4-030c_CG-07_GPT_20261225-08.png",
+      "id": "ast_1694174a5cad434cade7b45f39f7edd3",
+      "revision": "rev_2866bb945ea54e55baa1b6ef886674da"
+    },
+    "ER4-030e": {
+      "path": "eris-route/RER_ER4-030c_CG-07_GPT_20261225-09.png",
+      "id": "ast_97f050d7e0524d4cb4cdd27aa4c88b54",
+      "revision": "rev_d32e6728ad5b4f9fbd4d442b05a95a5f"
+    },
+    "ER4-031": {
+      "path": "eris-route/RER_ER4-030c_CG-07_GPT_20261225-10.png",
+      "id": "ast_ea1198c888fd42f8b9c3ebc37ee1a28f",
+      "revision": "rev_8178da5623ea4b8989f9c68691aeff25"
+    },
+    "ER4-034": {
+      "path": "eris-route/RER_ER4-034_CG-03_GPT_20261225-15.png",
+      "id": "ast_b8c70a532c4d45f8b8bade2475dd8a85",
+      "revision": "rev_179be574863c4f358b3feec7a273d0e5"
+    },
+    "ER4-040": {
+      "path": "eris-route/RER_ER4-034_CG-03_GPT_20261225-16.png",
+      "id": "ast_cbdd61e566a946928b2e8fa4bc194aaa",
+      "revision": "rev_a0ab9d3dc71b4204a12a746650445530"
+    },
+    "ER4-042": {
+      "path": "eris-route/RER_ER4-034_CG-03_GPT_20261225-17.png",
+      "id": "ast_b9a1c5cd039b4934b00ea033ba0d8f14",
+      "revision": "rev_bf75ecfc78884b4eaffe8dc489815ace"
+    },
+    "ER4-045": {
+      "path": "eris-route/RER_ER4-045_CG-04_GPT_20261225-05.png",
+      "id": "ast_d4a85dcc52634b40aa163432c5f172e3",
+      "revision": "rev_86433421f3c74d60809736b0be514fe2"
+    },
+    "ER5-001": {
+      "path": "eris-route/RER_ER5-001_BG-01_GPT_20261225-01.png",
+      "id": "ast_530381d50fd646999eb41289816e94a0",
+      "revision": "rev_043494f96cb244d3aa1818cd09fdcfcc"
+    },
+    "ER5-006": {
+      "path": "eris-route/RER_ER5-006_BG-02_GPT_20261225-01.png",
+      "id": "ast_a962b1b7edaa4097818a485bf8f6f83e",
+      "revision": "rev_61b422294f634338b6ef9f790319913e"
+    },
+    "ER5-007": {
+      "path": "eris-route/RER_ER5-007_CG-01_GPT_20261225-01.png",
+      "id": "ast_8b2bbf0f0f44467e93009c18fb51e6d9",
+      "revision": "rev_336b22baf8f84150aea5963746eb4bd1"
+    },
+    "ER5-010": {
+      "path": "eris-route/RER_ER5-010_CG-02_GPT_20261225-01.png",
+      "id": "ast_9b605ce9e1504b38bf37fcffb40ac65e",
+      "revision": "rev_e4149069154242ac9f82ba140b5a217c"
+    },
+    "ER5-016": {
+      "path": "eris-route/RER_ER5-010_CG-02_GPT_20261225-02.png",
+      "id": "ast_2763619aeff04e8dbaaf0ff8a2320f33",
+      "revision": "rev_1d02dd04d26249bfa0470f5052cebdd6"
+    },
+    "ER5-018": {
+      "path": "eris-route/RER_ER5-010_CG-02_GPT_20261225-03.png",
+      "id": "ast_7d4ed581c0304112afcc0226f3d64ab2",
+      "revision": "rev_6ff612c9b47849b49dc5f654d7668483"
+    },
+    "ER5-019": {
+      "path": "eris-route/RER_ER5-019_CG-03_GPT_20261225-01.png",
+      "id": "ast_3a50435cc8a04bde8edf83572366cfb3",
+      "revision": "rev_6bb7e868ef5948699196ef0aee95030e"
+    },
+    "ER5-020": {
+      "path": "eris-route/RER_ER5-019_CG-03_GPT_20261225-02.png",
+      "id": "ast_23a776b83ccf4015b9d1b4e7d53a0ec3",
+      "revision": "rev_15d14d83ac854bd69f262ccc1d5fa4fc"
+    },
+    "ER5-021": {
+      "path": "eris-route/RER_ER5-019_CG-03_GPT_20261225-03.png",
+      "id": "ast_33db68704b5e490784a2230c561bd3ba",
+      "revision": "rev_9370156788c5449090ffe95a5ee60da1"
+    },
+    "ER5-028": {
+      "path": "eris-route/RER_ER5-028_ST-02_GPT_20261225-01.png",
+      "id": "ast_320a9ea7ceab4d8e8d2fa909400d2057",
+      "revision": "rev_14ccbeb0ebd24eb699509800ca7cb00b"
+    },
+    "ER5-031": {
+      "path": "eris-route/RER_ER5-028_ST-02_GPT_20261225-02.png",
+      "id": "ast_ee48ce49e03f478397ac7eb8a37da0ce",
+      "revision": "rev_bc6d860814684a8195af49db77754236"
+    },
+    "ER5-035": {
+      "path": "eris-route/RER_ER5-028_ST-02_GPT_20261225-03.png",
+      "id": "ast_cbca6923797e47bb9c52d4f926756e27",
+      "revision": "rev_9bffdc56e5644b11a8cd335b9057b570"
+    },
+    "ER6-001": {
+      "path": "eris-route/RER_ER6-001_BG-01_GPT_20261225-01.png",
+      "id": "ast_ca80f4d28ec54857b0488a93a4af67be",
+      "revision": "rev_26220499ca974515b5a3b10489c57344"
+    },
+    "ER6-006": {
+      "path": "eris-route/RER_ER6-006_CG-01_GPT_20261225-01.png",
+      "id": "ast_1530e850f8e5459a9ce0421c0ee16670",
+      "revision": "rev_95d759285e854210aa437a01e1527936"
+    },
+    "ER6-009": {
+      "path": "eris-route/RER_ER6-006_CG-01_GPT_20261225-02.png",
+      "id": "ast_fe5c0384b60a47aa9c0642d99c0505d7",
+      "revision": "rev_0ee46f2d62634248bdb8c7ea5260dd1f"
+    },
+    "ER6-014": {
+      "path": "eris-route/RER_ER6-014_ST-03_GPT_20261225-01.png",
+      "id": "ast_8d9f2437cdff47a09afdc46ead352ed4",
+      "revision": "rev_578feaf4529d4775b1d7ca4c6ee30bb1"
+    },
+    "ER6-019": {
+      "path": "eris-route/RER_ER6-014_ST-03_GPT_20261225-02.png",
+      "id": "ast_e999c5a4077747efb5033e7e94b82a36",
+      "revision": "rev_46104a363bf24cac8bfb9f749257c463"
+    },
+    "ER6-026": {
+      "path": "eris-route/RER_ER6-026_CG-02_GPT_20261225-01.png",
+      "id": "ast_364766531bd84280acfeb22dbdb40e64",
+      "revision": "rev_eebd584ea05a4edfb44c2afa3f5c7110"
+    },
+    "ER6-034": {
+      "path": "eris-route/RER_ER6-026_CG-02_GPT_20261225-02.png",
+      "id": "ast_bc37ef66feb0474e9a00a2f63958ff56",
+      "revision": "rev_ebca8ccc1b814621a751655fa90dff85"
+    },
+    "ER6-035": {
+      "path": "eris-route/RER_ER6-026_CG-02_GPT_20261225-03.png",
+      "id": "ast_214d0ed66f40426383cb5a9e6ec3b408",
+      "revision": "rev_ccec59fefdfd4adbb72bf9fb84b054ee"
+    },
+    "ER6-037": {
+      "path": "eris-route/RER_ER6-037_CG-03_GPT_20261225-01.png",
+      "id": "ast_ef8a5555a3954ab9bb7572c4ddc0674f",
+      "revision": "rev_541c155683a14256b26836c163bfeddf"
+    },
+    "ER6-041": {
+      "path": "eris-route/RER_ER6-037_CG-03_GPT_20261225-02.png",
+      "id": "ast_0fecff9e62b74551b2995a16af8bc44f",
+      "revision": "rev_2efe59aff2954c1ea92417888660f0b5"
+    },
+    "ER6-044": {
+      "path": "eris-route/RER_ER6-044_CG-04_GPT_20261225-01.png",
+      "id": "ast_36c70ffc2a5b43279013ebcaabc73e6a",
+      "revision": "rev_516002a331794b60a704f025b1e41729"
+    },
+    "ER6-052": {
+      "path": "eris-route/RER_ER6-044_CG-04_GPT_20261225-02d.png",
+      "id": "ast_d2102c1aa6c44362814b306f70cd482d",
+      "revision": "rev_c3fe4c1455894197b6dfc0d9f2a1d511"
+    },
+    "ER6-055": {
+      "path": "eris-route/RER_ER6-044_CG-04_GPT_20261225-03.png",
+      "id": "ast_fd24ba3b3571475e94e5261f577e5f1f",
+      "revision": "rev_8b285cd246e94093afb2ba53c6358430"
+    },
+    "ER6-064": {
+      "path": "eris-route/RER_ER6-044_CG-04_GPT_20261225-04.png",
+      "id": "ast_85ae7caa412c4b70bdfa8d3aa023e44f",
+      "revision": "rev_e268b1df262747069996f5e562105494"
+    },
+    "ER6-066": {
+      "path": "eris-route/RER_ER6-066_CG-05_GPT_20261225-01.png",
+      "id": "ast_17e84706054043c1820bda22ca02b085",
+      "revision": "rev_c22d9cb2081541c9a3cc66f1e6d9ff48"
+    },
+    "ER6-071": {
+      "path": "eris-route/RER_ER6-066_CG-05_GPT_20261225-02.png",
+      "id": "ast_d155f6617a2647a0b42e1372d5848d5b",
+      "revision": "rev_060a6f8deaf84346a59fa2cc1216d26f"
+    },
+    "ER6-073": {
+      "path": "eris-route/RER_ER6-066_CG-05_GPT_20261225-03.png",
+      "id": "ast_c54eb70b25ee467e9dea113c318c3a0b",
+      "revision": "rev_11df67a3276e42e9b3acd3092ac97c6a"
+    },
+    "ER6-076": {
+      "path": "eris-route/RER_ER6-076_CG-06_Grok_20261226-01.png",
+      "id": "ast_6864e950e803451c988b7ecf7cbb9749",
+      "revision": "rev_bd7e7b62d2ce4321b480378d780b78e1",
+      "sha256": "7726d845cac5973f3e7ceb3e5f186f1a7f3e69a750e143377b98eff73b4b4f6f",
+      "source": "素材候補",
+      "sourceRow": 935,
+      "sourceSha256": "a84ca3a0872137a502c8271646049f05c9f07d2ca87dc11869b0cfb7f294e15c"
+    },
+    "ER6-080": {
+      "path": "eris-route/RER_ER6-080_CG-06_Grok_20261225-01.png",
+      "id": "ast_7e8ed193b10f4aaabe77d4768a47e9fd",
+      "revision": "rev_ee4c3f96077f4997bd2c00f4560a74d9",
+      "sourceSha256": "13823d2bb77a0ff62aa56bf5e6f129b2087c01001c6eda9a8106c30cb93e5d4a",
+      "sha256": "c3daa4437a5b124bc8504b95c76d1a2ce1a63c4431cc563589cee1671c41ba9e"
+    },
+    "ER6-084": {
+      "path": "eris-route/RER_ER6-084_CG-06_Grok_20261226-01.png",
+      "id": "ast_cedffb63a98e4de481eadd8c983e62c8",
+      "revision": "rev_04f07daf42804122abc1b3d3f7debce3",
+      "sha256": "8237bf02cdc004cacf50101e22d16eaf7b25cc6967203d96a8f84882f4ea6796",
+      "source": "素材候補",
+      "sourceRow": 936,
+      "sourceSha256": "83a32ecc55434960a089766b3395432264833dc5971a5af073077c07c0a2a266"
+    },
+    "ER6-090": {
+      "path": "eris-route/RER_ER6-090_CG-06_Grok_20261226-01.png",
+      "id": "ast_1db2eb53538d48868b13277b9ca77bba",
+      "revision": "rev_d1d17e73c9004dc18dd56b6ef67de412",
+      "sha256": "2cb3cebdae61d2f0d5609a1206f76a72d8b48f9016ad92fd32def172cd8d20a7",
+      "source": "素材候補",
+      "sourceRow": 937,
+      "sourceSha256": "7341d26b5e1a2daa677bc02a66be1b5f2b72fcd8e008d9a02f067d1278958287"
+    },
+    "ER6-110": {
+      "path": "eris-route/RER_ER6-110_CG-08_Grok_20261226-01.png",
+      "id": "ast_2ff80c2552c840e8bab88683fba92a24",
+      "revision": "rev_65058b608f7b401f9eadc9664f8dd40d",
+      "sha256": "672001ae4c34b88b3e2fce1d66dd216839ae0bc9ab38cd346eef500975dc5a02",
+      "source": "素材候補",
+      "sourceRow": 941,
+      "sourceSha256": "d4f15ea4bae022c219f48f5f14c33a587952c5dfd6b24fa3f506a7300151d127"
+    },
+    "ER6-112": {
+      "path": "eris-route/RER_ER6-112_CG-08_Grok_20261226-01.png",
+      "id": "ast_566c4cfab52543318432221a4ec68724",
+      "revision": "rev_efaad4dacdb3416aaf26ae27f8439fb5",
+      "sha256": "06a335ae50e85c410ccdd9220f04cbc4b64639598118999eae7efa6d16d666b6",
+      "source": "素材候補",
+      "sourceRow": 942,
+      "sourceSha256": "fa38208c56d3eb914baa66322a40560b2cb543dc64013b34f08fa0de69cb2423"
+    },
+    "ER6-115": {
+      "path": "eris-route/RER_ER6-115_CG-08_Grok_20261226-02.png",
+      "id": "ast_ec92b38cca9147d997e1354affd38ff6",
+      "revision": "rev_80bad1850973422aa5ff6f190e26eab5",
+      "sha256": "768ad09e52eb0892227b1587d05e2d61d3a7c10d661b50d1059608448c19f11c",
+      "source": "素材候補",
+      "sourceRow": 932,
+      "sourceSha256": "60672155d2a9716d48fa417946060c4b953575dca45f782ef2f11ba4da15c760"
+    },
+    "ER6-116-movie": {
+      "path": "eris-route/RER_ER6-116_MV-01_Grok_20261226-02.mp4",
+      "id": "ast_89150ff363134fc4984c1b7e032cbbd8",
+      "revision": "rev_784b3c50c17f4484a39f6a6b510567a7",
+      "sha256": "7e02a8eec4048a3c2aa97e2403acd4b150d8f7317d319d985bd93f9a3b47e552",
+      "source": "素材候補",
+      "sourceRow": 934
+    },
+    "ER6-120": {
+      "path": "eris-route/RER_ER6-120_CG-09_Grok_20261226-01.png",
+      "id": "ast_f9278c6a022741f0aa38cdca34705904",
+      "revision": "rev_27fc5f2a74664021bb28bca19e32adb6",
+      "sha256": "da9fc918a010c4c33d67d1e639aab57705c4bb821ca70b419a54bc22e5cb6f84",
+      "source": "素材候補",
+      "sourceRow": 943,
+      "sourceSha256": "40a51ccbb24e658fb23bcb1e9e08a572f7392d1eee7fe1465eb039ed05940b72"
+    },
+    "ER6-124": {
+      "path": "eris-route/RER_ER6-124_CG-09_Grok_20261226-01.png",
+      "id": "ast_f45fbc4fb0454616af8e025e19ed8166",
+      "revision": "rev_417561187dfc467689f2533cecf6d041",
+      "sha256": "0d9801e8ab140afeb5e8dcb313298a0a8dfc37c0018d7601f1dae60c06a13af2",
+      "source": "素材候補",
+      "sourceRow": 944,
+      "sourceSha256": "185f87dfef32a4dd64cd86050dd01b2ce49be4ced56acb96d866410197480ec5"
+    },
+    "ER6-136": {
+      "path": "eris-route/RER_ER6-136_CG-10_Grok_20261226-01.png",
+      "id": "ast_61191a77a7034fca8b20ef3da3e974fc",
+      "revision": "rev_440cb992a9ea4671a9ea4b77835190f4",
+      "sha256": "1277757a9490e9e489259ec8ae7c29815cc8f5444f06bd75adca33218993c24f",
+      "source": "素材候補",
+      "sourceRow": 946,
+      "sourceSha256": "bad789f857ade77cc04bde871ac44613e36eccc734108d057654cf352d30ffc5"
+    },
+    "ER6-138": {
+      "path": "eris-route/RER_ER6-138_CG-11_GPT_20261225-01.png",
+      "id": "ast_93c87293d729496eb54557608313b2f9",
+      "revision": "rev_c6761608efc740458a271814a2726590"
+    },
+    "ER6-141": {
+      "path": "eris-route/RER_ER6-141_CG-11_GPT_20261225-01.png",
+      "id": "ast_25058708f54a42039f0d0556017cbd59",
+      "revision": "rev_aae9256f0dc241138961b8aa3c0eb991"
+    },
+    "ER6-143": {
+      "path": "eris-route/RER_ER6-143_CG-12_GPT_20261225-02.png",
+      "id": "ast_99171691f0c742618e951d17d04f0286",
+      "revision": "rev_4bfc320de5694016888836ff583f12ce"
+    },
+    "ER6-144": {
+      "path": "eris-route/RER_ER6-144_CG-12_GPT_20261225-01.png",
+      "id": "ast_a947033f931d4b1bbef2beee6db4e1b2",
+      "revision": "rev_73ada795596c4e2cba7d231a2ac05e4d"
+    },
+    "ER6-144-movie": {
+      "path": "eris-route/RER_ER6-144_MV-02_H3_20261225-01.mp4",
+      "id": "ast_a1ed6ea581df443abcd5e90aa101bbeb",
+      "revision": "rev_b5f23c6b6358413ca0b6ada6120a4f50"
+    },
+    "ER7-001": {
+      "path": "eris-route/RER_ER7-001_BG-01_GPT_20261225-01.png",
+      "id": "ast_04123aecd12347e19301cc418c4d29de",
+      "revision": "rev_ef6198d808604f3faa76c07179bbc488"
+    },
+    "ER7-002": {
+      "path": "eris-route/RER_ER7-002_CG-01_GPT_20261225-01.png",
+      "id": "ast_bbf9ca5b1c4746299ccc991b11da48ea",
+      "revision": "rev_fe6603ab8a7f46f3a443f06c029e9c27"
+    },
+    "ER7-005": {
+      "path": "eris-route/RER_ER7-005_CG-01_GPT_20261225-01.png",
+      "id": "ast_6ab471a14c684fa49555f7ea3f57d720",
+      "revision": "rev_e8465e3a8b7042879c6c2e5857f3ca09"
+    },
+    "ER7-014": {
+      "path": "eris-route/RER_ER7-014_CG-01_GPT_20261225-01.png",
+      "id": "ast_c64fd277455349ce884dcf7eff1aff00",
+      "revision": "rev_95d8670d71814da7b916c254ee40f43a"
+    },
+    "ER7-017": {
+      "path": "eris-route/RER_ER7-017_CG-01_GPT_20261225-01.png",
+      "id": "ast_91decf4d074849d483ec6e15546b02cc",
+      "revision": "rev_0ff8a29afbdf4643a46880748d89eb9a"
+    },
+    "ER7-024": {
+      "path": "eris-route/RER_ER7-024_CG-02_GPT_20261226-02.png",
+      "id": "ast_b5616f539a954d43b3ad19a62c624cfe",
+      "revision": "rev_4082d9b0b9f849e6b9ddc8b3d4dbf0f2"
+    },
+    "ER7-033": {
+      "path": "eris-route/RER_ER7-033_CG-02_GPT_20261226-01.png",
+      "id": "ast_7e4ab7755d9646eeb895a0f71605f7a4",
+      "revision": "rev_32f02d27dfc34aa2ba5f4f1f08f7a11f"
+    },
+    "ER7-041": {
+      "path": "eris-route/RER_ER7-041_CG-02_GPT_20261226-01.png",
+      "id": "ast_0c52b683d9db48c9a9b2661913f8aa78",
+      "revision": "rev_3b8043b988e84295941ed0d84a1c9066"
+    },
+    "ER7-051": {
+      "path": "eris-route/RER_ER7-051_CG-03_Grok_20261226-01.png",
+      "id": "ast_d998939d52f94d698a88944e57e53bb6",
+      "revision": "rev_e83ff7662d5b4aec81507f8e88bbc310",
+      "sha256": "81bc56b99cf3bf905ac544bb3b7a9bca54b8382fa97f86f55c22429c799c894a",
+      "source": "素材候補",
+      "sourceRow": 947,
+      "sourceSha256": "c326c8c959f4bb8f085de2d56a1a4dd3f8bd0cf4f9e9892c42add8db41ceb018"
+    },
+    "ER7-054": {
+      "path": "eris-route/RER_ER7-054_CG-03_Grok_20261226-01.png",
+      "id": "ast_774d939aed5c44fb84a06b86a6d65514",
+      "revision": "rev_df8e5014ac2e415a889258dfdb31c921",
+      "sha256": "0abac215b0d8315c31014418db6b98e996d4912904c00a0af94443cafb8cdd99",
+      "source": "素材候補",
+      "sourceRow": 948,
+      "sourceSha256": "ef14ba9d0c26036550e2a07d4ddd1a75f224d1a8fb10762d0ca3410f76f18325"
+    },
+    "ER7-055": {
+      "path": "eris-route/RER_ER7-055_CG-03_Grok_20261226-01.png",
+      "id": "ast_86149cffa29d46178b04ddcdab613236",
+      "revision": "rev_7ecefde8b5a64b518b8f5beaa5e6db7b",
+      "sha256": "c5f61270c645fcc086c61f79fb4686202af6e04e794777c7dc56a965e9cc09c4",
+      "source": "素材候補",
+      "sourceRow": 949,
+      "sourceSha256": "bdba15f38efdaad83692965c1c5cb9f44b21afe743253f29cfd7539f4457051d"
+    },
+    "ER7-060": {
+      "path": "eris-route/RER_ER7-060_CG-04_Grok_20261226-01.png",
+      "id": "ast_f4e5b29de1b74745ad0a71953a6900a4",
+      "revision": "rev_2de2138cc7394fec9374c1290a19768d",
+      "sha256": "e3e367b59d68515ca141684fe82cd3221a5d4cbfc630e0437783ccce0f5448dc",
+      "source": "素材候補",
+      "sourceRow": 950,
+      "sourceSha256": "af0226a1e743dee34f7696d228d4c5379085f590cfa1ae85e21793f2f62cb318"
+    },
+    "ER7-062": {
+      "path": "eris-route/RER_ER7-062_CG-04_Grok_20261226-01.png",
+      "id": "ast_167448e2138145feb4b690abed098561",
+      "revision": "rev_a1c145614ed64f2cac0db0dcbbc09a53",
+      "sha256": "40c352fda01f1b3ef6fed4144e97cdc9fa2509e43811082a785bd1c1c294c26d",
+      "source": "素材候補",
+      "sourceRow": 951,
+      "sourceSha256": "ec3b2b6595e7bd897f14891a5949c649d9cd58363346f6d176746d601dabd527"
+    },
+    "ER7-067": {
+      "path": "eris-route/RER_ER7-067_CG-05_Grok_20261226-01.png",
+      "id": "ast_5c1a13cd953d4baa987505f492d4413a",
+      "revision": "rev_fcc5453b14bd4d24bf46fcf287ef511f",
+      "sha256": "30712a33d637a3f828f3e09c369c8d4e674c3b87a51117c08d93f110f0d6e42f",
+      "source": "素材候補",
+      "sourceRow": 952,
+      "sourceSha256": "7a0b4da537759f3107bbc81e731041dd2e4be1468a329227de95ab10630c6af3"
+    },
+    "evening": {
+      "path": "ep02/EP02_S06-009_BG-08.webp"
+    },
+    "EP02_S06-009_SE-13": {
+      "path": "ep02/EP02_S06-009_SE-13.wav",
+      "durationMs": 30093
+    },
+    "EP02_S06-020_SE-14": {
+      "path": "ep02/EP02_S06-020_SE-14.wav",
+      "durationMs": 5016
+    },
+    "RER_ER2-006_BGM-01": {
+      "path": "eris-route/RER_ER2-006_BGM-01_Claude_20261224-03.mp3"
+    },
+    "RER_ER2-007_VO-ELIS": {
+      "path": "eris-route/RER_ER2-007_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 16760
+    },
+    "RER_ER2-007a_VO-ELIS": {
+      "path": "eris-route/RER_ER2-007a_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 5180
+    },
+    "RER_ER2-010_VO-ELIS": {
+      "path": "eris-route/RER_ER2-010_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 5940
+    },
+    "RER_ER2-014_VO-ELIS": {
+      "path": "eris-route/RER_ER2-014_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 818
+    },
+    "RER_ER2-016_VO-ELIS": {
+      "path": "eris-route/RER_ER2-016_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 9360
+    },
+    "RER_ER2-018_VO-ELIS": {
+      "path": "eris-route/RER_ER2-018_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 7480
+    },
+    "RER_ER2-020_VO-ELIS": {
+      "path": "eris-route/RER_ER2-020_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3302
+    },
+    "RER_ER2-021_SE-03": {
+      "path": "eris-route/RER_ER2-021_SE-03_Claude_20261224-01.wav",
+      "durationMs": 2972
+    },
+    "RER_ER2-023_VO-ELIS": {
+      "path": "eris-route/RER_ER2-023_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 880
+    },
+    "RER_ER2-026_VO-ELIS": {
+      "path": "eris-route/RER_ER2-026_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 4450
+    },
+    "RER_ER2-028_VO-ELIS": {
+      "path": "eris-route/RER_ER2-028_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3000
+    },
+    "RER_ER3-003_VO-ELIS": {
+      "path": "eris-route/RER_ER3-003_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 8300
+    },
+    "RER_ER3-007_VO-ELIS": {
+      "path": "eris-route/RER_ER3-007_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 17340
+    },
+    "RER_ER3-014_VO-ELIS": {
+      "path": "eris-route/RER_ER3-014_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 970
+    },
+    "RER_ER3-016_VO-ELIS": {
+      "path": "eris-route/RER_ER3-016_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 890
+    },
+    "RER_ER3-018_VO-ELIS": {
+      "path": "eris-route/RER_ER3-018_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2500
+    },
+    "RER_ER3-022_VO-ELIS": {
+      "path": "eris-route/RER_ER3-022_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1117
+    },
+    "RER_ER3-024_VO-ELIS": {
+      "path": "eris-route/RER_ER3-024_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 4910
+    },
+    "RER_ER3-027_VO-ELIS": {
+      "path": "eris-route/RER_ER3-027_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1000
+    },
+    "RER_ER3-029_VO-ELIS": {
+      "path": "eris-route/RER_ER3-029_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 4588
+    },
+    "RER_ER3-031_VO-ELIS": {
+      "path": "eris-route/RER_ER3-031_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1440
+    },
+    "RER_ER3-033_VO-ELIS": {
+      "path": "eris-route/RER_ER3-033_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 682
+    },
+    "EP01_LIGHT-001_SE-105": {
+      "path": "ep01-lilia-light/SE-105_Claude_20261210-1.wav",
+      "durationMs": 15047
+    },
+    "RER_ER4-004_VO-ELIS": {
+      "path": "eris-route/RER_ER4-004_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1340
+    },
+    "RER_ER4-007_VO-ELIS": {
+      "path": "eris-route/RER_ER4-007_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2840
+    },
+    "EP02_S03-020_BGM-04": {
+      "path": "eris-route/EP02_S03-020_BGM-04_Claude_20261220-01.mp3"
+    },
+    "RER_ER4-010_VO-ELIS": {
+      "path": "eris-route/RER_ER4-010_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 790
+    },
+    "RER_ER4-012_VO-ELIS": {
+      "path": "eris-route/RER_ER4-012_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 4990
+    },
+    "RER_ER4-014_VO-ELIS": {
+      "path": "eris-route/RER_ER4-014_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1880
+    },
+    "RER_ER4-016_VO-ELIS": {
+      "path": "eris-route/RER_ER4-016_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3530
+    },
+    "RER_ER4-019_SE-04": {
+      "path": "eris-route/RER_ER4-019_SE-04_Claude_20261224-01.wav",
+      "durationMs": 4087
+    },
+    "RER_ER4-020a_VO-ELIS": {
+      "path": "eris-route/RER_ER4-020a_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 720
+    },
+    "RER_ER4-023b_VO-ELIS": {
+      "path": "eris-route/RER_ER4-023b_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1295
+    },
+    "RER_ER4-023d_VO-ELIS": {
+      "path": "eris-route/RER_ER4-023d_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 4130
+    },
+    "RER_ER4-023f_VO-ELIS": {
+      "path": "eris-route/RER_ER4-023f_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1180
+    },
+    "RER_ER4-023i_VO-ELIS": {
+      "path": "eris-route/RER_ER4-023i_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3830
+    },
+    "RER_ER4-023l_VO-ELIS": {
+      "path": "eris-route/RER_ER4-023l_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1020
+    },
+    "RER_ER4-024_VO-ELIS": {
+      "path": "eris-route/RER_ER4-024_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 630
+    },
+    "RER_ER4-028b_VO-ELIS": {
+      "path": "eris-route/RER_ER4-028b_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1965
+    },
+    "RER_ER4-027_VO-ELIS": {
+      "path": "eris-route/RER_ER4-027_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 4510
+    },
+    "RER_ER4-029_VO-ELIS": {
+      "path": "eris-route/RER_ER4-029_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2900
+    },
+    "RER_ER4-030e_VO-ELIS": {
+      "path": "eris-route/RER_ER4-030e_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 910
+    },
+    "RER_ER4-031_VO-ELIS": {
+      "path": "eris-route/RER_ER4-031_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3240
+    },
+    "RER_ER4-033_VO-ELIS": {
+      "path": "eris-route/RER_ER4-033_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 5280
+    },
+    "RER_ER4-035_VO-ELIS": {
+      "path": "eris-route/RER_ER4-035_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1250
+    },
+    "RER_ER4-037_VO-ELIS": {
+      "path": "eris-route/RER_ER4-037_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 4190
+    },
+    "RER_ER4-039_VO-ELIS": {
+      "path": "eris-route/RER_ER4-039_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3250
+    },
+    "RER_ER4-041_VO-ELIS": {
+      "path": "eris-route/RER_ER4-041_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2879
+    },
+    "RER_ER1-001_SE-01": {
+      "path": "eris-01/RER_ER1-001_SE-01_Claude_20261224-01.wav",
+      "durationMs": 30093
+    },
+    "EP01_POST-047_BGM-06": {
+      "path": "eris-route/EP01_POST-047_BGM-06_Claude_20261220-01.mp3"
+    },
+    "EP01_LIGHT-002_SE-V2-16": {
+      "path": "ep01-v2-audio/EP01_LIGHT-002_SE-V2-16_MUSE_20261211-01.wav",
+      "durationMs": 4100
+    },
+    "EP02_S06-048_SE-LULU-05": {
+      "path": "ep02/EP02_S06-048_SE-LULU-05.wav",
+      "durationMs": 2043
+    },
+    "RER_ER5-012_VO-ELIS": {
+      "path": "eris-route/RER_ER5-012_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 6697
+    },
+    "RER_ER5-016_VO-ELIS": {
+      "path": "eris-route/RER_ER5-016_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 590
+    },
+    "RER_ER5-023_VO-ELIS": {
+      "path": "eris-route/RER_ER5-023_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2270
+    },
+    "RER_ER5-028_VO-ELIS": {
+      "path": "eris-route/RER_ER5-028_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 6470
+    },
+    "RER_ER5-031_VO-ELIS": {
+      "path": "eris-route/RER_ER5-031_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1090
+    },
+    "RER_ER5-035_VO-ELIS": {
+      "path": "eris-route/RER_ER5-035_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2627
+    },
+    "EP01_LIGHT-A04_SE-V2-20": {
+      "path": "ep01-v2-audio/EP01_LIGHT-A04_SE-V2-20_MUSE_20261211-01.wav",
+      "durationMs": 1700
+    },
+    "RER_ER6-001_SE-01": {
+      "path": "eris-route/RER_ER6-001_SE-01_Claude_20261224-01.wav",
+      "durationMs": 30093
+    },
+    "RER_ER6-007_VO-ELIS": {
+      "path": "eris-route/RER_ER6-007_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2350
+    },
+    "RER_ER6-009_VO-ELIS": {
+      "path": "eris-route/RER_ER6-009_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 822
+    },
+    "RER_ER6-011_VO-ELIS": {
+      "path": "eris-route/RER_ER6-011_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 4708
+    },
+    "RER_ER6-015_VO-ELIS": {
+      "path": "eris-route/RER_ER6-015_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 4560
+    },
+    "RER_ER6-017_VO-ELIS": {
+      "path": "eris-route/RER_ER6-017_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1890
+    },
+    "RER_ER6-019_VO-ELIS": {
+      "path": "eris-route/RER_ER6-019_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1197
+    },
+    "RER_ER6-026_BGM-01": {
+      "path": "eris-route/RER_ER6-026_BGM-01_Claude_20261224-01.mp3"
+    },
+    "RER_ER6-027_VO-ELIS": {
+      "path": "eris-route/RER_ER6-027_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 5200
+    },
+    "RER_ER6-028_VO-ELIS": {
+      "path": "eris-route/RER_ER6-028_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 7648
+    },
+    "RER_ER6-035_VO-ELIS": {
+      "path": "eris-route/RER_ER6-035_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1797
+    },
+    "RER_ER6-041_SE-02": {
+      "path": "eris-route/RER_ER6-041_SE-02_Claude_20261224-01.wav",
+      "durationMs": 4087
+    },
+    "RER_ER6-042_VO-ELIS": {
+      "path": "eris-route/RER_ER6-042_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 670
+    },
+    "RER_ER6-045_VO-ELIS": {
+      "path": "eris-route/RER_ER6-045_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 10110
+    },
+    "RER_ER6-047_VO-ELIS": {
+      "path": "eris-route/RER_ER6-047_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2100
+    },
+    "RER_ER6-048_VO-ELIS": {
+      "path": "eris-route/RER_ER6-048_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1200
+    },
+    "RER_ER6-050_VO-ELIS": {
+      "path": "eris-route/RER_ER6-050_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 9720
+    },
+    "RER_ER6-054_VO-ELIS": {
+      "path": "eris-route/RER_ER6-054_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1430
+    },
+    "RER_ER6-057_VO-ELIS": {
+      "path": "eris-route/RER_ER6-057_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 4680
+    },
+    "RER_ER6-059_VO-ELIS": {
+      "path": "eris-route/RER_ER6-059_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1212
+    },
+    "RER_ER6-061_VO-ELIS": {
+      "path": "eris-route/RER_ER6-061_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1360
+    },
+    "RER_ER6-063_VO-ELIS": {
+      "path": "eris-route/RER_ER6-063_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3890
+    },
+    "RER_ER6-070_VO-ELIS": {
+      "path": "eris-route/RER_ER6-070_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1518
+    },
+    "RER_ER6-071_SE-03": {
+      "path": "eris-route/RER_ER6-071_SE-03_Claude_20261224-01.wav",
+      "durationMs": 2043
+    },
+    "RER_ER6-073_VO-ELIS": {
+      "path": "eris-route/RER_ER6-073_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 5750
+    },
+    "RER_ER6-077_VO-ELIS": {
+      "path": "eris-route/RER_ER6-077_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 7170
+    },
+    "RER_ER6-079_VO-ELIS": {
+      "path": "eris-route/RER_ER6-079_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 5010
+    },
+    "RER_ER6-082_VO-ELIS": {
+      "path": "eris-route/RER_ER6-082_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 5180
+    },
+    "RER_ER6-085_VO-ELIS": {
+      "path": "eris-route/RER_ER6-085_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 10160
+    },
+    "RER_ER6-087_VO-ELIS": {
+      "path": "eris-route/RER_ER6-087_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 7208
+    },
+    "RER_ER6-088_VO-ELIS": {
+      "path": "eris-route/RER_ER6-088_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 5145
+    },
+    "RER_ER6-089_VO-ELIS": {
+      "path": "eris-route/RER_ER6-089_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3440
+    },
+    "RER_ER6-091_VO-ELIS": {
+      "path": "eris-route/RER_ER6-091_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 8160
+    },
+    "RER_ER6-093_VO-ELIS": {
+      "path": "eris-route/RER_ER6-093_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3150
+    },
+    "RER_ER6-096_VO-ELIS": {
+      "path": "eris-route/RER_ER6-096_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 8565
+    },
+    "RER_ER6-102_VO-ELIS": {
+      "path": "eris-route/RER_ER6-102_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 6240
+    },
+    "RER_ER6-104_VO-ELIS": {
+      "path": "eris-route/RER_ER6-104_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 9990
+    },
+    "RER_ER6-106_VO-ELIS": {
+      "path": "eris-route/RER_ER6-106_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 6371
+    },
+    "RER_ER6-107_VO-ELIS": {
+      "path": "eris-route/RER_ER6-107_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 10280
+    },
+    "RER_ER6-109_VO-ELIS": {
+      "path": "eris-route/RER_ER6-109_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2850
+    },
+    "RER_ER6-111_VO-ELIS": {
+      "path": "eris-route/RER_ER6-111_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 620
+    },
+    "RER_ER6-112_VO-ELIS": {
+      "path": "eris-route/RER_ER6-112_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 8780
+    },
+    "RER_ER6-115_VO-ELIS": {
+      "path": "eris-route/RER_ER6-115_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 619
+    },
+    "RER_ER6-118_VO-ELIS": {
+      "path": "eris-route/RER_ER6-118_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 8365
+    },
+    "RER_ER6-120_VO-ELIS": {
+      "path": "eris-route/RER_ER6-120_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2420
+    },
+    "RER_ER6-121_VO-ELIS": {
+      "path": "eris-route/RER_ER6-121_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 5960
+    },
+    "RER_ER6-125_VO-ELIS": {
+      "path": "eris-route/RER_ER6-125_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 4010
+    },
+    "RER_ER6-126_VO-ELIS": {
+      "path": "eris-route/RER_ER6-126_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 6055
+    },
+    "RER_ER6-129_VO-ELIS": {
+      "path": "eris-route/RER_ER6-129_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 7930
+    },
+    "RER_ER6-130_VO-ELIS": {
+      "path": "eris-route/RER_ER6-130_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3010
+    },
+    "RER_ER6-134_VO-ELIS": {
+      "path": "eris-route/RER_ER6-134_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 610
+    },
+    "RER_ER6-136_VO-ELIS": {
+      "path": "eris-route/RER_ER6-136_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 8480
+    },
+    "RER_ER6-141_VO-ELIS": {
+      "path": "eris-route/RER_ER6-141_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 6719
+    },
+    "RER_ER7-001_SE-01": {
+      "path": "eris-route/RER_ER7-001_SE-01_Claude_20261224-01.wav",
+      "durationMs": 30093
+    },
+    "RER_ER7-004_VO-ELIS": {
+      "path": "eris-route/RER_ER7-004_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1220
+    },
+    "RER_ER7-007_VO-ELIS": {
+      "path": "eris-route/RER_ER7-007_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1535
+    },
+    "RER_ER7-012_VO-ELIS": {
+      "path": "eris-route/RER_ER7-012_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 5270
+    },
+    "RER_ER7-014_VO-ELIS": {
+      "path": "eris-route/RER_ER7-014_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1460
+    },
+    "RER_ER7-015_VO-ELIS": {
+      "path": "eris-route/RER_ER7-015_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 10778
+    },
+    "RER_ER7-018_VO-ELIS": {
+      "path": "eris-route/RER_ER7-018_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2850
+    },
+    "RER_ER7-020_VO-ELIS": {
+      "path": "eris-route/RER_ER7-020_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2080
+    },
+    "RER_ER7-022_VO-ELIS": {
+      "path": "eris-route/RER_ER7-022_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 790
+    },
+    "RER_ER7-023_VO-ELIS": {
+      "path": "eris-route/RER_ER7-023_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1754
+    },
+    "RER_ER7-024_VO-ELIS": {
+      "path": "eris-route/RER_ER7-024_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3210
+    },
+    "RER_ER7-026_VO-ELIS": {
+      "path": "eris-route/RER_ER7-026_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2500
+    },
+    "RER_ER7-029_VO-ELIS": {
+      "path": "eris-route/RER_ER7-029_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3620
+    },
+    "RER_ER7-031_VO-ELIS": {
+      "path": "eris-route/RER_ER7-031_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1530
+    },
+    "RER_ER7-033_VO-ELIS": {
+      "path": "eris-route/RER_ER7-033_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2540
+    },
+    "RER_ER7-034_VO-ELIS": {
+      "path": "eris-route/RER_ER7-034_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 6261
+    },
+    "RER_ER7-038_VO-ELIS": {
+      "path": "eris-route/RER_ER7-038_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 5070
+    },
+    "RER_ER7-040_VO-ELIS": {
+      "path": "eris-route/RER_ER7-040_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1090
+    },
+    "RER_ER7-043_VO-ELIS": {
+      "path": "eris-route/RER_ER7-043_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3190
+    },
+    "RER_ER7-045_VO-ELIS": {
+      "path": "eris-route/RER_ER7-045_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 6330
+    },
+    "RER_ER7-047_SE-02": {
+      "path": "eris-route/RER_ER7-047_SE-02_Claude_20261224-01.wav",
+      "durationMs": 2043
+    },
+    "EP02_S01-007_SE-LULU-01": {
+      "path": "ep02/EP02_S01-007_SE-LULU-01.wav",
+      "durationMs": 2043
+    },
+    "EP02_S05-023_SE-LULU-04": {
+      "path": "ep02/EP02_S05-023_SE-LULU-04.wav",
+      "durationMs": 2043
+    },
+    "RER_ER7-049_VO-ELIS": {
+      "path": "eris-route/RER_ER7-049_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 2200
+    },
+    "EP01_PRE-011_SE-V2-02": {
+      "path": "ep01-v2-audio/EP01_PRE-011_SE-V2-02_MUSE_20261211-01.wav",
+      "durationMs": 2300
+    },
+    "RER_ER1-014_SE-02": {
+      "path": "eris-01/RER_ER1-014_SE-02_Claude_20261224-01.wav",
+      "durationMs": 2043
+    },
+    "EP02_S01-017_SE-LULU-02": {
+      "path": "ep02/EP02_S01-017_SE-LULU-02.wav",
+      "durationMs": 2043
+    },
+    "RER_ER7-053_VO-ELIS": {
+      "path": "eris-route/RER_ER7-053_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 7138
+    },
+    "RER_ER7-059_VO-ELIS": {
+      "path": "eris-route/RER_ER7-059_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 1420
+    },
+    "RER_ER7-061_VO-ELIS": {
+      "path": "eris-route/RER_ER7-061_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 990
+    },
+    "RER_ER7-063_VO-ELIS": {
+      "path": "eris-route/RER_ER7-063_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3134
+    },
+    "RER_ER7-065_VO-ELIS": {
+      "path": "eris-route/RER_ER7-065_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 3390
+    },
+    "RER_ER7-068_VO-ELIS": {
+      "path": "eris-route/RER_ER7-068_VO-ELIS_Claude_20261224-01.wav",
+      "durationMs": 4480
+    }
+  },
+  "beats": [
+    {
+      "id": "ER2-001",
+      "role": "場タイトル",
+      "text": "『長いほう』",
+      "ambient": "EP02_S06-009_SE-13",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-002",
+      "role": "ト書き",
+      "text": "石段のそばに籠が二つ。エリスさんが薬草を一本ずつ手に取っては、どちらかの籠へ分けている。",
+      "image": "ER2-002"
+    },
+    {
+      "id": "ER2-003",
+      "role": "従者",
+      "text": "「エリスさん。お茶をお持ちしました」",
+      "effects": [
+        "EP02_S06-020_SE-14"
+      ],
+      "image": "ER2-002"
+    },
+    {
+      "id": "ER2-004",
+      "role": "ト書き",
+      "text": "湯呑みを渡して、籠に目をやる。",
+      "image": "ER2-002"
+    },
+    {
+      "id": "ER2-005",
+      "role": "従者",
+      "text": "「……どちらも、同じ草に見えます。なぜ、分けているんですか」",
+      "image": "ER2-002"
+    },
+    {
+      "id": "ER2-006",
+      "role": "ト書き",
+      "text": "何気ない疑問だった。けれど次の瞬間、私は少しだけ意外に思った。",
+      "music": "RER_ER2-006_BGM-01",
+      "pose": "ER2-006",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-007",
+      "role": "エリス",
+      "text": "「あ、はい。こちらはどちらも白露草なのですが、葉脈の白みが濃いほうは煎じて熱冷ましに、少し柔らかい若葉のほうはすり潰して傷薬の基にするのです」",
+      "voice": "RER_ER2-007_VO-ELIS",
+      "pose": "ER2-006",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-007a",
+      "role": "エリス",
+      "text": "「……見た目はほとんど同じなのに、効き目がずいぶん違うんですよ」",
+      "voice": "RER_ER2-007a_VO-ELIS",
+      "pose": "ER2-006",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-008",
+      "role": "ト書き",
+      "text": "そこからの彼女は、普段の控えめな姿とはまるで別人のようだった。エリスさんは籠から一本、また一本と薬草を取り出しては、私の目の前に差し出してくる。",
+      "image": "ER2-008"
+    },
+    {
+      "id": "ER2-009",
+      "role": "ト書き",
+      "text": "声がいつもより少し高い。細い指で葉脈をなぞる様子を見ているうちに、私まで自然と引き込まれていった。",
+      "image": "ER2-008"
+    },
+    {
+      "id": "ER2-010",
+      "role": "エリス",
+      "text": "「それから、この葉の裏にですね、とても細かな産毛が……」",
+      "voice": "RER_ER2-010_VO-ELIS",
+      "image": "ER2-008"
+    },
+    {
+      "id": "ER2-011",
+      "role": "ト書き",
+      "text": "顔を近づけてくる。",
+      "image": "ER2-011"
+    },
+    {
+      "id": "ER2-012",
+      "role": "ト書き",
+      "text": "近い。",
+      "image": "ER2-011"
+    },
+    {
+      "id": "ER2-013",
+      "role": "ト書き",
+      "text": "私は少しだけ身を引いた。",
+      "image": "ER2-011"
+    },
+    {
+      "id": "ER2-014",
+      "role": "エリス",
+      "text": "「……あっ」",
+      "voice": "RER_ER2-014_VO-ELIS",
+      "image": "ER2-014"
+    },
+    {
+      "id": "ER2-015",
+      "role": "ト書き",
+      "text": "エリスさんが、両手で口元を押さえる。",
+      "image": "ER2-014"
+    },
+    {
+      "id": "ER2-016",
+      "role": "エリス",
+      "text": "「す、すみません……！ 私、薬草のことになると、つい……！ お仕事の途中でしたよね……？」",
+      "voice": "RER_ER2-016_VO-ELIS",
+      "image": "ER2-014"
+    },
+    {
+      "id": "ER2-017",
+      "role": "従者",
+      "text": "「いえ、もう大方は……」",
+      "image": "ER2-014"
+    },
+    {
+      "id": "ER2-018",
+      "role": "エリス",
+      "text": "「でしたら、ええと、短いご説明と、長いご説明があるのですが……」",
+      "voice": "RER_ER2-018_VO-ELIS",
+      "pose": "ER2-018",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-019",
+      "role": "従者",
+      "text": "「はい」",
+      "pose": "ER2-018",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-020",
+      "role": "エリス",
+      "text": "「……短いほうで、よろしいですよね？」",
+      "voice": "RER_ER2-020_VO-ELIS",
+      "pose": "ER2-018",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-021",
+      "role": "ト書き",
+      "text": "裏庭の隅の古い木箱を引き寄せて、隣に腰を下ろす。",
+      "effects": [
+        "RER_ER2-021_SE-03"
+      ],
+      "pose": "ER2-018",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-022",
+      "role": "従者",
+      "text": "「長いほうを、お願いします」",
+      "pose": "ER2-018",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-023",
+      "role": "エリス",
+      "text": "「……え？」",
+      "voice": "RER_ER2-023_VO-ELIS",
+      "pose": "ER2-023",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-024",
+      "role": "従者",
+      "text": "「はい。じっくり教えてください」",
+      "pose": "ER2-023",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-025",
+      "role": "ト書き",
+      "text": "エリスさんは、しばらく私の顔を見ていた。",
+      "pose": "ER2-025",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-026",
+      "role": "エリス",
+      "text": "「……では、本当に長くなりますよ？」",
+      "voice": "RER_ER2-026_VO-ELIS",
+      "pose": "ER2-025",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-027",
+      "role": "従者",
+      "text": "「はい。構いません」",
+      "pose": "ER2-025",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER2-028",
+      "role": "エリス",
+      "text": "「――ですから、乾かすときには……」",
+      "voice": "RER_ER2-028_VO-ELIS",
+      "image": "evening"
+    },
+    {
+      "id": "ER2-029",
+      "role": "ト書き",
+      "text": "話の続きは、日が傾くまでかかった。お茶はとうに冷めている。",
+      "image": "ER2-029"
+    },
+    {
+      "id": "ER2-030",
+      "role": "ト書き",
+      "text": "私は途中から、薬草の名前を覚えることを諦めていた。",
+      "image": "ER2-029"
+    },
+    {
+      "id": "ER3-001",
+      "role": "場タイトル",
+      "text": "『おさらい』",
+      "music": "RER_ER2-006_BGM-01",
+      "ambient": "EP02_S06-009_SE-13",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER3-002",
+      "role": "ト書き",
+      "text": "いくつかの戦いのあと、穏やかな昼下がり。また裏庭で、エリスさんが私の前に三本の草を並べた。",
+      "image": "ER3-002"
+    },
+    {
+      "id": "ER3-003",
+      "role": "エリス",
+      "text": "「では、おさらいです。こちらの三本の中で、傷薬に向いている白露草はどれでしょう？」",
+      "voice": "RER_ER3-003_VO-ELIS",
+      "image": "ER3-002"
+    },
+    {
+      "id": "ER3-004",
+      "role": "ト書き",
+      "text": "少し得意げな声だった。普段は控えめなのに、教えるときは、少しだけ背筋が伸びるのが、見ていてどうしようもなく微笑ましい。",
+      "image": "ER3-002"
+    },
+    {
+      "id": "ER3-005",
+      "role": "ト書き",
+      "text": "三本を見比べる。葉の縁の形を見て、真ん中を指さした。",
+      "image": "ER3-002"
+    },
+    {
+      "id": "ER3-006",
+      "role": "従者",
+      "text": "「……こちらでしょうか。葉の縁が、少し丸いので」",
+      "image": "ER3-002"
+    },
+    {
+      "id": "ER3-007",
+      "role": "エリス",
+      "text": "「ふふ、惜しいです。それは似ていますけれど、別の草の若葉なんですよ。正解は、一番左です。ほら、こちらの葉の縁を、よく見てください」",
+      "voice": "RER_ER3-007_VO-ELIS",
+      "image": "ER3-002"
+    },
+    {
+      "id": "ER3-008",
+      "role": "従者",
+      "text": "「……ああ。なるほど」",
+      "image": "ER3-002"
+    },
+    {
+      "id": "ER3-009",
+      "role": "ト書き",
+      "text": "荷の目方なら、見ただけでおおよそ当てられるのに。",
+      "image": "ER3-002"
+    },
+    {
+      "id": "ER3-010",
+      "role": "ト書き",
+      "text": "隣で、エリスさんがころころと笑う。",
+      "image": "ER3-010"
+    },
+    {
+      "id": "ER3-011",
+      "role": "ト書き",
+      "text": "笑い声が止んだあと、彼女は黙った。手元の草を見つめたまま、しばらく顔を上げない。",
+      "image": "ER3-011"
+    },
+    {
+      "id": "ER3-012",
+      "role": "ト書き",
+      "text": "……どうも、おかしい。",
+      "image": "ER3-011"
+    },
+    {
+      "id": "ER3-013",
+      "role": "従者",
+      "text": "「……エリスさん」",
+      "image": "ER3-011"
+    },
+    {
+      "id": "ER3-014",
+      "role": "エリス",
+      "text": "「はい？」",
+      "voice": "RER_ER3-014_VO-ELIS",
+      "image": "ER3-011"
+    },
+    {
+      "id": "ER3-015",
+      "role": "従者",
+      "text": "「先ほどから、私が間違えたときのほうが、嬉しそうですね」",
+      "image": "ER3-011"
+    },
+    {
+      "id": "ER3-016",
+      "role": "エリス",
+      "text": "「……えっ！？」",
+      "voice": "RER_ER3-016_VO-ELIS",
+      "pose": "ER3-016",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER3-017",
+      "role": "ト書き",
+      "text": "図星だったらしい。",
+      "pose": "ER3-016",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER3-018",
+      "role": "エリス",
+      "text": "「そ、そんなことは……！」",
+      "voice": "RER_ER3-018_VO-ELIS",
+      "pose": "ER3-016",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER3-019",
+      "role": "従者",
+      "text": "「…………」",
+      "pose": "ER3-016",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER3-020",
+      "role": "エリス",
+      "text": "「…………」",
+      "pose": "ER3-016",
+      "image": "ER2-001"
+    },
+    {
+      "id": "ER3-021",
+      "role": "ト書き",
+      "text": "エリスさんが、手の中の二枚の葉に目を落とした。",
+      "image": "ER3-021"
+    },
+    {
+      "id": "ER3-022",
+      "role": "エリス",
+      "text": "「……だって」",
+      "voice": "RER_ER3-022_VO-ELIS",
+      "image": "ER3-021"
+    },
+    {
+      "id": "ER3-023",
+      "role": "従者",
+      "text": "「はい」",
+      "image": "ER3-021"
+    },
+    {
+      "id": "ER3-024",
+      "role": "エリス",
+      "text": "「……全部覚えてしまったら、お話しできなくなってしまいます……」",
+      "voice": "RER_ER3-024_VO-ELIS",
+      "image": "ER3-021"
+    },
+    {
+      "id": "ER3-025",
+      "role": "ト書き",
+      "text": "どういう意味だろう。",
+      "image": "ER3-021"
+    },
+    {
+      "id": "ER3-026",
+      "role": "ト書き",
+      "text": "いや、意味は分かる。分かるのだが。",
+      "image": "ER3-021"
+    },
+    {
+      "id": "ER3-027",
+      "role": "エリス",
+      "text": "「……あっ」",
+      "voice": "RER_ER3-027_VO-ELIS",
+      "image": "ER3-027"
+    },
+    {
+      "id": "ER3-028",
+      "role": "ト書き",
+      "text": "エリスさんが顔を上げた。自分が何を言ったのか、ようやく気づいたようだった。",
+      "image": "ER3-027"
+    },
+    {
+      "id": "ER3-029",
+      "role": "エリス",
+      "text": "「あのっ、今のは、そういう……その……！」",
+      "voice": "RER_ER3-029_VO-ELIS",
+      "image": "ER3-027"
+    },
+    {
+      "id": "ER3-030",
+      "role": "従者",
+      "text": "「……はい」",
+      "image": "ER3-027"
+    },
+    {
+      "id": "ER3-031",
+      "role": "エリス",
+      "text": "「……あの……」",
+      "voice": "RER_ER3-031_VO-ELIS",
+      "image": "ER3-027"
+    },
+    {
+      "id": "ER3-032",
+      "role": "従者",
+      "text": "「はい」",
+      "image": "ER3-027"
+    },
+    {
+      "id": "ER3-033",
+      "role": "エリス",
+      "text": "「…………」",
+      "voice": "RER_ER3-033_VO-ELIS",
+      "image": "ER3-027"
+    },
+    {
+      "id": "ER3-034",
+      "role": "ト書き",
+      "text": "彼女は両手に持っていた葉で、顔を隠した。二枚の葉では、到底隠しきれていなかった。",
+      "image": "ER3-034"
+    },
+    {
+      "id": "ER3-035",
+      "role": "ト書き",
+      "text": "その日の夜。エリスさんの言葉を、部屋へ戻ってから何度か思い出した。",
+      "image": "ER3-034"
+    },
+    {
+      "id": "ER4-001",
+      "role": "場タイトル",
+      "text": "『お手当て』",
+      "ambient": "EP01_LIGHT-001_SE-105",
+      "image": "ER4-001"
+    },
+    {
+      "id": "ER4-002",
+      "role": "ト書き",
+      "text": "私は宿の片隅にある小さな手入れ部屋で、エリスさんの向かいに座らされていた。",
+      "image": "ER4-001"
+    },
+    {
+      "id": "ER4-003",
+      "role": "ト書き",
+      "text": "荷締めの金具で、手の甲から手首にかけて擦りむいたのだ。放っておけば治る程度の傷だった。",
+      "image": "ER4-001"
+    },
+    {
+      "id": "ER4-003a",
+      "role": "ト書き",
+      "text": "それを夕食の配膳のときに見つけられて、半ば引っ張られるようにしてここへ来た。",
+      "image": "ER4-001"
+    },
+    {
+      "id": "ER4-004",
+      "role": "エリス",
+      "text": "「……いつですか？」",
+      "voice": "RER_ER4-004_VO-ELIS",
+      "pose": "ER4-004",
+      "image": "ER4-001"
+    },
+    {
+      "id": "ER4-005",
+      "role": "従者",
+      "text": "「お昼の、少し前に」",
+      "pose": "ER4-004",
+      "image": "ER4-001"
+    },
+    {
+      "id": "ER4-006",
+      "role": "ト書き",
+      "text": "",
+      "pose": "ER4-006",
+      "image": "ER4-001"
+    },
+    {
+      "id": "ER4-007",
+      "role": "エリス",
+      "text": "「ここに、手を置いてくださいね」",
+      "voice": "RER_ER4-007_VO-ELIS",
+      "music": "EP02_S03-020_BGM-04",
+      "image": "ER4-001"
+    },
+    {
+      "id": "ER4-008",
+      "role": "ト書き",
+      "text": "洗い終えた手を取られ、そのまま彼女の膝に載せられた。スカートの細かな襞が、手のひらの下で柔らかく沈んだ。",
+      "image": "ER4-008"
+    },
+    {
+      "id": "ER4-009",
+      "role": "従者",
+      "text": "「……あの、エリスさん」",
+      "image": "ER4-008"
+    },
+    {
+      "id": "ER4-010",
+      "role": "エリス",
+      "text": "「はい？」",
+      "voice": "RER_ER4-010_VO-ELIS",
+      "image": "ER4-008"
+    },
+    {
+      "id": "ER4-011",
+      "role": "従者",
+      "text": "「台を、こちらへ寄せましょうか」",
+      "image": "ER4-008"
+    },
+    {
+      "id": "ER4-012",
+      "role": "エリス",
+      "text": "「こうすると、ちょうど西日が当たって、よく見えるんです」",
+      "voice": "RER_ER4-012_VO-ELIS",
+      "image": "ER4-008"
+    },
+    {
+      "id": "ER4-013",
+      "role": "ト書き",
+      "text": "そう言って、私の手をもう少し膝の奥へ引き寄せた。",
+      "image": "ER4-013"
+    },
+    {
+      "id": "ER4-014",
+      "role": "エリス",
+      "text": "「……痛みますか？」",
+      "voice": "RER_ER4-014_VO-ELIS",
+      "image": "ER4-013"
+    },
+    {
+      "id": "ER4-015",
+      "role": "従者",
+      "text": "「いえ」",
+      "image": "ER4-013"
+    },
+    {
+      "id": "ER4-016",
+      "role": "エリス",
+      "text": "「では、少し冷たいですよ」",
+      "voice": "RER_ER4-016_VO-ELIS",
+      "image": "ER4-013"
+    },
+    {
+      "id": "ER4-017",
+      "role": "ト書き",
+      "text": "ひやりとした軟膏が、手の甲を滑った。そのあとを、温かい薬指の腹が、そっと往復する。",
+      "image": "ER4-017"
+    },
+    {
+      "id": "ER4-018",
+      "role": "ト書き",
+      "text": "ふと、目が合った。こんなに近くに、顔があったのか。",
+      "image": "ER4-018"
+    },
+    {
+      "id": "ER4-019",
+      "role": "ト書き",
+      "text": "包帯を二巻きしたところで、彼女の髪がひと房、頬に落ちた。",
+      "effects": [
+        "RER_ER4-019_SE-04"
+      ],
+      "image": "ER4-019"
+    },
+    {
+      "id": "ER4-020",
+      "role": "ト書き",
+      "text": "唇をちょっと尖らせる。",
+      "image": "ER4-020"
+    },
+    {
+      "id": "ER4-020a",
+      "role": "エリス",
+      "text": "「……ふっ」",
+      "voice": "RER_ER4-020a_VO-ELIS",
+      "image": "ER4-020"
+    },
+    {
+      "id": "ER4-020b",
+      "role": "ト書き",
+      "text": "毛先が浮いて、また同じところへ戻った。",
+      "image": "ER4-019"
+    },
+    {
+      "id": "ER4-021",
+      "role": "ト書き",
+      "text": "もう一度、唇が尖った。",
+      "image": "ER4-020"
+    },
+    {
+      "id": "ER4-022",
+      "role": "従者",
+      "text": "「……エリスさん。私が」",
+      "image": "ER4-020"
+    },
+    {
+      "id": "ER4-023",
+      "role": "ト書き",
+      "text": "左手で髪をすくって、耳に掛けた。",
+      "image": "ER4-023"
+    },
+    {
+      "id": "ER4-023a",
+      "role": "ト書き",
+      "text": "思っていたより、ずっと細く、柔らかい髪だった。",
+      "image": "ER4-023"
+    },
+    {
+      "id": "ER4-023b",
+      "role": "エリス",
+      "text": "「…………」",
+      "voice": "RER_ER4-023b_VO-ELIS",
+      "image": "ER4-023b"
+    },
+    {
+      "id": "ER4-023c",
+      "role": "従者",
+      "text": "「……これで、よろしいですか？」",
+      "image": "ER4-023b"
+    },
+    {
+      "id": "ER4-023d",
+      "role": "エリス",
+      "text": "「……はい。ありがとうございます……」",
+      "voice": "RER_ER4-023d_VO-ELIS",
+      "image": "ER4-023b"
+    },
+    {
+      "id": "ER4-023e",
+      "role": "ト書き",
+      "text": "しばらく、布の擦れる音だけがしていた。",
+      "effects": [
+        "RER_ER4-019_SE-04"
+      ],
+      "image": "ER4-023e"
+    },
+    {
+      "id": "ER4-023f",
+      "role": "エリス",
+      "text": "「……あの」",
+      "voice": "RER_ER4-023f_VO-ELIS",
+      "image": "ER4-023b"
+    },
+    {
+      "id": "ER4-023g",
+      "role": "従者",
+      "text": "「はい」",
+      "image": "ER4-023b"
+    },
+    {
+      "id": "ER4-023h",
+      "role": "ト書き",
+      "text": "先ほど掛けた髪を、指先でひと房、そっと外す。",
+      "image": "ER4-023h"
+    },
+    {
+      "id": "ER4-023i",
+      "role": "エリス",
+      "text": "「……また、落ちてきちゃいまして……」",
+      "voice": "RER_ER4-023i_VO-ELIS",
+      "image": "ER4-023i"
+    },
+    {
+      "id": "ER4-023j",
+      "role": "従者",
+      "text": "「…………」",
+      "image": "ER4-023i"
+    },
+    {
+      "id": "ER4-023k",
+      "role": "ト書き",
+      "text": "",
+      "image": "ER4-023k",
+      "second": "ER4-023k2"
+    },
+    {
+      "id": "ER4-023l",
+      "role": "エリス",
+      "text": "「…………ふふっ」",
+      "voice": "RER_ER4-023l_VO-ELIS",
+      "image": "ER4-023l"
+    },
+    {
+      "id": "ER4-023m",
+      "role": "ト書き",
+      "text": "もう一度、左手を伸ばした。",
+      "image": "ER4-023l"
+    },
+    {
+      "id": "ER4-023n",
+      "role": "ト書き",
+      "text": "今度は、毛先をすくうところから、彼女がじっとこちらを見ていた。",
+      "image": "ER4-023n"
+    },
+    {
+      "id": "ER4-025",
+      "role": "ト書き",
+      "text": "耳に掛けようとしたとき、指の背が、頬に触れた。",
+      "image": "ER4-025"
+    },
+    {
+      "id": "ER4-024",
+      "role": "エリス",
+      "text": "「……っ」",
+      "voice": "RER_ER4-024_VO-ELIS",
+      "image": "ER4-024"
+    },
+    {
+      "id": "ER4-026",
+      "role": "ト書き",
+      "text": "熱かった。",
+      "image": "ER4-024"
+    },
+    {
+      "id": "ER4-026a",
+      "role": "ト書き",
+      "text": "まつ毛が、一度、ゆっくりと伏せられた。",
+      "image": "ER4-026a"
+    },
+    {
+      "id": "ER4-028",
+      "role": "ト書き",
+      "text": "手のひらの下で、彼女の太腿に、きゅっと力が入った。",
+      "image": "ER4-026a"
+    },
+    {
+      "id": "ER4-028a",
+      "role": "従者",
+      "text": "「……エリスさん？」",
+      "image": "ER4-026a"
+    },
+    {
+      "id": "ER4-028b",
+      "role": "エリス",
+      "text": "「……は、はい……」",
+      "voice": "RER_ER4-028b_VO-ELIS",
+      "image": "ER4-026a"
+    },
+    {
+      "id": "ER4-028c",
+      "role": "ト書き",
+      "text": "髪はもう、耳に掛かっていた。私も、なぜか手を引きそびれていた。",
+      "image": "ER4-026a"
+    },
+    {
+      "id": "ER4-028d",
+      "role": "エリス",
+      "text": "「…………」",
+      "image": "ER4-026a"
+    },
+    {
+      "id": "ER4-028e",
+      "role": "従者",
+      "text": "「…………」",
+      "image": "ER4-026a"
+    },
+    {
+      "id": "ER4-027",
+      "role": "エリス",
+      "text": "「……ありがとう、ございます……」",
+      "voice": "RER_ER4-027_VO-ELIS",
+      "image": "ER4-027"
+    },
+    {
+      "id": "ER4-029",
+      "role": "エリス",
+      "text": "「……一度、手を握ってみてください」",
+      "voice": "RER_ER4-029_VO-ELIS",
+      "image": "ER4-029"
+    },
+    {
+      "id": "ER4-030",
+      "role": "ト書き",
+      "text": "言われたとおり、右手を握った。肘の少し下に、すっと筋が浮いた。",
+      "image": "ER4-030"
+    },
+    {
+      "id": "ER4-030a",
+      "role": "ト書き",
+      "text": "",
+      "image": "ER4-030b"
+    },
+    {
+      "id": "ER4-030b",
+      "role": "従者",
+      "text": "「…………」",
+      "image": "ER4-030b"
+    },
+    {
+      "id": "ER4-030c",
+      "role": "ト書き",
+      "text": "まだ見ている。",
+      "image": "ER4-030b"
+    },
+    {
+      "id": "ER4-030d",
+      "role": "従者",
+      "text": "「……エリスさん？」",
+      "image": "ER4-030b"
+    },
+    {
+      "id": "ER4-030e",
+      "role": "エリス",
+      "text": "「……あっ」",
+      "voice": "RER_ER4-030e_VO-ELIS",
+      "image": "ER4-030e"
+    },
+    {
+      "id": "ER4-031",
+      "role": "エリス",
+      "text": "「ほ、包帯、きつくありませんか？」",
+      "voice": "RER_ER4-031_VO-ELIS",
+      "image": "ER4-031"
+    },
+    {
+      "id": "ER4-032",
+      "role": "従者",
+      "text": "「ちょうどいいです」",
+      "image": "ER4-031"
+    },
+    {
+      "id": "ER4-033",
+      "role": "エリス",
+      "text": "「よかった。……はい、もういいですよ」",
+      "voice": "RER_ER4-033_VO-ELIS",
+      "image": "ER4-031"
+    },
+    {
+      "id": "ER4-034",
+      "role": "ト書き",
+      "text": "立ち上がろうとしたら、左の袖が引っかかった。見ると、エリスさんが袖の端をつまんでいた。",
+      "image": "ER4-034"
+    },
+    {
+      "id": "ER4-035",
+      "role": "エリス",
+      "text": "「……あの、【プレイヤー名】さん」",
+      "voice": "RER_ER4-035_VO-ELIS",
+      "image": "ER4-034"
+    },
+    {
+      "id": "ER4-036",
+      "role": "従者",
+      "text": "「はい」",
+      "image": "ER4-034"
+    },
+    {
+      "id": "ER4-037",
+      "role": "エリス",
+      "text": "「……もう一度だけ、手を握ってみていただけますか……？」",
+      "voice": "RER_ER4-037_VO-ELIS",
+      "image": "ER4-034"
+    },
+    {
+      "id": "ER4-038",
+      "role": "ト書き",
+      "text": "右手を握った。",
+      "image": "ER4-034"
+    },
+    {
+      "id": "ER4-039",
+      "role": "エリス",
+      "text": "「……あ、そちらは、もう……」",
+      "voice": "RER_ER4-039_VO-ELIS",
+      "image": "ER4-034"
+    },
+    {
+      "id": "ER4-040",
+      "role": "ト書き",
+      "text": "袖をつまんでいた指が、私の左の手のひらに、そろそろと入ってきた。",
+      "image": "ER4-040"
+    },
+    {
+      "id": "ER4-041",
+      "role": "エリス",
+      "text": "「……今度は、私の……」",
+      "voice": "RER_ER4-041_VO-ELIS",
+      "image": "ER4-040"
+    },
+    {
+      "id": "ER4-042",
+      "role": "ト書き",
+      "text": "彼女の指が、私の人差し指と中指のあいだを、少し押した。力を緩めると、そこから一本ずつ、細い指がすべり込んできた。",
+      "image": "ER4-042"
+    },
+    {
+      "id": "ER4-043",
+      "role": "従者",
+      "text": "「……こうですか？」",
+      "image": "ER4-042"
+    },
+    {
+      "id": "ER4-044",
+      "role": "ト書き",
+      "text": "こくん、と頷いた。",
+      "image": "ER4-042"
+    },
+    {
+      "id": "ER4-045",
+      "role": "ト書き",
+      "text": "窓の外が暗くなっていく。軟膏の匂いの中で、私は彼女と指を絡めたまま、動かずにいた。",
+      "image": "ER4-045"
+    },
+    {
+      "id": "ER4-046",
+      "role": "ト書き",
+      "text": "包帯を巻いた右手は、まだ彼女の膝の上にあった。",
+      "image": "ER4-045"
+    },
+    {
+      "id": "ER5-001",
+      "role": "場タイトル",
+      "text": "『踏みとどまる夜』",
+      "ambient": "RER_ER1-001_SE-01",
+      "image": "ER5-001"
+    },
+    {
+      "id": "ER5-002",
+      "role": "ト書き",
+      "text": "今日の戦いは、ひどいものだった。",
+      "image": "ER5-001"
+    },
+    {
+      "id": "ER5-003",
+      "role": "ト書き",
+      "text": "エリスさんは、今日は随分と走り回っていた。あれだけの人数の傷を診て、最後には自分の足元もふらついていた。",
+      "image": "ER5-001"
+    },
+    {
+      "id": "ER5-004",
+      "role": "ト書き",
+      "text": "温かいお茶でも届ければ、少しは休めるだろう。……というのが、理由だった。",
+      "image": "ER5-001"
+    },
+    {
+      "id": "ER5-005",
+      "role": "ト書き",
+      "text": "少なくとも、厨房の人にはそう言った。",
+      "image": "ER5-001"
+    },
+    {
+      "id": "ER5-006",
+      "role": "ト書き",
+      "text": "部屋に通される。窓辺のクッションで、ルルさんが丸くなって眠っている。",
+      "music": "EP01_POST-047_BGM-06",
+      "effects": [
+        "EP01_LIGHT-002_SE-V2-16"
+      ],
+      "image": "ER5-006"
+    },
+    {
+      "id": "ER5-007",
+      "role": "ト書き",
+      "text": "起こさないよう、小さな声で話した。何を話したのかは、あまり覚えていない。",
+      "image": "ER5-007"
+    },
+    {
+      "id": "ER5-008",
+      "role": "ト書き",
+      "text": "戦いの話はしなかった。",
+      "effects": [
+        "EP02_S06-048_SE-LULU-05"
+      ],
+      "image": "ER5-007"
+    },
+    {
+      "id": "ER5-009",
+      "role": "ト書き",
+      "text": "湯呑みを片づけようとして、彼女が立ち上がる。その足元が、ふらついた。",
+      "image": "ER5-006"
+    },
+    {
+      "id": "ER5-010",
+      "role": "ト書き",
+      "text": "とっさに伸ばした私の腕が、彼女の肩を支える。",
+      "image": "ER5-010"
+    },
+    {
+      "id": "ER5-011",
+      "role": "従者",
+      "text": "「……大丈夫ですか、エリスさん」",
+      "image": "ER5-010"
+    },
+    {
+      "id": "ER5-012",
+      "role": "エリス",
+      "text": "「は、はい……少し、気が抜けてしまったみたいで……」",
+      "voice": "RER_ER5-012_VO-ELIS",
+      "image": "ER5-010"
+    },
+    {
+      "id": "ER5-013",
+      "role": "ト書き",
+      "text": "手のひらに伝わった肩の骨は、息が止まるほど華奢だった。寝間着の布越しに、体温が伝わってくる。",
+      "image": "ER5-010"
+    },
+    {
+      "id": "ER5-014",
+      "role": "ト書き",
+      "text": "顔が近かった。彼女の手が、私の胸元に添えられている。",
+      "image": "ER5-010"
+    },
+    {
+      "id": "ER5-015",
+      "role": "ト書き",
+      "text": "どちらからも、離れようとしなかった。",
+      "image": "ER5-010"
+    },
+    {
+      "id": "ER5-016",
+      "role": "エリス",
+      "text": "「……【プレイヤー名】さん」",
+      "voice": "RER_ER5-016_VO-ELIS",
+      "image": "ER5-016"
+    },
+    {
+      "id": "ER5-017",
+      "role": "ト書き",
+      "text": "呼ばれて、何も考えられなくなった。",
+      "image": "ER5-016"
+    },
+    {
+      "id": "ER5-018",
+      "role": "ト書き",
+      "text": "顔を寄せる。彼女は逃げなかった。目を閉じて、私の袖を掴んだ。",
+      "image": "ER5-018"
+    },
+    {
+      "id": "ER5-019",
+      "role": "ト書き",
+      "text": "唇が触れた。信じられないほど柔らかかった。",
+      "effects": [
+        "RMI_MI3-059_SE-03"
+      ],
+      "image": "ER5-019"
+    },
+    {
+      "id": "ER5-020",
+      "role": "ト書き",
+      "text": "唇を離すと、エリスさんがゆっくりと目を開けた。",
+      "image": "ER5-020"
+    },
+    {
+      "id": "ER5-021",
+      "role": "ト書き",
+      "text": "私は、もう一度彼女を抱き寄せた。今度は、少し長く。",
+      "image": "ER5-021"
+    },
+    {
+      "id": "ER5-022",
+      "role": "ト書き",
+      "text": "二度、三度と重なるうちに、自分の手が彼女の肩から首筋へ、耳の後ろへと動いていた。",
+      "image": "ER5-021"
+    },
+    {
+      "id": "ER5-023",
+      "role": "エリス",
+      "text": "「……んっ……あ……」",
+      "voice": "RER_ER5-023_VO-ELIS",
+      "image": "ER5-021"
+    },
+    {
+      "id": "ER5-024",
+      "role": "ト書き",
+      "text": "心臓がうるさい。",
+      "image": "ER5-021"
+    },
+    {
+      "id": "ER5-025",
+      "role": "ト書き",
+      "text": "指先が、寝間着の襟元に触れた。",
+      "image": "ER5-021"
+    },
+    {
+      "id": "ER5-026",
+      "role": "ト書き",
+      "text": "ただ、ふと目に入った寝台と、自分の腕の中にいる彼女の姿に、急に怖くなった。",
+      "image": "ER5-021"
+    },
+    {
+      "id": "ER5-027",
+      "role": "従者",
+      "text": "「……すみません」",
+      "image": "ER5-021"
+    },
+    {
+      "id": "ER5-028",
+      "role": "エリス",
+      "text": "「え……？ ど、どうして、謝るのですか……？」",
+      "voice": "RER_ER5-028_VO-ELIS",
+      "pose": "ER5-028",
+      "image": "ER5-006"
+    },
+    {
+      "id": "ER5-029",
+      "role": "ト書き",
+      "text": "そんな顔をされると、本当に困る。",
+      "pose": "ER5-028",
+      "image": "ER5-006"
+    },
+    {
+      "id": "ER5-030",
+      "role": "従者",
+      "text": "「……エリスさんは、その……人に何か頼まれると、断れないことがあるでしょう」",
+      "pose": "ER5-028",
+      "image": "ER5-006"
+    },
+    {
+      "id": "ER5-031",
+      "role": "エリス",
+      "text": "「…………」",
+      "voice": "RER_ER5-031_VO-ELIS",
+      "pose": "ER5-031",
+      "image": "ER5-006"
+    },
+    {
+      "id": "ER5-032",
+      "role": "従者",
+      "text": "「ですから、私が、このまま……」",
+      "pose": "ER5-031",
+      "image": "ER5-006"
+    },
+    {
+      "id": "ER5-033",
+      "role": "ト書き",
+      "text": "そこから先は、うまく言えなかった。",
+      "pose": "ER5-031",
+      "image": "ER5-006"
+    },
+    {
+      "id": "ER5-034",
+      "role": "従者",
+      "text": "「……とにかく、今日はもう、お休みになってください」",
+      "pose": "ER5-031",
+      "image": "ER5-006"
+    },
+    {
+      "id": "ER5-035",
+      "role": "エリス",
+      "text": "「……あの、私……」",
+      "voice": "RER_ER5-035_VO-ELIS",
+      "pose": "ER5-035",
+      "image": "ER5-006"
+    },
+    {
+      "id": "ER5-036",
+      "role": "従者",
+      "text": "「……おやすみなさい」",
+      "pose": "ER5-035",
+      "image": "ER5-006"
+    },
+    {
+      "id": "ER5-037",
+      "role": "ト書き",
+      "text": "額に一度だけ唇を当てて、部屋を出た。",
+      "effects": [
+        "EP01_LIGHT-A04_SE-V2-20"
+      ],
+      "image": "ER5-006"
+    },
+    {
+      "id": "ER5-038",
+      "role": "ト書き",
+      "text": "廊下は冷えていた。長い息を吐いた。手のひらに、肩の細さが残っていた。",
+      "ambient": "RER_ER1-001_SE-01",
+      "image": "ER5-001"
+    },
+    {
+      "id": "ER5-039",
+      "role": "ト書き",
+      "text": "その夜は、天井の木目を数えて過ごした。いくつまで数えたのかは、覚えていない。",
+      "image": "ER5-001"
+    },
+    {
+      "id": "ER6-001",
+      "role": "場タイトル",
+      "text": "『初めての望み』",
+      "ambient": "RER_ER6-001_SE-01",
+      "image": "ER6-001"
+    },
+    {
+      "id": "ER6-002",
+      "role": "ト書き",
+      "text": "雨の晩だった。",
+      "image": "ER6-001"
+    },
+    {
+      "id": "ER6-003",
+      "role": "ト書き",
+      "text": "帳簿を閉じて、ランプの芯を下げかけたときだった。",
+      "effects": [
+        "RMI_MI3-010_SE-01"
+      ],
+      "image": "ER6-001"
+    },
+    {
+      "id": "ER6-004",
+      "role": "ト書き",
+      "text": "こつ、こつ。",
+      "effects": [
+        "EP01_LIGHT-002_SE-V2-16"
+      ],
+      "image": "ER6-001"
+    },
+    {
+      "id": "ER6-005",
+      "role": "ト書き",
+      "text": "屋根を叩く雨の音に紛れて、もう少しで聞き落とすところだった。",
+      "image": "ER6-001"
+    },
+    {
+      "id": "ER6-006",
+      "role": "ト書き",
+      "text": "扉を開けると、エリスさんがいた。",
+      "image": "ER6-006"
+    },
+    {
+      "id": "ER6-007",
+      "role": "エリス",
+      "text": "「……こんばんは」",
+      "voice": "RER_ER6-007_VO-ELIS",
+      "image": "ER6-006"
+    },
+    {
+      "id": "ER6-008",
+      "role": "従者",
+      "text": "「……こんばんは」",
+      "image": "ER6-006"
+    },
+    {
+      "id": "ER6-009",
+      "role": "エリス",
+      "text": "「…………」",
+      "voice": "RER_ER6-009_VO-ELIS",
+      "image": "ER6-009"
+    },
+    {
+      "id": "ER6-010",
+      "role": "従者",
+      "text": "「…………」",
+      "image": "ER6-009"
+    },
+    {
+      "id": "ER6-011",
+      "role": "エリス",
+      "text": "「あの……入っても、よろしいでしょうか」",
+      "voice": "RER_ER6-011_VO-ELIS",
+      "image": "ER6-009"
+    },
+    {
+      "id": "ER6-012",
+      "role": "ト書き",
+      "text": "私が入口を塞いでいた。",
+      "image": "ER6-009"
+    },
+    {
+      "id": "ER6-013",
+      "role": "ト書き",
+      "text": "脇へよけて、エリスさんを通す。扉を閉めた。また、雨の音だけになった。",
+      "effects": [
+        "EP01_LIGHT-A04_SE-V2-20"
+      ],
+      "image": "ER6-001"
+    },
+    {
+      "id": "ER6-014",
+      "role": "従者",
+      "text": "「……ルルさんは？」",
+      "image": "ER6-001",
+      "pose": "ER6-014"
+    },
+    {
+      "id": "ER6-015",
+      "role": "エリス",
+      "text": "「……今日は、リリアさんのお部屋で眠っています」",
+      "voice": "RER_ER6-015_VO-ELIS",
+      "image": "ER6-001",
+      "pose": "ER6-014"
+    },
+    {
+      "id": "ER6-016",
+      "role": "従者",
+      "text": "「…………」",
+      "image": "ER6-001",
+      "pose": "ER6-014"
+    },
+    {
+      "id": "ER6-017",
+      "role": "エリス",
+      "text": "「……お願いしてきました」",
+      "voice": "RER_ER6-017_VO-ELIS",
+      "image": "ER6-001",
+      "pose": "ER6-014"
+    },
+    {
+      "id": "ER6-018",
+      "role": "従者",
+      "text": "「……そう、ですか」",
+      "image": "ER6-001",
+      "pose": "ER6-014"
+    },
+    {
+      "id": "ER6-019",
+      "role": "エリス",
+      "text": "「あの、【プレイヤー名】さん」",
+      "voice": "RER_ER6-019_VO-ELIS",
+      "image": "ER6-001",
+      "pose": "ER6-019"
+    },
+    {
+      "id": "ER6-020",
+      "role": "ト書き",
+      "text": "裾をつまんでいた指が、今はショールの端をぎゅっと握っている。",
+      "image": "ER6-001",
+      "pose": "ER6-019"
+    },
+    {
+      "id": "ER6-021",
+      "role": "ト書き",
+      "text": "ふと、あの晩の別れ際を思い出した。",
+      "image": "ER6-001",
+      "pose": "ER6-019"
+    },
+    {
+      "id": "ER6-022",
+      "role": "ト書き",
+      "text": "――あの、私……。",
+      "pose": "ER6-019",
+      "image": "ER6-001"
+    },
+    {
+      "id": "ER6-023",
+      "role": "ト書き",
+      "text": "あのあと、間を置かずに、おやすみなさい、と言ったのは私だ。",
+      "pose": "ER6-019",
+      "image": "ER6-001"
+    },
+    {
+      "id": "ER6-024",
+      "role": "ト書き",
+      "text": "エリスさんは、まだ何か言おうとしていた。",
+      "pose": "ER6-019",
+      "image": "ER6-001"
+    },
+    {
+      "id": "ER6-025",
+      "role": "ト書き",
+      "text": "私が、聞かなかったのだ。",
+      "image": "ER6-001",
+      "pose": "ER6-019"
+    },
+    {
+      "id": "ER6-026",
+      "role": "ト書き",
+      "text": "エリスさんが、一歩、こちらへ来た。",
+      "music": "RER_ER6-026_BGM-01",
+      "image": "ER6-026"
+    },
+    {
+      "id": "ER6-027",
+      "role": "エリス",
+      "text": "「……私、【プレイヤー名】さんのことが、好きです」",
+      "voice": "RER_ER6-027_VO-ELIS",
+      "image": "ER6-026"
+    },
+    {
+      "id": "ER6-028",
+      "role": "エリス",
+      "text": "「……今夜は、ここにいたい。あなたに、触れてほしいのです」",
+      "voice": "RER_ER6-028_VO-ELIS",
+      "image": "ER6-026"
+    },
+    {
+      "id": "ER6-029",
+      "role": "ト書き",
+      "text": "小さな声だった。あれだけ降っているのに、一言も聞き漏らさなかった。",
+      "image": "ER6-026"
+    },
+    {
+      "id": "ER6-030",
+      "role": "ト書き",
+      "text": "そこで、ようやく気がついた。私はこの人に、まだ一度も、好きだと言っていない。",
+      "image": "ER6-026"
+    },
+    {
+      "id": "ER6-031",
+      "role": "従者",
+      "text": "「……私も、です」",
+      "image": "ER6-026"
+    },
+    {
+      "id": "ER6-032",
+      "role": "ト書き",
+      "text": "もう少し気の利いたことを、と考えた。何も浮かばなかった。",
+      "image": "ER6-026"
+    },
+    {
+      "id": "ER6-033",
+      "role": "ト書き",
+      "text": "……好きです、と言えばよかった。",
+      "image": "ER6-026"
+    },
+    {
+      "id": "ER6-034",
+      "role": "ト書き",
+      "text": "そう思ったときには、もう、エリスさんの目にみるみる涙が溜まっていた。",
+      "image": "ER6-034"
+    },
+    {
+      "id": "ER6-035",
+      "role": "エリス",
+      "text": "「……よかったぁ……」",
+      "voice": "RER_ER6-035_VO-ELIS",
+      "image": "ER6-035"
+    },
+    {
+      "id": "ER6-036",
+      "role": "ト書き",
+      "text": "少し上がっていた肩が、すとんと下がった。そのまま、私の胸に額を預けてくる。",
+      "image": "ER6-035"
+    },
+    {
+      "id": "ER6-037",
+      "role": "ト書き",
+      "text": "頬を伝ってきた一粒を、親指で拭った。そのまま両手で頬を包んで、口づけた。",
+      "effects": [
+        "RMI_MI3-059_SE-03"
+      ],
+      "image": "ER6-037"
+    },
+    {
+      "id": "ER6-038",
+      "role": "ト書き",
+      "text": "今度は、どちらも止まらなかった。",
+      "image": "ER6-037"
+    },
+    {
+      "id": "ER6-039",
+      "role": "ト書き",
+      "text": "唇の合わせ目に舌先で触れると、彼女の肩がぴくりと動いた。唇が少し開いた。初めて、彼女の舌に触れた。",
+      "image": "ER6-037"
+    },
+    {
+      "id": "ER6-040",
+      "role": "ト書き",
+      "text": "柔らかかった。",
+      "image": "ER6-037"
+    },
+    {
+      "id": "ER6-041",
+      "role": "ト書き",
+      "text": "舌が絡むたび、かすかに水の音がする。それを聞いているうちに、頭の奥が、じん、と痺れてきた。",
+      "effects": [
+        "RER_ER6-041_SE-02"
+      ],
+      "image": "ER6-041"
+    },
+    {
+      "id": "ER6-042",
+      "role": "エリス",
+      "text": "「……んっ、ふ……っ、【プレイヤー名】さん……」",
+      "voice": "RER_ER6-042_VO-ELIS",
+      "image": "ER6-041"
+    },
+    {
+      "id": "ER6-043",
+      "role": "従者",
+      "text": "「……エリスさん」",
+      "image": "ER6-041"
+    },
+    {
+      "id": "ER6-044",
+      "role": "ト書き",
+      "text": "何度も口づけているうちに、いつの間にか二人で寝台の縁に腰掛けていた。どちらが先に座ったのか、覚えていない。",
+      "image": "ER6-044"
+    },
+    {
+      "id": "ER6-045",
+      "role": "エリス",
+      "text": "「……あの、私、すぐに赤くなるんです。……あんまりじっと見ていらっしゃると、恥ずかしいです……」",
+      "voice": "RER_ER6-045_VO-ELIS",
+      "image": "ER6-044"
+    },
+    {
+      "id": "ER6-046",
+      "role": "従者",
+      "text": "「……見ていたいです。……赤くなるところも」",
+      "image": "ER6-044"
+    },
+    {
+      "id": "ER6-047",
+      "role": "エリス",
+      "text": "「……っ、もう……」",
+      "voice": "RER_ER6-047_VO-ELIS",
+      "image": "ER6-044"
+    },
+    {
+      "id": "ER6-048",
+      "role": "エリス",
+      "text": "「……あの」",
+      "voice": "RER_ER6-048_VO-ELIS",
+      "image": "ER6-044"
+    },
+    {
+      "id": "ER6-049",
+      "role": "従者",
+      "text": "「はい」",
+      "image": "ER6-044"
+    },
+    {
+      "id": "ER6-050",
+      "role": "エリス",
+      "text": "「私、ずっと……私ばかり、どきどきしているんだと思っていました」",
+      "voice": "RER_ER6-050_VO-ELIS",
+      "image": "ER6-044"
+    },
+    {
+      "id": "ER6-051",
+      "role": "従者",
+      "text": "「…………」",
+      "image": "ER6-044"
+    },
+    {
+      "id": "ER6-052",
+      "role": "ト書き",
+      "text": "エリスさんの手を取って、私の胸に当てた。",
+      "image": "ER6-052"
+    },
+    {
+      "id": "ER6-053",
+      "role": "従者",
+      "text": "「……これでも、ですか？」",
+      "image": "ER6-052"
+    },
+    {
+      "id": "ER6-054",
+      "role": "エリス",
+      "text": "「…………！」",
+      "voice": "RER_ER6-054_VO-ELIS",
+      "image": "ER6-052"
+    },
+    {
+      "id": "ER6-055",
+      "role": "ト書き",
+      "text": "俯いてしまったので、髪の陰になって、顔はよく見えなかった。",
+      "image": "ER6-055"
+    },
+    {
+      "id": "ER6-056",
+      "role": "ト書き",
+      "text": "胸に当てた指が、少しずつ曲がっていく。私のシャツに、ぎゅっと皺が寄った。",
+      "image": "ER6-055"
+    },
+    {
+      "id": "ER6-057",
+      "role": "エリス",
+      "text": "「……私、今夜、ここにいたいです」",
+      "voice": "RER_ER6-057_VO-ELIS",
+      "image": "ER6-055"
+    },
+    {
+      "id": "ER6-058",
+      "role": "従者",
+      "text": "「……はい」",
+      "image": "ER6-055"
+    },
+    {
+      "id": "ER6-059",
+      "role": "エリス",
+      "text": "「……朝まで」",
+      "voice": "RER_ER6-059_VO-ELIS",
+      "image": "ER6-055"
+    },
+    {
+      "id": "ER6-060",
+      "role": "従者",
+      "text": "「はい」",
+      "image": "ER6-055"
+    },
+    {
+      "id": "ER6-061",
+      "role": "エリス",
+      "text": "「……それから……」",
+      "voice": "RER_ER6-061_VO-ELIS",
+      "image": "ER6-055"
+    },
+    {
+      "id": "ER6-062",
+      "role": "ト書き",
+      "text": "返事をしかけて、口を閉じた。彼女の言葉を、今度は最後まで待った。",
+      "image": "ER6-055"
+    },
+    {
+      "id": "ER6-063",
+      "role": "エリス",
+      "text": "「……あなたと、結ばれたいです」",
+      "voice": "RER_ER6-063_VO-ELIS",
+      "image": "ER6-055"
+    },
+    {
+      "id": "ER6-064",
+      "role": "ト書き",
+      "text": "私はエリスさんを抱きしめた。",
+      "image": "ER6-064"
+    },
+    {
+      "id": "ER6-065",
+      "role": "従者",
+      "text": "「……私もです」",
+      "image": "ER6-064"
+    },
+    {
+      "id": "ER6-066",
+      "role": "ト書き",
+      "text": "肩からショールを滑らせて、背中へ手を回した。ワンピースの紐の、結び目のところで、指が止まった。",
+      "music": "EP01_POST-047_BGM-06",
+      "image": "ER6-066"
+    },
+    {
+      "id": "ER6-067",
+      "role": "ト書き",
+      "text": "結び目が、思いのほか固い。荷紐なら、これくらい、手元を見ずにほどけるのだが。",
+      "image": "ER6-066"
+    },
+    {
+      "id": "ER6-068",
+      "role": "ト書き",
+      "text": "もつれさせたらどうしよう、と思ったとたんに、どちらを引くのか分からなくなった。",
+      "image": "ER6-066"
+    },
+    {
+      "id": "ER6-069",
+      "role": "従者",
+      "text": "「……すみません。少し、待ってください」",
+      "image": "ER6-066"
+    },
+    {
+      "id": "ER6-070",
+      "role": "エリス",
+      "text": "「……ふふっ……」",
+      "voice": "RER_ER6-070_VO-ELIS",
+      "image": "ER6-066"
+    },
+    {
+      "id": "ER6-071",
+      "role": "ト書き",
+      "text": "ようやく結び目がゆるんだ。するりと紐が抜けて、布が滑った。",
+      "effects": [
+        "RER_ER6-071_SE-03"
+      ],
+      "image": "ER6-071"
+    },
+    {
+      "id": "ER6-072",
+      "role": "ト書き",
+      "text": "さっき、すぐに赤くなる、と言っていた。本当に、見ているそばから赤くなっていく。",
+      "image": "ER6-071"
+    },
+    {
+      "id": "ER6-073",
+      "role": "エリス",
+      "text": "「……あの……あんまり見ないでくださいって、申し上げたのに……」",
+      "voice": "RER_ER6-073_VO-ELIS",
+      "image": "ER6-073"
+    },
+    {
+      "id": "ER6-074",
+      "role": "ト書き",
+      "text": "胸元に両手が重なった。やっぱり、細い手首だ。",
+      "image": "ER6-073"
+    },
+    {
+      "id": "ER6-075",
+      "role": "ト書き",
+      "text": "その手首にそっと口づけて、ゆっくりとシーツの上へ手を導いた。",
+      "image": "ER6-073"
+    },
+    {
+      "id": "ER6-076",
+      "role": "ト書き",
+      "text": "上から身を寄せて、鎖骨のくぼみに唇を当てた。ぴくん、と身体が跳ねた。",
+      "image": "ER6-076"
+    },
+    {
+      "id": "ER6-077",
+      "role": "エリス",
+      "text": "「……っ！ あ、そこ……くすぐったくて……なんだか、変です……」",
+      "voice": "RER_ER6-077_VO-ELIS",
+      "image": "ER6-076"
+    },
+    {
+      "id": "ER6-078",
+      "role": "従者",
+      "text": "「……ここ、ですか」",
+      "image": "ER6-076"
+    },
+    {
+      "id": "ER6-079",
+      "role": "エリス",
+      "text": "「……んっ……あの、だめです……声が、出てしまいます……」",
+      "voice": "RER_ER6-079_VO-ELIS",
+      "image": "ER6-076"
+    },
+    {
+      "id": "ER6-080",
+      "role": "ト書き",
+      "text": "首筋から胸元まで、唇でたどった。露わになった胸に、手のひらを当てる。",
+      "image": "ER6-080"
+    },
+    {
+      "id": "ER6-081",
+      "role": "従者",
+      "text": "「……柔らかい、です」",
+      "image": "ER6-080"
+    },
+    {
+      "id": "ER6-082",
+      "role": "エリス",
+      "text": "「……っ、そんなこと、真顔でおっしゃらないでください……っ」",
+      "voice": "RER_ER6-082_VO-ELIS",
+      "image": "ER6-080"
+    },
+    {
+      "id": "ER6-083",
+      "role": "ト書き",
+      "text": "真顔だったらしい。",
+      "image": "ER6-080"
+    },
+    {
+      "id": "ER6-084",
+      "role": "ト書き",
+      "text": "手のひらでそっと包んで、親指の腹で先端を転がした。シーツを握る指に、きゅっと力が入った。",
+      "image": "ER6-084"
+    },
+    {
+      "id": "ER6-085",
+      "role": "エリス",
+      "text": "「……ぁっ……！ あ、ん……っ、【プレイヤー名】さん……胸が、じんじんして……」",
+      "voice": "RER_ER6-085_VO-ELIS",
+      "image": "ER6-084"
+    },
+    {
+      "id": "ER6-086",
+      "role": "従者",
+      "text": "「……痛く、ないですか」",
+      "image": "ER6-084"
+    },
+    {
+      "id": "ER6-087",
+      "role": "エリス",
+      "text": "「い、痛くは……っ。あの、反対です……」",
+      "voice": "RER_ER6-087_VO-ELIS",
+      "image": "ER6-084"
+    },
+    {
+      "id": "ER6-088",
+      "role": "エリス",
+      "text": "「……すごく、気持ちがよくて……っ」",
+      "voice": "RER_ER6-088_VO-ELIS",
+      "image": "ER6-084"
+    },
+    {
+      "id": "ER6-089",
+      "role": "エリス",
+      "text": "「……もっと、触れてください……」",
+      "voice": "RER_ER6-089_VO-ELIS",
+      "image": "ER6-084"
+    },
+    {
+      "id": "ER6-090",
+      "role": "ト書き",
+      "text": "もう片方の先端を口に含んで、ゆっくりと舌で転がした。",
+      "image": "ER6-090"
+    },
+    {
+      "id": "ER6-091",
+      "role": "エリス",
+      "text": "「……っ、ぁあっ……！ だ、だめです……っ、そんなに……っ、何も、考えられなくなって……っ」",
+      "voice": "RER_ER6-091_VO-ELIS",
+      "image": "ER6-090"
+    },
+    {
+      "id": "ER6-092",
+      "role": "ト書き",
+      "text": "脇腹から下腹へ手を滑らせ、最後の下着をそっと脱がせた。",
+      "image": "ER6-120"
+    },
+    {
+      "id": "ER6-093",
+      "role": "エリス",
+      "text": "「……っ、恥ずかしいです……っ」",
+      "voice": "RER_ER6-093_VO-ELIS",
+      "image": "ER6-120"
+    },
+    {
+      "id": "ER6-094",
+      "role": "ト書き",
+      "text": "少し開いた太腿のあいだに、指先で触れた。熱い。",
+      "image": "ER6-120"
+    },
+    {
+      "id": "ER6-095",
+      "role": "ト書き",
+      "text": "そこは、もう、すっかり濡れていた。驚いて、指が止まった。",
+      "image": "ER6-120"
+    },
+    {
+      "id": "ER6-096",
+      "role": "エリス",
+      "text": "「……っ、あ……そこ、そんなに濡れてしまっていて……あの、ごめんなさい……」",
+      "voice": "RER_ER6-096_VO-ELIS",
+      "image": "ER6-120"
+    },
+    {
+      "id": "ER6-097",
+      "role": "従者",
+      "text": "「謝らないでください」",
+      "image": "ER6-120"
+    },
+    {
+      "id": "ER6-098",
+      "role": "ト書き",
+      "text": "こういうとき、何と言えばいいのだろう。分からないので、正直に言った。",
+      "image": "ER6-120"
+    },
+    {
+      "id": "ER6-099",
+      "role": "従者",
+      "text": "「……私も、さっきから、ずっと……同じです」",
+      "image": "ER6-120"
+    },
+    {
+      "id": "ER6-100",
+      "role": "ト書き",
+      "text": "指の腹で、小さな蕾をゆっくり撫でた。",
+      "image": "ER6-124"
+    },
+    {
+      "id": "ER6-101",
+      "role": "ト書き",
+      "text": "濡れた奥へ、指を一本、そろそろと沈めていく。思っていたより、ずっと熱かった。内側が、きゅっと私の指を締めつけた。",
+      "image": "ER6-124"
+    },
+    {
+      "id": "ER6-102",
+      "role": "エリス",
+      "text": "「……っ、あ……指が……中まで、入って……っ」",
+      "voice": "RER_ER6-102_VO-ELIS",
+      "image": "ER6-124"
+    },
+    {
+      "id": "ER6-103",
+      "role": "従者",
+      "text": "「……苦しく、ないですか」",
+      "image": "ER6-124"
+    },
+    {
+      "id": "ER6-104",
+      "role": "エリス",
+      "text": "「……はい……っ。あったかくて……奥のほうが、きゅんって、します……」",
+      "voice": "RER_ER6-104_VO-ELIS",
+      "image": "ER6-124"
+    },
+    {
+      "id": "ER6-105",
+      "role": "ト書き",
+      "text": "二本目の指を添えて、内側の柔らかなところを、少しずつほぐした。水音の合間に、彼女の息が聞こえる。だんだん短く、熱くなっていく。",
+      "image": "ER6-124"
+    },
+    {
+      "id": "ER6-106",
+      "role": "エリス",
+      "text": "「……っ、ぁ……もう、だめです……っ、奥のほうが、どうにかなりそうで……っ」",
+      "voice": "RER_ER6-106_VO-ELIS",
+      "image": "ER6-124"
+    },
+    {
+      "id": "ER6-107",
+      "role": "エリス",
+      "text": "「【プレイヤー名】さん……っ、私、もう……っ、あなたを、中に迎えたいです……」",
+      "voice": "RER_ER6-107_VO-ELIS",
+      "image": "ER6-124"
+    },
+    {
+      "id": "ER6-108",
+      "role": "従者",
+      "text": "「……いきますね、エリスさん」",
+      "image": "ER6-124"
+    },
+    {
+      "id": "ER6-109",
+      "role": "エリス",
+      "text": "「……はい。……来てください、【プレイヤー名】さん……」",
+      "voice": "RER_ER6-109_VO-ELIS",
+      "image": "ER6-124"
+    },
+    {
+      "id": "ER6-110",
+      "role": "ト書き",
+      "text": "ゆっくり、腰を沈めた。狭い入り口が少しずつ開いて、熱が私を包んだ。",
+      "image": "ER6-110"
+    },
+    {
+      "id": "ER6-111",
+      "role": "エリス",
+      "text": "「……っ、くぅ……っ！」",
+      "voice": "RER_ER6-111_VO-ELIS",
+      "image": "ER6-110"
+    },
+    {
+      "id": "ER6-112",
+      "role": "エリス",
+      "text": "「……あなたが、中にいてくださるのが……すごく、嬉しいです……」",
+      "voice": "RER_ER6-112_VO-ELIS",
+      "image": "ER6-112"
+    },
+    {
+      "id": "ER6-113",
+      "role": "ト書き",
+      "text": "どうにも、愛おしかった。",
+      "image": "ER6-112"
+    },
+    {
+      "id": "ER6-114",
+      "role": "ト書き",
+      "text": "唇を重ねて、そっと腰を引いた。それから、ごくゆっくり、もう一度奥へ沈めた。",
+      "image": "ER6-112"
+    },
+    {
+      "id": "ER6-115",
+      "role": "エリス",
+      "text": "「……んっ……あ、ぁ……っ！」",
+      "voice": "RER_ER6-115_VO-ELIS",
+      "image": "ER6-115"
+    },
+    {
+      "id": "ER6-116",
+      "role": "ト書き",
+      "text": "一度。二度。ゆっくり腰を引いては戻すうちに、こわばっていた内側が、少しずつ柔らかく、熱くなっていく。",
+      "effects": [
+        "RLI_LI7-129_SE-04"
+      ],
+      "video": "ER6-116-movie",
+      "image": "ER6-115"
+    },
+    {
+      "id": "ER6-117",
+      "role": "ト書き",
+      "text": "濡れたところがぴったりと絡み合う。奥まで繋がるたびに、彼女の喉から、こらえきれないような甘い声が漏れた。",
+      "video": "ER6-116-movie",
+      "image": "ER6-115"
+    },
+    {
+      "id": "ER6-118",
+      "role": "エリス",
+      "text": "「……っ、あ……奥まで、届いて……っ。すごく、気持ちいいです……っ」",
+      "voice": "RER_ER6-118_VO-ELIS",
+      "video": "ER6-116-movie",
+      "image": "ER6-115"
+    },
+    {
+      "id": "ER6-119",
+      "role": "従者",
+      "text": "「……エリスさん……中、すごく熱くて……っ、離してくれないみたいです……っ」",
+      "video": "ER6-116-movie",
+      "image": "ER6-115"
+    },
+    {
+      "id": "ER6-120",
+      "role": "エリス",
+      "text": "「……っ、や……言わないでください……っ」",
+      "voice": "RER_ER6-120_VO-ELIS",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-121",
+      "role": "エリス",
+      "text": "「……でも、止めないで……もっと、深く……っ」",
+      "voice": "RER_ER6-121_VO-ELIS",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-122",
+      "role": "ト書き",
+      "text": "いつもなら、そこに小さく「ください」がつく。今のは、つかなかった。",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-123",
+      "role": "ト書き",
+      "text": "腰を支えて、深いところを突き上げるたびに、彼女の声が甘く乱れた。",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-124",
+      "role": "ト書き",
+      "text": "頬も、肩も、そこから先も、あの白い肌が、みんな同じ薄い桜色をしていた。綺麗で、息をするのを忘れた。",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-125",
+      "role": "エリス",
+      "text": "「……あっ、そこ……っ、奥が、響いて……っ！」",
+      "voice": "RER_ER6-125_VO-ELIS",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-126",
+      "role": "エリス",
+      "text": "「【プレイヤー名】さん、私……おかしく、なってしまいそうで……っ」",
+      "voice": "RER_ER6-126_VO-ELIS",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-127",
+      "role": "ト書き",
+      "text": "華奢な身体をぎゅっと抱きしめて、ほんの少し、動きを速めた。耳元で、二人分の荒い息が重なった。",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-128",
+      "role": "ト書き",
+      "text": "汗の匂いがした。白露草に、よく似た、澄んだ匂いだった。",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-129",
+      "role": "エリス",
+      "text": "「……っ、ああっ……！ もう、こらえきれなく……っ、私……っ」",
+      "voice": "RER_ER6-129_VO-ELIS",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-130",
+      "role": "エリス",
+      "text": "「好きです、【プレイヤー名】さん……っ、大好き……っ！」",
+      "voice": "RER_ER6-130_VO-ELIS",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-131",
+      "role": "従者",
+      "text": "「……っ、好きです……っ、エリス……っ」",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-132",
+      "role": "ト書き",
+      "text": "さん、が抜けた。",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-133",
+      "role": "ト書き",
+      "text": "奥へ押し込んだとたん、腕の中で、彼女の身体が大きく震えた。内側が、何度も私を締めつけてくる。",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-134",
+      "role": "エリス",
+      "text": "「……っ、ぁあ……っ、【プレイヤー名】さ……っ！」",
+      "voice": "RER_ER6-134_VO-ELIS",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-135",
+      "role": "ト書き",
+      "text": "それに引きずられるように、私も彼女の奥で果てた。",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-136",
+      "role": "エリス",
+      "text": "「……はぁ……っ、あ……すごく、温かいです……奥のほうまで……っ」",
+      "voice": "RER_ER6-136_VO-ELIS",
+      "image": "ER6-115",
+      "video": "ER6-116-movie"
+    },
+    {
+      "id": "ER6-137",
+      "role": "ト書き",
+      "text": "雨が降っている。いつから聞こえなくなっていたのだろう。しばらく、部屋にはその音だけがしていた。",
+      "image": "ER6-136"
+    },
+    {
+      "id": "ER6-138",
+      "role": "ト書き",
+      "text": "エリスさんの肌には、まだうっすらと桜色が残っていた。目が合うと、いかにも幸せそうに、潤んだ目を細めた。",
+      "music": "RER_ER6-026_BGM-01",
+      "image": "ER6-138"
+    },
+    {
+      "id": "ER6-139",
+      "role": "ト書き",
+      "text": "今までに見たどの花よりも綺麗だと思った。",
+      "image": "ER6-138"
+    },
+    {
+      "id": "ER6-140",
+      "role": "ト書き",
+      "text": "……どんな花を見たことがあるんですか、と訊かれると困る。あれだけ教わって、すぐに名前が出てくるのは、白露草くらいだ。",
+      "image": "ER6-138"
+    },
+    {
+      "id": "ER6-141",
+      "role": "エリス",
+      "text": "「……ふふ。……朝まで、このまま手を繋いでいていただけますか」",
+      "voice": "RER_ER6-141_VO-ELIS",
+      "image": "ER6-141"
+    },
+    {
+      "id": "ER6-142",
+      "role": "従者",
+      "text": "「……はい」",
+      "image": "ER6-141"
+    },
+    {
+      "id": "ER6-143",
+      "role": "ト書き",
+      "text": "左手を開いた。人差し指と中指のあいだを、少しだけあけておいた。",
+      "image": "ER6-143"
+    },
+    {
+      "id": "ER6-144",
+      "role": "ト書き",
+      "text": "そこへ、ちゃんと、彼女の指が来た。あとの指も、一本ずつ絡んだ。",
+      "image": "ER6-144",
+      "video": "ER6-144-movie"
+    },
+    {
+      "id": "ER6-145",
+      "role": "ト書き",
+      "text": "手の中の温かさを確かめながら、二人で眠りについた。あんなに穏やかな気持ちで眠れたのは、初めてだった。",
+      "image": "ER6-144"
+    },
+    {
+      "id": "ER7-001",
+      "role": "場タイトル",
+      "text": "『初めての朝』",
+      "ambient": "RER_ER7-001_SE-01",
+      "image": "ER7-001"
+    },
+    {
+      "id": "ER7-002",
+      "role": "ト書き",
+      "text": "目を覚ますと、目の前にエリスさんの顔があった。",
+      "image": "ER7-002"
+    },
+    {
+      "id": "ER7-003",
+      "role": "従者",
+      "text": "「…………」",
+      "image": "ER7-002"
+    },
+    {
+      "id": "ER7-004",
+      "role": "エリス",
+      "text": "「…………」",
+      "voice": "RER_ER7-004_VO-ELIS",
+      "image": "ER7-002"
+    },
+    {
+      "id": "ER7-005",
+      "role": "ト書き",
+      "text": "瞼が開く。目が合う。",
+      "image": "ER7-005"
+    },
+    {
+      "id": "ER7-006",
+      "role": "ト書き",
+      "text": "シーツが口元まで引き上げられた。その仕草がどうしようもなく可愛らしくて、思わず口元が緩む。",
+      "image": "ER7-005"
+    },
+    {
+      "id": "ER7-007",
+      "role": "エリス",
+      "text": "「……おはようございます」",
+      "voice": "RER_ER7-007_VO-ELIS",
+      "image": "ER7-005"
+    },
+    {
+      "id": "ER7-008",
+      "role": "ト書き",
+      "text": "彼女が先に言った。",
+      "image": "ER7-005"
+    },
+    {
+      "id": "ER7-009",
+      "role": "従者",
+      "text": "「……おはようございます」",
+      "image": "ER7-005"
+    },
+    {
+      "id": "ER7-010",
+      "role": "エリス",
+      "text": "「…………」",
+      "image": "ER7-005"
+    },
+    {
+      "id": "ER7-011",
+      "role": "従者",
+      "text": "「…………」",
+      "image": "ER7-005"
+    },
+    {
+      "id": "ER7-012",
+      "role": "エリス",
+      "text": "「……よく、眠れましたか？」",
+      "voice": "RER_ER7-012_VO-ELIS",
+      "image": "ER7-005"
+    },
+    {
+      "id": "ER7-013",
+      "role": "従者",
+      "text": "「……はい」",
+      "image": "ER7-005"
+    },
+    {
+      "id": "ER7-014",
+      "role": "エリス",
+      "text": "「そうですか」",
+      "voice": "RER_ER7-014_VO-ELIS",
+      "image": "ER7-014"
+    },
+    {
+      "id": "ER7-015",
+      "role": "エリス",
+      "text": "「……私、まだ少し、夢みたいです。本当に、あなたの隣で朝を迎えたのですね」",
+      "voice": "RER_ER7-015_VO-ELIS",
+      "image": "ER7-014"
+    },
+    {
+      "id": "ER7-016",
+      "role": "従者",
+      "text": "「……夢では、ないと思います」",
+      "image": "ER7-014"
+    },
+    {
+      "id": "ER7-017",
+      "role": "ト書き",
+      "text": "私はそっと手を伸ばし、彼女の乱れた髪を耳の後ろへ掛けた。",
+      "image": "ER7-017"
+    },
+    {
+      "id": "ER7-018",
+      "role": "エリス",
+      "text": "「……いつから、起きていたんですか？」",
+      "voice": "RER_ER7-018_VO-ELIS",
+      "image": "ER7-017"
+    },
+    {
+      "id": "ER7-019",
+      "role": "従者",
+      "text": "「……少し前です」",
+      "image": "ER7-017"
+    },
+    {
+      "id": "ER7-020",
+      "role": "エリス",
+      "text": "「……そうですか」",
+      "voice": "RER_ER7-020_VO-ELIS",
+      "image": "ER7-017"
+    },
+    {
+      "id": "ER7-021",
+      "role": "従者",
+      "text": "「はい」",
+      "image": "ER7-017"
+    },
+    {
+      "id": "ER7-022",
+      "role": "エリス",
+      "text": "「…………」",
+      "voice": "RER_ER7-022_VO-ELIS",
+      "image": "ER7-017"
+    },
+    {
+      "id": "ER7-023",
+      "role": "エリス",
+      "text": "「……あの」",
+      "voice": "RER_ER7-023_VO-ELIS",
+      "image": "ER7-017"
+    },
+    {
+      "id": "ER7-024",
+      "role": "エリス",
+      "text": "「……一つ、お伺いしてもいいですか？」",
+      "voice": "RER_ER7-024_VO-ELIS",
+      "music": "RER_ER2-006_BGM-01",
+      "image": "ER7-024"
+    },
+    {
+      "id": "ER7-025",
+      "role": "従者",
+      "text": "「どうぞ」",
+      "image": "ER7-024"
+    },
+    {
+      "id": "ER7-026",
+      "role": "エリス",
+      "text": "「白露草のことなんですけど……」",
+      "voice": "RER_ER7-026_VO-ELIS",
+      "image": "ER7-024"
+    },
+    {
+      "id": "ER7-027",
+      "role": "従者",
+      "text": "「…………」",
+      "image": "ER7-024"
+    },
+    {
+      "id": "ER7-028",
+      "role": "ト書き",
+      "text": "なぜ、今なのだろう。",
+      "image": "ER7-024"
+    },
+    {
+      "id": "ER7-029",
+      "role": "エリス",
+      "text": "「……いつから、見分けられるようになっていたんですか？」",
+      "voice": "RER_ER7-029_VO-ELIS",
+      "image": "ER7-024"
+    },
+    {
+      "id": "ER7-030",
+      "role": "従者",
+      "text": "「……何のことでしょう」",
+      "image": "ER7-024"
+    },
+    {
+      "id": "ER7-031",
+      "role": "エリス",
+      "text": "「……ふふっ」",
+      "voice": "RER_ER7-031_VO-ELIS",
+      "image": "ER7-024"
+    },
+    {
+      "id": "ER7-032",
+      "role": "従者",
+      "text": "「…………」",
+      "image": "ER7-024"
+    },
+    {
+      "id": "ER7-033",
+      "role": "エリス",
+      "text": "「……私、知っていたんですよ？」",
+      "voice": "RER_ER7-033_VO-ELIS",
+      "image": "ER7-033"
+    },
+    {
+      "id": "ER7-034",
+      "role": "エリス",
+      "text": "「……おさらいが終わって、籠に戻してくださるときには、一度も間違えないんですもの」",
+      "voice": "RER_ER7-034_VO-ELIS",
+      "image": "ER7-033"
+    },
+    {
+      "id": "ER7-035",
+      "role": "従者",
+      "text": "「…………」",
+      "image": "ER7-033"
+    },
+    {
+      "id": "ER7-036",
+      "role": "ト書き",
+      "text": "しまった。",
+      "image": "ER7-033"
+    },
+    {
+      "id": "ER7-037",
+      "role": "従者",
+      "text": "「……いつから、気づいていたんですか？」",
+      "image": "ER7-033"
+    },
+    {
+      "id": "ER7-038",
+      "role": "エリス",
+      "text": "「……最初の、おさらいの日です」",
+      "voice": "RER_ER7-038_VO-ELIS",
+      "image": "ER7-033"
+    },
+    {
+      "id": "ER7-039",
+      "role": "従者",
+      "text": "「最初から！？」",
+      "image": "ER7-033"
+    },
+    {
+      "id": "ER7-040",
+      "role": "エリス",
+      "text": "「……はい」",
+      "voice": "RER_ER7-040_VO-ELIS",
+      "image": "ER7-033"
+    },
+    {
+      "id": "ER7-041",
+      "role": "ト書き",
+      "text": "彼女がとうとう、声を上げて笑い始めた。",
+      "image": "ER7-041"
+    },
+    {
+      "id": "ER7-042",
+      "role": "従者",
+      "text": "「……では、なぜ、何度も……」",
+      "image": "ER7-041"
+    },
+    {
+      "id": "ER7-043",
+      "role": "エリス",
+      "text": "「だって……」",
+      "voice": "RER_ER7-043_VO-ELIS",
+      "image": "ER7-041"
+    },
+    {
+      "id": "ER7-044",
+      "role": "ト書き",
+      "text": "目尻に浮かんだ涙を指先で拭いながら、彼女が言った。",
+      "image": "ER7-041"
+    },
+    {
+      "id": "ER7-045",
+      "role": "エリス",
+      "text": "「……あんなに一生懸命、間違えてくださるんですもの……！」",
+      "voice": "RER_ER7-045_VO-ELIS",
+      "image": "ER7-041"
+    },
+    {
+      "id": "ER7-046",
+      "role": "従者",
+      "text": "「…………」",
+      "image": "ER7-041"
+    },
+    {
+      "id": "ER7-047",
+      "role": "ト書き",
+      "text": "かり、かり。扉の向こうから、小さな音がした。",
+      "effects": [
+        "RER_ER7-047_SE-02"
+      ],
+      "image": "ER7-041"
+    },
+    {
+      "id": "ER7-048",
+      "role": "ルル",
+      "text": "「きゅっ、きゅうっ！」",
+      "effects": [
+        "EP02_S01-007_SE-LULU-01",
+        "EP02_S05-023_SE-LULU-04"
+      ],
+      "image": "ER7-041"
+    },
+    {
+      "id": "ER7-049",
+      "role": "エリス",
+      "text": "「……あっ！ ルル！」",
+      "voice": "RER_ER7-049_VO-ELIS",
+      "image": "ER7-041"
+    },
+    {
+      "id": "ER7-050",
+      "role": "ト書き",
+      "text": "エリスが慌てて起き上がり、毛布を胸元まで引き寄せる。私も寝台を下り、急いで身支度を整えた。",
+      "effects": [
+        "EP01_PRE-011_SE-V2-02"
+      ],
+      "image": "ER7-041"
+    },
+    {
+      "id": "ER7-051",
+      "role": "ト書き",
+      "text": "ルルさんが飛び込んでくる。寝台の縁に降りて、シーツにくるまった彼女と私を、交互に見比べた。",
+      "effects": [
+        "RER_ER1-014_SE-02"
+      ],
+      "image": "ER7-051"
+    },
+    {
+      "id": "ER7-052",
+      "role": "ルル",
+      "text": "「きゅ……？」",
+      "effects": [
+        "EP02_S01-017_SE-LULU-02"
+      ],
+      "image": "ER7-051"
+    },
+    {
+      "id": "ER7-053",
+      "role": "エリス",
+      "text": "「……おはよう、ルル。ごめんね、昨夜はちょっと、用事があって……」",
+      "voice": "RER_ER7-053_VO-ELIS",
+      "image": "ER7-051"
+    },
+    {
+      "id": "ER7-054",
+      "role": "ト書き",
+      "text": "ルルさんがエリスの頬に頭を擦りつける。それから、私を見る。",
+      "image": "ER7-054"
+    },
+    {
+      "id": "ER7-055",
+      "role": "ルル",
+      "text": "「……きゅ？」",
+      "effects": [
+        "EP02_S01-017_SE-LULU-02"
+      ],
+      "image": "ER7-055"
+    },
+    {
+      "id": "ER7-056",
+      "role": "従者",
+      "text": "「……おはようございます、ルルさん」",
+      "image": "ER7-055"
+    },
+    {
+      "id": "ER7-057",
+      "role": "ト書き",
+      "text": "私は寝台の傍らに片膝をついた。",
+      "image": "ER7-055"
+    },
+    {
+      "id": "ER7-058",
+      "role": "従者",
+      "text": "「昨夜は、エリスさんを少々お借りしまして……」",
+      "image": "ER7-055"
+    },
+    {
+      "id": "ER7-059",
+      "role": "エリス",
+      "text": "「……違います」",
+      "voice": "RER_ER7-059_VO-ELIS",
+      "image": "ER7-055"
+    },
+    {
+      "id": "ER7-060",
+      "role": "ト書き",
+      "text": "背後から声がした。振り返る。",
+      "image": "ER7-060"
+    },
+    {
+      "id": "ER7-061",
+      "role": "エリス",
+      "text": "「……ルル」",
+      "voice": "RER_ER7-061_VO-ELIS",
+      "image": "ER7-060"
+    },
+    {
+      "id": "ER7-062",
+      "role": "ト書き",
+      "text": "小さな相棒を両手で抱き上げ、目の高さを合わせる。",
+      "image": "ER7-062"
+    },
+    {
+      "id": "ER7-063",
+      "role": "エリス",
+      "text": "「……私が、会いに来たの」",
+      "voice": "RER_ER7-063_VO-ELIS",
+      "image": "ER7-062"
+    },
+    {
+      "id": "ER7-064",
+      "role": "ルル",
+      "text": "「きゅ？」",
+      "effects": [
+        "EP02_S01-017_SE-LULU-02"
+      ],
+      "image": "ER7-062"
+    },
+    {
+      "id": "ER7-065",
+      "role": "エリス",
+      "text": "「……私が、来たかったの」",
+      "voice": "RER_ER7-065_VO-ELIS",
+      "image": "ER7-062"
+    },
+    {
+      "id": "ER7-066",
+      "role": "ルル",
+      "text": "「きゅっ！」",
+      "effects": [
+        "EP02_S01-007_SE-LULU-01"
+      ],
+      "image": "ER7-062"
+    },
+    {
+      "id": "ER7-067",
+      "role": "ト書き",
+      "text": "ルルさんが、私の頬に頭をすり寄せてきた。",
+      "image": "ER7-067"
+    },
+    {
+      "id": "ER7-068",
+      "role": "エリス",
+      "text": "「……ふふ。ルルも、喜んでくれているみたいです」",
+      "voice": "RER_ER7-068_VO-ELIS",
+      "image": "ER7-067"
+    }
+  ]
+}

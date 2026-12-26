@@ -1,0 +1,33 @@
+body {margin:0;background:#122525;color:#fff6dd}
+#garden {
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+  min-height:100svh;box-sizing:border-box;align-items:center;
+  background:linear-gradient(90deg,#0b2023fa,#112825e6 29%,#10251fb3 43%,transparent 68%),var(--garden) 50% 40%/cover;
+}
+#garden:not([hidden]) {display:flex}
+.book {width:min(40vw,72vh,720px);margin:4vh 6vw;font-size:clamp(15px,min(1.45vw,2.6vh),26px)}
+.book header,.book footer,.reading-actions {display:flex;justify-content:space-between;align-items:center;gap:.7em}
+.book header {letter-spacing:.21em;font-size:.92em;color:#ffe2a3}
+.book a {font-size:.85em;color:#f2e2bf;text-underline-offset:.32em;letter-spacing:.08em}
+.book h1 {font-weight:500;font-size:2.28em;letter-spacing:.09em;margin:.55em 0 .76em;text-shadow:0 2px 14px #001a13}
+.book button,.book input {font:inherit;color:inherit;border:0;background:none}
+.book button {cursor:pointer;transition:background .2s,color .2s}
+.book button:focus-visible,.book input:focus-visible {outline:2px solid #ffdf96;outline-offset:3px}
+.reading-actions {margin-bottom:1.5em;justify-content:flex-start}
+.reading-actions button {border:1px solid #f3d59d;padding:.72em 1.1em;font-size:.94em;background:#13362d99}
+.reading-actions #all {background:linear-gradient(110deg,#ffe8b7,#e4c188);color:#24362e}
+.reading-actions button:hover {filter:brightness(1.14)}
+#entries {border-top:1px solid #dcbc7a8c}
+#entries button {display:grid;grid-template-columns:5.5em 1fr auto;width:100%;align-items:center;text-align:left;padding:.8em .3em;border-bottom:1px solid #dcbc7a59;letter-spacing:.04em}
+#entries button:hover,#entries button:focus-visible {background:#eec27a24;color:#ffdb99}
+#entries small,#entries i {color:#efd39e;font-style:normal;font-size:.76em}
+.book footer {margin-top:1.5em;font-size:.82em;color:#edd7b2;flex-wrap:wrap}
+.book input {border-bottom:1px solid #dec9a7;width:8em;padding:.24em}
+.book input::placeholder {color:#c6bcac}
+@media(max-aspect-ratio:4/3),(max-width:870px) {
+  #garden {background:linear-gradient(0deg,#0b2023 15%,#0b2023de 65%,#10251f33),var(--garden) 58% top/auto 70vh no-repeat;align-items:end}
+  .book {margin:16vh 6vw 4vh;width:min(88vw,610px);font-size:clamp(13px,3.6vw,18px)}
+  .book h1 {font-size:2em}
+  .reading-actions button {padding:.8em .6em}
+  #entries button {grid-template-columns:5em 1fr auto}
+}

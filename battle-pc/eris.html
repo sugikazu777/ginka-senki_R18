@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>銀花戦記　エリスとの恋愛編</title>
+</head>
+<body>
+  <main id="garden">
+    <div class="book">
+      <header><span>銀花戦記</span><a href="./chapter02.html">本編へ戻る</a></header>
+      <h1>エリスとの恋愛編</h1>
+      <div class="reading-actions">
+        <button id="all">はじめから通して読む</button>
+        <button id="resume" hidden>続きから</button>
+      </div>
+      <section aria-label="章選択" id="entries"></section>
+      <footer>
+        <label>呼び名 <input id="name" maxlength="20" placeholder="従者" autocomplete="off"></label>
+        <span id="status" role="status"></span>
+      </footer>
+    </div>
+  </main>
+  <script type="module" src="/src/adv/eris-menu.ts"></script>
+</body>
+</html>

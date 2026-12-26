@@ -33,12 +33,34 @@ export class CinemaAudio{
  }
  private ambience?:AudioBufferSourceNode;
  private ambienceId?:string;
- setAmbience(id?:string){
-  if(id===this.ambienceId)return;
-  this.ambience?.stop();this.ambience?.disconnect();this.ambience=undefined;this.ambienceId=id;
-  if(!id || !this.ambienceGain)return;
-  const source=this.foley?.source(id,true);
-  if(source){source.connect(this.ambienceGain);source.start();this.ambience=source;}
+ private ambientBus?:GainNode;
+ setAmbience(id?:string,level=1,fadeMs=0){
+  if(!this.c || !this.ambienceGain)return;
+  const now=this.c.currentTime, end=now+fadeMs/1000;
+  const ramp=(bus:GainNode,to:number)=>{
+   bus.gain.cancelScheduledValues(now);
+   bus.gain.setValueAtTime(fadeMs?bus.gain.value:to,now);
+   if(fadeMs)bus.gain.linearRampToValueAtTime(to,end);
+  };
+  if(id===this.ambienceId){
+   if(this.ambientBus)ramp(this.ambientBus,level);
+   return;
+  }
+  // A separate gain per loop keeps crossfades independent of the volume slider.
+  if(this.ambience && this.ambientBus){
+   const old=this.ambience, bus=this.ambientBus;
+   ramp(bus,0);
+   old.onended=()=>{old.disconnect();bus.disconnect()};
+   old.stop(end);
+  }
+  this.ambience=undefined;this.ambientBus=undefined;this.ambienceId=id;
+  const source=id && this.foley?.source(id,true);
+  if(!source)return;
+  const bus=this.c.createGain();
+  bus.gain.value=0;
+  ramp(bus,level);
+  source.connect(bus);bus.connect(this.ambienceGain);
+  source.start();this.ambience=source;this.ambientBus=bus;
  }
  private room?:AudioBufferSourceNode;private roomGain?:GainNode;
  private hearth?:AudioBufferSourceNode;private hearthGain?:GainNode;
@@ -47,7 +69,7 @@ export class CinemaAudio{
   const track=this.track;
   if(!track || track.src===new URL(src,document.baseURI).href)return;
   track.src=src;
-  void track.play().catch(()=>{});
+  if(!this.held&&!document.hidden)void track.play().catch(()=>{});
  }
  restart(){if(this.track){this.track.currentTime=0;void this.track.play().catch(()=>{});}}
  private tone(hz:number,duration:number,level:number,destination:GainNode,type:OscillatorType='sine',delay=0){const c=this.c;if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=hz;o.connect(g);g.connect(destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);if(destination===this.fxGain)this.effects.add(o);o.start(t);o.stop(t+duration+.04);o.onended=()=>{this.effects.delete(o);o.disconnect();g.disconnect()}}
