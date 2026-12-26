@@ -2,6 +2,7 @@ import type { Sound } from './combatSound';
 import type { Unit } from '../engine';
 import type { BattleEvent } from '../engine/battle/api';
 import { battlePose } from './allyFacing';
+import {arrowWind,signature} from './signature';
 import { silverBloom } from './ginkaFx';
 import { attackFrame, timeline } from '../s01/motion';
 import { gameId } from './encounter';
@@ -84,7 +85,7 @@ function slash(c: Brush, progress: number, color: string, claws: boolean) {
   c.restore();
 }
 
-function projectile(c: Brush, x: number, y: number, t: number, shot: 'arrow' | 'wind' | 'magic') {
+function projectile(c: Brush, x: number, y: number, t: number, shot: 'arrow' | 'wind' | 'magic', wind:boolean) {
   if (t < 0 || t > 1) return;
   c.save();
   const arrow = shot === 'arrow';
@@ -100,6 +101,7 @@ function projectile(c: Brush, x: number, y: number, t: number, shot: 'arrow' | '
   c.shadowBlur = 8;
   c.fillRect(-90, -2, 90, 4);
   if (arrow) {
+    if (wind) arrowWind(c,t);
     c.fillStyle = '#573620';
     c.fillRect(-52, -2, 51, 4);
     c.fillStyle = '#fff7c4';
@@ -237,6 +239,7 @@ export async function playStrike(
   onContact: () => void,
   effect?: 'meteor' | 'ginka-arrow' | 'ginka-blade',
   sound?: Sound,
+  personal = !effect,
 ) {
   const meteor = effect === 'meteor' || effect === 'ginka-arrow';
   const a = feet(source),
@@ -293,7 +296,8 @@ export async function playStrike(
   }
   let struck = false, released = false;
   const duration = effect === 'ginka-arrow' ? 590 : effect === 'ginka-blade' ? 980 : event.crit ? 900 : 760;
-  const stop = !event.hit || meteor ? 0 : event.crit ? 105 : event.shield ? 76 : 58;
+  const bossFall = !effect && event.defeated && target.classList.contains('boss');
+  const stop = !event.hit || meteor ? 0 : bossFall ? 175 : event.crit ? 105 : event.shield ? 76 : 58;
   const heavy = !ally && (attacker.id === 'armor' || attacker.id === 'ingrid');
   try {
     if (!meteor) {
@@ -372,13 +376,15 @@ export async function playStrike(
             -Math.max(18, Math.abs(dx) - 36),
             -dy + height - (ally ? 112 : 52),
             (p - release) / (contact - release),
-            shot,
+            shot, personal && attacker.id==='mina',
           );
         else slash(c, (p - 0.31) / 0.41, color, !ally);
         if (event.hit && struck) {
           // Let the first sparks open a little during hit stop.
           const spark = stop ? .1 * hold / stop + .9 * after : after;
           impact(c, spark, color, event.shield, event.crit);
+          if (personal && !event.skill && !event.shield && ally) signature(c,gameId(attacker.id),spark);
+          if (personal && !ally && target.dataset.unit==='fiona' && event.shield) signature(c,'fiona',spark);
           if (effect === 'ginka-blade') silverBloom(c, spark, 132);
           if ((event.crit || event.shield) && spark < .68) {
             c.globalAlpha = .75 * (1 - spark / .68);

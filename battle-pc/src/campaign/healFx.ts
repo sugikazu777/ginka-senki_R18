@@ -1,3 +1,4 @@
+import {lily} from './signature';
 import { timeline } from '../s01/motion';
 import { feet } from './combatFx';
 import type { Sound } from './combatSound';
@@ -61,6 +62,11 @@ function seal(c: Brush, t: number) {
 }
 
 function blossom(c: Brush, t: number) {
+  for (let i=0;i<5;i++) {
+    const a=i*1.257+.24;
+    const growth=clamp((t-.08-i*.055)*4);
+    lily(c,59*Math.cos(a),23*Math.sin(a)-7*growth,14*growth,growth*clamp((1-t)*4));
+  }
   c.save();
   c.globalAlpha = clamp(t*7) * clamp((1-t)*3);
   seal(c,t);

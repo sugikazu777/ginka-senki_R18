@@ -1,0 +1,121 @@
+.piece .map-hp .hp-preview {
+  bottom:3px; background:repeating-linear-gradient(115deg,#a21937 0 3px,#ff6951 3px 6px);
+  box-shadow:0 0 4px #ff452f; opacity:.86;
+}
+.piece .map-hp .hp-preview.gain {
+  background:repeating-linear-gradient(115deg,#25bb87 0 3px,#d5ffb4 3px 6px);
+  box-shadow:0 0 4px #5cffa2;
+}
+#board .hp-forecast-mark {
+  position:absolute; right:-24px; top:-5px; font: bold 17px/22px "Segoe UI Symbol",serif;
+  width:22px; border:1px solid #ffe8ad; border-radius:50%; color:#fff8d0;
+  background:#163645; box-shadow:0 1px 5px #20140c; pointer-events:none;
+}
+#board .hp-forecast-mark.lethal {background:#922134;color:white;}
+.piece.enemy.hunting::after {
+  content:"";position:absolute;inset:79% 4% -9%;z-index:-1;
+  background:radial-gradient(ellipse,#ff3e1bcb,#ff2b1277 46%,transparent 72%);
+  filter:drop-shadow(0 0 5px #ff734f);
+}
+.piece.enemy.hunting img {transform-origin:50% 100%}
+.wolf-sight {
+  position:absolute;left:50%;bottom:28%;margin-left:-37px;width:74px;height:74px;
+  background:radial-gradient(circle,transparent 0 60%,#fff7e3 61% 63%,#e34934 64% 67%,transparent 68%);
+  clip-path:polygon(0 0,45% 0,50% 23%,55% 0,100% 0,100% 45%,77% 50%,100% 55%,100% 100%,55% 100%,50% 77%,45% 100%,0 100%,0 55%,23% 50%,0 45%);
+  filter:drop-shadow(0 0 4px #af2010);z-index:4;
+}
+#battle-hud #cards .card.danger .card-portrait-window::after {
+  content:"";position:absolute;inset:0;box-shadow:inset 0 0 18px 5px #ee3e28c9;pointer-events:none;
+}
+#battle-hud #cards .card.danger .health {color:#ffac95;text-shadow:0 1px 3px #610000}
+#battle-hud #details.danger .detail-portrait {
+  filter:var(--tired-face,brightness(.93)) saturate(.76) drop-shadow(0 0 8px #ff754655);
+}
+#field .field-ending,.chief-entrance {
+  position:absolute;z-index:88000;left:0;right:0;width:100%;padding:0;
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif; color:#ffeab8;
+}
+.chief-entrance,.field-ribbon {
+  display:flex;justify-content:center;align-items:center;box-sizing:border-box;
+  background:linear-gradient(90deg,transparent,#151126e8 20%,#231821fa 55%,#4b1d26ea 73%,transparent);
+  border-block:3px double transparent;
+  border-image:linear-gradient(90deg,transparent 4%,#ac7034 25%,#fff0b5,#b87b42 75%,transparent 96%) 1;
+  text-align:center;
+}
+.chief-entrance {height:206px;top:24%;pointer-events:none;}
+.chief-art {
+  width:430px;height:200px;
+  background:url('../../assets/images/collections/tactical-battle/enemy-lineup.png') no-repeat;
+  background-size:3344px 1882px;
+  mask-image:linear-gradient(90deg,transparent,#000 35% 66%,transparent);
+  mix-blend-mode:screen;
+}
+.chief-art:has(img){background:none}
+.chief-art img {height:100%}
+.chief-name {width:390px;padding-right:72px;}
+.chief-entrance small,.field-ending small {display:block;font:600 18px/1.6 "Yu Mincho",serif;letter-spacing:.35em}
+.chief-entrance small::before,.field-ending small::before {content:'✧　'}
+.chief-entrance small::after,.field-ending small::after {content:'　✧'}
+.chief-entrance strong,.field-ending strong {
+  display:block; font:bold 55px/1.4 "Yu Mincho",serif; letter-spacing:.14em;
+  color:transparent;background:linear-gradient(#c58646 0%,#fff3c1 34%,white 46%,#edb964 76%,#ffd98f);
+  background-clip:text;filter:drop-shadow(0 2px 2px #160f12);
+}
+#field button.field-ending {
+  inset:0; height:100%; border:0; border-radius:0; box-shadow:none; cursor:pointer;
+  background:linear-gradient(#08172499,transparent 35% 56%,#09182899);
+  overflow:hidden;display:grid;align-items:center;outline-offset:-4px;
+}
+.field-ribbon {
+  width:100%; flex-direction:column; padding:25px 0; margin-bottom:95px;position:relative;z-index:1;
+  background:linear-gradient(90deg,transparent,#112a42e0 21%,#112137f7,#112a42e0 79%,transparent);
+}
+.field-ribbon strong {font-size:79px;letter-spacing:.28em;padding-left:.28em}
+.field-ribbon span {font-size:23px;letter-spacing:.05em;color:#fff9ed;}
+.lost .field-ribbon {background:linear-gradient(90deg,transparent,#281d28ef 30% 70%,transparent);filter:saturate(.35)}
+.field-ending i {position:absolute;top:-4%;width:10px;height:21px;
+  background:linear-gradient(130deg,#fffefa,#cfddfb 60%,#fff5ca);border-radius:98% 8% 92% 8%;opacity:.84;}
+@media (prefers-reduced-motion:no-preference) {
+  .field-ending i {animation:petal-stream 4s linear infinite}
+  .field-ribbon {animation:reveal-crest .45s ease-out}
+  #battle-hud #cards .card.danger .card-portrait-window::after {animation:fading-pulse 1.08s ease-in-out infinite alternate}
+  .map-hp .hp-preview {animation:fading-pulse .62s ease-in-out infinite alternate}
+}
+@keyframes fading-pulse {from {opacity:.55} to {opacity:1}}
+@keyframes reveal-crest {from {opacity:0;transform:translateY(13px);letter-spacing:.5em}}
+@keyframes petal-stream {
+  from {transform:translate(0,0) rotate(0)}
+  49% {transform:translate(110px,405px) rotate(183deg) rotateY(64deg)}
+  to {transform:translate(205px,825px) rotate(408deg) rotateY(161deg)}
+}
+.field-weather,.valley-mist {position:absolute; inset:0;pointer-events:none;width:100%;height:100%;}
+.valley-mist {background:linear-gradient(166deg,#eff8ff10 20%,#f8ffff5c 65%,#c7e3eb21);}
+@media (prefers-reduced-motion:no-preference) {
+  .valley-mist {animation:valley-breath 12s ease-in-out infinite alternate}
+  .river-light,.river-light::before {
+    pointer-events:none;position:absolute;left:50%;top:50%;width:44%;height:24%;
+    border:2px solid #fffdeaac;border-left-color:transparent;border-radius:50%;
+    animation:water-glint 3.2s ease-out infinite;animation-delay:var(--eddy);
+  }
+  .river-light::before {content:"";left:22%;top:-50%;width:62%;height:4px;background:white;box-shadow:0 0 6px #9efaff;}
+}
+@keyframes valley-breath {from {opacity:.4} to {opacity:1}}
+@keyframes water-glint {
+  0%,68%,100% {opacity:0;transform:translate(-50%,-50%) scale(.3)}
+  17% {opacity:.9}
+  67% {opacity:0;transform:translate(-50%,-50%) scale(1.4)}
+}
+#board .map-hp .hp-preview {
+  left:calc(4px + (100% - 8px)*var(--from));width:calc((100% - 8px)*var(--delta));
+}
+#battle-talk:has(.field-exchange) {
+  width:410px;top:auto;bottom:29%;left:50%;transform:translateX(-50%);
+}
+#battle-talk .field-exchange {
+  min-height:78px;padding:9px 14px 9px 110px;
+  background:linear-gradient(115deg,#192f49ef,#0c172ee8);
+  box-shadow:0 4px 16px #02071966,inset 0 0 0 1px #ffffff20;
+}
+#battle-talk .field-exchange img {left:0;bottom:0;width:107px;height:105px;}
+#battle-talk .field-exchange b {font-size:15px;}
+#battle-talk .field-exchange p {margin:0;font-size:20px;}

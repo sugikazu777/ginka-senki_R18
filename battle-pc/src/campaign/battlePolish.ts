@@ -1,0 +1,191 @@
+import type {Unit, Forecast} from '../engine/types';
+import type {Sound} from './combatSound';
+import type {BattleEvent} from '../engine/battle/api';
+import {dialogueCue, type DialogueCue} from './battleVoice';
+import './battlePolish.css';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+export function inDanger(hp:number, max:number) { return hp > 0 && hp*4 <= max; }
+
+// Nominal hits only. A lethal opening hit removes the counter, a lethal
+// counter removes the follow-up. No battle RNG is sampled here.
+export function exchange(a:number, d:number, f:Forecast) {
+  const first = f.a.hit > 0 ? f.a.dmg : 0;
+  const reply = d > first && f.d && f.d.hit > 0 ? f.d.dmg : 0;
+  const follow = d > first && a > reply;
+  return {
+    loss:first*(follow && f.a.double ? 2 : 1), twice:follow && f.a.double && f.a.hit>0,
+    counter:reply*(follow && f.d?.double ? 2 : 1), replyTwice:follow && !!f.d?.double && f.d.hit>0,
+  };
+}
+
+export function forecastBar(world:HTMLElement, unit:Unit, delta:number, twice=false) {
+  const bar = world.querySelector<HTMLElement>('[data-unit="'+CSS.escape(unit.uid)+'"] .map-hp');
+  if (!bar || (!delta && !twice)) return;
+  const hp = Math.max(0,Math.min(unit.maxhp,unit.hp+delta));
+  const segment = document.createElement('i');
+  segment.className = 'hp-preview'+(delta>0?' gain':'');
+  segment.style.setProperty('--from',String(Math.min(hp,unit.hp)/unit.maxhp));
+  segment.style.setProperty('--delta',String(Math.abs(hp-unit.hp)/unit.maxhp));
+  const label = bar.getAttribute('aria-label')!;
+  bar.dataset.current = label;
+  bar.setAttribute('aria-label',label+'　命中時の予測 HP '+hp+(twice?' 追撃':'')+(!hp?' 撃破見込み':''));
+  bar.append(segment);
+  if (!hp || twice) {
+    const mark = document.createElement('span');
+    mark.className = 'hp-forecast-mark'+(!hp?' lethal':'');
+    mark.textContent = twice ? '⚔' : '🗡︎';
+    mark.setAttribute('aria-hidden','true');
+    bar.append(mark);
+  }
+}
+
+export function clearForecast(world:HTMLElement) {
+  world.querySelectorAll<HTMLElement>('.map-hp[data-current]').forEach(bar=>{
+    bar.setAttribute('aria-label',bar.dataset.current!);
+    delete bar.dataset.current;
+    bar.querySelectorAll('.hp-preview,.hp-forecast-mark').forEach(e=>e.remove());
+  });
+}
+
+export async function lockOn(source:HTMLElement, target:HTMLElement) {
+  if (reduce.matches) return;
+  const scope = document.createElement('div');
+  scope.className='wolf-sight';
+  scope.setAttribute('aria-hidden','true');
+  target.append(scope);
+  source.classList.add('hunting');
+  const img = source.querySelector('img');
+  const crouch = img?.animate([{transform:'scale(1)'},{transform:'scale(1.09,.79)',offset:.74},{transform:'scale(1.04,.95)'}],{duration:275});
+  try {
+    await scope.animate([{opacity:0,scale:1.68,rotate:'-35deg'},{opacity:1,scale:.94,offset:.74},{opacity:.95,scale:1}],{duration:275}).finished;
+  } finally {
+    scope.remove();
+    crouch?.cancel();
+    source.classList.remove('hunting');
+  }
+}
+
+function element(tag:string, cls:string, text='') {
+  const e=document.createElement(tag);
+  e.className=cls;
+  e.textContent=text;
+  return e;
+}
+
+// The approved enemy illustration sheet has the five leaders along the bottom.
+// Position each set of eyes in the same vignette without loading five crops.
+const eyes:Record<string,number> = {garda:117,vera:424,morgana:721,ingrid:1050,helga:1385};
+export async function entrance(root:HTMLElement, world:HTMLElement, node:HTMLElement, unit:Unit, name:string, sound:Sound) {
+  if (reduce.matches) return;
+  const band=element('div','chief-entrance');
+  const vignette=element('div','chief-art');
+  const x=eyes[unit.id];
+  if (x) vignette.style.backgroundPosition=(202-x*2)+'px -1195px';
+  else {const image=node.querySelector('img'); if (image) vignette.append(image.cloneNode());}
+  const caption=element('div','chief-name');
+  caption.append(element('small','',unit.id==='ingrid'?'森のヌシ':unit.id==='morgana'?'妖狼の古個体':'群れの長'),element('strong','',name));
+  band.append(vignette,caption);
+  root.append(band);
+  const board=world.parentElement!;
+  const center=node.getBoundingClientRect(), rect=board.getBoundingClientRect();
+  const origin=((center.left+center.width/2-rect.left)/rect.width*100)+'% '+((center.bottom-rect.top)/rect.height*100)+'%';
+  const focus = board.animate([{scale:1},{scale:1.12,offset:.38},{scale:1.12,offset:.74},{scale:1}],{duration:1380,easing:'ease-in-out'});
+  board.style.transformOrigin=origin;
+  sound(unit.id==='ingrid'?'bear':'wolf',.8);
+  try {
+    await band.animate([{opacity:0,translate:'8% 0'},{opacity:1,translate:'0 0',offset:.17},
+      {opacity:1,translate:'-1% 0',offset:.83},{opacity:0,translate:'-6% 0'}],{duration:1380,easing:'ease-out'}).finished;
+  } finally {
+    focus.cancel();
+    board.style.removeProperty('transform-origin');
+    band.remove();
+  }
+}
+
+export type Phrase = [string, DialogueCue];
+
+export function victoryPhrase(units:Unit[], finisher?:string):Phrase | undefined {
+  const allies=units.filter(u=>u.team==='player');
+  const living=allies.filter(u=>u.alive);
+  const wounded=living.length!==allies.length;
+  const speaker=wounded
+    ? living.find(u=>u.id==='eris') ?? living.find(u=>u.id==='lilia')
+    : living.find(u=>u.uid===finisher) ?? living.find(u=>u.id==='fiona') ?? living[0];
+  if (!speaker) return;
+  const cue=dialogueCue(speaker.id,wounded?'wounded':'victory');
+  if (cue) return [speaker.id,cue];
+}
+
+export class Exchanges {
+  private lastThreat?:string;
+  private used=new Set<string>();
+  private lastTurn=-1;
+  choose(events:BattleEvent[], units:Unit[], turn:number, allow:boolean, chance=.78):Phrase[] | undefined {
+    const who=(uid:string)=>units.find(u=>u.uid===uid);
+    const here=(id:string)=>units.some(u=>u.id===id && u.alive && u.team==='player');
+    const options = new Map<string,Phrase[]>();
+    function pair(kind:'assist'|'guard'|'rescue',first:string,second?:string) {
+      if (!second || first===second) return;
+      const a=dialogueCue(first,kind), b=dialogueCue(second,kind);
+      if (a && b) options.set(kind,[[first,a],[second,b]]);
+    }
+    for (const e of events) {
+      if (e.type==='strike') {
+        if (e.damage>0 && who(e.target)?.id==='lilia') this.lastThreat=e.attacker;
+        if (e.defeated && e.target===this.lastThreat) {
+          this.lastThreat=undefined;
+          if (who(e.attacker)?.id==='mina') pair('assist','mina','lilia');
+        }
+      }
+      if (e.type==='intercepted' && who(e.by)?.id==='fiona')
+        pair('guard','fiona',who(e.target)?.id);
+      if (e.type==='healed' && e.source==='staff' && who(e.unit)?.id==='eris' && e.amount>0) {
+        const patient=who(e.target);
+        if (patient && inDanger(e.targetHp-e.amount,patient.maxhp)) pair('rescue','eris',patient.id);
+      }
+    }
+    if (!allow || this.lastTurn===turn) return;
+    for (const [key,lines] of options) {
+      if (this.used.has(key) || !lines.every(l=>here(l[0])) || Math.random()>chance) continue;
+      this.used.add(key);
+      this.lastTurn=turn;
+      return lines;
+    }
+  }
+}
+
+export async function ending(root:HTMLElement, world:HTMLElement, won:boolean, turn:number, casualties:number,
+  phrase:Phrase|undefined, speaker:string, voice:()=>void, sound:Sound) {
+  const stage=element('button','field-ending'+(won?'':' lost'));
+  stage.setAttribute('aria-label',(won?'戦闘勝利':'戦闘敗北')+'　演出を閉じる');
+  const panel=element('div','field-ribbon');
+  panel.append(element('small','','第 '+turn+' ターン　戦闘終了'), element('strong','',won?'戦闘勝利':'戦闘敗北'),
+    element('span','',phrase?speaker+'　「'+phrase[1].text+'」':won?(casualties?'戦闘不能　'+casualties+' 名':'全員生還'):'陣形を立て直し、もう一度挑みましょう。'));
+  stage.append(panel);
+  const drift = !reduce.matches && won;
+  if (drift) for (let i=0;i<29;i++) {
+    const petal=element('i','');
+    petal.style.cssText='left:'+((i*37)%100)+'%;animation-delay:-'+(i*.41%3.3)+'s;animation-duration:'+(3.3+i%6*.4)+'s';
+    stage.append(petal);
+  }
+  root.append(stage);
+  stage.focus({preventScroll:true});
+  const transform=world.style.transform;
+  const delay=reduce.matches?90:310;
+  const duration=Math.max(reduce.matches?1450:2520,delay+(phrase?.[1].duration??0)*1000+240);
+  const move=reduce.matches?undefined:world.animate([{transform},{transform:'translate(4%, 3%) scale(.92) '+transform,offset:.8},{transform}],{duration:duration+230,easing:'ease-out'});
+  sound(won?'bloom':'fade',won?1:.76,.86);
+  const cue=window.setTimeout(voice,delay);
+  try {
+    await new Promise<void>(resolve=>{
+      const timer=window.setTimeout(resolve,duration);
+      stage.onclick=()=>{clearTimeout(cue);clearTimeout(timer);resolve();};
+    });
+    if (!reduce.matches) await stage.animate([{opacity:1},{opacity:0}],{duration:230}).finished;
+  } finally {
+    clearTimeout(cue);
+    move?.cancel();
+    stage.remove();
+  }
+}
