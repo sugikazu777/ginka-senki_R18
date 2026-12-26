@@ -6,6 +6,8 @@ import type {Beat, Cue, SpatialScene} from './spatial/types';
 const media = import.meta.glob([
   '../../assets/events/eris-01/*',
   '../../assets/events/eris-route/*',
+  // Keep the previous ER2-029 artwork available locally without bundling it.
+  '!../../assets/events/eris-route/RER_ER2-029_CG-03_GPT_20261225-01.png',
   '../../assets/events/ep02/EP02_S01-007_SE-LULU-01.wav',
   '../../assets/events/ep02/EP02_S01-017_SE-LULU-02.wav',
   '../../assets/events/ep02/EP02_S05-023_SE-LULU-04.wav',
