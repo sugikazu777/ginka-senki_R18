@@ -1,0 +1,124 @@
+{
+  "mina": {
+    "assist": {
+      "start": 0.0,
+      "duration": 1.618345,
+      "text": "はいっ、いただき！"
+    },
+    "guard": {
+      "start": 6.304807,
+      "duration": 2.211451,
+      "text": "フィオナ、助かったよ！"
+    },
+    "rescue": {
+      "start": 19.53898,
+      "duration": 2.610907,
+      "text": "えへへっ、ごめんごめん！"
+    },
+    "victory": {
+      "start": 36.998141,
+      "duration": 4.462313,
+      "text": "やったぁ！　ねえ、あたし役に立ったでしょ？"
+    }
+  },
+  "lilia": {
+    "assist": {
+      "start": 1.838345,
+      "duration": 1.486077,
+      "text": "助かります、ミーナ！"
+    },
+    "guard": {
+      "start": 4.700454,
+      "duration": 1.384354,
+      "text": "ありがとう、フィオナ！"
+    },
+    "rescue": {
+      "start": 22.369887,
+      "duration": 2.832834,
+      "text": "はい、ありがとう、エリス！"
+    },
+    "victory": {
+      "start": 33.828141,
+      "duration": 2.95,
+      "text": "……よし。みんな、無事ですね。"
+    },
+    "wounded": {
+      "start": 53.555941,
+      "duration": 1.922086,
+      "text": "負傷者の手当てを、急いで！"
+    }
+  },
+  "fiona": {
+    "guard": {
+      "start": 3.544422,
+      "duration": 0.936032,
+      "text": "私が受けます！"
+    },
+    "rescue": {
+      "start": 25.422721,
+      "duration": 2.960522,
+      "text": "ありがとう。もう、大丈夫よ。"
+    },
+    "victory": {
+      "start": 45.650454,
+      "duration": 2.702154,
+      "text": "ふふっ。守りきれましたね。"
+    }
+  },
+  "eris": {
+    "guard": {
+      "start": 8.736259,
+      "duration": 2.39,
+      "text": "ありがとうございます、フィオナさん。"
+    },
+    "rescue": {
+      "start": 16.280907,
+      "duration": 3.038073,
+      "text": "もう……無茶しないでくださいね。"
+    },
+    "victory": {
+      "start": 41.680454,
+      "duration": 3.75,
+      "text": "よかった……。皆さん、ご無事ですか？"
+    },
+    "wounded": {
+      "start": 55.698027,
+      "duration": 2.700748,
+      "text": "今、手当てします。待っていてください！"
+    }
+  },
+  "rosa": {
+    "guard": {
+      "start": 11.346259,
+      "duration": 1.779161,
+      "text": "助かったわ、フィオナ！"
+    },
+    "rescue": {
+      "start": 28.603243,
+      "duration": 2.446463,
+      "text": "ふふっ、気をつけるわ。"
+    },
+    "victory": {
+      "start": 48.572608,
+      "duration": 1.99576,
+      "text": "これで、ひと安心ね。"
+    }
+  },
+  "serena": {
+    "guard": {
+      "start": 13.34542,
+      "duration": 2.715488,
+      "text": "おかげで、詠唱に集中できます。"
+    },
+    "rescue": {
+      "start": 31.269705,
+      "duration": 2.338435,
+      "text": "はい。気をつけますね。"
+    },
+    "victory": {
+      "start": 50.788367,
+      "duration": 2.547574,
+      "text": "無事に、切り抜けましたね。"
+    }
+  }
+}
