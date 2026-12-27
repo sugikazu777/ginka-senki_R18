@@ -1,6 +1,6 @@
 import { timeline } from '../s01/motion';
 import { mapSpriteHeight } from '../s01/detailTextures';
-import { feet } from './combatFx';
+import { effectSurface, feet } from './combatFx';
 import kneelingUrl from '../../assets/images/collections/tactical-battle/kneeling.webp?url';
 
 const kneeling = new Image();
@@ -112,7 +112,7 @@ export async function playDefeat(world: HTMLElement, node: HTMLElement, allyId?:
   const p = feet(node);
   fx.style.left = p.x - center + 'px';
   fx.style.top = p.y - ground + 'px';
-  const c = fx.getContext('2d');
+  const c = fx.getContext('2d', effectSurface);
   if (!c) return;
   c.translate(center, ground);
   let draw: (t: number) => void;

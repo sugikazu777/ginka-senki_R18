@@ -30,14 +30,31 @@ export class WalkVideo{
   for(const {direction,url} of urls){const key=prefix+direction;if(!url){this.failed.add(key);continue;}const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.src=url;v.onerror=()=>this.failed.add(key);v.load();this.videos.set(key,v);}
  }
  setEnabled(value:boolean){this.enabled=value;if(value)this.preload();else this.stop();}
- frame(direction:WalkDirection,speed:number,character='lilia'){const key=character+'/'+direction;if(!this.enabled||this.disposed||document.hidden||this.failed.has(key))return;const v=this.videos.get(key);if(!v||v.readyState<2)return;
-  if(this.active!==key){this.stop();this.active=key;v.currentTime=0;void v.play().catch(()=>this.failed.add(key));}
+ frame(direction:WalkDirection,speed:number,character='lilia'){
+  const key=character+'/'+direction;
+  if(!this.enabled||this.disposed||document.hidden||this.failed.has(key))return;
+  const v=this.videos.get(key);
+  if(!v||v.readyState<2)return;
+  if(this.active!==key){
+   this.stop();
+   this.active=key;
+   void v.play().catch(()=>this.failed.add(key));
+  }
   // One natural full left/right gait cycle per two grid steps.
   v.playbackRate=Math.max(.1,Math.min(8,v.duration*500/walkStepMs(character)*speed));
-  if(v.paused)return;this.context.clearRect(0,0,768,512);this.context.drawImage(v,0,0,768,512);this.texture.source.update();return this.texture;
+  if(v.paused)return;
+  this.context.clearRect(0,0,768,512);this.context.drawImage(v,0,0,768,512);this.texture.source.update();return this.texture;
  }
  get surface(){return this.canvas;}
- stop(){for(const v of this.videos.values())v.pause();this.active=undefined;}
+ stop(){
+  // Rewind the previous clip off screen, so the next step starts on a decoded frame.
+  const v=this.active && this.videos.get(this.active);
+  if(v){
+   v.pause();
+   if(v.readyState>=1 && v.currentTime>0)v.currentTime=0;
+  }
+  this.active=undefined;
+ }
  snapshot(){return {enabled:this.enabled,active:this.active?.split('/')[1]??null,activeCharacter:this.active?.split('/')[0]??null,failed:[...this.failed],videos:[...this.videos].map(([key,v])=>({character:key.split('/')[0],direction:key.split('/')[1],ready:v.readyState,paused:v.paused,time:v.currentTime,duration:v.duration,frames:v.getVideoPlaybackQuality?.().totalVideoFrames,dropped:v.getVideoPlaybackQuality?.().droppedVideoFrames}))};}
  private visibility=()=>{if(document.hidden)this.stop();};
  dispose=()=>{if(this.disposed)return;this.disposed=true;this.stop();for(const v of this.videos.values()){v.removeAttribute('src');v.load();}this.videos.clear();this.texture.destroy(true);document.removeEventListener('visibilitychange',this.visibility);window.removeEventListener('pagehide',this.dispose);};

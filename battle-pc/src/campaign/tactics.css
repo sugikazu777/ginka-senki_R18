@@ -3,9 +3,14 @@
 }
 .plan-layer,.bond-live {z-index:3200;overflow:visible}
 .proposing .bond-live {visibility:hidden}
-.thread {margin-top:0;clip-path:inset(0 21%);
-  transform-origin:0 50%;height:3px;border-radius:60%;
-  background:linear-gradient(90deg,var(--a),#fff 50%,var(--b));box-shadow:0 0 8px var(--b),0 0 3px white;
+/* A thin guide under the footprints becomes the full route on departure. */
+.proposing .move-route > :not(:first-child) {display:none}
+.proposing .move-route > polyline:first-child {stroke:#ffdc82;stroke-width:2;stroke-opacity:.65}
+.thread {margin-top:0;transform-origin:0 50%;height:3px}
+/* Keep the rotated anchor stable and reveal the light from its center. */
+.thread::before {
+  content:'';position:absolute;inset:0 21%;
+  background:linear-gradient(90deg,var(--a),#fff,var(--b));box-shadow:0 0 5px var(--b);
 }
 .linked-foot,.destination-halo {width:75px;height:34px;margin:-17px -37px;
   border-radius:50%;box-shadow:inset 0 0 9px currentColor,0 0 7px currentColor;border:1px solid currentColor;}
@@ -97,15 +102,25 @@
 .reply-mark {bottom:68%;left:78%;font-size:19px;font-weight:bold;white-space:nowrap;color:#bbf4ff;
   text-shadow:0 1px 2px black;background:linear-gradient(90deg,transparent,#132336e6 23% 73%,transparent);padding:1px 15px;}
 .reply-mark.hostile {color:#ffc286}
+.reply-mark.riposte {
+  bottom:83%;left:calc(50% + 46px);color:#e7fbff;
+  background:linear-gradient(90deg,transparent,#102740f5 15% 85%,transparent);
+}
+.reply-mark.riposte.left {left:auto;right:calc(50% + 46px)}
+.reply-mark.riposte::after {
+  content:'';position:absolute;inset:auto 2% 0;height:2px;
+  background:linear-gradient(90deg,transparent,#83dbff,white,#83dbff,transparent);
+}
 .strike-dust {left:50%;bottom:3px;width:5px;height:4px;border-radius:55%;background:#fae2b6;}
 .rewind-petal {width:10px;height:22px;border-radius:100% 0;background:linear-gradient(65deg,#a4c7ee,white);filter:drop-shadow(0 0 5px #dfeaff);z-index:5000;}
 @media(prefers-reduced-motion:no-preference) {
   .route-step {animation:foot-trace .19s backwards}
   .resonate .bond-flower {animation:flower-open 1.08s ease-out}
-  .resonate .thread {animation:join-beam .65s ease-out}
-  .paired {animation:answer-glint .8s ease-out}
+  .resonate .thread::before {animation:join-beam .65s ease-out}
+  /* Illuminate only the artwork instead of re-filtering the frame, type and HP meter. */
+  .command.paired,.card.paired .portrait {animation:answer-glint .8s ease-out}
 }
 @keyframes foot-trace {from{opacity:.15;scale:.5}}
 @keyframes flower-open {0%{scale:.1;rotate:-24deg}32%,56%{scale:1.4;rotate:4deg}}
-@keyframes join-beam {0%{clip-path:inset(0 50%)}45%{clip-path:inset(0 21%);filter:brightness(1.6)}}
+@keyframes join-beam {0%{transform:scaleX(0)}45%{transform:scaleX(1) scaleY(1.5)}}
 @keyframes answer-glint {35%{filter:brightness(1.4)}}

@@ -30,6 +30,13 @@ try {
   const start=()=>page.locator('.phase-demo-start').click();
   await open('bonds');
   const cell=page.locator('[data-cell="7,4"]');
+  const bridge=await cell.elementHandle();
+  const river=await page.locator('.river-light').first().elementHandle();
+  const checkTerrain=async()=>{
+    assert.ok(await cell.evaluate((cell,original)=>cell===original,bridge),'bridge survives command handoff');
+    assert.ok(await river.evaluate(light=>light.isConnected),'river animation is not restarted');
+    assert.equal(await page.locator('.move-route').count(),0);
+  };
   await cell.hover();
   await page.locator('.plan-layer .thread').waitFor({state:'attached'});
   assert.match(await page.innerText('.plan-note'),/攻撃範囲内.*銀花流星/);
@@ -43,17 +50,21 @@ try {
   assert.equal(await page.locator('#cards .paired').count(),2);
   assert.equal(await page.locator('.bond-live .bond-flower b').count(),6);
   assert.equal(await page.locator('.plan-layer').count(),0);
+  await checkTerrain();
   for(const c of [cues.beds.woods,cues.beds.brook])
     assert.ok(await page.evaluate(c=>window.sounds.some(r=>r[2]&&Math.abs(r[3]-(c.start+c.duration))<.001),c));
   await shot('link');
   await page.locator('#cancel').click();
   await page.locator('.command.paired').waitFor({state:'detached'});
   assert.equal(await page.locator('.bond-live').count(),0);
-  console.log('Preview, bridge, chime and rollback OK');
   // Use actual board movement, including cancel and wait, in all four directions.
   const mina = page.locator('.piece[data-unit="mina"]');
   const idle = dir => mina.locator('.idle-clip[style*="mina-'+dir+'.webp"]:visible');
   await idle('back-right').waitFor();
+  await checkTerrain();
+  await bridge.dispose();
+  await river.dispose();
+  console.log('Preview, bridge, chime and rollback OK');
   const origin = await mina.evaluate(e=>[e.style.left,e.style.top]);
   for (const [dest,dir] of [['6,3','back-left'],['7,4','back-right'],['5,4','front-left'],['6,5','front-right']]) {
     await page.locator('[data-cell="'+dest+'"]').click();

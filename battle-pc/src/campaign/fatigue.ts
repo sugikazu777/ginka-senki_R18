@@ -15,7 +15,7 @@ export function expression(img:HTMLImageElement,id:string,mood:Mood='fatigue') {
   const [lx,ly,rx,ry,mx,my]=features[id];
   const canvas=document.createElement('canvas');
   canvas.width=332;canvas.height=351;
-  const c=canvas.getContext('2d')!;
+  const c=canvas.getContext('2d',{willReadFrequently:true})!;
   c.fillStyle='rgb(128 128 128)';
   c.fillRect(0,0,332,351);
   const offset=(x:number,y:number,width:number,height:number,dy:number)=>{
@@ -81,7 +81,7 @@ export function liveFace(img:HTMLImageElement,id:string){
   layer.width=664;layer.height=702;
   layer.setAttribute('aria-hidden','true');
   img.after(layer);
-  const c=layer.getContext('2d')!;
+  const c=layer.getContext('2d',{willReadFrequently:true})!;
   c.scale(2,2);
   const [a,b,d,e]=features[id];
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
