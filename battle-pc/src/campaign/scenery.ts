@@ -82,6 +82,19 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
         ctx.restore();
       }
     }
+    const gale=stage===2 && world.classList.contains('last-watch');
+    if(gale){
+      for(let i=0;i<24;i++){
+        const u=(i*.618+t*(.29+i%5*.032))%1;
+        ctx.save();
+        ctx.translate(u*(w+80)-40,(i*.381%1)*h+55*Math.sin(i+u*5)-68*u);
+        ctx.rotate(i+t*5);
+        ctx.globalAlpha=.86*Math.sin(u*Math.PI);
+        ctx.fillStyle=i%3===0?'#d79031':i%3===1?'#ffe599':'#bfcd64';
+        ctx.beginPath();ctx.ellipse(0,0,9,1+3*Math.abs(Math.sin(8*t+i)),.1,0,2*Math.PI);ctx.fill();
+        ctx.restore();
+      }
+    }
     for(let i=1;i<=(stage===2?8:34);i++) {
       const u=(i*.618+t*(.035+.008*(i%4)))%1;
       const leaf=stage<2 && i%5===0;

@@ -4,6 +4,7 @@ import type {BattleEvent} from '../engine/battle/api';
 import {dialogueCue, type DialogueCue} from './battleVoice';
 import './battlePolish.css';
 import {answerPack, signal} from './reactions';
+import {standDown} from './fieldMoments';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 export function inDanger(hp:number, max:number) { return hp > 0 && hp*4 <= max; }
@@ -172,19 +173,28 @@ export async function ending(root:HTMLElement, world:HTMLElement, won:boolean, t
     element('span','',phrase?speaker+'　「'+phrase[1].text+'」':won?(casualties?'戦闘不能　'+casualties+' 名':'全員生還'):'陣形を立て直し、もう一度挑みましょう。'));
   stage.append(panel);
   const drift = !reduce.matches && won;
-  if (drift) for (let i=0;i<29;i++) {
+  const restore=drift?standDown(world,casualties):undefined;
+  stage.classList.toggle('breath',drift);
+  stage.classList.toggle('wounded',casualties>0);
+  if (drift) for (let i=0;i<(casualties?9:29);i++) {
     const petal=element('i','');
     petal.style.cssText='left:'+((i*37)%100)+'%;animation-delay:-'+(i*.41%3.3)+'s;animation-duration:'+(3.3+i%6*.4)+'s';
+    petal.hidden=true;
     stage.append(petal);
   }
   root.append(stage);
   stage.focus({preventScroll:true});
   const transform=world.style.transform;
-  const delay=reduce.matches?90:310;
+  const delay=drift?1400:reduce.matches?90:310;
   const next=delay+(phrase?.[1].duration??0)*1000+180;
   const duration=Math.max(reduce.matches?1450:2520,next+(reply?reply.cue.duration*1000+180:0)+60);
   const move=reduce.matches?undefined:world.animate([{transform},{transform:'translate(4%, 3%) scale(.92) '+transform,offset:.8},{transform}],{duration:duration+230,easing:'ease-out'});
-  sound(won?'bloom':'fade',won?1:.76,.86);
+  const bloom=()=>{
+    stage.querySelectorAll('i').forEach(petal=>petal.hidden=false);
+    sound(won?'bloom':'fade',won?(casualties?.68:1):.76,.86);
+  };
+  if(!drift)bloom();
+  const flowers=drift?window.setTimeout(bloom,1350):undefined;
   const cue=window.setTimeout(voice,delay);
   const second=reply && window.setTimeout(()=>{
     panel.querySelector('span')!.textContent=reply.speaker+'　「'+reply.cue.text+'」';
@@ -193,12 +203,14 @@ export async function ending(root:HTMLElement, world:HTMLElement, won:boolean, t
   try {
     await new Promise<void>(resolve=>{
       const timer=window.setTimeout(resolve,duration);
-      stage.onclick=()=>{clearTimeout(cue);clearTimeout(second);clearTimeout(timer);resolve();};
+      stage.onclick=()=>{clearTimeout(flowers);clearTimeout(cue);clearTimeout(second);clearTimeout(timer);resolve();};
     });
     if (!reduce.matches) await stage.animate([{opacity:1},{opacity:0}],{duration:230}).finished;
   } finally {
     clearTimeout(cue);
     clearTimeout(second);
+    clearTimeout(flowers);
+    restore?.();
     move?.cancel();
     stage.remove();
   }
