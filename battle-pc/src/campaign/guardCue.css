@@ -50,6 +50,7 @@
   box-shadow:0 0 25px -15px #a6e3ff;
   animation:guard-caption .19s ease-out;
 }
+.guard-caption b {white-space:normal;line-height:1.1;text-align:center;font-size:22px;letter-spacing:normal}
 .guard-caption img {width:120px;height:51px;object-fit:cover;object-position:center 42%;image-rendering:auto;
   mask-image:linear-gradient(105deg,transparent,black 17% 80%,transparent)}
 .guard-caption img:last-child {transform:scaleX(-1)}

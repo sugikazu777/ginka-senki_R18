@@ -11,29 +11,54 @@ try {
   page.setDefaultTimeout(18000);
   for(const reduced of [false,true]){
     await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
-    await page.goto(base+'/campaign-battle.html?story=ep03&demo=guard');
+    await page.goto(base+'/campaign-battle.html?story=ep03&demo=guard'+(reduced?'':'&growth=1'));
     const start=page.locator('.phase-demo-start');
     await start.waitFor();
     await page.evaluate(()=>{
       const seen=window.guardSeen=new Set();
+      const order=window.guardOrder=[];
+      const record=key=>{if(order.at(-1)!==key)order.push(key);};
       const watch=()=>{
         const pick=s=>document.querySelector(s);
+        const line=pick('.field-exchange');
+        const growth=pick('.levelup-name');
+        const notice=pick('#notice').textContent;
+        const damage='フィオナがエリスをかばった ／ 黒狼 1 → フィオナ 大盾 1ダメージ';
+        if(notice.startsWith(damage)){
+          if(!pick('#round').textContent.includes('敵フェーズ'))seen.add('late log');
+          if(notice===damage && pick('.guard-hit'))seen.add('damage log');
+          if(notice===damage+' ／ フィオナ EXP +1' && line && !growth)seen.add('exp log');
+        }
+        if(line)record(line.dataset.speaker);
+        if(growth)record('level '+growth.textContent);
+        if(line&&growth)seen.add('overlap');
+        if((line||growth)&&!pick('#round').textContent.includes('敵フェーズ'))seen.add('late');
+        if(pick('.phase-banner[data-side="ally"]'))record('handoff');
         if(pick('.piece[data-unit="eris"] .wolf-sight'))seen.add('original target');
         if(pick('.piece[data-unit="fiona"] .wolf-sight'))seen.add('wrong target');
         if(pick('.guard-cue[data-guard="fiona"][data-ward="eris"] .guard-crest'))seen.add('shield');
         if(pick('.guard-hit'))seen.add('impact');
         if(pick('.guard-caption')?.textContent.includes('フィオナがエリスをかばった'))seen.add('caption');
-        if(pick('.piece[data-unit="fiona"] .map-hp')?.textContent.includes('25/26'))seen.add('absorbed');
+        const hp=pick('.piece[data-unit="fiona"] .map-hp')?.textContent;
+        if(hp==='25/26')seen.add('absorbed');
+        if(hp==='25/27')seen.add('early growth');
+        if(hp==='26/27' && !growth && pick('#round').textContent.includes('敵フェーズ'))seen.add('grown');
       };
       new MutationObserver(watch).observe(document.querySelector('#field'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
     });
     await start.click();
     await page.locator('footer:not([inert]) .card').first().waitFor();
+    const order=await page.evaluate(()=>window.guardOrder);
+    assert.deepEqual(order,reduced?['fiona','eris']:['fiona','eris','level フィオナ','handoff']);
+    assert.equal(await page.locator('.field-exchange,.levelup').count(),0);
+    // Eris restores the missing HP at the beginning of the ally phase.
+    if(!reduced)assert.equal(await page.locator('.piece[data-unit="fiona"] .map-hp').innerText(),'27/27');
     const seen=await page.evaluate(()=>Array.from(window.guardSeen).sort());
-    assert.deepEqual(seen,reduced?['absorbed']:['absorbed','caption','impact','original target','shield']);
+    assert.deepEqual(seen,reduced?['absorbed','exp log']:['absorbed','caption','damage log','exp log','grown','impact','original target','shield']);
+    assert.doesNotMatch(await page.locator('#notice').innerText(),/かばった|ダメージ|EXP/);
     assert.match(await page.locator('.piece[data-unit="eris"] .map-hp').innerText(),/4\/19/);
     assert.equal(await page.locator('.guard-caption,.guard-cue,.guarded-now,.wolf-sight').count(),0);
   }
   assert.deepEqual(errors,[]);
-  console.log('Guard, original target, damage, reduced motion and cleanup OK');
+  console.log('Guard, live damage and EXP log, dialogue, defensive growth before handoff, reduced motion and cleanup OK');
 } finally {await browser.close()}

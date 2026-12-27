@@ -4,6 +4,7 @@ import type {BattleEvent} from '../engine/battle/api';
 import {dialogueCue, type DialogueCue} from './battleVoice';
 import './battlePolish.css';
 import {answerPack, signal} from './reactions';
+import {enemyDuration} from './enemyPace';
 import {standDown} from './fieldMoments';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -57,11 +58,12 @@ export async function lockOn(source:HTMLElement, target:HTMLElement) {
   scope.setAttribute('aria-hidden','true');
   target.append(scope);
   source.classList.add('hunting');
-  const finish = signal(source,275);
+  const duration = enemyDuration(275);
+  const finish = signal(source,duration);
   const img = finish ? null : source.querySelector('img');
-  const crouch = img?.animate([{transform:'scale(1)'},{transform:'scale(1.09,.79)',offset:.74},{transform:'scale(1.04,.95)'}],{duration:275});
+  const crouch = img?.animate([{transform:'scale(1)'},{transform:'scale(1.09,.79)',offset:.74},{transform:'scale(1.04,.95)'}],{duration});
   try {
-    await scope.animate([{opacity:0,scale:1.68,rotate:'-35deg'},{opacity:1,scale:.94,offset:.74},{opacity:.95,scale:1}],{duration:275}).finished;
+    await scope.animate([{opacity:0,scale:1.68,rotate:'-35deg'},{opacity:1,scale:.94,offset:.74},{opacity:.95,scale:1}],{duration}).finished;
   } finally {
     scope.remove();
     finish?.();

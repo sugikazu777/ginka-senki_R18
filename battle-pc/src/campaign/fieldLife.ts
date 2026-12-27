@@ -2,6 +2,7 @@ import type {Unit} from '../engine/types';
 import type {Pos} from '../engine/battle/api';
 import './fieldLife.css';
 import {battlePose, faceOpponent} from './allyFacing';
+import {enemyDuration} from './enemyPace';
 
 const beasts=import.meta.glob('../../assets/images/collections/tactical-battle/enemy-rest/*.webp',
   {eager:true,query:'?url',import:'default'}) as Record<string,string>;
@@ -31,7 +32,8 @@ export function beastIdle(node:HTMLElement,id:string,index:number){
       clip.style.width=size*100+'%';
       clip.style.bottom=(base.naturalHeight/base.naturalWidth-size)*50+'%';
       clip.style.backgroundImage='url("'+url+'")';
-      const cycle=bird?3800:5500+index*131%920;
+      const cycle=enemyDuration(bird?3800:5500+index*131%920);
+      if(bird)node.style.setProperty('--wing-cycle',cycle+'ms');
       clip.style.setProperty('--period',cycle+'ms');
       clip.style.setProperty('--delay',-((Number(document.timeline.currentTime)+index*1429)%cycle)+'ms');
       node.insertBefore(clip,node.querySelector('.map-hp'));

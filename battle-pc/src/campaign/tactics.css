@@ -60,7 +60,7 @@
   .at-rest .piece.enemy:not(.hunting) > img {
     transform-origin:50% 100%;
     /* The enemy image is also the click target. Hold each subpixel step. */
-    animation:idle-enemy 3900ms steps(16) var(--breath-offset) infinite;
+    animation:idle-enemy var(--beast-breath) steps(16) var(--breath-offset) infinite;
   }
   .at-rest .piece:not(.walking) .breathing:not(.atlas-step) {
     transform-origin:50% 89.84375%;

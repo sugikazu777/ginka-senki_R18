@@ -10,6 +10,7 @@ import { silverBloom } from './ginkaFx';
 import { attackFrame, timeline } from '../s01/motion';
 import { gameId } from './encounter';
 import { attackSprite, enemyMotion, poseStrike } from './enemyMotions';
+import {enemyDuration} from './enemyPace';
 
 type Strike = Extract<BattleEvent, { type: 'strike' }>;
 type Brush = CanvasRenderingContext2D;
@@ -351,7 +352,8 @@ export async function playStrike(
       if(!sprite)model.animate([{transform:'scaleY(.8)'},{transform:'scaleY(1)'}],{duration:145});
     }
   }
-  const duration = effect === 'ginka-arrow' ? 590 : effect === 'ginka-blade' ? 980 : event.crit ? 900 : reply ? (dodged ? 575 : 655) : 760;
+  const baseDuration = effect === 'ginka-arrow' ? 590 : effect === 'ginka-blade' ? 980 : event.crit ? 900 : reply ? (dodged ? 575 : 655) : 760;
+  const duration = ally ? baseDuration : enemyDuration(baseDuration);
   const bossFall = !effect && event.defeated && target.classList.contains('boss');
   const stop = !event.hit || meteor ? 0 : bossFall ? 175 : event.crit ? 105 : event.shield ? 76 : 58;
   const reaction = !ally && personal && !effect && target.dataset.hero

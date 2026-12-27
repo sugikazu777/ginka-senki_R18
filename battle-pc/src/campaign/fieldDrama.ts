@@ -14,6 +14,19 @@ export function script(scene: Scene): Phrase[] {
   return scenes[scene].map(cue => [cue.id, {...cue, drama:true}]);
 }
 
+// Keep the actual interception: multiple allies can be protected in one turn.
+export function shelterEvent(events:BattleEvent[], units:Unit[], erisHp?:number) {
+  const eris=units.find(u=>u.id==='eris' && u.alive && u.team==='player');
+  const fiona=units.find(u=>u.id==='fiona' && u.alive && u.team==='player');
+  if(!eris || !fiona)return;
+  let hp=erisHp ?? eris.hp;
+  for (const e of events) {
+    if ((e.type==='strike'||e.type==='healed') && e.target===eris.uid) hp=e.targetHp;
+    if (e.type==='intercepted' && e.by===fiona.uid && e.target===eris.uid && hp>0 && hp*4<=eris.maxhp)
+      return e;
+  }
+}
+
 // Events describe the action just resolved. Use the pre-action HP for a cover,
 // and the displayed end positions for a warning that must still be relevant.
 export function sceneFor(events:BattleEvent[], units:Unit[], bridgeLimit:number|undefined,
@@ -26,16 +39,7 @@ export function sceneFor(events:BattleEvent[], units:Unit[], bridgeLimit:number|
       events.some(e=>e.type==='phaseStarted' && e.side==='enemy' && e.round===bridgeLimit))
     return 'bridge';
 
-  const eris=allies.find(u=>u.id==='eris');
-  const fiona=allies.find(u=>u.id==='fiona');
-  if (eris && fiona && !used.has('shelter')) {
-    let hp=erisHp ?? eris.hp;
-    for (const e of events) {
-      if ((e.type==='strike'||e.type==='healed') && e.target===eris.uid) hp=e.targetHp;
-      if (e.type==='intercepted' && e.by===fiona.uid && e.target===eris.uid && hp>0 && hp*4<=eris.maxhp)
-        return 'shelter';
-    }
-  }
+  if (!used.has('shelter') && shelterEvent(events,units,erisHp)) return 'shelter';
   if (!duo || !lilia) return;
   if (!foes.length && !used.has('allClear') && !units.some(u=>u.team==='player' && !u.alive)
     && events.some(e=>e.type==='strike' && e.defeated && units.some(u=>u.uid===e.target && u.team==='enemy')))

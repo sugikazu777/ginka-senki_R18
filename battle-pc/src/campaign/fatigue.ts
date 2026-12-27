@@ -124,17 +124,3 @@ export function liveFace(img:HTMLImageElement,id:string){
   img.addEventListener('flinch',()=>blink(280));
   img.addEventListener('retire',()=>{clearTimeout(timer);cancelAnimationFrame(raf)},{once:true});
 }
-
-// Frontal cards share pupil separation and eye line even though the source crops differ.
-export function closeCard(card:HTMLElement){
-  const windowEl=card.querySelector('.card-portrait-window');
-  if(!windowEl||windowEl.querySelector('.resting-eyes'))return;
-  const c=document.createElement('canvas');
-  c.className='resting-eyes';
-  c.width=160;c.height=48;
-  c.setAttribute('aria-hidden','true');
-  const pen=c.getContext('2d')!;
-  pen.scale(2,2);
-  for(const side of [-1,1])lid(pen,40+side*18,12,12,1,side,'#e6afa1');
-  windowEl.append(c);
-}

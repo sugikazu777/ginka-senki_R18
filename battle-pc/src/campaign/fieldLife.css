@@ -13,7 +13,7 @@
   .at-rest .enemy:is([data-beast="mage"],[data-beast="morgana"]) .beast-clip{filter:drop-shadow(0 0 5px #aadbffb0)}
   .at-rest .enemy[data-beast="archer"]::before{
     content:"";position:absolute;bottom:4%;left:26%;width:53%;height:11%;border-radius:50%;
-    background:radial-gradient(ellipse,#17242977,transparent 70%);animation:hawk-shadow 1.9s ease-in-out infinite;
+    background:radial-gradient(ellipse,#17242977,transparent 70%);animation:hawk-shadow calc(var(--wing-cycle,3800ms)/2) ease-in-out infinite;
   }
   .at-rest .enemy.alert .beast-clip{scale:1.035 .94;rotate:-2deg;transition:scale .18s,rotate .18s}
   .at-rest .piece.player:is([data-condition="hurt"],[data-condition="critical"]) .map-figure.idle-ready{
@@ -51,7 +51,6 @@
 #battle-hud #details[data-mood="intent"]:not(.danger) img.detail-portrait {filter:var(--intent-face)}
 #battle-hud #details[data-mood="relief"] img.detail-portrait {filter:var(--relief-face)}
 #battle-hud #details:not(.enemy-details) img.detail-portrait[data-expression]:not([data-expression="normal"]):not([data-expression="intent"]) {filter:none}
-.resting-eyes{position:absolute;top:61px;left:calc(50% - 40px);width:80px;height:24px;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){
   #details:not(.enemy-details) .detail-portrait{animation:portrait-rest 5.6s ease-in-out infinite}
   #details[data-mood="relief"] .detail-portrait{animation:exhale .8s ease-in-out}

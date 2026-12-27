@@ -247,6 +247,7 @@ try {
       const fallen=p.locator('#cards [data-uid="mina"]');
       assert.ok(await fallen.isDisabled());
       assert.match(await fallen.innerText(),/戦闘不能/);
+      assert.match(await fallen.locator('.portrait').getAttribute('src'),/mina-relief\.webp/);
       await p.waitForFunction(()=>!document.querySelector('footer').inert);
       assert.equal(await p.locator('.combat-fx,[data-unit="mina"]').count(),0);
       assert.match(await fallen.innerText(),/戦闘不能/);
@@ -273,6 +274,8 @@ try {
       const down = cards.nth(1);
       assert.ok(await down.isDisabled());
       assert.match(await down.innerText(),/戦闘不能/);
+      assert.match(await down.locator('.portrait').getAttribute('src'),/mina-relief\.webp/);
+      assert.equal(await down.locator('.card-portrait-window canvas').count(),0);
       assert.match(await down.locator('.portrait').evaluate(e=>getComputedStyle(e).filter),/brightness\(0\./);
       assert.ok(await cards.last().isEnabled());
       await shot('down');
