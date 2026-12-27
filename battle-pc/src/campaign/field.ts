@@ -39,6 +39,7 @@ import './field.css';
 import {clearForecast, ending, entrance, exchange, Exchanges, forecastBar, inDanger, lockOn, victoryPhrase, type Phrase} from './battlePolish';
 import {expression, liveFace, closeCard} from './fatigue';
 import {faceUrl, showFace} from './fieldFaces';
+import {cart,FieldMoments} from './fieldMoments';
 import {sceneFor, script, type Scene} from './fieldDrama';
 import {deploy,linkGesture} from './sortie';
 import {acknowledge, beastIdle, condition, posture, stir, terrainLife, witness} from './fieldLife';
@@ -441,6 +442,11 @@ async function play() {
             image.style.backgroundPosition = (frame%4)*100/3 + '% ' + Math.floor(frame/4)*50 + '%';
             image.classList.add('atlas-step');
           }
+          if(stage===3) {
+            const tile=path[Math.round(progress*steps)];
+            const frame=node.classList.contains('walking')?walking.surface:idleFrames.get(id);
+            if(frame)moments.crossing(node,frame,battle.raw().stage.map[tile.y][tile.x]==='B');
+          }
         });
       }
   }
@@ -453,6 +459,7 @@ async function play() {
   const world = document.createElement('div');
   world.className = 'board-world';
   const presence = new FieldPresence(world,at,stage);
+  const moments = new FieldMoments(world,at,stage,den);
   const formation=new Formation(root,world,campaignEngine.core,at,()=>air.play('bell'));
   const cancelIdle=()=>world.classList.remove('at-rest');
   function clearPreview() {
@@ -834,9 +841,12 @@ async function play() {
     cancelIdle();
     if(!actor||target||s.result) formation.reset();
     air.update(s);
-    world.replaceChildren();
+    // Airborne particles finish their short arcs even if the last strike
+    // immediately hands control back to the player and rebuilds the board.
+    world.replaceChildren(...moments.drifting());
     if (hasGround) world.append(ground);
     presence.ground(s.w,s.h,s.turn);
+    moments.ground(s.stage.map,wagonOf(s),!s.result && s.turn===s.stage.turns);
     if (den) {
       const p = at(den), animal = new Image(), kit = new Image(), marker = document.createElement('div');
       animal.src = forestAnimal;
@@ -848,6 +858,7 @@ async function play() {
       marker.className = 'piece hollow-animal';
       Object.assign(marker.style,{left:p.x+'px',top:p.y+'px',width:'143px',height:'72px',pointerEvents:'none',zIndex:String(2000+Math.round(p.y)-1)});
       marker.append(animal,kit,textElement('b','森の小獣の親子'));
+      moments.nest(marker);
       world.append(marker);
     }
     commands.replaceChildren();
@@ -965,7 +976,7 @@ async function play() {
     for (const u of active) {
       const p = at(shown(u)),
         wagon = isWagon(u),
-        art = wagon ? {width:112, url:wagonArt} : enemyIdleArt.get(u.id),
+        art = wagon ? {width:143, url:cart} : enemyIdleArt.get(u.id),
         piece = document.createElement('div');
       piece.className =
         'piece ' + (wagon ? 'wagon' : u.team) + (u.boss ? ' boss' : '') + (u.acted && !wagon ? ' acted' : '');
@@ -1028,9 +1039,12 @@ async function play() {
         if (pose) faceOpponent(figure, pose);
         dressIdle(figure,id,frame,pose?.direction);
         piece.append(figure);
+        const tile=shown(u);
+        if(stage===3 && s.stage.map[tile.y][tile.x]==='B')moments.crossing(piece,frame,true);
       } else {
         const img = new Image();
         img.src = art?.url ?? unitImages[id];
+        if(wagon)img.className='cart-horse';
         img.alt = names(u);
         piece.append(img);
         if(u.team==='enemy'){
@@ -1122,7 +1136,7 @@ async function play() {
     if (u) {
       const ally = u.team === 'player', wagon = isWagon(u), id = gameId(u.id);
       const img = new Image();
-      img.src = ally ? detailPortraits[id] ?? portraits[id] : wagon ? wagonArt : enemyIdleArt.get(u.id)?.url ?? '';
+      img.src = ally ? detailPortraits[id] ?? portraits[id] : wagon ? cart : enemyIdleArt.get(u.id)?.url ?? '';
       img.alt = u.team === 'enemy' ? names(u) : '';
       img.className = ally ? 'detail-portrait' : 'detail-portrait enemy-portrait';
       if (ally) {
@@ -1198,7 +1212,7 @@ async function play() {
       el('notice').textContent = won
         ? '勝利しました。'
         : '戦闘終了　再挑戦できます。';
-      if(won)button(commands,'戦果報告',report);
+      if(won)button(commands,'戦果報告',()=>report());
       if (artReview) button(commands, 'もう一度試す', retry);
       else button(commands, won ? '物語へ進む' : '再挑戦', won ? finish : retry);
       return;
@@ -1523,7 +1537,10 @@ async function play() {
           const mover=battle.raw().units.find(u=>u.uid===e.unit)!;
           await introduce(mover,node);
           node.classList.toggle('hunting',mover.team==='enemy');
-          if(mover.team==='enemy')presence.approach(node,dest);
+          if(mover.team==='enemy'){
+            presence.approach(node,dest);
+            moments.approach(mover.id,[...e.path,e.to]);
+          }
           const positions = [e.from, ...e.path, e.to].map((p) => ({
             left: at(p).x + 'px',
             top: at(p).y + 'px',
@@ -1564,7 +1581,10 @@ async function play() {
             else if (e.damage > 0) portraitsFx.react(u.uid,'hurt');
           }
           if (e.type==='strike') {
-            if(e.hit && attacker && source)presence.hit(attacker,source,node,!!tech);
+            if(e.hit && attacker && source){
+              presence.hit(attacker,source,node,!!tech);
+              moments.impact(attacker.id,feet(node));
+            }
             el('notice').textContent=names(u)+'　'+strikeText(e);
             if (!tech && u.team === 'player' && !e.defeated) {
               if (!e.hit) voices?.say(u.id,'evade',.65);
@@ -1826,8 +1846,9 @@ async function play() {
     if (!two?.storyVersion && !artReview && treatment && !battle.raw().result && parent !== window)
       parent.postMessage('ep02:treatment', location.origin);
   }
-  function report(){
-    warRecord(root,battle.raw(),(demo==='report'&&artReview?'見本　／　':'')+'第'+(stage+1)+'話　'+title,names,u=>detailPortraits[gameId(u.id)]);
+  function report(snapshot=battle.raw()){
+    warRecord(root,snapshot,(demo==='report'&&artReview?'見本　／　':'')+'第'+(stage+1)+'話　'+title,names,
+      (u,mood)=>faceUrl(gameId(u.id),mood));
   }
   async function lament(fallen:Unit) {
     const line=cryFor(battle.raw().units,fallen);
@@ -1852,10 +1873,10 @@ async function play() {
     }
     return true;
   }
-  async function curtain(won:boolean, finisher?:string, allClear=false) {
+  async function curtain(won:boolean, finisher?:string, allClear=false, snapshot=battle.raw()) {
     stopExchange();
     air.update(battle.raw(),true);
-    const units=battle.raw().units;
+    const units=snapshot.units;
     const casualties=units.filter(u=>u.team==='player'&&!u.alive).length;
     const pair=allClear && !talkBox.childElementCount ? script('allClear'):undefined;
     const phrase=pair?.[0] ?? (won && !talkBox.childElementCount ? victoryPhrase(units,finisher) : undefined);
@@ -1864,10 +1885,10 @@ async function play() {
     voices?.stop();
     bgm.setDucking(.35);
     try {
-      await ending(root,world,won,displayTurn(battle.raw()),casualties,phrase,speaker?names(speaker):'',
+      await ending(root,world,won,displayTurn(snapshot),casualties,phrase,speaker?names(speaker):'',
         ()=>{if (phrase) voices?.speak(phrase[1]);},combatSound.play,
         pair?{speaker:names(units.find(u=>u.id===pair[1][0])!),cue:pair[1][1],play:()=>voices?.speak(pair[1][1])}:undefined);
-      if(won && (battle.raw().result==='win'||demo==='report'))report();
+      if(won && (snapshot.result==='win'||demo==='report'))report(snapshot);
     } finally {
       voices?.stop();
       bgm.setDucking(1);
@@ -1906,6 +1927,7 @@ async function play() {
     numbers.replaceChildren();
     stances.clear();
     presence.reset();
+    moments.clear();
     actor = inspected = target = destination = selectedTile = undefined;
     positioned = false;
     path = [];
@@ -2036,7 +2058,97 @@ async function play() {
   }
   save();
   render();
-  // Rehearsal links use the unsaved bridge only. The same buttons resolve real actions.
+  // Rehearsal links are restricted to unsaved field previews.
+
+  if(artReview && demo==='encore'){
+    // Isolated rehearsal. Replay movement with the normal field renderer, then
+    // restore the untouched starting encounter without applying any commands.
+    const s=battle.raw(), originalTurn=s.turn;
+    const lilia=party.find(u=>u.id==='lilia')!;
+    const enemy=s.units.find(u=>u.id===['bandit','soldier','merc','armor','armor'][stage])
+      ?? s.units.find(u=>u.team==='enemy'&&!u.boss)!;
+    const paths=[
+      [[7,4],[7,3],[7,2],[6,2]],[[5,3],[4,3],[3,3],[3,2]],
+      [[9,10],[8,10],[7,10],[6,10],[5,10],[4,10]],
+      [[5,2],[6,2],[7,2],[8,2]],[[11,7],[10,7],[9,7],[8,7]],
+    ];
+    const route=paths[stage].map(([x,y])=>({x,y}));
+    const restore=s.units.map(u=>({u,x:u.x,y:u.y,alive:u.alive,hp:u.hp}));
+    const focus=(p:Pos)=>{
+      const t=at(p);
+      camera({x:centerX-t.x*scale(),y:302-t.y*scale()});
+    };
+    const pause=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
+    const moving=stage===3?lilia:enemy;
+    Object.assign(moving,route[0]);
+    if(stage===4){
+      for(const unit of s.units){
+        if(unit!==moving && route.some(t=>t.x===unit.x && t.y===unit.y)){
+          Object.assign(unit,unit.x===8?{x:13,y:7}:{x:10,y:8});
+        }
+      }
+    }
+    if(stage===3){
+      walking.preload('lilia');
+      Object.assign(enemy,{x:9,y:2});
+    }
+    if(stage===2)s.turn=s.stage.turns!;
+    const anchor=[{x:7,y:1.6},{x:1.9,y:1.5},{x:6.5,y:10},{x:7.7,y:2},{x:9,y:7.4}][stage];
+    changeZoom(stage===2?1.12:1.48);
+    focus(anchor);
+    render();
+    const start=textElement('button','箱庭の演出を再生');
+    start.className='phase-demo-start';
+    board.inert=busy=footer.inert=true;
+    root.append(start);
+    await new Promise<void>(resolve=>start.onclick=()=>resolve());
+    start.remove();
+    try{
+      await pause(750);
+      if(stage===3){
+        await walkPath(lilia,route);
+        Object.assign(lilia,route.at(-1));
+        walking.stop();
+        render();
+        await pause(240);
+        cancelIdle();
+        await showActions([{type:'strike',attacker:lilia.uid,target:enemy.uid,role:'active',skill:null,
+          hit:true,crit:false,shield:false,damage:5,targetHp:enemy.hp-5,defeated:false}]);
+      }else{
+        await showActions([{type:'moved',unit:moving.uid,from:route[0],to:route.at(-1)!,path:route,provisional:false}]);
+      }
+      await pause(2050);
+      if(stage===2){
+        const fallen=params.get('wounded')==='1'?party.find(u=>u.id==='mina'):undefined;
+        if(fallen){fallen.alive=false;fallen.hp=0;}
+        Object.assign(lilia,{x:5,y:4});
+        Object.assign(party.find(u=>u.id==='mina')!,{x:6,y:4});
+        Object.assign(party.find(u=>u.id==='eris')!,{x:4,y:3});
+        Object.assign(party.find(u=>u.id==='fiona')!,{x:5,y:3});
+        render();
+        world.classList.remove('last-watch');
+        focus({x:5,y:3.5});
+        el('notice').textContent='古橋を守り抜いた！';
+        el('round').textContent='戦闘終了　'+s.turn;
+        el('remaining').textContent='';
+        showFace(el('details'),fallen?'worry':'joy');
+        await pause(350);
+        await curtain(true,lilia.uid);
+      }
+    }finally{
+      for(const {u,...state} of restore)Object.assign(u,state);
+      walking.stop();
+      presence.reset();
+      moments.clear();
+      stances.clear();
+      s.turn=originalTurn;
+      board.inert=busy=footer.inert=false;
+      startCamera();
+      render();
+      el('notice').textContent=scene.notice;
+    }
+    return;
+  }
 
   if(artReview && stage===2 && demo==='drama'){
     rehearsing=true;
@@ -2134,7 +2246,7 @@ async function play() {
     el('notice').textContent='ミーナをリリアの隣、古橋の上に移動してください。';
     return;
   }
-  if(artReview && stage===2 && (demo==='report'||demo==='call')){
+  if(artReview && ((demo==='report' && (stage===2 || stage===4)) || (stage===2 && demo==='call'))){
     const start=document.createElement('button');
     start.className='phase-demo-start';
     start.textContent=demo==='report'?'戦果報告を試す':'仲間の呼びかけを試す';
@@ -2148,18 +2260,24 @@ async function play() {
       await lament(fallen);
     }else{
       // Synthetic log only for this isolated, unsaved rehearsal.
-      const enemy=s.units.find(u=>u.team==='enemy')!.uid;
-      const log=s.log.length;
+      const sample={...s,turn:stage===4?7:s.stage.turns??s.turn,units:s.units.map(u=>({...u})),log:[...s.log]};
+      const foes=s.units.filter(u=>u.team==='enemy' && !u.boss);
+      const enemy=foes[0].uid;
+      let foe=0;
       const id=(key:string)=>party.find(u=>u.id===key)!.uid;
+      sample.log.push({type:'cover',unit:id('fiona'),for:id('lilia'),by:enemy,t:2},
+        {type:'strike',att:enemy,tgt:id('fiona'),dmg:6,kill:false,hit:true,hp:10,crit:false,shield:true,role:'active',ph:'enemy',t:2},
+        {type:'heal',unit:id('eris'),tgt:id('mina'),amt:18,src:'staff',t:3});
+      if(stage===4)sample.log.push({type:'tech',t:4,unit:id('mina'),partner:id('lilia'),id:'C01',x:foes[0].x,y:foes[0].y,tgt:enemy});
+      if(params.get('wounded')==='1')Object.assign(sample.units.find(u=>u.id==='mina')!,{alive:false,hp:0});
       for(const unit of party) {
         const n=unit.id==='mina'?3:1;
-        for(let i=0;i<n;i++) s.log.push({type:'strike',att:unit.uid,tgt:enemy,dmg:9+i,kill:true,hit:true,hp:0,crit:false,shield:false,role:'active',ph:'player',t:1});
+        for(let i=0;i<n;i++){
+          const tgt=foes[foe++%foes.length].uid;
+          sample.log.push({type:'strike',att:unit.uid,tgt,dmg:9+i,kill:true,hit:true,hp:0,crit:false,shield:false,role:'active',ph:'player',t:4+i});
+        }
       }
-      s.log.push({type:'heal',unit:id('eris'),tgt:id('mina'),amt:18,src:'staff',t:1},
-        {type:'cover',unit:id('fiona'),for:id('lilia'),by:enemy,t:1},
-        {type:'strike',att:enemy,tgt:id('fiona'),dmg:6,kill:false,hit:true,hp:10,crit:false,shield:true,role:'active',ph:'enemy',t:1});
-      await curtain(true,id('mina'));
-      s.log.length=log;
+      await curtain(true,id('mina'),false,sample);
     }
     busy=footer.inert=false;
     render();

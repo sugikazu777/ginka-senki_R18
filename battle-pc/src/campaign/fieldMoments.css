@@ -1,0 +1,38 @@
+.field-prop {position:absolute;pointer-events:none;z-index:3900}
+.piece.hollow-animal img.den-lulu{inset:auto auto 3px -37px;width:64px;height:64px}
+.piece.hollow-animal b{left:50%;translate:-50% 0;bottom:-16px}
+.piece.wagon img.cart-horse{bottom:-4%;height:auto}
+.hedge-bird {width:22px;height:6px;border-radius:100%;background:#323023;filter:drop-shadow(0 -1px #ffd58988)}
+.hedge-bird:before,.hedge-bird:after {content:'';position:absolute;width:19px;height:15px;bottom:2px;left:7px;
+  clip-path:polygon(0 100%,26% 39%,100% 0,52% 57%,41% 96%);background:#423b32;transform-origin:0 100%;animation:wing-beat var(--beat) ease-in-out alternate infinite}
+.hedge-bird:after {scale:-1 1;left:-9px;transform-origin:50% 100%;background:#292826}
+@keyframes wing-beat {to{transform:scaleY(-.64)}}
+.trail-grass {z-index:10;width:32px;translate:-50% 0;transform-origin:center bottom;filter:drop-shadow(1px 2px 1px #26341977)}
+.trail-grass i {position:absolute;bottom:0;width:5px;background:linear-gradient(#ffe89b,#adbc42 18%,#647529 65%,#344719);
+  border-radius:95% 0;transform-origin:50% 100%}
+.trail-grass i:nth-child(odd){filter:brightness(.8)}
+.apiary-bee {width:10px;height:6px;border-radius:65%;background:linear-gradient(90deg,#352119 28%,#ffc733 28% 51%,#45271a 51% 70%,#f4a818 70%);
+  box-shadow:0 1px 2px #422619,0 -1px 2px #ffe67d}
+.apiary-bee:before{content:'';position:absolute;bottom:3px;left:3px;width:9px;height:6px;border-radius:100% 15%;
+ background:#fffff6e8;transform-origin:left bottom;animation:wing-beat 65ms alternate infinite}
+.pass-oak{z-index:1;width:208px;height:190px;transform-origin:50% 100%;mask-image:radial-gradient(ellipse closest-side,#000 52%,transparent)}
+.pass-leaf{width:17px;height:9px;border-radius:100% 0;background:linear-gradient(155deg,#aaad2e 42%,#fff998 49%,#557616 55%);box-shadow:0 2px 2px #23341988}
+.pass-leaf:nth-child(odd){filter:hue-rotate(-35deg) brightness(1.34)}
+.bridge-pool{position:absolute;top:100%;left:calc(50% + 43px);width:var(--figure-width);height:var(--figure-height);pointer-events:none;
+  translate:-50% 0;transform-origin:50% 0;transform:scaleY(.63) skewX(15deg);opacity:.64;
+  mask-image:linear-gradient(transparent 12%,black 37%,#000d 78%,transparent 98%);filter:brightness(.72) saturate(.65) blur(1px)}
+.bridge-mirror{width:100%;height:100%;transform:scaleY(-1);animation:mirror-wake .47s ease-in-out alternate infinite}
+@keyframes mirror-wake {to{translate:4px -3px;transform:scaleY(-.96) skewX(3deg)}}
+.stand-down:not(.look-back) .after-battle {display:none}
+.stand-down:not(.look-back) .after-battle.facing-stance + .map-figure{visibility:visible}
+.stand-down .piece .map-hp,.stand-down .hp-leader{opacity:0;transition:opacity .45s}
+.stand-down .piece.acted .map-figure:not(.atlas-step):not(:has(.answer-pose)){filter:none;opacity:1}
+#field button.field-ending.breath {background:transparent}
+.field-ending.breath .field-ribbon{animation:reveal-crest .42s ease-out 1.34s backwards}
+.field-ending.breath .field-ribbon span{animation:voice-in .22s ease-out 1.4s backwards}
+.field-ending.breath.wounded .field-ribbon{filter:saturate(.62)}
+.field-ending.breath.wounded i{opacity:.6}
+@keyframes voice-in {from{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .hedge-bird,.apiary-bee,.trail-grass,.pass-leaf,.bridge-pool{display:none}
+}

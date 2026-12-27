@@ -1,0 +1,89 @@
+.record-veil {
+  position:absolute;inset:0;z-index:8000;display:grid;place-items:center;
+  background:radial-gradient(ellipse,#08152640,#031429a6);backdrop-filter:blur(3px);
+}
+.war-record {
+  --lily:url('../../assets/images/collections/tactical-battle/generated-v12/lily-crest.png');
+  position:relative;display:grid;grid-template-columns:372px 696px;
+  border:2px solid #ffe5ac;outline:1px solid #8f6c3a;box-shadow:0 18px 70px #010811cf;
+  background:radial-gradient(ellipse at 67% 36%,#fffdf6,#f8efd9 52%,#d9bd8c);
+  color:#2d3640;isolation:isolate;
+}
+.war-record::after {
+  content:'';position:absolute;inset:7px;pointer-events:none;border:1px solid #bc935b99;
+}
+.war-record aside {
+  position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:0 24px 35px;border-right:4px double #dbb775;text-align:center;
+  background:radial-gradient(ellipse at 66% 29%,#88aeba,#30475c 44%,#142c42 70%,#0a192d);color:#fff3ca;
+}
+.war-record aside img {
+  position:absolute;inset:0;width:100%;height:100%;max-height:550px;object-fit:cover;object-position:center top;
+  mask-image:linear-gradient(black 57%,transparent 88%);
+}
+.war-record aside :is(small,strong,q) {position:relative;text-shadow:0 2px 6px #001323;}
+.war-record aside small {
+  font:600 16px 'Yu Mincho',serif;color:#ffe19e;letter-spacing:.2em;
+  display:flex;align-items:center;gap:14px;
+}
+.war-record aside small::before,.war-record aside small::after {
+  content:'';height:1px;width:47px;background:linear-gradient(90deg,transparent,#e2ba75);
+}
+.war-record aside small::after {transform:scaleX(-1)}
+.war-record aside strong {font:700 36px/1.6 'Yu Mincho',serif;letter-spacing:.17em;text-indent:.17em}
+.war-record aside q {font-size:16px;color:#fffaf1;quotes:'「' '」';text-wrap:balance}
+.record-page {position:relative;text-align:center;padding:32px 40px;display:flex;flex-direction:column;min-height:502px}
+.record-page::before {
+  content:'';position:absolute;inset:0;z-index:-1;opacity:.095;
+  background:var(--lily) no-repeat 118% -35px / 340px;filter:sepia(1);
+}
+.record-page small {color:#72522e;letter-spacing:.13em;font-size:15px}
+.record-page h2 {margin:4px 0 0;font:700 35px/1.4 'Yu Mincho',serif;letter-spacing:.25em;color:#132f47}
+.record-page h2::before,.record-page h2::after {content:'✦';display:inline-block;margin:0 17px;vertical-align:middle;font-size:15px;color:#a07939}
+.record-page p {margin:2px 0 18px;font-size:17px;font-weight:600}
+.record-page table {border-collapse:collapse;width:100%;font-size:18px;font-variant-numeric:tabular-nums}
+.record-page tr {height:46px;border-bottom:1px solid #b093626e}
+.record-page tr:first-child {height:34px;background:#1e374d;color:#fff2d0;font-size:15px}
+.record-page :is(td,th) {padding:0}
+.record-page tr:not(:first-child) {cursor:pointer}
+.record-page tr:not(:first-child):hover {background:#e4c07f33}
+.record-page tr.selected,.record-page tr.selected:hover {
+  color:#733d0c;background:linear-gradient(90deg,#f1d197,#f7dfaa8a 75%,#efcf8f);
+  box-shadow:inset 4px 0 #a57127;
+}
+.record-page th:first-child {width:155px}
+.record-page th button {position:relative;width:100%;height:43px;border:0;color:inherit;background:none;cursor:pointer;
+  font:inherit;text-align:left;padding-left:42px;}
+.record-page tr.laureate button::before {
+  content:'';position:absolute;left:7px;top:5px;width:32px;height:32px;
+  background:var(--lily) center/contain no-repeat;filter:drop-shadow(0 1px 1px #673900ab);
+}
+.record-page tr.selected button::after {content:'›';position:absolute;right:9px;color:#936728}
+.record-memory {display:flex;align-items:center;margin:17px 0 20px;gap:16px;min-height:48px;
+  border-block:1px solid #ae8c587a;background:linear-gradient(90deg,#d5b07629,transparent);
+  font:600 17px/1.35 'Yu Mincho',serif;text-align:left;text-wrap:balance}
+.record-memory b {flex:none;border-right:1px solid #c6a66e;padding:0 16px;color:#875219;font-size:16px}
+.record-end {display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.record-end span {font-size:14px;color:#625845}
+.record-end button {
+  background:linear-gradient(#28475e,#0f273f);border:3px double #d9b875;color:#fff3d3;
+  padding:8px 27px;cursor:pointer;font:600 17px 'Yu Mincho',serif;
+}
+.record-end button:hover {filter:brightness(1.2)}
+.record-page button:focus-visible {outline:2px solid #265688;outline-offset:1px}
+@media (prefers-reduced-motion:no-preference) {
+  .record-veil {animation:record-show .32s ease-out}
+  .war-record {animation:record-unseal .45s ease-out}
+  .war-record aside img {animation:record-light .41s ease-out}
+  .record-page tr {animation:record-unseal .31s backwards}
+  .record-page tr:nth-child(2) {animation-delay:.08s}
+  .record-page tr:nth-child(3) {animation-delay:.13s}
+  .record-page tr:nth-child(4) {animation-delay:.18s}
+  .record-page tr:nth-child(5) {animation-delay:.23s}
+  .record-page tr:nth-child(6) {animation-delay:.28s}
+  .record-page tr:nth-child(7) {animation-delay:.33s}
+  .record-memory > *, .war-record aside strong,.war-record aside q {animation:record-unseal .24s ease-out}
+}
+@keyframes record-show {from{opacity:0}}
+@keyframes record-unseal {from{opacity:0;translate:0 9px}}
+@keyframes record-light {from{opacity:.36;scale:1.035;filter:brightness(1.25)}}

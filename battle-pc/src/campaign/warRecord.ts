@@ -1,4 +1,6 @@
 import {dialogueCue} from './battleVoice';
+import {highlights} from './warHighlights';
+import './warRecord.css';
 import type {BattleState,Unit} from '../engine/types';
 
 // The saved log is the only source of totals, including after a resume or rewind.
@@ -39,47 +41,89 @@ export function displayTurn(s:BattleState){
   return s.turn;
 }
 
-export function warRecord(root:HTMLElement,s:BattleState,title:string,name:(u:Unit)=>string,portrait:(u:Unit)=>string) {
+export function warRecord(root:HTMLElement,s:BattleState,title:string,name:(u:Unit)=>string,portrait:(u:Unit,mood:string)=>string) {
   const {rows,best,kills,fallen}=record(s);
-  const view=document.createElement('section');
-  view.className='war-record';
-  view.setAttribute('aria-label','戦果報告');
-  function add(parent:HTMLElement,tag:string,text='') {
+  const moments=highlights(s,u=>u.team==='enemy'?name(u).replace(/ \d+$/,''):name(u));
+  function add<K extends keyof HTMLElementTagNameMap>(parent:HTMLElement,tag:K,text='',cls='') {
     const el=document.createElement(tag);
+    if(cls)el.className=cls;
     el.textContent=text;
     parent.append(el);
     return el;
   }
+  root.querySelector('.record-veil')?.remove();
+  const veil=add(root,'div','','record-veil');
+  const view=add(veil,'section','','war-record');
+  view.setAttribute('role','dialog');
+  view.setAttribute('aria-modal','true');
+  view.setAttribute('aria-label','戦果報告');
   const art=add(view,'aside');
-  if(best) {
-    const face=new Image();
-    face.src=portrait(best.unit);
-    face.alt='';
-    art.append(face);
-    add(art,'small','✧　今戦の功労者　✧');
-    add(art,'strong',name(best.unit));
-  } else add(art,'strong','戦闘勝利');
-  const page=add(view,'div');
+  const page=add(view,'div','','record-page');
   add(page,'small',title);
   add(page,'h2','戦果報告');
   add(page,'p',displayTurn(s)+' ターン　　撃破 '+kills+' 体　　'+(fallen?'戦闘不能 '+fallen+' 名':'全員生還'));
   const table=add(page,'table');
   const head=add(table,'tr');
-  for(const label of ['仲間','撃破','与ダメージ','回復','護衛','肩代わり']) add(head,'th',label);
-  for(const r of rows) {
+  for(const label of ['仲間','撃破','与ダメージ','回復','護衛','肩代わり']) add(head,'th',label).scope='col';
+  const entries=rows.map(r=>{
     const tr=add(table,'tr');
-    if(r===best) tr.className='laureate';
-    add(tr,'th',name(r.unit));
-    for(const v of [r.kills,r.harm,r.heal,r.guards,r.taken]) add(tr,'td',v?String(v):'―');
+    if(r===best)tr.className='laureate';
+    const cell=add(tr,'th');
+    cell.scope='row';
+    const select=add(cell,'button',name(r.unit));
+    if(!r.unit.alive)select.setAttribute('aria-label',name(r.unit)+'　戦闘不能');
+    for(const v of [r.kills,r.harm,r.heal,r.guards,r.taken])add(tr,'td',v?String(v):'―');
+    const image=new Image();
+    image.alt='';
+    image.src=portrait(r.unit,!r.unit.alive?'pain':fallen?'worry':'joy');
+    tr.onclick=()=>show(r);
+    return {r,tr,select,image};
+  });
+  const memory=add(page,'div','','record-memory');
+  memory.setAttribute('aria-live','polite');
+  const end=add(page,'div','','record-end');
+  add(end,'span','仲間の名前を選んで、戦いを振り返る');
+  const close=add(end,'button','戦場に戻る');
+  let current:typeof rows[number]|undefined;
+  function show(row:typeof rows[number]) {
+    if(current===row)return;
+    current=row;
+    const {unit}=row;
+    const moment=moments.get(unit.uid);
+    art.replaceChildren();
+    for(const {r,select,image,tr} of entries){
+      select.setAttribute('aria-pressed',String(r===row));
+      tr.classList.toggle('selected',r===row);
+      if(r===row)art.append(image);
+    }
+    add(art,'small',!unit.alive?'戦闘不能':row===best?'今戦の功労者':'銀花の仲間');
+    add(art,'strong',name(unit));
+    const words=!fallen && dialogueCue(unit.id,'victory')?.text;
+    if(words)add(art,'q',words);
+    memory.replaceChildren();
+    add(memory,'b',moment?'第'+moment.turn+'ターン':'終戦時');
+    add(memory,'span',name(unit)+(moment?'が'+moment.text:unit.alive?'　生還　HP '+unit.hp+' / '+unit.maxhp:'　戦闘不能'));
   }
-  if(best && !fallen) {
-    const words=dialogueCue(best.unit.id,'victory')?.text;
-    if(words) add(page,'q',words).className='commendation';
-  }
-  const close=add(page,'button','戦場に戻る');
-  close.onclick=()=>view.remove();
-  view.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();view.remove();}};
-  root.querySelector('.war-record')?.remove();
-  root.append(view);
+  if(rows.length)show(best??rows[0]);
+  else add(art,'strong','戦闘勝利');
+  const back=document.activeElement;
+  close.onclick=()=>{
+    veil.remove();
+    if(back instanceof HTMLElement && back.isConnected)back.focus({preventScroll:true});
+  };
+  view.onkeydown=e=>{
+    if(e.key==='Escape'){e.stopPropagation();close.click();return;}
+    if(e.key==='Tab' && (e.shiftKey?e.target===entries[0]?.select:e.target===close)){
+      e.preventDefault();
+      (e.shiftKey?close:entries[0]?.select)?.focus();
+    }
+    if(entries.length && (e.key==='ArrowDown'||e.key==='ArrowUp')) {
+      e.preventDefault();
+      const i=entries.findIndex(a=>a.r===current);
+      const next=entries[(i+(e.key==='ArrowDown'?1:-1)+entries.length)%entries.length];
+      show(next.r);
+      next.select.focus({preventScroll:true});
+    }
+  };
   close.focus({preventScroll:true});
 }

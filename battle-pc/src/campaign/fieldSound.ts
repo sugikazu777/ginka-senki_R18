@@ -22,6 +22,7 @@ export class FieldSound {
   private forest?:GainNode;
   private river?:GainNode;
   private rumble?:GainNode;
+  private gust?:GainNode;
   private heartbeat?:number;
   private current?:BattleState;
   private quiet=false;
@@ -43,7 +44,7 @@ export class FieldSound {
           return gain;
         };
         this.forest=loop(beds.woods);
-        if(this.stage===2)this.river=loop(beds.brook);
+        if(this.stage===2||this.stage===3)this.river=loop(beds.brook);
         const filter=ctx.createBiquadFilter();
         filter.type='lowpass';filter.frequency.value=110;
         const noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
@@ -53,6 +54,15 @@ export class FieldSound {
         wind.buffer=noise;wind.loop=true;
         this.rumble=ctx.createGain();this.rumble.gain.value=0;
         wind.connect(filter).connect(this.rumble).connect(ctx.destination);
+        if(this.stage===2){
+          const sweep=ctx.createBiquadFilter();
+          sweep.type='bandpass';
+          sweep.frequency.value=510;
+          sweep.Q.value=.72;
+          this.gust=ctx.createGain();
+          this.gust.gain.value=0;
+          wind.connect(sweep).connect(this.gust).connect(ctx.destination);
+        }
         wind.start();
         this.mix();
       }).catch(()=>{});
@@ -90,6 +100,7 @@ export class FieldSound {
     mix(this.forest,won?.18:tense?.045:.115);
     mix(this.river,.09);
     mix(this.rumble,tense*.18);
+    mix(this.gust,!won && s.turn===s.stage.turns ? .095 : 0);
     const pulse=!won&&!this.quiet&&allies.some(a=>inDanger(a.hp,a.maxhp));
     if(!pulse){clearInterval(this.heartbeat);this.heartbeat=undefined;}
     else if(!this.heartbeat)this.heartbeat=window.setInterval(()=>{
