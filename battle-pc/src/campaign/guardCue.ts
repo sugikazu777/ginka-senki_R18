@@ -70,13 +70,14 @@ export function guardCue(world:HTMLElement, notice:HTMLElement, guard:HTMLElemen
   portrait(ward,'worry');
   notice.replaceChildren(ribbon);
   return {
-    contact(hit:boolean){
+    contact(hit:boolean,message:string){
       layer.classList.add(hit?'guard-hit':'guard-evade');
+      copy.textContent=message;
     },
-    finish(result:string){
+    finish(){
       ward.classList.remove('guarded-now');
       layer.remove();
-      if(ribbon.isConnected)notice.textContent=line+'　'+result;
+      if(ribbon.isConnected)notice.textContent=copy.textContent;
     }
   };
 }
