@@ -99,6 +99,7 @@ export function liveFace(img:HTMLImageElement,id:string){
   }
   requestAnimationFrame(gleam);
   function blink(duration=165){
+    if (['pain','relief'].includes(img.dataset.expression??'')) return;
     cancelAnimationFrame(raf);
     const start=performance.now();
     function draw(time:number){

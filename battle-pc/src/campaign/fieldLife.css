@@ -50,6 +50,7 @@
 #battle-hud #details[data-condition="hurt"] img.detail-portrait {filter:var(--solemn-face) saturate(.94)}
 #battle-hud #details[data-mood="intent"]:not(.danger) img.detail-portrait {filter:var(--intent-face)}
 #battle-hud #details[data-mood="relief"] img.detail-portrait {filter:var(--relief-face)}
+#battle-hud #details:not(.enemy-details) img.detail-portrait[data-expression]:not([data-expression="normal"]):not([data-expression="intent"]) {filter:none}
 .resting-eyes{position:absolute;top:61px;left:calc(50% - 40px);width:80px;height:24px;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){
   #details:not(.enemy-details) .detail-portrait{animation:portrait-rest 5.6s ease-in-out infinite}

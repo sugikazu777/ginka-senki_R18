@@ -38,6 +38,8 @@ import forestKit from '../../assets/images/creatures/forest-animals/forest-anima
 import './field.css';
 import {clearForecast, ending, entrance, exchange, Exchanges, forecastBar, inDanger, lockOn, victoryPhrase, type Phrase} from './battlePolish';
 import {expression, liveFace, closeCard} from './fatigue';
+import {faceUrl, showFace} from './fieldFaces';
+import {sceneFor, script, type Scene} from './fieldDrama';
 import {deploy,linkGesture} from './sortie';
 import {acknowledge, beastIdle, condition, posture, stir, terrainLife, witness} from './fieldLife';
 import {decorateField} from './scenery';
@@ -167,6 +169,8 @@ async function play() {
   const combatSound = new CombatSound();
   const introduced = new Set<string>();
   let exchanges = new Exchanges();
+  const playedScenes = new Set<Scene>();
+  let relief:{uid:string;until:number}|undefined;
   const footer = root.querySelector('footer')!;
   const party = battle.raw().units.filter(u => u.team === 'player');
   const portraitsFx = params.get('portraits') === 'trial'
@@ -1063,6 +1067,8 @@ async function play() {
       portrait.className = 'portrait';
       portrait.dataset.character = id;
       portrait.src = cardPortraits[id];
+      if (unit===actor && target?.team==='enemy')
+        portrait.src=faceUrl(id,inDanger(unit.hp,unit.maxhp)?'pain':'resolve');
       portrait.alt = '';
       const crop = document.createElement('div');
       crop.className = 'card-portrait-window';
@@ -1173,7 +1179,19 @@ async function play() {
       }
       body.append(stats);
       details.append(img, body);
-      if(ally)liveFace(img,id);
+      if(ally) {
+        const mood=s.result ? s.result==='win' && !s.units.some(v=>v.team==='player'&&!v.alive)?'joy':'worry'
+          : inDanger(u.hp,u.maxhp)?'pain'
+          : s.units.some(v=>v.team==='player'&&v.alive&&inDanger(v.hp,v.maxhp))?'worry':'normal';
+        showFace(details,mood);
+        if(!s.result && relief?.uid===u.uid && performance.now()<relief.until) {
+          showFace(details,'relief');
+          window.setTimeout(()=>{
+            if(img.isConnected && img.dataset.expression==='relief')showFace(details,mood);
+          },relief.until-performance.now());
+        }
+        liveFace(img,id);
+      }
     }
     if (s.result) {
       const won = s.result === 'win';
@@ -1201,7 +1219,8 @@ async function play() {
       type: selected.weapon.type === 'staff' ? 'skill' : 'attack', unit:selected.uid, to:destination, target:t.uid,
     }).ok) : [];
     const pick = (unit: Unit) => { inspected = target = unit; render(); };
-    if(selected && u===selected && positioned && options.some(t=>t.team==='enemy'))details.dataset.mood='intent';
+    if(selected && u===selected && positioned && options.some(t=>t.team==='enemy') && !inDanger(u.hp,u.maxhp))
+      showFace(details,options.some(t=>t.boss)?'resolve':'intent');
     if (!target) {
       for (const unit of options) {
         button(targets, (actor?.weapon.type === 'staff' ? '回復対象　' : '攻撃対象　') + names(unit), () => pick(unit));
@@ -1220,8 +1239,11 @@ async function play() {
         artButton.title = artDef ? artDef.name + '　' + artDef.desc : selected?.artUsed ? 'この戦闘では奥義を使用済みです' : '味方を選択してください';
         if(selected && artDef && destination && !target) {
           formation.ready(s,selected,destination,artButton);
-          if(u===selected && campaignEngine.core.techOptions(s,selected,destination.x,destination.y).length)
+          const arts=campaignEngine.core.techOptions(s,selected,destination.x,destination.y);
+          if(u===selected && arts.length){
             details.classList.add('art-lit');
+            if(arts.some(o=>o.partner) && !inDanger(u.hp,u.maxhp) && details.dataset.mood!=='resolve')showFace(details,'trust');
+          }
         }
         continue;
       }
@@ -1268,6 +1290,14 @@ async function play() {
     badge.style.setProperty('--hp-fill', (100 * hp / u.maxhp) + '%');
     badge.setAttribute('aria-label', names(u) + ' HP ' + hp + '/' + u.maxhp);
   }
+  function reactFace(u:Unit,mood:string) {
+    const details=el('details');
+    if(details.dataset.uid===u.uid)showFace(details,mood);
+    else {
+      const img=el('cards').querySelector<HTMLImageElement>('.card[data-uid="'+CSS.escape(u.uid)+'"] img.portrait');
+      if(img)img.src=faceUrl(gameId(u.id),mood);
+    }
+  }
   function showHp(node:HTMLElement, u:Unit, hp:number, reduced:boolean) {
     const badge=node.querySelector<HTMLElement>('.map-hp')!;
     const before=parseFloat(badge.style.getPropertyValue('--hp-fill'));
@@ -1277,9 +1307,12 @@ async function play() {
       const details=el('details');
       if(details.dataset.uid===u.uid){
         details.dataset.condition=condition(hp,u.maxhp);
-        details.dataset.mood=100*hp/u.maxhp>before?'relief':'';
         if(100*hp/u.maxhp<before-.01)details.querySelector('img')?.dispatchEvent(new Event('flinch'));
       }
+      if(100*hp/u.maxhp>before+.01){
+        relief={uid:u.uid,until:performance.now()+1650};
+        reactFace(u,'relief');
+      } else if(inDanger(hp,u.maxhp)) reactFace(u,'pain');
       if(hp>0 && hp*4<=u.maxhp && before>25)witness(world,node,'alarm',305);
     }
     const after=100*hp/u.maxhp;
@@ -1349,7 +1382,7 @@ async function play() {
     }
     return message;
   }
-  async function showActions(events: BattleEvent[], tech?: string, dialoguePending=false) {
+  async function showActions(events: BattleEvent[], tech?: string, dialoguePending=false, bridgeCall=false) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const piece = (id: string) =>
       board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(id) + '"]');
@@ -1372,6 +1405,8 @@ async function play() {
     let arrivalMessage = '';
     for (const e of events) {
       if(e.type==='intercepted'&&!tech){
+        const guard=battle.raw().units.find(u=>u.uid===e.by && u.id==='fiona');
+        if(guard)reactFace(guard,'resolve');
         acknowledge(piece(e.target),piece(e.by),'glance');
         acknowledge(piece(e.by),piece(e.target),'alarm');
       }
@@ -1476,6 +1511,7 @@ async function play() {
         else presence.advance(e.round);
         el('round').textContent = phaseLabel(e.side) + '　' + e.round;
         el('remaining').textContent = e.side === 'enemy' ? '敵行動中' : '';
+        if(bridgeCall && e.side==='enemy' && e.round===battle.raw().stage.turns)beginExchange(script('bridge'));
         await showPhaseBanner(root, e.side, e.round, combatSound.play);
       }
       if (e.type === 'moved') {
@@ -1690,6 +1726,7 @@ async function play() {
     const approach = positioned && actor ? arrivalPose(gameId(actor.id)) : undefined;
     // apply が敵フェーズまで進める場合がある。仮移動と失敗したコマンドは記録しない。
     const start = history.at(-1)?.turn === battle.raw().turn ? undefined : checkpoint();
+    const erisHp=battle.raw().units.find(u=>u.id==='eris')?.hp;
     const result = battle.apply(cmd);
     if (!result.ok) return;
     if(previewed && path.length>1)presence.trail(path,previewed);
@@ -1722,15 +1759,21 @@ async function play() {
     footer.inert = true;
     // Only the approach was previewed. A later leap by the acting knight must still play.
     const hasLoss=result.events.some(e=>e.type==='strike'&&e.defeated&&find(e.target)?.team==='player');
-    const chatter=exchanges.choose(result.events,units,battle.raw().turn,
-      !hasLoss && !talk.length && !lines.length && !talkBox.childElementCount && !battle.raw().result && cmd.type!=='art',artReview && demo==='rescue'?1:undefined);
+    const free=!hasLoss && !talk.length && !lines.length && !talkBox.childElementCount;
+    const candidate=free?sceneFor(result.events,units,stage===2?battle.raw().stage.turns:undefined,erisHp,playedScenes):undefined;
+    const drama=candidate==='bridge' || (cmd.type!=='art' &&
+      (candidate==='allClear'?battle.raw().result==='win':!battle.raw().result))?candidate:undefined;
+    if(drama)playedScenes.add(drama);
+    const chatter=drama ? (drama==='surrounded'||drama==='shelter'?script(drama):undefined)
+      : exchanges.choose(result.events,units,battle.raw().turn,
+        free && !battle.raw().result && cmd.type!=='art',artReview && demo==='rescue'?1:undefined);
     const cast = result.events.findIndex(e => e.type === 'artUsed');
     let arrival:string|undefined;
     if(cmd.type==='art') air.hush(true);
     try {
       arrival = await showActions(result.events.filter((e, i) =>
         e.type !== 'moved' || e.unit !== previewed || (cast >= 0 && i > cast)),
-        cmd.type === 'art' ? cmd.tech : undefined,!!chatter);
+        cmd.type === 'art' ? cmd.tech : undefined,!!chatter||!!drama,drama==='bridge');
     } finally {
       if(cmd.type==='art') air.hush(false);
     }
@@ -1773,7 +1816,7 @@ async function play() {
     // Queue dialogue after the full-screen growth display so its lines stay visible.
     if (battle.raw().result) {
       const last=result.events.filter(e=>e.type==='strike' && e.defeated).at(-1);
-      await curtain(battle.raw().result==='win',last?.type==='strike'?last.attacker:undefined);
+      await curtain(battle.raw().result==='win',last?.type==='strike'?last.attacker:undefined,drama==='allClear');
     } else if (chatter && !hasLoss) beginExchange(chatter);
     say(talk);
     narrate(lines);
@@ -1809,18 +1852,21 @@ async function play() {
     }
     return true;
   }
-  async function curtain(won:boolean, finisher?:string) {
+  async function curtain(won:boolean, finisher?:string, allClear=false) {
+    stopExchange();
     air.update(battle.raw(),true);
     const units=battle.raw().units;
     const casualties=units.filter(u=>u.team==='player'&&!u.alive).length;
-    const phrase=won && !talkBox.childElementCount ? victoryPhrase(units,finisher) : undefined;
+    const pair=allClear && !talkBox.childElementCount ? script('allClear'):undefined;
+    const phrase=pair?.[0] ?? (won && !talkBox.childElementCount ? victoryPhrase(units,finisher) : undefined);
     const speaker=phrase && units.find(u=>u.id===phrase[0]);
     portraitsFx?.clear();
     voices?.stop();
     bgm.setDucking(.35);
     try {
       await ending(root,world,won,displayTurn(battle.raw()),casualties,phrase,speaker?names(speaker):'',
-        ()=>{if (phrase) voices?.speak(phrase[1]);},combatSound.play);
+        ()=>{if (phrase) voices?.speak(phrase[1]);},combatSound.play,
+        pair?{speaker:names(units.find(u=>u.id===pair[1][0])!),cue:pair[1][1],play:()=>voices?.speak(pair[1][1])}:undefined);
       if(won && (battle.raw().result==='win'||demo==='report'))report();
     } finally {
       voices?.stop();
@@ -1853,6 +1899,7 @@ async function play() {
     formation.reset();
     stopExchange();
     exchanges=new Exchanges();
+    relief=undefined;
     bgm.setDucking(1);
     portraitsFx?.clear();
     voices?.stop();
@@ -1870,6 +1917,7 @@ async function play() {
   }
   function retry() {
     clearPresentation();
+    playedScenes.clear();
     introduced.clear();
     history.length = 0;
     resumedTurn = undefined;
@@ -1894,11 +1942,13 @@ async function play() {
   let talking = Promise.resolve();
   let generation=0;
   let replyTimer=0;
+  let rehearsing=false;
   function stopExchange(){
     clearTimeout(replyTimer);
     const cue=talkBox.querySelector('.field-exchange');
     if (cue) {cue.remove(); voices?.stop();}
   }
+  const lineDelay=(duration:number)=>Math.max(1450,duration*1000+180);
   function beginExchange(phrases:Phrase[]) {
     stopExchange();
     const [line,...rest]=phrases;
@@ -1909,14 +1959,21 @@ async function play() {
     const bubble=document.createElement('div');
     bubble.className='battle-bubble field-exchange';
     const face=new Image();
-    face.src=detailPortraits[gameId(id)];
+    bubble.dataset.speaker=id;
+    face.src=faceUrl(gameId(id),cue.mood??'normal');
+    if(cue.drama)bubble.classList.add('drama');
+    if(cue.drama && rehearsing){
+      inspected=speaker;
+      render();
+      showFace(el('details'),cue.mood!);
+    }
     face.alt='';
     const copy=document.createElement('div');
     copy.append(textElement('b',names(speaker)),textElement('p',cue.text));
     bubble.append(face,copy);
     talkBox.append(bubble);
     voices?.speak(cue);
-    replyTimer=window.setTimeout(()=>beginExchange(rest),Math.max(1450,cue.duration*1000+180));
+    replyTimer=window.setTimeout(()=>beginExchange(rest),lineDelay(cue.duration));
   }
   function narrate(lines:number[]){
     const token=generation;
@@ -1980,6 +2037,46 @@ async function play() {
   save();
   render();
   // Rehearsal links use the unsaved bridge only. The same buttons resolve real actions.
+
+  if(artReview && stage===2 && demo==='drama'){
+    rehearsing=true;
+    for(const key of ['surrounded','shelter','bridge','allClear'] as const){
+      for(const [id,cue] of script(key)){
+        const img=new Image();
+        img.src=faceUrl(gameId(id),cue.mood!);
+        void img.decode().catch(()=>{});
+      }
+    }
+    const start=textElement('button','戦場の掛け合いを再生');
+    start.className='phase-demo-start';
+    board.inert=footer.inert=true;
+    root.append(start);
+    await new Promise<void>(resolve=>start.onclick=()=>resolve());
+    start.remove();
+    const pause=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
+    try {
+      await pause(650);
+      for(const [key,label] of [
+        ['surrounded','リリアが敵に囲まれたとき'],
+        ['shelter','フィオナが瀕死のエリスをかばったとき'],
+        ['bridge','古橋を守る最後の敵フェイズ'],
+        ['allClear','全員で最後の敵を倒したとき'],
+      ] as const){
+        el('notice').textContent='掛け合い見本　／　'+label;
+        const lines=script(key);
+        beginExchange(lines);
+        await pause(lines.reduce((ms,[,cue])=>ms+lineDelay(cue.duration),0)+380);
+      }
+    } finally {
+      stopExchange();
+      rehearsing=false;
+      inspected=undefined;
+      board.inert=footer.inert=false;
+      render();
+      el('notice').textContent=scene.notice;
+    }
+    return;
+  }
 
   if(artReview && stage===2 && demo==='presence'){
     const cast=battle.raw().units;
