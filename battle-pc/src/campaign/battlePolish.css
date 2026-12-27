@@ -119,3 +119,5 @@
 #battle-talk .field-exchange img {left:0;bottom:0;width:107px;height:105px;}
 #battle-talk .field-exchange b {font-size:15px;}
 #battle-talk .field-exchange p {margin:0;font-size:20px;}
+#battle-talk:has(.field-exchange.drama) {bottom:31%;width:446px;}
+#battle-talk .field-exchange.drama p {text-wrap:balance;}

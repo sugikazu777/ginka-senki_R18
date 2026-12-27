@@ -19,6 +19,37 @@ import { applyLegacy, EP01_LEGACY, EP02_LEGACY } from '../src/campaign/legacy';
 import { CAMPAIGNS } from '../src/engine/battle';
 import { CHARACTERS, newCampaign } from '../src/engine/campaign-state';
 import { createSimpleAi } from '../tools/lab/ai/simple';
+import { sceneFor, script, type Scene } from '../src/campaign/fieldDrama';
+import type { Unit } from '../src/engine/types';
+import type { BattleEvent } from '../src/engine/battle/api';
+
+test('field exchanges require present speakers, matching events and an unused scene', () => {
+  const units=['lilia','mina','fiona','eris','wolf','wolf2'].map((id,i)=>({
+    id,uid:id+'#1',alive:true,team:i<4?'player':'enemy',x:i===4?-1:i===5?1:0,y:0,maxhp:40,hp:40,
+  } as Unit));
+  const run=(e:Partial<BattleEvent>,used:Scene[]=[],hp=10,turns=8)=>
+    sceneFor([e as BattleEvent],units,turns,hp,new Set(used));
+  const hit={type:'strike',target:'lilia#1'} as const;
+  assert.equal(run(hit),'surrounded');
+  assert.equal(run(hit,['surrounded']),undefined);
+  units[1].alive=false;
+  assert.equal(run(hit),undefined);
+  units[1].alive=true;
+  const block={type:'intercepted',target:'eris#1',by:'fiona#1'} as const;
+  assert.equal(run(block),'shelter');
+  assert.equal(run(block,[],11),undefined);
+  const end={type:'phaseStarted',side:'enemy',round:8} as const;
+  assert.equal(run(end),'bridge');
+  assert.equal(run(end,[],10,9),undefined);
+  const kill={...hit,target:'wolf#1',defeated:true};
+  units[4].alive=false;
+  assert.equal(run(kill),undefined);
+  units[5].alive=false;
+  assert.equal(run(kill),'allClear');
+  units[2].alive=false;
+  assert.equal(run(kill),undefined);
+  assert.deepEqual(script('shelter').map(([id])=>id),['fiona','eris']);
+});
 
 const engine = engineFor('ginka_v6');
 

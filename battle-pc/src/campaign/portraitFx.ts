@@ -1,4 +1,5 @@
 import {detailPortraits} from '../s01/art';
+import {faceUrl} from './fieldFaces';
 import './portraitFx.css';
 
 const light: Record<string, string> = {
@@ -78,6 +79,7 @@ export class PortraitFx {
         r.top < y+146*scale && r.bottom > y);
     });
     if (!slot) return;
+    image.src=faceUrl(id,healing?'trust':'resolve');
     this.clear();
     const strip = document.createElement('div');
     strip.className = 'portrait-cut' + (slot.flip ? ' from-right' : '');

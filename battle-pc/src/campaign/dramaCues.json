@@ -1,0 +1,58 @@
+{
+  "warn": {
+    "start": 0.0,
+    "duration": 1.251247,
+    "id": "mina",
+    "text": "リリア、後ろ！",
+    "mood": "worry"
+  },
+  "ready": {
+    "start": 1.531247,
+    "duration": 1.578957,
+    "id": "lilia",
+    "text": "ええ、見えてるわ！",
+    "mood": "resolve"
+  },
+  "cover": {
+    "start": 3.390204,
+    "duration": 1.618186,
+    "id": "fiona",
+    "text": "私の後ろにいてください！",
+    "mood": "resolve"
+  },
+  "thanks": {
+    "start": 5.28839,
+    "duration": 1.160998,
+    "id": "eris",
+    "text": "ありがとう、フィオナ。",
+    "mood": "relief"
+  },
+  "hold": {
+    "start": 6.729388,
+    "duration": 3.111474,
+    "id": "lilia",
+    "text": "あと少しです。皆さん、持ちこたえて！",
+    "mood": "resolve"
+  },
+  "promise": {
+    "start": 10.120862,
+    "duration": 0.986213,
+    "id": "mina",
+    "text": "任せて！",
+    "mood": "trust"
+  },
+  "clear": {
+    "start": 11.387075,
+    "duration": 1.95102,
+    "id": "mina",
+    "text": "これで、全部？",
+    "mood": "worry"
+  },
+  "safe": {
+    "start": 13.618095,
+    "duration": 2.879274,
+    "id": "lilia",
+    "text": "ええ。みんな、無事ですね。",
+    "mood": "joy"
+  }
+}

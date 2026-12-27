@@ -163,7 +163,8 @@ export class Exchanges {
 }
 
 export async function ending(root:HTMLElement, world:HTMLElement, won:boolean, turn:number, casualties:number,
-  phrase:Phrase|undefined, speaker:string, voice:()=>void, sound:Sound) {
+  phrase:Phrase|undefined, speaker:string, voice:()=>void, sound:Sound,
+  reply?:{speaker:string;cue:DialogueCue;play:()=>void}) {
   const stage=element('button','field-ending'+(won?'':' lost'));
   stage.setAttribute('aria-label',(won?'戦闘勝利':'戦闘敗北')+'　演出を閉じる');
   const panel=element('div','field-ribbon');
@@ -180,18 +181,24 @@ export async function ending(root:HTMLElement, world:HTMLElement, won:boolean, t
   stage.focus({preventScroll:true});
   const transform=world.style.transform;
   const delay=reduce.matches?90:310;
-  const duration=Math.max(reduce.matches?1450:2520,delay+(phrase?.[1].duration??0)*1000+240);
+  const next=delay+(phrase?.[1].duration??0)*1000+180;
+  const duration=Math.max(reduce.matches?1450:2520,next+(reply?reply.cue.duration*1000+180:0)+60);
   const move=reduce.matches?undefined:world.animate([{transform},{transform:'translate(4%, 3%) scale(.92) '+transform,offset:.8},{transform}],{duration:duration+230,easing:'ease-out'});
   sound(won?'bloom':'fade',won?1:.76,.86);
   const cue=window.setTimeout(voice,delay);
+  const second=reply && window.setTimeout(()=>{
+    panel.querySelector('span')!.textContent=reply.speaker+'　「'+reply.cue.text+'」';
+    reply.play();
+  },next);
   try {
     await new Promise<void>(resolve=>{
       const timer=window.setTimeout(resolve,duration);
-      stage.onclick=()=>{clearTimeout(cue);clearTimeout(timer);resolve();};
+      stage.onclick=()=>{clearTimeout(cue);clearTimeout(second);clearTimeout(timer);resolve();};
     });
     if (!reduce.matches) await stage.animate([{opacity:1},{opacity:0}],{duration:230}).finished;
   } finally {
     clearTimeout(cue);
+    clearTimeout(second);
     move?.cancel();
     stage.remove();
   }
