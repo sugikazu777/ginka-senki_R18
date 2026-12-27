@@ -64,7 +64,7 @@ export function warRecord(root:HTMLElement,s:BattleState,title:string,name:(u:Un
   add(page,'p',displayTurn(s)+' ターン　　撃破 '+kills+' 体　　'+(fallen?'戦闘不能 '+fallen+' 名':'全員生還'));
   const table=add(page,'table');
   const head=add(table,'tr');
-  for(const label of ['仲間','撃破','与ダメージ','回復','護衛','肩代わり']) add(head,'th',label).scope='col';
+  for(const label of ['仲間','撃破数','与ダメージ','回復量','護衛回数','護衛ダメージ']) add(head,'th',label).scope='col';
   const entries=rows.map(r=>{
     const tr=add(table,'tr');
     if(r===best)tr.className='laureate';
