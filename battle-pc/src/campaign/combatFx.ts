@@ -13,10 +13,49 @@ import { attackSprite, enemyMotion, poseStrike } from './enemyMotions';
 
 type Strike = Extract<BattleEvent, { type: 'strike' }>;
 type Brush = CanvasRenderingContext2D;
+// Small, short-lived canvases with many different glows. Prefer software raster
+// here so a cold GPU pipeline doesn't block the first contact frame.
+export const effectSurface: CanvasRenderingContext2DSettings = { willReadFrequently:true };
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (t: number) => 1 - (1 - t) ** 3;
 const contact = 0.47;
 const release = 0.26;
+// Start loading the directions used by this battle before the attack clock.
+// A sheet that hasn't arrived yet still takes the normal decode/fallback path.
+const attackSheets = new Map<string,HTMLImageElement>();
+function attackSheet(url:string) {
+  let sheet=attackSheets.get(url);
+  if (!sheet) {
+    sheet=new Image();
+    attackSheets.set(url,sheet);
+    sheet.onerror=()=>attackSheets.delete(url);
+    sheet.src=url;
+  }
+  return sheet;
+}
+export function prepareStrikes(units:Unit[]) {
+  const warmed=new Set<string>();
+  for (const unit of units) {
+    if (!unit.alive || warmed.has(unit.id)) continue;
+    warmed.add(unit.id);
+    const id=gameId(unit.id);
+    if (unit.team==='enemy') {
+      const url=enemyMotion(unit.id)?.url;
+      if (url) void attackSheet(url).decode().catch(()=>{});
+      continue;
+    }
+    for (const [x,y] of [[1,1],[-1,1],[1,-1],[-1,-1]]) {
+      const pose=battlePose(id,{x:0,y:0},{x,y});
+      if (!pose.url) continue;
+      const sheet=attackSheet(pose.url);
+      void sheet.decode().then(()=>{
+        if (pose.direction!=='front-left') return;
+        frontLeftStrip(id,sheet);
+        if(id==='mina')frontLeftStrip(id,sheet,true);
+      }).catch(()=>{});
+    }
+  }
+}
 const silver = '#8ee9ff',
   gold = '#ffc451',
   amber = '#ff7850';
@@ -217,7 +256,8 @@ export function floatResult(
         : '回避'
       : (event.shield ? '大盾 ' : event.crit ? '必殺！ ' : '') + event.damage;
   label.style.left = x + 'px';
-  label.style.top = y - (piece.classList.contains('player') ? 140 : 90) + 'px';
+  const aboveHead = kind === 'miss' && piece.dataset.hero ? 188 : 140;
+  label.style.top = y - (piece.classList.contains('player') ? aboveHead : 90) + 'px';
   layer.append(label);
   label
     .animate(
@@ -266,9 +306,8 @@ export async function playStrike(
   const pose = !meteor && figure ? battlePose(gameId(attacker.id), a, b) : undefined;
   const atlas = pose?.url;
   // Do not hide the original pose until the replacement sheet is available.
-  const sheet = new Image();
   const url = motion?.url ?? atlas;
-  if (url) sheet.src = url;
+  const sheet = url ? attackSheet(url) : new Image();
   const ready =
     url &&
     (sheet.complete
@@ -289,7 +328,7 @@ export async function playStrike(
   fx.height = Math.ceil(Math.abs(dy) + 340);
   fx.style.left = x0 + 'px';
   fx.style.top = y0 + 'px';
-  const c = fx.getContext('2d')!;
+  const c = fx.getContext('2d', effectSurface)!;
   c.translate(b.x - x0, b.y - height - y0);
   world.append(fx);
   if (sprite) {
@@ -306,7 +345,7 @@ export async function playStrike(
   const heavy = !ally && (attacker.id === 'armor' || attacker.id === 'ingrid');
   const reply=personal && !effect && event.role!=='active';
   if(reply) {
-    prepareReturn(source,event.role,dodged && !shot);
+    prepareReturn(source,event.role,dodged && !shot,side);
     if(!ally && !shot) {
       sound?.(heavy?'bear':'wolf',1.14,.32);
       if(!sprite)model.animate([{transform:'scaleY(.8)'},{transform:'scaleY(1)'}],{duration:145});

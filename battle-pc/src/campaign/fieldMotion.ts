@@ -2,11 +2,16 @@ import type {StrikeRole} from '../engine/types';
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 
-export function prepareReturn(source:HTMLElement,role:StrikeRole,evaded:boolean) {
+export function prepareReturn(source:HTMLElement,role:StrikeRole,evaded:boolean,side:number) {
   const label=document.createElement('span');
   label.className='reply-mark';
   label.textContent=role==='counter'?(evaded?'斬り返し':'反撃'):role==='link'?'連携':'追撃';
   if(!source.classList.contains('player')) label.classList.add('hostile');
+  else if(evaded && role==='counter'){
+    // Keep the caption behind the swordswoman, away from the target and impact.
+    label.classList.add('riposte');
+    if(side>0)label.classList.add('left');
+  }
   source.append(label);
   label.animate([{opacity:0,translate:'-9px 3px'},{opacity:1,translate:'0 0',offset:.19},
     {opacity:1,offset:.7},{opacity:0,translate:'5px -6px'}],{duration:590}).onfinish=()=>label.remove();

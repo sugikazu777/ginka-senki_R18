@@ -17,7 +17,7 @@ import {playGinka} from './ginka';
 import {playRally, showRallyTarget} from './rally';
 import {fadeBulwark, playBulwark, showBulwark} from './bulwark';
 import {playSanctuary, showSanctuary} from './sanctuary';
-import {feet, floatResult, playStrike} from './combatFx';
+import {feet, floatResult, playStrike, prepareStrikes} from './combatFx';
 import { playDefeat } from './defeatFx';
 import { layoutMapHp } from './mapHp';
 import { footfall, showRoute } from './movementFx';
@@ -39,6 +39,7 @@ import './field.css';
 import {clearForecast, ending, entrance, exchange, Exchanges, forecastBar, inDanger, lockOn, victoryPhrase, type Phrase} from './battlePolish';
 import {expression, liveFace, closeCard} from './fatigue';
 import {faceUrl, showFace} from './fieldFaces';
+import {guardCue} from './guardCue';
 import {cart,FieldMoments} from './fieldMoments';
 import {sceneFor, script, type Scene} from './fieldDrama';
 import {deploy,linkGesture} from './sortie';
@@ -90,11 +91,14 @@ const hud = el('battle-hud');
 const hudStyle = document.createElement('style');
 hudStyle.textContent = '@scope (#battle-hud) {' + stageLayout + stageArt + '}';
 document.head.append(hudStyle);
+let hudRatio=1, screenRatio=1;
 function fit() {
   const scale = Math.min(innerWidth / 1280, innerHeight / 760);
   root.style.width = innerWidth / scale + 'px';
   root.style.transform = 'scale(' + scale + ')';
   const hudScale = Math.min(innerWidth / 1672, innerHeight / 941) / scale;
+  hudRatio=hudScale;
+  screenRatio=scale*hudScale;
   root.style.setProperty('--frame-pixel', 1 / scale + 'px');
   hud.style.setProperty('--frame-pixel', 1 / (scale * hudScale) + 'px');
   hud.style.width = innerWidth / (scale * hudScale) + 'px';
@@ -127,7 +131,8 @@ async function play() {
   function startBattle(snapshot?: NonNullable<typeof progress>['labSnapshot']) {
     if (artReview) return createLabBattle(campaignEngine, {
       stage, roster:campaignEngine.core.standardRoster(stage),
-      seed:stage===2 && demo==='presence' ? 1 : crypto.getRandomValues(new Uint32Array(1))[0],
+      seed:stage===2 && demo==='evade' ? 5 :
+        stage===2 && (demo==='presence'||demo==='guard') ? 1 : crypto.getRandomValues(new Uint32Array(1))[0],
       chapterId: 'ep0' + (stage + 1), battleId: scene.reviewId,
     });
     // 荷馬車のいない途中データ(台本 v1 の頃の保存)は、戦闘の最初から始め直す
@@ -139,6 +144,7 @@ async function play() {
   let battle = startBattle(progress?.labSnapshot);
   const idleFrames = new Map<string,HTMLCanvasElement>();
   const stances = new Map<string, BattlePose>();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)prepareStrikes(battle.raw().units);
   await Promise.all(battle.raw().units.filter(u => u.team === 'player').map(async u => {
     const id = gameId(u.id);
     idleFrames.set(id, await idleMapFrame(id));
@@ -482,11 +488,11 @@ async function play() {
   board.setAttribute('aria-description','左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。');
   const minZoom = map?.margin ? .27 : .3, maxZoom = 2;
   let zoom = 1;
-  const placeHp = () => layoutMapHp(world, zoom * hud.getBoundingClientRect().height / 941);
+  const placeHp = () => layoutMapHp(world, zoom * screenRatio);
   // pan is the screen position of the middle of the LAB grid, in field pixels.
   let centerX = board.clientWidth / 2;
   let pan = {x:centerX, y:280};
-  const scale = () => hud.getBoundingClientRect().height / 941 * root.offsetWidth / root.getBoundingClientRect().width * zoom;
+  const scale = () => hudRatio * zoom;
   const clamp = (v:number, lo:number, hi:number) => Math.max(lo,Math.min(hi,v));
   function camera(next:Pos) {
     const k = scale();
@@ -834,6 +840,11 @@ async function play() {
     status.className = 'health';
     card.append(status);
   }
+  // The grid and the terrain animations outlive a selection or a command.
+  // Keep their DOM in place, including the tile under the pointer on arrival.
+  const grid: HTMLButtonElement[] = [];
+  const terrainLayer = new Set<Element>();
+  let terrainKey = '';
   function render() {
     hideTerrain();
     rewind.disabled = busy || !history.length;
@@ -843,11 +854,24 @@ async function play() {
     air.update(s);
     // Airborne particles finish their short arcs even if the last strike
     // immediately hands control back to the player and rebuilds the board.
-    world.replaceChildren(...moments.drifting());
-    if (hasGround) world.append(ground);
-    presence.ground(s.w,s.h,s.turn);
+    const key = s.stage.map.join('\n') + ':' + matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rebuild = key !== terrainKey;
+    if (rebuild) {
+      terrainKey=key;
+      grid.length=0;
+      terrainLayer.clear();
+      world.replaceChildren(...moments.drifting());
+      if (hasGround) world.append(ground);
+      presence.ground(s.w,s.h,s.turn);
+    } else {
+      const drifting = moments.drifting();
+      for (const el of Array.from(world.children)) {
+        if (!terrainLayer.has(el) && !drifting.some(n=>n===el)) el.remove();
+      }
+      presence.advance(s.turn);
+    }
     moments.ground(s.stage.map,wagonOf(s),!s.result && s.turn===s.stage.turns);
-    if (den) {
+    if (den && rebuild) {
       const p = at(den), animal = new Image(), kit = new Image(), marker = document.createElement('div');
       animal.src = forestAnimal;
       animal.alt = '森の小獣（防衛地点）';
@@ -892,9 +916,9 @@ async function play() {
       for (let x = 0; x < s.w; x++) {
         const tile = campaignEngine.core.terrain(s, x, y),
           p = at({ x, y }),
-          cell = document.createElement('button');
+          cell = grid[y*s.w+x] ?? document.createElement('button');
         const u = displayedAt({x, y});
-        cell.className =
+        const classes =
           'cell ' +
           tile.id +
           (threat?.has(x + ',' + y) ? ' enemy-threat' : '') +
@@ -910,16 +934,33 @@ async function play() {
           }).ok
             ? u.team === 'player' ? ' targetable healing' : ' targetable'
             : '') +
-          ((destination ?? selectedTile)?.x === x && (destination ?? selectedTile)?.y === y ? ' chosen' : '');
-        cell.style.left = p.x + 'px';
-        cell.style.top = p.y + 'px';
-        cell.dataset.cell = x + ',' + y;
-        const tiles=s.stage.map;
-        presence.tile(cell,p,tiles[y][x],tile.id);
-        terrainLife(cell,stage,tile.id,tiles[y][x],x,y,tile.id==='water' &&
-          [tiles[y-1]?.[x],tiles[y+1]?.[x],tiles[y][x-1],tiles[y][x+1]].includes('B'));
-        const route = reachable.get(cell.dataset.cell);
-        if (wait && route && !u && !target) {
+          ((destination ?? selectedTile)?.x === x && (destination ?? selectedTile)?.y === y ? ' chosen' : '') +
+          (s.stage.enemyBlock?.x===x && s.stage.enemyBlock.y===y ? ' herb-block' : '');
+        if(cell.className!==classes)cell.className=classes;
+        if(rebuild) {
+          grid.push(cell);
+          cell.style.left = p.x + 'px';
+          cell.style.top = p.y + 'px';
+          cell.dataset.cell = x + ',' + y;
+          const tiles=s.stage.map;
+          presence.tile(cell,p,tiles[y][x],tile.id);
+          terrainLife(cell,stage,tile.id,tiles[y][x],x,y,tile.id==='water' &&
+            [tiles[y-1]?.[x],tiles[y+1]?.[x],tiles[y][x-1],tiles[y][x+1]].includes('B'));
+          cell.append(textElement('small',terrainMark[tile.id] ?? ''));
+          if (stage===2 && tile.id==='water') {
+            const light=document.createElement('i');
+            light.className='river-light';
+            light.style.setProperty('--eddy',-(x*17+y*7)%32/10+'s');
+            cell.append(light);
+          }
+          cell.onclick = event => {
+            if (event.detail === 0 && !busy && !battle.raw().result) clickCell({ x, y });
+          };
+          world.append(cell);
+          if (stage === 4 && tile.id === 'fort' && tile.heal) world.append(springEmblem(p.x,p.y));
+        }
+        const route = reachable.get(x+','+y);
+        if (route && !u && !target) {
           const preview = () => {
             if (busy || press || pinned || s.result) return;
             clearPreview();
@@ -928,28 +969,14 @@ async function play() {
           cell.onpointerenter = event => { if (event.pointerType !== 'touch') preview(); };
           cell.onfocus = () => { if (cell.matches(':focus-visible')) preview(); };
           cell.onpointerleave = cell.onblur = () => { if (!busy) clearPreview(); };
+        } else {
+          cell.onpointerenter=cell.onfocus=cell.onpointerleave=cell.onblur=null;
         }
         const {name,stats,notes} = terrainDetails(x,y);
         const effects = stats.length ? stats.map(stat => stat.join(' ')) : ['進入不可'];
         const description = [(u ? names(u) + '　' : '') + name + ' (' + x + ', ' + y + ')', ...effects,...notes];
-        cell.setAttribute('aria-label',description.join('　'));
-        const mark = document.createElement('small');
-        mark.textContent = terrainMark[tile.id] ?? '';
-        cell.append(mark);
-        if(s.stage.enemyBlock?.x===x && s.stage.enemyBlock.y===y){
-          cell.classList.add('herb-block');
-        }
-        cell.onclick = event => {
-          if (event.detail === 0 && !busy && !s.result) clickCell({ x, y });
-        };
-        if (stage===2 && tile.id==='water') {
-          const light=document.createElement('i');
-          light.className='river-light';
-          light.style.setProperty('--eddy',-(x*17+y*7)%32/10+'s');
-          cell.append(light);
-        }
-        world.append(cell);
-        if (stage === 4 && tile.id === 'fort' && tile.heal) world.append(springEmblem(p.x,p.y));
+        const label=description.join('　');
+        if(cell.getAttribute('aria-label')!==label)cell.setAttribute('aria-label',label);
         const prop = tile.id === 'forest' ? propImages.tree : tile.id === 'house' ? propImages.barn : undefined;
         if (prop && !u && !map) {
           const scenery = document.createElement('img');
@@ -961,6 +988,12 @@ async function play() {
           world.append(scenery);
         }
       }
+    if(rebuild){
+      const drifting=moments.drifting();
+      for(const el of Array.from(world.children)){
+        if(!el.classList.contains('terrain-prop')&&!drifting.some(n=>n===el))terrainLayer.add(el);
+      }
+    }
     // Evaluate protection at the displayed destination without committing a preview move.
     const hasBulwark = !s.result && s.units.some(u => u.alive && u.bulwark);
     const previewUnit = hasBulwark && positioned && actor && destination ? {...actor, ...destination} : undefined;
@@ -1415,10 +1448,12 @@ async function play() {
       await entrance(root,world,node,unit,names(unit),combatSound.play);
     }
     let dodgedBy:string|undefined;
+    let cover:Extract<BattleEvent,{type:'intercepted'}>|undefined;
     let reacted=false;
     let arrivalMessage = '';
     for (const e of events) {
       if(e.type==='intercepted'&&!tech){
+        cover=e;
         const guard=battle.raw().units.find(u=>u.uid===e.by && u.id==='fiona');
         if(guard)reactFace(guard,'resolve');
         acknowledge(piece(e.target),piece(e.by),'glance');
@@ -1509,6 +1544,7 @@ async function play() {
         await showArtBanner(hud, e.name, users.map(u => ({name:names(u), portrait:portraits[gameId(u.id)]})));
       }
       if (e.type === 'phaseStarted') {
+        cover=undefined;
         // Any automatic enemy actions after a player's art are ordinary attacks.
         tech=undefined;
         ginka=false;
@@ -1567,8 +1603,15 @@ async function play() {
         placeHp();
       }
       if (e.type === 'strike' || e.type === 'healed') {
+        const intercepted=cover;
+        const ward=e.type==='strike' && intercepted?.attacker===e.attacker && intercepted.by===e.target && e.role==='active'
+          ? battle.raw().units.find(unit=>unit.uid===intercepted.target) : undefined;
+        if(e.type==='strike')cover=undefined;
+        const guarded=ward && piece(ward.uid);
+        let cue:ReturnType<typeof guardCue>|undefined;
         const node = piece(e.target),
           u = battle.raw().units.find((unit) => unit.uid === e.target)!;
+        const line=ward?names(u)+'が'+names(ward)+'をかばった':'';
         if (!node) continue;
         const source = e.type==='strike' ? piece(e.attacker) : null;
         const attacker = e.type==='strike' ? battle.raw().units.find(unit=>unit.uid===e.attacker) : undefined;
@@ -1585,7 +1628,8 @@ async function play() {
               presence.hit(attacker,source,node,!!tech);
               moments.impact(attacker.id,feet(node));
             }
-            el('notice').textContent=names(u)+'　'+strikeText(e);
+            cue?.contact(e.hit);
+            if(!cue)el('notice').textContent=(line?line+'　':names(u)+'　')+strikeText(e);
             if (!tech && u.team === 'player' && !e.defeated) {
               if (!e.hit) voices?.say(u.id,'evade',.65);
               else if (e.damage > 0) voices?.say(u.id,'hurt',.7);
@@ -1635,7 +1679,6 @@ async function play() {
             // Only move the camera when the impact would be behind the HUD or outside the map.
             if (x<65 || x>board.clientWidth-65 || y<130 || y>495)
               camera({x:pan.x+clamp(x,180,board.clientWidth-180)-x,y:pan.y+clamp(y,225,400)-y});
-            if (!tech && attacker.team==='enemy' && e.role==='active') await lockOn(source,node);
             if (!tech && attacking && portraitsFx) {
               portraitsFx.react(attacker.uid,'attack');
               if (e.role === 'active' && !cutShown) {
@@ -1656,13 +1699,18 @@ async function play() {
               meteor = undefined;
             } else {
               const critical = (e.hit && e.crit && !e.shield) || (u.boss && e.defeated);
-              if (critical) bgm.setDucking(.27);
               try {
+                if(!tech && attacker.team==='enemy' && e.role==='active'){
+                  if(guarded)cue=guardCue(world,el('notice'),node,guarded,source,line);
+                  await lockOn(source,guarded||node);
+                }
+                if (critical) bgm.setDucking(.27);
                 await playStrike(world, source, node, attacker, e, () => {
                   if (critical) bgm.setDucking(1);
                   impact();
                 }, undefined, combatSound.play, !tech,dodgedBy===e.attacker);
               } finally {
+                cue?.finish(strikeText(e));
                 if (critical) bgm.setDucking(1);
               }
             }
@@ -2324,7 +2372,22 @@ async function play() {
     render();
     return;
   }
-  if (artReview && stage === 2 && (demo === 'phase' || demo==='threat'||demo==='last-stand')) {
+  if (artReview && stage === 2 && (demo === 'phase' || demo==='threat'||demo==='last-stand'||demo==='guard'||demo==='evade')) {
+    if(demo==='guard'||demo==='evade'){
+      // Isolate one enemy in the unsaved rehearsal. The AI and actual combat rolls resolve the exchange.
+      const s=battle.raw();
+      const wolf=s.units.find(u=>u.id==='soldier')!;
+      s.units=s.units.filter(u=>u.team==='player'||u===wolf);
+      const guard=demo==='guard';
+      Object.assign(wolf,guard?{x:6,y:6}:{x:9,y:4});
+      Object.assign(party.find(u=>u.id==='lilia')!,{x:guard?3:7,y:4});
+      Object.assign(party.find(u=>u.id==='mina')!,{x:guard?3:4,y:2});
+      if(guard)Object.assign(party.find(u=>u.id==='eris')!,{x:6,y:4,hp:4});
+      Object.assign(party.find(u=>u.id==='fiona')!,guard?{x:5,y:4,bulwark:true}:{x:5,y:5});
+      const point=at({x:guard?6:7,y:4});
+      camera({x:centerX-point.x*scale(),y:318-point.y*scale()});
+      render();
+    }
     if(demo==='last-stand')battle.raw().turn=battle.raw().stage.turns!;
     if (demo==='threat'||demo==='last-stand') {
       const knight=party.find(u=>u.id==='lilia');
@@ -2339,7 +2402,9 @@ async function play() {
     busy = footer.inert = true;
     const start = document.createElement('button');
     start.className = 'phase-demo-start';
-    start.textContent = demo==='last-stand'?'古橋を守り抜く　最終ターン':demo==='threat'?'古橋で敵の攻撃を受ける':'音付きでフェーズ切り替えを試す';
+    start.textContent = demo==='evade'?'リリアと黒狼　／　回避から斬り返しへ':
+      demo==='guard'?'古橋でエリスを守る　／　護衛演出':
+      demo==='last-stand'?'古橋を守り抜く　最終ターン':demo==='threat'?'古橋で敵の攻撃を受ける':'音付きでフェーズ切り替えを試す';
     root.append(start);
     await new Promise<void>(resolve => start.onclick = () => resolve());
     start.remove();

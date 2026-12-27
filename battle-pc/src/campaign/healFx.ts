@@ -1,6 +1,6 @@
 import {lily} from './signature';
 import { timeline } from '../s01/motion';
-import { feet } from './combatFx';
+import { effectSurface, feet } from './combatFx';
 import type { Sound } from './combatSound';
 
 type Brush = CanvasRenderingContext2D;
@@ -112,7 +112,7 @@ export async function playHeal(world: HTMLElement, caster: HTMLElement, target: 
   layer.height = Math.ceil(Math.abs(dy)+340);
   layer.style.left = left+'px';
   layer.style.top = top+'px';
-  const c = layer.getContext('2d')!;
+  const c = layer.getContext('2d', effectSurface)!;
   c.translate(b.x-left,b.y-top);
   world.append(layer);
   const figure = target.querySelector<HTMLElement>('.map-figure');

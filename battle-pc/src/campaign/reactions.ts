@@ -31,10 +31,63 @@ function strip(id: string, rows: number, cls: string) {
 
 // Dodge distance, lift and refracted light. Offsets apply to the artwork alone.
 const responses: Record<string, [number, number, string]> = {
-  lilia: [34, 8, '#adebff'], mina: [43, 24, '#ffdc84'], elis: [27, 7, '#87ffd6'],
-  fiona: [19, 3, '#ffcd70'], rosa: [39, 10, '#ff878c'], serena: [36, 16, '#ca93ff'],
+  lilia: [54, 12, '#adebff'], mina: [58, 27, '#ffdc84'], elis: [42, 9, '#87ffd6'],
+  fiona: [33, 4, '#ffcd70'], rosa: [51, 12, '#ff878c'], serena: [47, 19, '#ca93ff'],
 };
 const directions = ['back-right','back-left','front-right','front-left'];
+
+// Leave the silhouette at the abandoned position. Sample the first frame of
+// the actual direction's dodge row, without duplicating the gauge or idle clip.
+function afterimage(figure:HTMLElement, sheet:HTMLElement, tint:string) {
+  const echo=document.createElement('span');
+  echo.className='dodge-echo';
+  echo.setAttribute('aria-hidden','true');
+  const silhouette=document.createElement('i');
+  silhouette.style.left=sheet.style.left;
+  silhouette.style.maskImage=sheet.style.backgroundImage;
+  silhouette.style.maskSize=sheet.style.backgroundSize;
+  silhouette.style.maskPosition='0% '+sheet.style.backgroundPositionY;
+  echo.style.setProperty('--glint',tint);
+  echo.append(silhouette);
+  figure.before(echo);
+  return echo;
+}
+
+// The strike canvas already faces the direction of travel. Sweep below the face,
+// with a few flecks of light that drift past the empty position.
+function slipstream(c:CanvasRenderingContext2D,t:number,tint:string) {
+  if(t>=.85)return;
+  c.save();
+  const fade=1-t/.85;
+  const drift=1-fade**3;
+  c.shadowColor=tint;
+  c.shadowBlur=6;
+  c.globalAlpha=.9*fade;
+  const silk=c.createLinearGradient(-48,0,60,0);
+  silk.addColorStop(0,tint+'00');
+  silk.addColorStop(.5,'white');
+  silk.addColorStop(1,tint+'00');
+  c.fillStyle=silk;
+  c.beginPath();
+  c.moveTo(-55,2+drift*38);
+  c.quadraticCurveTo(4,54+drift*15,64,16-drift*36);
+  c.quadraticCurveTo(9,65+drift*8,-55,2+drift*38);
+  c.fill();
+  for(let i=0;i<7;i++){
+    c.save();
+    c.translate(26-(i%3*36+33)*drift,34-i*11-(i%4*13+6)*drift);
+    c.rotate(i*1.7+drift*3);
+    c.scale(1,Math.max(.15,Math.abs(Math.cos(i+t*5))));
+    c.fillStyle=i%2?tint:'#fff';
+    c.beginPath();
+    c.moveTo(-8,1);
+    c.quadraticCurveTo(-1,-6,7,0);
+    c.quadraticCurveTo(2,5,-8,1);
+    c.fill();
+    c.restore();
+  }
+  c.restore();
+}
 
 export function defend(figure: HTMLElement, id: string, hit: boolean, side: number) {
   const facing = directions.indexOf(figure.dataset.facing ?? 'back-right');
@@ -45,6 +98,7 @@ export function defend(figure: HTMLElement, id: string, hit: boolean, side: numb
   sheet.style.left = (facing % 2 ? 88 : 48) / 384 * 100 + '%';
   sheet.style.backgroundPositionY = ((hit ? 0 : 4) + facing) * 100 / 7 + '%';
   figure.append(sheet);
+  const echo=hit?undefined:afterimage(figure,sheet,tint);
   return {
     // Advance into the contact frame, then release back to the original stance.
     pose(windup: number, after: number) {
@@ -54,13 +108,16 @@ export function defend(figure: HTMLElement, id: string, hit: boolean, side: numb
       if (hit) return;
       const travel = Math.sin(Math.PI * progress / 2);
       figure.style.translate = side * distance * travel + 'px ' + -lift * travel ** 2 + 'px';
-      figure.style.filter = travel > .38
-        ? 'drop-shadow(' + -side * (id === 'serena' ? 24 : 12) + 'px 4px 3px ' + tint + '88)' : '';
+      if(echo){
+        const fade=Math.min(1,after/.58);
+        echo.style.opacity=String(.63*travel**2*(1-fade));
+        echo.style.translate=(-side*fade*13)+'px '+(-fade*16)+'px';
+      }
     },
     glints(c: CanvasRenderingContext2D, t: number) {
+      if (!hit) return slipstream(c,t,tint);
       if (t >= .72 || id === 'fiona' || id === 'mina') return;
       const magic = id === 'serena' || id === 'elis';
-      if (!magic && !hit) return;
       c.save();
       c.fillStyle = '#fff';
       c.shadowColor = tint;
@@ -68,7 +125,7 @@ export function defend(figure: HTMLElement, id: string, hit: boolean, side: numb
       c.globalAlpha = 1 - t / .72;
       for (let i = 0; i < 5; i++) {
         c.save();
-        c.translate((hit ? -15 : 14) + (i - 2) * (7 + t * 19), (i % 2 ? 15 : -4) - t * (52 + 13 * i));
+        c.translate(-15 + (i - 2) * (7 + t * 19), (i % 2 ? 15 : -4) - t * (52 + 13 * i));
         c.rotate(magic ? i + t : (i - 2) * .43);
         c.fillRect(-.8, -5, 1.6, magic ? 10 : 14);
         if (magic) c.fillRect(-4, -.8, 8, 1.6);
@@ -76,7 +133,7 @@ export function defend(figure: HTMLElement, id: string, hit: boolean, side: numb
       }
       c.restore();
     },
-    remove: () => sheet.remove(),
+    remove() { echo?.remove(); sheet.remove(); },
   };
 }
 

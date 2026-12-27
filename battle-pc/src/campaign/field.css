@@ -342,15 +342,15 @@ header button .art-icon { margin-right:4px; }
     content:'';
     position:absolute;
     inset:0;
-    clip-path:inherit;
-    background:radial-gradient(ellipse, transparent 36%, #ffde86bb 60%, #fffbe7 73%);
+    /* The parent already clips to the diamond. Reuse the selected tile texture. */
+    background:var(--tile-selection) center / 125% 139% no-repeat;
     animation:arrival .42s ease-out forwards;
   }
 }
 @keyframes route-flow { to { stroke-dashoffset:-57; } }
 @keyframes route-pulse { to { transform:scale(.88); } }
 @keyframes arrival {
-  from { transform:scale(.32); opacity:.95; }
+  from { transform:scale(.32); opacity:1; }
   to { transform:scale(1.12); opacity:0; }
 }
 

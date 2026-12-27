@@ -2,6 +2,16 @@
   position:absolute; pointer-events:none; background-repeat:no-repeat;
 }
 .answer-pose {top:0; width:66.666667%; height:100%}
+.dodge-echo {
+  position:absolute;pointer-events:none;opacity:0;
+  width:var(--figure-width);height:var(--figure-height);
+  left:50%;bottom:var(--foot-offset);transform:translateX(-50%);
+  filter:drop-shadow(0 0 5px var(--glint));
+}
+.dodge-echo i {
+  position:absolute;top:0;width:66.666667%;height:100%;mask-repeat:no-repeat;
+  background:linear-gradient(150deg,var(--glint) 12%,white 38%,var(--glint) 55%,transparent 89%);
+}
 .piece.player .map-figure:has(.answer-pose) {background-image:none}
 .map-figure:has(.answer-pose) > :is(canvas,.idle-clip),
 .piece.enemy:has(.beast-signal) > :is(img,.beast-clip) {visibility:hidden}

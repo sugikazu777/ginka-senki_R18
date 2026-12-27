@@ -121,7 +121,6 @@
 .phase-petal:nth-child(3n) { scale:.62; }
 .phase-claws {
   inset:-34px 0;
-  mask-image:linear-gradient(90deg,transparent 10%,black 21% 30%,transparent 40% 60%,black 70% 79%,transparent 90%);
 }
 .phase-claws i {
   top:0; bottom:0; left:23%;
@@ -137,8 +136,7 @@
   top:0; left:0;
   width:12px;
   height:100%;
-  clip-path:polygon(94% 0,100% 60%,0 100%,33% 49%);
-  background:linear-gradient(90deg,#ff6340, #fff2c2 48%, #ff9160 60%, #8a0716);
+  background:var(--phase-claw) center/100% 100% no-repeat;
 }
 .phase-claws i::after { left:auto; right:0; }
 @keyframes phase-rake {
