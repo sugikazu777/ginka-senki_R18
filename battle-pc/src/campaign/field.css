@@ -178,7 +178,7 @@ body {
 .map-figure.facing-stance canvas { visibility:hidden; }
 .map-figure canvas { display:block; width:100%; height:100%; }
 .map-figure.atlas-step canvas, .piece.walking .map-figure, .piece:not(.walking) > canvas { visibility:hidden; }
-.piece.acted .map-figure:not(.atlas-step) { filter:saturate(.65) brightness(.8); opacity:.75; }
+.piece.acted .map-figure:not(.atlas-step):not(:has(.answer-pose)) { filter:saturate(.65) brightness(.8); opacity:.75; }
 
 /* The same navy glass, inset gold rule and portrait treatment as the S01 HUD. */
 .glass {

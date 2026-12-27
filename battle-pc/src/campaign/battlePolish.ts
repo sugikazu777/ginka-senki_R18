@@ -3,6 +3,7 @@ import type {Sound} from './combatSound';
 import type {BattleEvent} from '../engine/battle/api';
 import {dialogueCue, type DialogueCue} from './battleVoice';
 import './battlePolish.css';
+import {answerPack, signal} from './reactions';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 export function inDanger(hp:number, max:number) { return hp > 0 && hp*4 <= max; }
@@ -55,12 +56,14 @@ export async function lockOn(source:HTMLElement, target:HTMLElement) {
   scope.setAttribute('aria-hidden','true');
   target.append(scope);
   source.classList.add('hunting');
-  const img = source.querySelector('img');
+  const finish = signal(source,275);
+  const img = finish ? null : source.querySelector('img');
   const crouch = img?.animate([{transform:'scale(1)'},{transform:'scale(1.09,.79)',offset:.74},{transform:'scale(1.04,.95)'}],{duration:275});
   try {
     await scope.animate([{opacity:0,scale:1.68,rotate:'-35deg'},{opacity:1,scale:.94,offset:.74},{opacity:.95,scale:1}],{duration:275}).finished;
   } finally {
     scope.remove();
+    finish?.();
     crouch?.cancel();
     source.classList.remove('hunting');
   }
@@ -93,11 +96,15 @@ export async function entrance(root:HTMLElement, world:HTMLElement, node:HTMLEle
   const focus = board.animate([{scale:1},{scale:1.12,offset:.38},{scale:1.12,offset:.74},{scale:1}],{duration:1380,easing:'ease-in-out'});
   board.style.transformOrigin=origin;
   sound(unit.id==='ingrid'?'bear':'wolf',.8);
+  const finish = signal(node,1120);
+  const pack = answerPack(world,node,true);
   try {
     await band.animate([{opacity:0,translate:'8% 0'},{opacity:1,translate:'0 0',offset:.17},
       {opacity:1,translate:'-1% 0',offset:.83},{opacity:0,translate:'-6% 0'}],{duration:1380,easing:'ease-out'}).finished;
   } finally {
     focus.cancel();
+    finish?.();
+    pack?.forEach(stop => stop?.());
     board.style.removeProperty('transform-origin');
     band.remove();
   }

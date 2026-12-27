@@ -45,7 +45,8 @@
     display:block;position:absolute;top:0;width:calc(100% * 2 / 3);height:100%;
     background-size:800% 1000%;background-repeat:no-repeat;
     animation:idle-column calc(var(--idle-cycle) / 10) steps(8) var(--idle-offset) infinite,
-              idle-row var(--idle-cycle) steps(10) var(--idle-offset) infinite;
+              idle-row var(--idle-cycle) steps(10) var(--idle-offset) infinite,
+              var(--reflection,none);
   }
 }
 @keyframes idle-column {from {background-position-x:0} to {background-position-x:calc(800% / 7)}}

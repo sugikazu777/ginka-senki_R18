@@ -1,4 +1,5 @@
 import {dust,prepareReturn} from './fieldMotion';
+import {defend} from './reactions';
 import type { Sound } from './combatSound';
 import type { Unit } from '../engine';
 import type { BattleEvent } from '../engine/battle/api';
@@ -314,6 +315,8 @@ export async function playStrike(
   const duration = effect === 'ginka-arrow' ? 590 : effect === 'ginka-blade' ? 980 : event.crit ? 900 : reply ? (dodged ? 575 : 655) : 760;
   const bossFall = !effect && event.defeated && target.classList.contains('boss');
   const stop = !event.hit || meteor ? 0 : bossFall ? 175 : event.crit ? 105 : event.shield ? 76 : 58;
+  const reaction = !ally && personal && !effect && target.dataset.hero
+    ? defend(victim, target.dataset.hero, event.hit, side) : undefined;
   try {
     if (!meteor) {
       if (bow) sound?.('draw');
@@ -379,9 +382,12 @@ export async function playStrike(
         const recoil = event.hit
           ? Math.sin(Math.PI * clamp(after * 1.7)) * (event.shield ? 4 : 15)
           : Math.sin(Math.PI * clamp((p - 0.27) / 0.65)) * 37;
-        victim.style.translate = side * recoil + 'px ' + (event.hit ? 0 : -recoil * 0.42) + 'px';
-        victim.style.filter = event.hit && struck && after < .24 ? 'brightness(1.85)'
-          : !event.hit && recoil > 12 ? 'drop-shadow(' + -side * 16 + 'px 6px 2px #b7eaff72)' : '';
+        reaction?.pose(windup, after);
+        if (event.hit || !reaction) {
+          victim.style.translate = side * recoil + 'px ' + (event.hit ? 0 : -recoil * 0.42) + 'px';
+          victim.style.filter = event.hit && struck && after < .24 ? 'brightness(1.85)'
+            : !event.hit && recoil > 12 ? 'drop-shadow(' + -side * 16 + 'px 6px 2px #b7eaff72)' : '';
+        }
         c.clearRect(x0 - b.x, y0 - b.y + height, fx.width, fx.height);
         c.save();
         c.scale(side, 1);
@@ -396,6 +402,7 @@ export async function playStrike(
             shot, personal && attacker.id==='mina',
           );
         else slash(c, (p - 0.31) / 0.41, color, !ally);
+        if (struck) reaction?.glints(c, after);
         if (event.hit && struck) {
           // Let the first sparks open a little during hit stop.
           const spark = stop ? .1 * hold / stop + .9 * after : after;
@@ -417,6 +424,7 @@ export async function playStrike(
     );
   } finally {
     model.style.translate = victim.style.translate = victim.style.filter = '';
+    reaction?.remove();
     model.style.rotate = '';
     model.style.scale = idle.style.visibility = '';
     sprite?.remove();

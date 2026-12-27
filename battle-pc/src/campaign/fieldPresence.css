@@ -1,0 +1,92 @@
+/* Projected scenery sits under the grid. Only localized ground marks sit above it. */
+.field-light,.field-traces,.drifting-cloud,.leaf-light,.sun-cast,.spell-reflection,.trace {
+  position:absolute; pointer-events:none;
+}
+.field-light {overflow:hidden; background:linear-gradient(154deg,#ffe7a211,transparent 53%,#20345819);
+  box-shadow:inset -30px -55px 90px #e0f3ff20}
+.field-traces {left:0;top:0;z-index:2}
+.sun-cast {inset:0;z-index:-1;filter:blur(2px)}
+.sun-cast::before,.sun-cast::after {content:"";position:absolute;pointer-events:none}
+.sun-cast::before {
+  bottom:-9px;left:7%;width:88%;height:22px;
+  background:radial-gradient(ellipse,#15122195,transparent 68%);
+}
+.sun-cast::after {
+  background:#24203655;mask:var(--silhouette) center bottom / contain no-repeat;
+  left:0;bottom:0;width:100%;height:100%;transform-origin:50% 100%;
+  transform:matrix(1,0,-.57,-.29,0,0);
+}
+.player .sun-cast::after {
+  left:50%;bottom:var(--foot-offset);width:var(--figure-width);height:var(--figure-height);
+  mask-size:400% auto;mask-position:0 100%;transform-origin:50% 89.84375%;
+  transform:translateX(-50%) matrix(1,0,-.51,-.27,0,0);
+}
+.enemy[data-beast=archer] .sun-cast {opacity:.4;filter:blur(5px)}
+.enemy.watch-right .sun-cast::after {transform:matrix(-1,0,-.57,-.29,0,0)}
+.enemy.watch-right > img:not([style*="scale:"]) {scale:-1 1}
+.enemy.watch-right > .beast-clip {scale:-1 1}
+.spell-reflection {
+  z-index:3;width:420px;height:225px;translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(ellipse,currentColor,transparent 69%);mix-blend-mode:screen;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .drifting-cloud {
+    width:44%;height:58%;top:16%;left:-45%;
+    background:radial-gradient(ellipse at 46% 36%,#2332472e,transparent 52%),
+      radial-gradient(ellipse at 73% 63%,#1c284122,transparent 41%),
+      radial-gradient(ellipse at 24% 50%,#26344623,transparent 31%);
+    animation:cloud-passage 43s linear var(--cloud-offset) infinite;
+  }
+  .leaf-light {
+    inset:0;mix-blend-mode:screen;
+    background:radial-gradient(ellipse 11% 6% at 30% 39%,#fff5ab90,transparent),
+      radial-gradient(ellipse 5% 4% at 38% 49%,#fffbd7aa,transparent),
+      radial-gradient(ellipse 14% 9% at 62% 64%,#fff8b182,transparent),
+      radial-gradient(ellipse 6% 4% at 70% 50%,#fff9b97a,transparent);
+    animation:leaf-sway 5.3s ease-in-out infinite alternate;
+  }
+  .at-rest .by-water .idle-clip {--reflection:river-bounce 3.4s ease-in-out var(--water-delay) infinite}
+  .at-rest .piece.enemy.watchful:not(.alert) .beast-clip {translate:-50% 2%;rotate:-2deg}
+  .at-rest .piece.enemy.alert:not([data-beast=archer]) .beast-clip {scale:1.06 .84;rotate:-5deg}
+  .at-rest .piece.enemy.alert.watch-right:not([data-beast=archer]) .beast-clip {scale:-1.06 .84;rotate:5deg}
+  .at-rest .piece.enemy.aimed .beast-clip {filter:drop-shadow(0 1px 4px #ffc584)}
+  .at-rest .piece.player:not(.walking) .map-figure.drawing-bow.facing-stance {
+    background:var(--battle-pose) 33.33333% 100%/400% auto no-repeat;
+  }
+  .at-rest .piece.player .drawing-bow.facing-stance:is(.idle-ready,.breathing) > .idle-clip,
+  .at-rest .piece.player .drawing-bow.facing-stance.breathing::before,
+  .at-rest .piece.player .drawing-bow.facing-stance.breathing::after {display:none}
+  .at-rest .piece.player.watchful[data-condition=well] .idle-clip {translate:0 1%;rotate:1.8deg;transform-origin:50% 90%}
+  .at-rest .piece.player.watchful .trail-right .idle-clip {rotate:-1.8deg}
+  .trace {scale:var(--side) 1;transition:opacity .8s}
+  .trace.faded {opacity:.42}
+  .trace::before,.trace::after {position:absolute;content:""}
+  .trace-shaft {translate:-50% -50%;width:48px;height:3px;rotate:calc(var(--side)*46deg);
+    margin-left:calc(var(--side)*-16px);margin-top:-17px;
+    background:linear-gradient(#fff5cd,#b68448 46%,#321903 60%);box-shadow:0 1px 2px #24130ad9}
+  .trace-shaft::before {left:-3px;top:-3px;width:13px;height:8px;clip-path:polygon(0 0,68% 0,100% 50%,68% 100%,0 100%,26% 50%);
+    background:linear-gradient(#fff,#e0bb73 45%,#71401d 50%,#ffefd1 66%,#d29c4d)}
+  .trace-shaft::after {right:0;top:0;width:30px;height:2px;background:linear-gradient(90deg,transparent,#312116ad);transform-origin:right;rotate:-57deg}
+  .trace-cut {width:93px;height:10px;translate:-50% -50%;rotate:calc(var(--side)*-12deg);
+    background:linear-gradient(#171323cc,#35240fd4 55%,#f6d49ac9 66%,#b29352);
+    clip-path:polygon(0 53%,36% 13%,42% 25%,60% 0,100% 44%,61% 72%,53% 100%,27% 80%)}
+  .trace-print {translate:-45% -52%;width:100px;height:50px;
+    background:radial-gradient(ellipse at 33% 45%,#372215a6, #3121116b 13%,#ffd48c69 16%,transparent 22%),
+      radial-gradient(ellipse at 72% 65%,#37221595,#46352569 12%,#ffd48c63 16%,transparent 21%)}
+  .trace-chips {width:15px;height:4px;rotate:-26deg;background:#bf8549;box-shadow:11px -12px #fbdf9a,-23px 9px #805634,6px 4px #e7c68c;filter:drop-shadow(1px 2px 1px #45240ee6)}
+  .trace-chips::after {width:13px;height:3px;background:#e9c48b;rotate:55deg;box-shadow:9px 12px #674325,-17px -10px #fee0ae}
+  .trace-embers {width:80px;height:43px;translate:-50% -50%;background:radial-gradient(ellipse,#743ca659,transparent 70%)}
+  .trace-embers::before {height:4px;width:4px;left:42%;top:48%;border-radius:50%;background:#fcf4ff;
+    box-shadow:0 0 6px 2px #bc88ff,16px 6px #efdfff,-18px 1px #f0d6ff,8px -10px #fff;animation:after-spark 2.1s ease-out infinite}
+  .trace-grass {width:56px;height:20px;translate:-50% -50%;rotate:calc(var(--side)*-19deg);
+    background:radial-gradient(ellipse,#3543156e,transparent 70%);animation:grass-return 6s ease-out both}
+  .trace-grass::before {left:12px;top:10px;width:25px;height:3px;rotate:9deg;border-radius:90% 0;
+    background:#c7c661;box-shadow:-7px -5px #818b38,3px 5px #6e7836,2px -3px #d0c478}
+  .trace-grass::after {left:15px;top:8px;width:24px;height:3px;rotate:-13deg;border-radius:90% 0;
+    background:#869034;box-shadow:5px 5px #c5ba57,-7px -4px #858f45}
+}
+@keyframes cloud-passage {to {translate:335% 31%}}
+@keyframes leaf-sway {0%,100%{opacity:.24;translate:-6% 3%}42%{opacity:.85;translate:4% -2%}72%{opacity:.54;translate:1% 1%}}
+@keyframes river-bounce {0%,100%{filter:brightness(1)}48%{filter:brightness(1.1) drop-shadow(0 1px 4px #acebffb0)}}
+@keyframes after-spark {0%{opacity:0}25%{opacity:.95}100%{opacity:0;translate:4px -16px}}
+@keyframes grass-return {0%,18%{opacity:.95}100%{opacity:0;scale:var(--side) .55}}
