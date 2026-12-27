@@ -1,4 +1,6 @@
 import {Formation} from './formation';
+import {FieldPresence} from './fieldPresence';
+import {answerPack, prepareReaction} from './reactions';
 import {displayTurn,warRecord} from './warRecord';
 import {dressIdle} from './idleMotion';
 import {previousPositions,reverseTurn} from './fieldMotion';
@@ -121,7 +123,8 @@ async function play() {
     !!(snapshot.state as {units?: {team?: string}[]} | null)?.units?.some(u => u.team === 'neutral');
   function startBattle(snapshot?: NonNullable<typeof progress>['labSnapshot']) {
     if (artReview) return createLabBattle(campaignEngine, {
-      stage, roster:campaignEngine.core.standardRoster(stage), seed:crypto.getRandomValues(new Uint32Array(1))[0],
+      stage, roster:campaignEngine.core.standardRoster(stage),
+      seed:stage===2 && demo==='presence' ? 1 : crypto.getRandomValues(new Uint32Array(1))[0],
       chapterId: 'ep0' + (stage + 1), battleId: scene.reviewId,
     });
     // 荷馬車のいない途中データ(台本 v1 の頃の保存)は、戦闘の最初から始め直す
@@ -257,6 +260,7 @@ async function play() {
   function checkpoint() {
     return {
       turn: battle.raw().turn, snapshot: battle.snapshot(), stances: new Map(stances),
+      traces: presence.snapshot(),
       flags: structuredClone(flags), seen: [...seen],
       ep02: two && {ch2_battle_healed: two.ch2_battle_healed, belowHalf: two.belowHalf,
         battleEvents: two.battleEvents?.slice()},
@@ -273,6 +277,7 @@ async function play() {
     point.seen.forEach(id => seen.add(id));
     if (two && point.ep02) Object.assign(two, point.ep02);
     clearPresentation();
+    presence.reset(point.traces);
     point.stances.forEach((pose,id) => stances.set(id,pose));
     changeZoom(point.zoom);
     camera(point.pan);
@@ -443,6 +448,7 @@ async function play() {
   let selectedTile: Pos | undefined;
   const world = document.createElement('div');
   world.className = 'board-world';
+  const presence = new FieldPresence(world,at,stage);
   const formation=new Formation(root,world,campaignEngine.core,at,()=>air.play('bell'));
   const cancelIdle=()=>world.classList.remove('at-rest');
   function clearPreview() {
@@ -826,6 +832,7 @@ async function play() {
     air.update(s);
     world.replaceChildren();
     if (hasGround) world.append(ground);
+    presence.ground(s.w,s.h,s.turn);
     if (den) {
       const p = at(den), animal = new Image(), kit = new Image(), marker = document.createElement('div');
       animal.src = forestAnimal;
@@ -893,6 +900,7 @@ async function play() {
         cell.style.top = p.y + 'px';
         cell.dataset.cell = x + ',' + y;
         const tiles=s.stage.map;
+        presence.tile(cell,p,tiles[y][x],tile.id);
         terrainLife(cell,stage,tile.id,tiles[y][x],x,y,tile.id==='water' &&
           [tiles[y-1]?.[x],tiles[y+1]?.[x],tiles[y][x-1],tiles[y][x+1]].includes('B'));
         const route = reachable.get(cell.dataset.cell);
@@ -944,8 +952,14 @@ async function play() {
     const guardState = previewUnit
       ? {...s, units: s.units.map(u => u === actor ? previewUnit : u)}
       : s;
-    for (const u of s.units.filter((unit) => unit.alive)) {
-      const p = at(positioned && u === actor && destination ? destination : u),
+    const active=s.units.filter(unit=>unit.alive);
+    const shown=(unit:Unit)=>positioned && unit===actor && destination ? destination : unit;
+    const sides={
+      player:active.filter(u=>u.team==='player').map(u=>at(shown(u))),
+      enemy:active.filter(u=>u.team==='enemy').map(at),
+    };
+    for (const u of active) {
+      const p = at(shown(u)),
         wagon = isWagon(u),
         art = wagon ? {width:112, url:wagonArt} : enemyIdleArt.get(u.id),
         piece = document.createElement('div');
@@ -986,7 +1000,11 @@ async function play() {
         piece.classList.toggle('inspected', u === inspected);
       }
       const id = gameId(u.id);
+      if (!wagon) prepareReaction(u.team === 'player' ? id : u.id);
       const frame = u.team === 'player' ? idleFrames.get(id) : undefined;
+      const watch=!s.result && !wagon ? presence.watch(piece,p,
+        u.team==='player'?sides.enemy:sides.player,
+        u===target && u.team==='enemy' && actor ? at(shown(actor)) : undefined) : undefined;
       if (frame) {
         const h = mapSpriteHeight(id);
         piece.style.setProperty('--figure-height', h+'px');
@@ -994,12 +1012,15 @@ async function play() {
         piece.style.setProperty('--foot-offset', -h*(1-feetAnchorY)+'px');
         const figure = document.createElement('span');
         figure.className = 'map-figure';
+        figure.classList.toggle('drawing-bow',u===actor && target?.team==='enemy' && u.weapon.type==='bow');
         figure.setAttribute('role','img');
         figure.setAttribute('aria-label',names(u));
         figure.append(frame);
+        const alertPose = watch ? battlePose(id,p,watch) : undefined;
         const pose = u === actor && target?.team === 'enemy'
           ? battlePose(id, p, at(target))
-          : (u === actor && positioned ? arrivalPose(id) : undefined) ?? stances.get(u.uid);
+          : (u === actor && positioned ? arrivalPose(id) : undefined) ?? alertPose ?? stances.get(u.uid);
+        presence.shade(piece,p,pose?.url ?? motionAtlases[(id+'.webp') as keyof typeof motionAtlases]);
         if (pose) faceOpponent(figure, pose);
         dressIdle(figure,id,frame,pose?.direction);
         piece.append(figure);
@@ -1009,6 +1030,8 @@ async function play() {
         img.alt = names(u);
         piece.append(img);
         if(u.team==='enemy'){
+          presence.shade(piece,p,img.src);
+          piece.classList.toggle('aimed',u===target&&actor?.weapon.type==='bow');
           piece.classList.toggle('alert',u===target||u===inspected);
           beastIdle(piece,u.id,s.units.indexOf(u));
         }
@@ -1375,6 +1398,7 @@ async function play() {
             const pos = feet(caster), k = scale();
             camera({x:centerX-pos.x*k, y:350-pos.y*k});
             el('notice').textContent = '聖域の祈り　' + targets.length + '人のHPが回復！';
+            presence.light(pos,'#96ffd1');
             sanctuary = showSanctuary(numbers, caster, targets, !!two?.muted);
             await new Promise(resolve => setTimeout(resolve, 440));
           }
@@ -1397,6 +1421,7 @@ async function play() {
               campaignEngine.core.coverFor(state, {team:'enemy'}, u) === hero)
               .map(u => piece(u.uid)).filter((p): p is HTMLElement => !!p);
             el('notice').textContent = '次の敵フェイズ終了まで、フィオナが隣の味方をかばう！';
+            presence.light(pos,'#ffdf86');
             await showBulwark(numbers, node, guarded, !!two?.muted);
           }
           continue;
@@ -1414,6 +1439,7 @@ async function play() {
             camera({x:pan.x + clamp(x,180,board.clientWidth-180)-x, y:pan.y + clamp(y,Math.max(250,160*k+65),420)-y});
             const card = el('cards').querySelector<HTMLElement>('[data-uid="' + CSS.escape(e.target) + '"]');
             el('notice').textContent = names(ally) + 'がもう一度行動できる！';
+            presence.light(pos,'#a4e2ff');
             await showRallyTarget(numbers, node, card, names(ally), !!two?.muted);
           }
           continue;
@@ -1446,6 +1472,8 @@ async function play() {
           arrivalMessage = await revealEnemies(arrivals.splice(0), reduced);
         }
         bgm.setPhase(e.side);
+        if(e.side==='enemy')presence.defend();
+        else presence.advance(e.round);
         el('round').textContent = phaseLabel(e.side) + '　' + e.round;
         el('remaining').textContent = e.side === 'enemy' ? '敵行動中' : '';
         await showPhaseBanner(root, e.side, e.round, combatSound.play);
@@ -1459,6 +1487,7 @@ async function play() {
           const mover=battle.raw().units.find(u=>u.uid===e.unit)!;
           await introduce(mover,node);
           node.classList.toggle('hunting',mover.team==='enemy');
+          if(mover.team==='enemy')presence.approach(node,dest);
           const positions = [e.from, ...e.path, e.to].map((p) => ({
             left: at(p).x + 'px',
             top: at(p).y + 'px',
@@ -1477,13 +1506,19 @@ async function play() {
         node.style.left = dest.x + 'px';
         node.style.top = dest.y + 'px';
         node.style.zIndex = String(2000 + Math.round(dest.y));
-        if(node.dataset.beast==='armor'||node.dataset.beast==='ingrid')stir(world,dest,'stone');
+        if(node.dataset.beast==='armor'||node.dataset.beast==='ingrid'){
+          stir(world,dest,'stone');
+          presence.land(dest);
+        }
+        if(!ginka)presence.trail(e.path,node.dataset.beast??'');
         placeHp();
       }
       if (e.type === 'strike' || e.type === 'healed') {
         const node = piece(e.target),
           u = battle.raw().units.find((unit) => unit.uid === e.target)!;
         if (!node) continue;
+        const source = e.type==='strike' ? piece(e.attacker) : null;
+        const attacker = e.type==='strike' ? battle.raw().units.find(unit=>unit.uid===e.attacker) : undefined;
         const impact=()=>{
           showHp(node,u,e.targetHp,reduced);
           if(e.type==='healed' && e.source==='staff'&&!tech)acknowledge(node,piece(e.unit),'bow');
@@ -1493,6 +1528,7 @@ async function play() {
             else if (e.damage > 0) portraitsFx.react(u.uid,'hurt');
           }
           if (e.type==='strike') {
+            if(e.hit && attacker && source)presence.hit(attacker,source,node,!!tech);
             el('notice').textContent=names(u)+'　'+strikeText(e);
             if (!tech && u.team === 'player' && !e.defeated) {
               if (!e.hit) voices?.say(u.id,'evade',.65);
@@ -1517,9 +1553,7 @@ async function play() {
           if (healer && afterHeal) voices.say(healer.id,'relief');
           continue;
         }
-        const source = piece(e.attacker);
-        if (source) {
-          const attacker=battle.raw().units.find(unit=>unit.uid===e.attacker)!;
+        if (source && attacker) {
           // Face the opponent throughout the exchange, including counterattacks.
           // Displayed feet account for preview moves and earlier enemy moves.
           const attacking = attacker.team === 'player';
@@ -1529,6 +1563,8 @@ async function play() {
             voices?.say(attacker.id, 'attack', .8);
           const ally = attacking ? attacker : u;
           const hero = attacking ? source : node;
+          const beast = attacking ? node : source;
+          beast.classList.toggle('watch-right',feet(hero).x>feet(beast).x);
           const figure = hero.querySelector<HTMLElement>('.map-figure');
           if (figure) {
             const pose = battlePose(gameId(ally.id), feet(hero), feet(attacking ? node : source));
@@ -1580,6 +1616,7 @@ async function play() {
         if (e.defeated) {
           if(!reduced && u.team==='enemy'){
             if(!tech&&source)witness(world,source,'cheer',280);
+            if(!tech)answerPack(world,node,false);
             if(u.boss||u.id==='armor')stir(world,feet(node),'gust');
           }
           if (u.boss && !reduced && !tech) {
@@ -1655,6 +1692,7 @@ async function play() {
     const start = history.at(-1)?.turn === battle.raw().turn ? undefined : checkpoint();
     const result = battle.apply(cmd);
     if (!result.ok) return;
+    if(previewed && path.length>1)presence.trail(path,previewed);
     // Cancel/rewind must keep the original stance. A later strike can turn it again.
     if (previewed && approach) stances.set(previewed, approach);
     clearForecast(world);
@@ -1820,6 +1858,7 @@ async function play() {
     voices?.stop();
     numbers.replaceChildren();
     stances.clear();
+    presence.reset();
     actor = inspected = target = destination = selectedTile = undefined;
     positioned = false;
     path = [];
@@ -1941,6 +1980,45 @@ async function play() {
   save();
   render();
   // Rehearsal links use the unsaved bridge only. The same buttons resolve real actions.
+
+  if(artReview && stage===2 && demo==='presence'){
+    const cast=battle.raw().units;
+    const mina=party.find(u=>u.id==='mina')!, lilia=party.find(u=>u.id==='lilia')!;
+    const wolves=cast.filter(u=>u.team==='enemy' && u.id==='soldier');
+    Object.assign(mina,{x:8,y:5});
+    Object.assign(lilia,{x:6,y:4});
+    Object.assign(party.find(u=>u.id==='fiona')!,{x:4,y:2});
+    Object.assign(party.find(u=>gameId(u.id)==='elis')!,{x:4,y:4});
+    Object.assign(wolves[0],{x:11,y:5});
+    Object.assign(wolves[1],{x:7,y:4});
+    const point=at({x:8,y:4});
+    camera({x:centerX-point.x*scale(),y:270-point.y*scale()});
+    render();
+    const start=textElement('button','古橋の攻防を再生');
+    start.className='phase-demo-start';
+    board.inert=footer.inert=true;
+    root.append(start);
+    await new Promise<void>(resolve=>start.onclick=()=>resolve());
+    start.remove();
+    root.inert=true;
+    const pause=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
+    try {
+      await pause(700);
+      for(const [i,user] of [mina,lilia].entries()){
+        select(user);
+        if(user===mina)await clickCell({x:9,y:5});
+        await clickCell(wolves[i]);
+        await pause(920);
+        if(target!==wolves[i])return;
+        await clickCell(wolves[i]);
+        await pause(950);
+      }
+      await act({type:'endPhase'});
+    } finally {
+      board.inert=footer.inert=root.inert=false;
+    }
+    return;
+  }
 
   if(artReview && stage===2 && (demo==='bonds'||demo==='living')){
     const lilia=party.find(u=>u.id==='lilia')!,mina=party.find(u=>u.id==='mina')!;

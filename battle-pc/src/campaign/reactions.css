@@ -1,0 +1,39 @@
+.answer-pose,.beast-signal {
+  position:absolute; pointer-events:none; background-repeat:no-repeat;
+}
+.answer-pose {top:0; width:66.666667%; height:100%}
+.piece.player .map-figure:has(.answer-pose) {background-image:none}
+.map-figure:has(.answer-pose) > :is(canvas,.idle-clip),
+.piece.enemy:has(.beast-signal) > :is(img,.beast-clip) {visibility:hidden}
+.beast-signal {
+  left:50%; translate:-50% 0; aspect-ratio:1;
+  filter:drop-shadow(1px 2px 2px #19231eaa);
+}
+.beast-signal.right {scale:-1 1}
+:is([data-beast=mage],[data-beast=morgana]) .beast-signal {
+  animation:moon-fur var(--signal-time) ease-in-out var(--signal-delay);
+}
+[data-beast=helga] .beast-signal {filter:drop-shadow(0 0 5px #aa4ee5)}
+[data-beast=archer] .beast-signal::after,
+:is([data-beast=armor],[data-beast=ingrid]) .beast-signal::after {
+  content:""; position:absolute; left:20%; width:55%; height:10%; border-radius:50%;
+  bottom:9%; background:#18253588; filter:blur(3px);
+  animation:diving-shadow var(--signal-time) ease-out var(--signal-delay) both;
+}
+:is([data-beast=armor],[data-beast=ingrid]) .beast-signal::after {
+  bottom:17%; background:radial-gradient(ellipse,transparent 28%,#ffe0a6aa 54%,transparent 70%);
+  animation-name:paw-dust;
+}
+@keyframes diving-shadow {
+  0%,100% {opacity:0}
+  38% {opacity:.85; translate:-25% 0; scale:1.25 .8}
+  78% {opacity:.45; translate:-36% 0}
+}
+@keyframes paw-dust {
+  0%,60% {opacity:0;scale:.5}
+  73% {opacity:1}
+  100% {opacity:0;scale:1.9 1.6;translate:0 -55%}
+}
+@keyframes moon-fur {
+  50% {filter:brightness(1.18) drop-shadow(0 0 7px #aedaff)}
+}

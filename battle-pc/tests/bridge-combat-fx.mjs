@@ -28,12 +28,14 @@ try {
     await destination.click();
     const wolf = p.locator('.piece[data-enemy-cell="11,4"]');
     await p.locator('.cell.targetable[data-cell="11,4"]').waitFor();
+    const hero = p.locator('.piece[data-unit="' + id + '"] .map-figure');
+    const arrival = await hero.getAttribute('data-facing');
+    assert.ok(arrival, 'the last step sets a directional stance');
     await wolf.locator('img').click();
     await p.locator('#notice').filter({ hasText: '命中' }).waitFor();
-    const hero = p.locator('.piece[data-unit="' + id + '"] .map-figure');
     assert.equal(await hero.getAttribute('data-facing'), 'back-right');
     await p.keyboard.press('Escape');
-    assert.equal(await hero.getAttribute('data-facing'), null);
+    assert.equal(await hero.getAttribute('data-facing'), arrival);
     await wolf.locator('img').click();
     await p.locator('#notice').filter({ hasText: '命中' }).waitFor();
     await p.evaluate(() => {
