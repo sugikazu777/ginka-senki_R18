@@ -3,6 +3,47 @@
 }
 .plan-layer,.bond-live {z-index:3200;overflow:visible}
 .proposing .bond-live {visibility:hidden}
+/* Keep the movement tile's illuminated border visible beneath the wash. */
+.cell[data-risk="1"] {--risk:.15}
+.cell[data-risk="2"] {--risk:.26}
+.cell[data-risk="3"] {--risk:.36}
+.cell[data-risk="4"] {--risk:.45}
+.cell[data-risk="5"] {--risk:.53}
+.cell[data-risk="6"] {--risk:.61}
+.cell.reachable[data-risk]::after,.cell.enemy-threat[data-risk]::after {
+  content:'';position:absolute;inset:3% 2%;clip-path:inherit;pointer-events:none;
+  background:radial-gradient(ellipse,#e4333099 12%,#fc5a3f 72%);opacity:var(--risk);
+}
+.cell.enemy-threat[data-risk]::after {background:#9f0029}
+.plan-links,.plan-arc {position:absolute;pointer-events:none;overflow:visible;width:1px;height:1px;left:0;top:0}
+.plan-arc {z-index:1800;fill:none;stroke-linecap:round;--edge:#661122bf;--glow:#ff5542;--core:#ffdbbe}
+.cover-arc {z-index:3201;--edge:#065381cc;--glow:#47dcff;--core:#efffff}
+.cover-arc path {filter:drop-shadow(0 0 3px #72ecff)}
+.plan-arc path {vector-effect:non-scaling-stroke}
+.plan-arc path:first-child {stroke:var(--edge);stroke-width:3.8}
+.plan-arc path:nth-child(2) {stroke:var(--glow);stroke-width:2.35}
+.plan-arc path:nth-child(3) {stroke:var(--core);stroke-width:1.6;stroke-dasharray:12 88;stroke-dashoffset:-42}
+.cover-arc path:nth-child(2) {stroke-width:3.2}
+.cover-arc path:nth-child(3) {stroke-width:3;stroke-dasharray:20 80}
+.plan-arc path:nth-child(4) {fill:#ff7960;stroke:#751423;stroke-width:1}
+.target-hint {
+  pointer-events:none;position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);
+  display:flex;gap:2px;white-space:nowrap;font:bold 12px/17px "Yu Gothic UI",sans-serif;
+  text-shadow:0 1px 2px #142332;
+}
+.proposing .target-hint:not(.transient) {display:none}
+.target-hint span {
+  display:flex;align-items:center;padding:0 5px;border:1px solid currentColor;border-radius:3px;
+  box-shadow:0 1px 4px #20160fb0;
+}
+.no-counter {color:#aef6fa;background:#0e3646f5}
+.can-fell {color:#ffe3a0;background:#672536f7}
+.can-fell::before {content:'';width:9px;height:13px;margin-right:3px;background:currentColor;clip-path:polygon(50% 0,65% 38%,100% 50%,65% 62%,50% 100%,35% 62%,0 50%,35% 38%)}
+@media (prefers-reduced-motion:no-preference) {
+  .plan-arc path:nth-child(3) {animation:aim-current 1.7s linear infinite}
+  .cover-arc path:nth-child(3) {animation:aim-current 1.05s ease-in-out infinite alternate}
+}
+@keyframes aim-current {from{stroke-dashoffset:10}to{stroke-dashoffset:-90}}
 /* A thin guide under the footprints becomes the full route on departure. */
 .proposing .move-route > :not(:first-child) {display:none}
 .proposing .move-route > polyline:first-child {stroke:#ffdc82;stroke-width:2;stroke-opacity:.65}

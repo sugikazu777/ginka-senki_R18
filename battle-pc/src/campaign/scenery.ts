@@ -20,14 +20,40 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
   }
   resize();
   new ResizeObserver(resize).observe(board);
-  let next=0,frame=0;
+  // Integrate the gust so changing the speed never teleports leaves.
+  let next=0,frame=0,last=0,wind=0,flow=0,sun=0,calm=1;
+  let opening=6;
   function paint(ms:number) {
     if (!board.isConnected) return;
     frame=requestAnimationFrame(paint);
     if (ms<next) return;
     next=ms+50;
     const w=layer.width,h=layer.height,t=ms/1000;
+    const scene=board.dataset.air;
+    const won=scene==='victory';
+    const quiet=board.hasAttribute('data-peril');
+    const dt=Math.min(.12,(ms-last)/1000);
+    last=ms;
+    opening+=dt;
+    const intro=Math.max(0,1-opening/6);
+    const gale=scene==='boss' || (!won && scene!=='defeat' && stage===2 && world.classList.contains('last-watch'));
+    wind+=((gale?1:intro*.58)-wind)*(1-Math.exp(-dt*3.5));
+    flow+=dt*(.065+wind*.29);
+    sun+=((won?1:0)-sun)*(1-Math.exp(-dt*1.8));
+    const softness=quiet ? .19 : scene==='melee'||gale ? .38 : 1;
+    calm+=(softness-calm)*(1-Math.exp(-dt*2.7));
     ctx.clearRect(0,0,w,h);
+    if(sun>.01 || intro>0) {
+      ctx.save();
+      ctx.globalAlpha=.65*intro+sun;
+      ctx.transform(1,0,-.64,1,Math.sin(t*.45)*30,0);
+      for(const x of [w*.48,w*.55,w*.89]){
+        const ray=ctx.createLinearGradient(x,0,x+156,0);
+        ray.addColorStop(0,'#ffe4a100');ray.addColorStop(.44,'#fff4ba2c');ray.addColorStop(1,'#fff3c200');
+        ctx.fillStyle=ray;ctx.fillRect(x,0,156,h);
+      }
+      ctx.restore();
+    }
     if (stage===0) {
       const x=((t*32+240)%(w+1040))-520;
       ctx.save();
@@ -70,7 +96,7 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
         ctx.save();
         ctx.translate(w*(.5+.39*Math.cos(a*.39+i))+22*Math.sin(4*a),h*(.41+.2*Math.sin(a))+12*Math.sin(3*a));
         ctx.rotate(.5*Math.cos(2*a));
-        ctx.globalAlpha=.72;
+        ctx.globalAlpha=.72*calm;
         for(const side of [-1,1]){
           ctx.save();
           ctx.scale(side*(.18+.82*Math.abs(Math.sin(t*8+i))),1);
@@ -82,16 +108,36 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
         ctx.restore();
       }
     }
-    const gale=stage===2 && world.classList.contains('last-watch');
-    if(gale){
+    if(wind>.025){
+      // Brief curved wisps in the gust. Leave most of the gameplay area clear.
+      for(let i=0;i<3;i++){
+        const u=(flow*1.15+i*.37)%1;
+        const x=u*(w+480)-240, y=h*(.21+i*.23)+42*Math.cos(i+u*5);
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.rotate(-.16+.13*Math.sin(i+flow*4));
+        ctx.globalAlpha=.55*wind*Math.sin(u*Math.PI);
+        const fade=ctx.createLinearGradient(-180,0,84,0);
+        fade.addColorStop(0,'#ffffe500');fade.addColorStop(.68,'#fffbe6');fade.addColorStop(1,'#ffffea00');
+        ctx.fillStyle=fade;
+        ctx.beginPath();ctx.moveTo(-180,-15);
+        ctx.bezierCurveTo(-60,35,33,5,84,-21);
+        ctx.bezierCurveTo(33,10,-60,37,-180,-15);
+        ctx.fill();
+        ctx.restore();
+      }
       for(let i=0;i<24;i++){
-        const u=(i*.618+t*(.29+i%5*.032))%1;
+        const u=(i*.618+flow*(.83+i%5*.1))%1;
         ctx.save();
         ctx.translate(u*(w+80)-40,(i*.381%1)*h+55*Math.sin(i+u*5)-68*u);
-        ctx.rotate(i+t*5);
-        ctx.globalAlpha=.86*Math.sin(u*Math.PI);
-        ctx.fillStyle=i%3===0?'#d79031':i%3===1?'#ffe599':'#bfcd64';
-        ctx.beginPath();ctx.ellipse(0,0,9,1+3*Math.abs(Math.sin(8*t+i)),.1,0,2*Math.PI);ctx.fill();
+        ctx.rotate(i+flow*11);
+        ctx.globalAlpha=.83*wind*Math.sin(u*Math.PI);
+        ctx.scale(.81+.19*(i%4),.29+.89*Math.abs(Math.sin(18*flow+i)));
+        ctx.fillStyle=i%3===0?'#d57a1e':i%3===1?'#ffe599':'#9dc348';
+        ctx.shadowColor='#503810a8';ctx.shadowBlur=2;ctx.shadowOffsetY=2;
+        ctx.beginPath();ctx.moveTo(-10,0);ctx.quadraticCurveTo(-1,-9,10,0);
+        ctx.quadraticCurveTo(0,8,-10,0);ctx.fill();
+        ctx.strokeStyle='#fff3ab';ctx.beginPath();ctx.moveTo(-11,0);ctx.lineTo(6,-1);ctx.stroke();
         ctx.restore();
       }
     }
@@ -102,7 +148,7 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
       const x=(w+110)*((i*.391+t*(leaf?.024:.009))%1)-55;
       const y=(leaf?u:1-u)*h;
       ctx.save();
-      ctx.globalAlpha=Math.sin(u*Math.PI)*.76;
+      ctx.globalAlpha=Math.sin(u*Math.PI)*.76*calm;
       ctx.translate(x+Math.sin(i+t)*21,bee?245+100*Math.cos(i+t*.8)+8*Math.sin(t*8):y);
       if (leaf) {
         ctx.rotate(t+i);
@@ -114,7 +160,8 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
         ctx.fillStyle='#fffff4';ctx.beginPath();ctx.ellipse(0,-4,4,2,Math.sin(t*42),0,Math.PI*2);ctx.fill();
       } else {
         ctx.fillStyle=stage>=3?'#ffe68c':'#fffdd4';
-        ctx.beginPath();ctx.arc(0,0,.9+Math.sin(t*2+i)**2,0,Math.PI*2);ctx.fill();
+        if(sun>.1){ctx.shadowBlur=sun*6;ctx.shadowColor='#ffdf87';}
+        ctx.beginPath();ctx.arc(0,0,.9+Math.sin(t*2+i)**2+sun*.85,0,Math.PI*2);ctx.fill();
       }
       ctx.restore();
     }
@@ -127,4 +174,5 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
   reduced.addEventListener('change',toggle);
   document.addEventListener('visibilitychange',toggle);
   toggle();
+  return ()=>{ if(!reduced.matches)opening=0; };
 }

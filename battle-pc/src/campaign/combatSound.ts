@@ -49,4 +49,24 @@ export class CombatSound {
     else this.play('wolf', id === 'merc' || id === 'vera' ? 1.18 : 1);
     this.play('fade', bear ? .83 : 1, .7);
   }
+
+  // A muted response from the far side of the field, separate from the
+  // actual attack cue. The ambience bus can fade even a scheduled tail.
+  distant(output: GainNode, side: number) {
+    const ctx=this.context;
+    if (!ctx || ctx.state!=='running' || !this.buffer) return;
+    const filter=ctx.createBiquadFilter(), pan=ctx.createStereoPanner();
+    filter.type='lowpass';
+    filter.frequency.value=1450;
+    pan.pan.value=side*.56;
+    filter.connect(pan).connect(output);
+    for (const cue of ['blade','shield'] as const) {
+      const source=ctx.createBufferSource();
+      source.buffer=this.buffer;
+      source.playbackRate.value=cue==='blade' ? .83 : .74;
+      source.connect(filter);
+      const [start,duration]=cues[cue];
+      source.start(ctx.currentTime+(cue==='blade' ? .19 : .46),start,duration);
+    }
+  }
 }

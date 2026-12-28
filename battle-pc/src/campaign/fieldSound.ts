@@ -1,7 +1,8 @@
 import {beds,cries} from './fieldCues.json';
-import type {BattleState,Unit} from '../engine/types';
+import type {Unit} from '../engine/types';
+import type {Atmosphere} from './fieldAtmosphere';
+import type {CombatSound} from './combatSound';
 import type {Phrase} from './battlePolish';
-import {inDanger} from './battlePolish';
 import {gameId} from './encounter';
 
 export function cryFor(units:Unit[],fallen:Unit):Phrase|undefined {
@@ -24,13 +25,31 @@ export class FieldSound {
   private rumble?:GainNode;
   private gust?:GainNode;
   private heartbeat?:number;
-  private current?:BattleState;
+  private current?:Atmosphere;
+  private far?:GainNode;
+  private birds?:AudioBuffer;
+  private calls?:GainNode;
+  private calling?:AudioBufferSourceNode;
+  private pendingCall=false;
+  private lastClash=-Infinity;
+  private side=1;
   private quiet=false;
-  private end=false;
   constructor(private stage:number){}
   load(ctx?:AudioContext) {
     if(!ctx || this.context) return;
     this.context=ctx;
+    this.far=ctx.createGain();
+    this.far.gain.value=0;
+    this.far.connect(ctx.destination);
+    this.calls=ctx.createGain();
+    this.calls.gain.value=0;
+    this.calls.connect(ctx.destination);
+    this.mix();
+    void fetch(new URL('../../assets/audio/sfx/ep01/birds.wav',import.meta.url))
+      .then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(buffer=>{
+        this.birds=buffer;
+        this.call();
+      }).catch(()=>{});
     this.ready=fetch(new URL('../../assets/audio/sfx/field-air.mp3',import.meta.url))
       .then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(buffer=>{
         if(ctx.state==='closed')return;
@@ -54,15 +73,13 @@ export class FieldSound {
         wind.buffer=noise;wind.loop=true;
         this.rumble=ctx.createGain();this.rumble.gain.value=0;
         wind.connect(filter).connect(this.rumble).connect(ctx.destination);
-        if(this.stage===2){
-          const sweep=ctx.createBiquadFilter();
-          sweep.type='bandpass';
-          sweep.frequency.value=510;
-          sweep.Q.value=.72;
-          this.gust=ctx.createGain();
-          this.gust.gain.value=0;
-          wind.connect(sweep).connect(this.gust).connect(ctx.destination);
-        }
+        const sweep=ctx.createBiquadFilter();
+        sweep.type='bandpass';
+        sweep.frequency.value=510;
+        sweep.Q.value=.72;
+        this.gust=ctx.createGain();
+        this.gust.gain.value=0;
+        wind.connect(sweep).connect(this.gust).connect(ctx.destination);
         wind.start();
         this.mix();
       }).catch(()=>{});
@@ -87,21 +104,59 @@ export class FieldSound {
       src.start(0,kind==='rewind'?0:start,duration);
     });
   }
-  update(s:BattleState,end=false) { this.current=s;this.end=end;this.mix(); }
+  reset() {
+    clearInterval(this.heartbeat);
+    this.heartbeat=undefined;
+    this.calling?.stop();
+    this.calling=undefined;
+    this.pendingCall=false;
+    this.lastClash=-Infinity;
+    this.current=undefined;
+    this.side=1;
+  }
+  opening() { this.pendingCall=true;this.call(); }
+  private call() {
+    const ctx=this.context;
+    if (!this.pendingCall || !ctx || !this.birds || !this.calls || this.quiet || ctx.state==='closed') return;
+    this.pendingCall=false;
+    if (document.hidden || this.current?.danger) return;
+    this.calling?.stop();
+    const voice=this.calling=ctx.createBufferSource();
+    voice.buffer=this.birds;
+    voice.playbackRate.value=this.current?.scene==='victory' ? .91 : 1;
+    voice.connect(this.calls);
+    voice.start(ctx.currentTime+.24);
+  }
+  clash(combat:CombatSound) {
+    if (!this.far || this.quiet || document.hidden || this.current?.scene!=='melee') return;
+    const now=performance.now();
+    if (now-this.lastClash<3300) return;
+    this.lastClash=now;
+    combat.distant(this.far,this.side);
+    this.side*=-1;
+  }
+  update(next:Atmosphere) {
+    if (next.scene==='victory' && this.current && this.current.scene!=='victory') this.pendingCall=true;
+    if (next.scene!=='calm' && next.scene!=='victory') this.pendingCall=false;
+    this.current=next;
+    this.mix();
+  }
   hush(on:boolean) {this.quiet=on;this.mix();}
   private mix(){
     const ctx=this.context,s=this.current;
-    if(!ctx||!s||!this.forest)return;
-    const allies=s.units.filter(u=>u.alive&&u.team==='player');
-    const near=s.units.filter(u=>u.alive&&u.team==='enemy'&&allies.some(a=>Math.abs(a.x-u.x)+Math.abs(a.y-u.y)<=3));
-    const won=this.end||!!s.result;
-    const tense=won?0:near.some(u=>u.boss)?2:near.length?1:0;
-    const mix=(g:GainNode|undefined,v:number)=>g?.gain.setTargetAtTime(this.quiet?0:v,ctx.currentTime,this.quiet?.07:.48);
-    mix(this.forest,won?.18:tense?.045:.115);
-    mix(this.river,.09);
-    mix(this.rumble,tense*.18);
-    mix(this.gust,!won && s.turn===s.stage.turns ? .095 : 0);
-    const pulse=!won&&!this.quiet&&allies.some(a=>inDanger(a.hp,a.maxhp));
+    if(!ctx||!s||ctx.state==='closed')return;
+    const won=s.scene==='victory', boss=s.scene==='boss', melee=s.scene==='melee';
+    const near=melee||boss||s.scene==='close';
+    const distance=s.danger ? .36 : 1;
+    const mix=(g:GainNode|undefined,v:number,time=.38)=>g?.gain.setTargetAtTime(this.quiet ? 0 : v,ctx.currentTime,this.quiet ? .07 : time);
+    mix(this.forest,(won ? .18 : near ? .053 : .115)*distance);
+    mix(this.river,.09*distance);
+    mix(this.rumble,(boss ? .34 : near ? .17 : 0)*(s.danger ? .58 : 1),.19);
+    mix(this.gust,(boss ? .19 : this.stage===2 && s.lastWatch ? .095 : 0)*distance,.24);
+    mix(this.far,melee ? .14*distance : 0,.085);
+    mix(this.calls,near||s.scene==='defeat' ? 0 : .108*distance,.12);
+    this.call();
+    const pulse=!this.quiet&&s.danger;
     if(!pulse){clearInterval(this.heartbeat);this.heartbeat=undefined;}
     else if(!this.heartbeat)this.heartbeat=window.setInterval(()=>{
       if(ctx.state!=='running'||document.hidden)return;
