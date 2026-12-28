@@ -7,7 +7,7 @@ import './tactics.css';
 
 type Core=typeof campaignEngine.core;
 type Point=(p:Pos)=>Pos;
-const hues:Record<string,string>={lilia:'#e2efff',mina:'#ffcc56',elis:'#76ffbf',fiona:'#ffe59e',rosa:'#ff7780',serena:'#c392ff'};
+export const hues:Record<string,string>={lilia:'#e2efff',mina:'#ffcc56',elis:'#76ffbf',fiona:'#ffe59e',rosa:'#ff7780',serena:'#c392ff'};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 
 function mark(parent:HTMLElement,cls:string,p:Pos) {
@@ -154,6 +154,7 @@ export class Formation {
     strand.style.setProperty('--b',hues[gameId(partner)]);
     const crest=mark(layer,'bond-flower',{x:(p.x+q.x)/2,y:(p.y+q.y)/2});
     const motif=[gameId(id),gameId(partner)].sort().join('/');
+    strand.dataset.pair=motif;
     crest.dataset.pair=motif;
     crest.style.setProperty('--tint',hues[gameId(id==='lilia'?partner:id)]);
     for(let i=0;i<6;i++) {

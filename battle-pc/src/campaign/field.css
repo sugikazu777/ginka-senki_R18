@@ -129,6 +129,7 @@ body {
   position:absolute; left:50%; top:100%; transform-origin:left center;
   height:1.5px; background:#ffe2a7; box-shadow:0 0 2px 1px #15202c; pointer-events:none;
 }
+:where(.piece.player) :is(.map-hp,.hp-leader) { opacity:var(--passing-hp,1); }
 .piece.enemy .map-hp { --hp-color:#ff9691; }
 .piece.boss .map-hp { --hp-color:#ffce72; }
 .map-hp::after {
@@ -139,10 +140,15 @@ body {
   position:absolute; bottom:3px; height:var(--hp-height,6px); background:#ff5942;
   transform-origin:left; pointer-events:none;
 }
-.enemy-attack {
+.enemy-attack, .beast-stride {
   position:absolute; aspect-ratio:1;
   filter:drop-shadow(1px 2px 2px #19231eaa);
   background-size:400% 400%; pointer-events:none;
+}
+.piece.enemy:has(.beast-stride) > img {opacity:0}
+.beast-stride {transform-origin:50% 96%;background-repeat:no-repeat}
+.beast-stride[data-enemy="mage"], .beast-stride[data-enemy="morgana"] {
+  filter:drop-shadow(0 1px 6px #b4e9ffbf);
 }
 .combat-fx, .combat-numbers { position:absolute; pointer-events:none; }
 .combat-fx { z-index:5000; }
@@ -168,9 +174,13 @@ body {
 }
 .cell.targetable.healing { --tile:#218867c9; }
 .combat-fx[data-effect="heal"] { z-index:1100; }
-.piece .map-figure, .piece > canvas {
+.piece .map-figure, .piece > canvas, .piece .stride-frame {
   display:block; position:absolute; width:var(--figure-width); height:var(--figure-height);
   bottom:var(--foot-offset); left:50%; transform:translateX(-50%); pointer-events:none;
+}
+.piece > canvas, .piece .stride-frame {transform-origin:50% 90%}
+.stride-frame > :not(.selection-pose) {
+  position:absolute;left:0;bottom:0;width:100%;height:100%;background-repeat:no-repeat;
 }
 /* Four columns in both the single-row attacks and three-row movement sheets. */
 .map-figure { background-size:400% auto; }

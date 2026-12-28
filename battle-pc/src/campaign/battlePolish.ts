@@ -6,6 +6,7 @@ import './battlePolish.css';
 import {answerPack, signal} from './reactions';
 import {enemyDuration} from './enemyPace';
 import {standDown} from './victoryMotion';
+import {chiefs,entranceWake} from './chiefFx';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 export function inDanger(hp:number, max:number) { return hp > 0 && hp*4 <= max; }
@@ -79,36 +80,49 @@ function element(tag:string, cls:string, text='') {
   return e;
 }
 
-// The approved enemy illustration sheet has the five leaders along the bottom.
-// Position each set of eyes in the same vignette without loading five crops.
-const eyes:Record<string,number> = {garda:117,vera:424,morgana:721,ingrid:1050,helga:1385};
 export async function entrance(root:HTMLElement, world:HTMLElement, node:HTMLElement, unit:Unit, name:string, sound:Sound) {
   if (reduce.matches) return;
   const band=element('div','chief-entrance');
   const vignette=element('div','chief-art');
-  const x=eyes[unit.id];
-  if (x) vignette.style.backgroundPosition=(202-x*2)+'px -1195px';
+  const chief=chiefs[unit.id];
+  if(chief){
+    const [x,y,x2,y2]=chief.eyes;
+    const dx=215-x-x2, dy=76-y-y2;
+    band.style.setProperty('--chief-light',chief.light);
+    band.style.setProperty('--chief-shade',chief.shade);
+    vignette.style.backgroundPosition=dx+'px '+dy+'px';
+    for(const [u,v] of [[x,y],[x2,y2]]){
+      const gleam=element('i','');
+      gleam.style.left=dx+u*2+'px';
+      gleam.style.top=dy+v*2+'px';
+      vignette.append(gleam);
+    }
+  }
   else {const image=node.querySelector('img'); if (image) vignette.append(image.cloneNode());}
   const caption=element('div','chief-name');
   caption.append(element('small','',unit.id==='ingrid'?'森のヌシ':unit.id==='morgana'?'妖狼の古個体':'群れの長'),element('strong','',name));
+  const shade=element('div','chief-shade');
   band.append(vignette,caption);
-  root.append(band);
+  root.append(shade,band);
   const board=world.parentElement!;
-  const center=node.getBoundingClientRect(), rect=board.getBoundingClientRect();
-  const origin=((center.left+center.width/2-rect.left)/rect.width*100)+'% '+((center.bottom-rect.top)/rect.height*100)+'%';
-  const focus = board.animate([{scale:1},{scale:1.12,offset:.38},{scale:1.12,offset:.74},{scale:1}],{duration:1380,easing:'ease-in-out'});
-  board.style.transformOrigin=origin;
+  // The camera is still gliding. Focus on its destination, not its starting point.
+  const duration=1380;
+  const focus = board.animate([{scale:1},{scale:1.12,offset:.38},{scale:1.12,offset:.74},{scale:1}]
+    .map(key=>({...key,transformOrigin:'50% 50%'})),{duration,easing:'ease-in-out'});
+  const clearWake=chief && entranceWake(node,unit.id,focus);
   sound(unit.id==='ingrid'?'bear':'wolf',.8);
   const finish = signal(node,1120);
   const pack = answerPack(world,node,true);
   try {
-    await band.animate([{opacity:0,translate:'8% 0'},{opacity:1,translate:'0 0',offset:.17},
-      {opacity:1,translate:'-1% 0',offset:.83},{opacity:0,translate:'-6% 0'}],{duration:1380,easing:'ease-out'}).finished;
+    shade.animate([{opacity:0},{opacity:1,offset:.22},{opacity:1,offset:.66},{opacity:0}],duration);
+    await band.animate([{opacity:0,translate:'0 -42%'},{opacity:1,translate:'0 0',offset:.15},
+      {opacity:1,translate:'0 0',offset:.83},{opacity:0,translate:'0 -26%'}],{duration,easing:'ease-out'}).finished;
   } finally {
+    clearWake?.();
     focus.cancel();
     finish?.();
     pack?.forEach(stop => stop?.());
-    board.style.removeProperty('transform-origin');
+    shade.remove();
     band.remove();
   }
 }

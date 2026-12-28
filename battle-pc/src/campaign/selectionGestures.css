@@ -1,0 +1,48 @@
+/* Local to the piece: never part of the tile or HP hit area. */
+.selection-cue {
+  position:absolute;inset:0;pointer-events:none;
+}
+.selection-cue::before,.selection-cue::after {
+  content:"";position:absolute;left:50%;bottom:10px;translate:-50% 50%;
+  border-radius:50%;
+}
+.selection-cue::before {
+  width:104px;height:48px;
+  background:radial-gradient(ellipse,#fffbe5 3%,currentColor 24%,transparent 69%);
+  animation:answer-light .78s ease-out both;
+}
+.selection-cue::after {
+  width:92px;height:39px;border:1.5px solid #fffbe3;z-index:-1;
+  box-shadow:0 0 7px 1px currentColor,inset 0 0 6px currentColor;
+  animation:answer-ripple .64s cubic-bezier(.18,.58,.38,1) both;
+}
+/* A 320px square cut from x=32 of the shared 384x256 pose, bottom aligned. */
+.selection-pose {
+  position:absolute;left:50%;bottom:var(--foot-offset);translate:-50% 0;
+  width:calc(var(--figure-height) * 1.25);aspect-ratio:1;
+  background-size:600% 400%;background-repeat:no-repeat;transform-origin:50% 90%;
+}
+/* Rosa needs the full 384px width to lift her blade over her shoulder. */
+.piece[data-hero=rosa] .selection-pose {width:var(--figure-width)}
+.selection-pose i {
+  position:absolute;translate:-50% -50%;width:15%;aspect-ratio:1;opacity:0;
+  background:radial-gradient(circle,#fff 2%,#fbe2ff 6%,#d694ffad 18%,#a033ff61 38%,transparent 70%);
+}
+.selection-pose i::after {
+  content:"";position:absolute;inset:12% 28%;background:#fff5ff;
+  clip-path:polygon(50% 0,57% 42%,100% 50%,57% 58%,50% 100%,43% 58%,0 50%,43% 42%);
+}
+@keyframes answer-light {
+  from {scale:.42;opacity:0}
+  24% {scale:1;opacity:.88}
+  to {scale:.87;opacity:.36}
+}
+@keyframes answer-ripple {
+  from {scale:.42;opacity:0}
+  26% {opacity:.94}
+  to {scale:1.22;opacity:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .selection-cue {display:none}
+  .selection-cue + .map-figure {opacity:1!important}
+}

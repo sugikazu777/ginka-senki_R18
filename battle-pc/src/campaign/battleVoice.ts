@@ -54,7 +54,7 @@ export class BattleVoice {
     if(this.optional)this.stop();
   }
 
-  aside(first:keyof typeof sortie,second?:keyof typeof sortie){
+  aside(first:keyof typeof sortie,second?:keyof typeof sortie,onStart?:(source:AudioBufferSourceNode)=>void){
     const ctx=this.context,token=this.generation;
     if(!this.sortieReady||!ctx||this.playing||document.hidden)return;
     this.optional=true;
@@ -63,7 +63,8 @@ export class BattleVoice {
     void this.sortieReady.then(buffer=>{
       if(!buffer||token!==this.generation||this.playing||ctx.state!=='running'||document.hidden||
         performance.now()-requested>240||document.querySelector('.meteor-cut, dialog[open], #battle-talk > :not([data-trigger="bridgeStart"])'))return;
-      this.play(ctx,buffer,start,last.start+last.duration-start);
+      const source=this.play(ctx,buffer,start,last.start+last.duration-start);
+      onStart?.(source);
     });
   }
 
@@ -100,6 +101,7 @@ export class BattleVoice {
     voice.start(0,start,duration);
     this.playing=voice;
     this.next=ctx.currentTime+Math.max(1.25,duration+.36);
+    return voice;
   }
 
   say(unit: string, event: Line, chance = 1) {

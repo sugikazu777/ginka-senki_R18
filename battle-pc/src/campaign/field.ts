@@ -1,11 +1,14 @@
 import {Formation} from './formation';
 import {prepareVictory} from './victoryMotion';
+import {SelectionGestures} from './selectionGestures';
 import {FieldPresence} from './fieldPresence';
 import {answerPack, prepareReaction} from './reactions';
 import {displayTurn,warRecord} from './warRecord';
 import {dressIdle} from './idleMotion';
 import {previousPositions,reverseTurn} from './fieldMotion';
 import {enemyDuration, enemyTravel} from './enemyPace';
+import {beastStride, travelEase} from './beastStride';
+import {WolfPack} from './wolfPack';
 import {enemyFrame, leadFrame, nextEnemy, nextTargets} from './enemyCamera';
 import {cryFor,FieldSound} from './fieldSound';
 import {FieldAtmosphere} from './fieldAtmosphere';
@@ -24,7 +27,9 @@ import {playSanctuary, showSanctuary} from './sanctuary';
 import {feet, floatResult, playStrike, prepareStrikes} from './combatFx';
 import { playDefeat } from './defeatFx';
 import { layoutMapHp } from './mapHp';
-import { footfall, showRoute } from './movementFx';
+import { footfall, makeWay, showRoute, stride } from './movementFx';
+import { blendStride, lastPose, settleStride } from './walkBlend';
+import { prepareIdle } from './idleClip';
 import { phaseLabel, showPhaseBanner } from './phaseBanner';
 import {battlePose, faceOpponent, type BattlePose} from './allyFacing';
 import {idleMapFrame, mapSpriteHeight, feetAnchorY, motionAtlases} from '../s01/detailTextures';
@@ -136,7 +141,7 @@ async function play() {
   function startBattle(snapshot?: NonNullable<typeof progress>['labSnapshot']) {
     if (artReview) return createLabBattle(campaignEngine, {
       stage, roster:campaignEngine.core.standardRoster(stage),
-      seed:stage===4 && demo==='victory' ? 1 : stage===2 && demo==='evade' ? 5 :
+      seed:stage===4 && (demo==='victory'||demo==='chief') ? 1 : stage===2 && demo==='evade' ? 5 :
         stage===2 && (demo==='presence'||demo==='guard') ? 1 : crypto.getRandomValues(new Uint32Array(1))[0],
       chapterId: 'ep0' + (stage + 1), battleId: scene.reviewId,
     });
@@ -187,7 +192,10 @@ async function play() {
   let relief:{uid:string;until:number}|undefined;
   const footer = root.querySelector('footer')!;
   const party = battle.raw().units.filter(u => u.team === 'player');
-  prepareVictory(party.map(u=>gameId(u.id)));
+  const heroIds=party.map(u=>gameId(u.id));
+  prepareVictory(heroIds);
+  const gestures=new SelectionGestures(heroIds);
+  let endLink:(()=>void)|undefined;
   const portraitsFx = params.get('portraits') === 'trial'
     ? new PortraitFx(root, party.map(u => gameId(u.id))) : undefined;
   const voices = two?.muted ? undefined : new BattleVoice((id,event) => {
@@ -356,6 +364,7 @@ async function play() {
   }
   function select(u: Unit, announce = true) {
     if (positioned) return;
+    if (announce && actor===u && inspected===u && !target) {focusOn(u);return;}
     selectedTile = undefined;
     inspected = u;
     focusOn(u);
@@ -363,7 +372,6 @@ async function play() {
     actor = destination = undefined;
     if (u.team === 'player' && !u.acted) {
       actor = u;
-      if (announce) voices?.say(u.id, u.hp <= u.maxhp*.3 ? 'low' : 'select', .65);
       walking.preload(gameId(u.id));
       destination = { x: u.x, y: u.y };
     }
@@ -375,6 +383,11 @@ async function play() {
     else if (u.team === 'enemy')
       el('notice').textContent = names(u) + '　赤：攻撃範囲' + (u.ai === 'boss' ? '（定位置）' : '　橙：移動範囲') + '。もう一度選ぶと閉じます。';
     render();
+    if (announce && actor===u && u.alive && !battle.raw().result) {
+      const low=u.hp<=u.maxhp*.3;
+      voices?.say(u.id,low?'low':'select',.65);
+      gestures.play(world,el('details'),u.uid,low);
+    }
   }
   const supplyNote = (w: Unit) => (w.supplies ?? 0) > 0
     ? '隣のマスの味方は、この戦闘で一度だけ補給（HP+' + (w.supplyHeal ?? 0) + '）を受けられます。'
@@ -407,23 +420,39 @@ async function play() {
     }
     return campaignEngine.core.unitAt(battle.raw(), p.x, p.y);
   }
+  let landing: {uid:string; frame?:HTMLElement; side:number} | undefined;
   async function walkPath(u: Unit, path: Pos[]) {
       clearPreview();
       formation.reset();
-      cancelIdle();
       const node = board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(u.uid) + '"]')!;
       const id = gameId(u.id);
-      if (path.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const moving = path.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let previous = moving ? lastPose(node, walking.surface) : undefined;
+      cancelIdle();
+      world.querySelectorAll('.turned-ally').forEach(n=>n.remove());
+      if (moving) {
         el('notice').textContent = names(u) + '　移動中';
         const steps = path.length - 1;
-        const advance = showRoute(world, path.map(at));
+        const points = path.map(at);
+        const advance = showRoute(world, points);
+        const pass=makeWay(node,points,i=>{
+          const ally=displayedAt(path[i]);
+          if(!ally || ally===u || ally.team!=='player' || isWagon(ally))return null;
+          return world.querySelector<HTMLElement>('.piece.player[data-unit="'+CSS.escape(ally.uid)+'"]');
+        });
+        const sample = stride(points, id==='fiona');
+        prepareIdle(id, battlePose(id,points[steps-1],points[steps]).direction);
+        const image = node.querySelector<HTMLElement>('.map-figure')!;
         let lastStep = -1;
         await timeline(steps * walkStepMs(id), () => 1, progress => {
-          const pose = walkPose(path, progress * steps * STEP_MS);
+          const {edge,distance,back,side,turning,lean} = sample(progress);
+          const pose = walkPose(path, distance * STEP_MS);
           const screen = at(pose.pos);
-          advance(progress, screen);
-          const step = Math.floor(progress * steps);
+          pass(distance,screen);
+          advance(distance / steps, screen);
+          const step = Math.floor(distance);
           if (step !== lastStep) {
+            if (step===edge && turning) previous=lastPose(node, walking.surface);
             footfall(world, screen, step % 2 ? 1 : -1);
             const tile=path[step];
             if(tile) {
@@ -440,28 +469,33 @@ async function play() {
           node.style.left = screen.x + 'px';
           node.style.top = screen.y + 'px';
           node.style.zIndex = String(2000 + Math.round(screen.y));
-          const edge = Math.min(Math.floor(progress * steps), steps - 1);
-          const from = at(path[edge]), to = at(path[edge + 1]);
-          const left = to.x < from.x, back = to.y < from.y;
+          const left = side < 0;
           const direction = back ? (left ? 'left' : 'up') : (left ? 'down' : 'right');
-          if (walking.frame(direction, 1, id)) {
+          const video = walking.frame(direction, 1, id);
+          if (video) {
             if (walking.surface.parentElement !== node) node.prepend(walking.surface);
             node.classList.add('walking');
           } else {
             node.classList.remove('walking');
             const atlas = motionAtlases[(id + (left ? '-left' : '') + '.webp') as keyof typeof motionAtlases];
             const frame = pose.frame % 4 + (back ? 4 : 0);
-            const image = node.querySelector<HTMLElement>('.map-figure')!;
             image.style.backgroundImage = 'url("' + atlas + '")';
             image.style.backgroundPosition = (frame%4)*100/3 + '% ' + Math.floor(frame/4)*50 + '%';
             image.classList.add('atlas-step');
           }
+          const layer = video ? walking.surface : image;
+          layer.style.transform = `translateX(-50%) rotate(${lean}deg)`;
+          if (previous) {
+            blendStride(node,previous,layer,edge===0 ? 100 : 68);
+            previous=undefined;
+          }
           if(stage===3) {
-            const tile=path[Math.round(progress*steps)];
+            const tile=path[Math.round(distance)];
             const frame=node.classList.contains('walking')?walking.surface:idleFrames.get(id);
             if(frame)moments.crossing(node,frame,battle.raw().stage.map[tile.y][tile.x]==='B');
           }
         });
+        landing={uid:u.uid, frame:lastPose(node,walking.surface), side:sample(1).side};
       }
   }
   let path: Pos[] = [];
@@ -473,9 +507,15 @@ async function play() {
   const world = document.createElement('div');
   world.className = 'board-world';
   const presence = new FieldPresence(world,at,stage);
+  const pack = new WolfPack(world);
   const moments = new FieldMoments(world,at,stage,den);
   const formation=new Formation(root,world,campaignEngine.core,at,()=>air.play('bell'));
-  const cancelIdle=()=>world.classList.remove('at-rest');
+  const cancelIdle=()=>{
+    pack.clear();
+    gestures.clear();
+    world.querySelectorAll('.stride-frame').forEach(n=>n.remove());
+    world.classList.remove('at-rest');
+  };
   function clearPreview() {
     world.querySelector('.move-route')?.remove();
   }
@@ -505,6 +545,8 @@ async function play() {
   let centerX = board.clientWidth / 2;
   let pan = {x:centerX, y:280};
   const scale = () => hudRatio * zoom;
+  // Keep a rearing bear clear of the 166px nameplate, even at 200%.
+  const chiefY = () => Math.max(380,180+166*scale());
   const clamp = (v:number, lo:number, hi:number) => Math.max(lo,Math.min(hi,v));
   function camera(next:Pos) {
     const k = scale();
@@ -809,10 +851,19 @@ async function play() {
       return;
     }
     busy = true;
+    let partners:Unit[]=[];
     try {
       path = cell.path;
-      const linked=!battle.canto() && campaignEngine.core.techOptions(battle.raw(),actor,p.x,p.y).some(o=>o.partner);
-      if(path.length>1 && !linked)voices?.say(actor.id,'move',.45);
+      if(path.length>1 && !battle.canto()){
+        partners=campaignEngine.core.techOptions(battle.raw(),actor,p.x,p.y).flatMap(o=>o.partner?[o.partner]:[]);
+        for(const partner of partners){
+          const id=gameId(partner.id);
+          prepareIdle(id,battlePose(id,at(partner),at(p)).direction);
+          const mover=gameId(actor.id);
+          prepareIdle(mover,battlePose(mover,at(p),at(partner)).direction);
+        }
+      }
+      if(path.length>1 && !partners.length)voices?.say(actor.id,'move',.45);
       await walkPath(actor, path);
       destination = p;
       positioned = true;
@@ -825,20 +876,20 @@ async function play() {
       render();
       if (positioned) {
         world.querySelector('.cell.chosen')?.classList.add('arrived');
+        if(path.length>1)pack.spot(at(path[0]),at(p));
         if(path.length>1 && !battle.canto()){
-          const partner=campaignEngine.core.techOptions(battle.raw(),actor,p.x,p.y).find(o=>o.partner)?.partner;
-          if(partner)linkGesture(world,actor,partner,voices,demo==='living');
+          if(partners.length)endLink=linkGesture(world,actor,partners,voices,demo==='living'||demo==='duet');
           else {
             const nearby=battle.raw().units.find(v=>v.team==='player'&&v!==actor&&v.alive&&Math.abs(v.x-p.x)+Math.abs(v.y-p.y)===1);
-            if(nearby)linkGesture(world,actor,nearby);
+            if(nearby)linkGesture(world,actor,[nearby]);
           }
         }
       }
     }
   }
   async function rollback(unit: Unit) {
+    endLink?.();
     voices?.interruptAside();
-    world.querySelectorAll('.turned-ally').forEach(n=>n.remove());
     busy = true;
     try { await walkPath(unit, [...path].reverse()); }
     finally {
@@ -895,6 +946,8 @@ async function play() {
   const terrainLayer = new Set<Element>();
   let terrainKey = '';
   function render() {
+    endLink?.();
+    endLink=undefined;
     hideTerrain();
     rewind.disabled = busy || !history.length;
     const s = battle.raw();
@@ -1151,6 +1204,11 @@ async function play() {
     }
     placeHp();
     if (!s.result) world.classList.add('at-rest');
+    if (landing) {
+      const piece=world.querySelector<HTMLElement>('.piece[data-unit="'+CSS.escape(landing.uid)+'"]');
+      if (piece && !s.result) settleStride(piece,landing.frame,landing.side,piece.dataset.hero==='fiona');
+      landing=undefined;
+    }
     const deployed = s.units.filter(unit => unit.team === 'player');
     // 部隊欄には、この戦闘に出ている(加入済みの)人物だけを並べる。まだ出会っていない人物は出さない
     const byId = new Map(deployed.map(unit => [unit.id, unit]));
@@ -1528,7 +1586,7 @@ async function play() {
       if (!unit.boss || unit.team!=='enemy' || introduced.has(unit.uid) || reduced || tech) return;
       introduced.add(unit.uid);
       const point=feet(node);
-      glide({x:centerX-point.x*scale(),y:318-point.y*scale()},320);
+      glide({x:centerX-point.x*scale(),y:chiefY()-point.y*scale()},320);
       await entrance(root,world,node,unit,names(unit),combatSound.play);
     }
     let dodgedBy:string|undefined;
@@ -1711,6 +1769,7 @@ async function play() {
         const dest = at(e.to);
         if (!reduced) {
           const mover=battle.raw().units.find(u=>u.uid===e.unit)!;
+          pack.release(node);
           await introduce(mover,node);
           node.classList.toggle('hunting',mover.team==='enemy');
           if(mover.team==='enemy'){
@@ -1731,10 +1790,14 @@ async function play() {
             left: (at(e.from).x + dest.x) / 2 + 'px',
             top: (at(e.from).y + dest.y) / 2 - 68 + 'px',
           });
-          await node.animate(positions, {
-            duration: travel?.duration ?? (leap ? 340 : Math.min(480, 100 * e.path.length)),
-            easing: travel ? 'cubic-bezier(.28,.12,.72,.88)' : 'ease-in-out',
-          }).finished;
+          if(travel?.duration)pack.pursue(node,dest);
+          const gait=travel && beastStride(node,travel.route.map(at),travel.duration);
+          try {
+            await node.animate(positions, {
+              duration: travel?.duration ?? (leap ? 340 : Math.min(480, 100 * e.path.length)),
+              easing: travel ? travelEase : 'ease-in-out',
+            }).finished;
+          } finally {gait?.remove();}
         }
         node.classList.remove('hunting');
         node.style.left = dest.x + 'px';
@@ -1760,10 +1823,13 @@ async function play() {
         const line=ward?names(u)+'が'+names(ward)+'をかばった':'';
         if (!node) continue;
         const source = e.type==='strike' ? piece(e.attacker) : null;
+        if(source)pack.release(source);
+        pack.release(node);
         const attacker = e.type==='strike' ? battle.raw().units.find(unit=>unit.uid===e.attacker) : undefined;
         if(attacker)atmosphere.engage(attacker,u);
         reactions.stop(source);
         reactions.stop(node);
+        let releaseWatch:ReturnType<AllyReactions['watch']>;
         const impact=()=>{
           const current=health?.get(e.target);
           const max=current?.maxhp??u.maxhp;
@@ -1771,6 +1837,7 @@ async function play() {
           if(current)current.hp=e.targetHp;
           atmosphere.health(e.target,e.targetHp,max,e===winningBlow && u.team==='enemy');
           showHp(node,current ? {...u,...current} : u,e.targetHp,reduced);
+          releaseWatch?.(e.type==='healed' ? 'healed' : e.hit ? 'hit' : 'evaded');
           if(e.type==='healed' && e.source==='staff' && !tech){
             const healer=piece(e.unit);
             reactions.respond(node,healer,'thanks');
@@ -1817,6 +1884,8 @@ async function play() {
           if (healer && !afterHeal) voices?.say(healer.id,'heal');
           if (!reduced && e.source === 'staff' && caster) {
             focusOn(u);
+            if(!tech && node.dataset.condition==='critical')
+              releaseWatch=reactions.watch(node,caster,'rescue');
             if (!tech && healer && portraitsFx) {
               portraitsFx.react(healer.uid,'heal');
               portraitsFx.cutIn(gameId(healer.id),caster,node,true);
@@ -1877,6 +1946,8 @@ async function play() {
               try {
                 if(!tech && attacker.team==='enemy' && e.role==='active'){
                   if(guarded)cue=guardCue(world,el('notice'),node,guarded,source,line);
+                  else if(u.team==='player' && (attacker.boss || node.dataset.condition==='critical' || node.dataset.condition==='hurt'))
+                    releaseWatch=reactions.watch(node,source,'threat');
                   await lockOn(source,guarded||node);
                 }
                 if (critical) bgm.setDucking(.27);
@@ -2308,6 +2379,93 @@ async function play() {
   render();
   // Rehearsal links are restricted to unsaved field previews.
 
+  if(artReview && stage===4 && demo==='pack'){
+    const lilia=party.find(u=>u.id==='lilia')!;
+    select(lilia,false);
+    changeZoom(1.25);
+    const middle=at({x:3.7,y:4.2});
+    camera({x:centerX-middle.x*scale(),y:329-middle.y*scale()});
+    el('notice').textContent='リリアをフィオナの右上へ2マス進めて、黒狼たちの反応を確認できます。';
+    return;
+  }
+
+  if(artReview && stage===4 && demo==='selection'){
+    // Keep the original formation and inputs. Only frame the party more closely.
+    const center=at(party.find(u=>u.id==='lilia')!);
+    changeZoom(1.55);
+    camera({x:centerX-center.x*scale(),y:309-center.y*scale()});
+    return;
+  }
+
+  async function rehearseMove(label:string, destination:Pos){
+    const start=textElement('button',label);
+    start.className='phase-demo-start';
+    busy=board.inert=footer.inert=true;
+    root.append(start);
+    await new Promise<void>(resolve=>start.onclick=()=>resolve());
+    start.remove();
+    busy=board.inert=footer.inert=false;
+    await clickCell(destination);
+  }
+
+  if(artReview && stage===4 && demo==='passage'){
+    const eris=party.find(u=>gameId(u.id)==='elis')!;
+    select(eris,false);
+    changeZoom(1.35);
+    const p=at({x:2,y:4});
+    camera({x:centerX-p.x*scale(),y:351-p.y*scale()});
+    await rehearseMove('エリスの通り道　／　再生',{x:4,y:4});
+    return;
+  }
+
+  if(artReview && stage===4 && demo==='duet'){
+    // Same approach for each recorded duo. Only the rehearsal forces the voice.
+    const lead=params.get('lead');
+    const [first,second]=lead==='fiona'?['fiona','elis']:lead==='rosa'?['rosa','serena']:['mina','lilia'];
+    const caller=party.find(u=>gameId(u.id)===first)!;
+    const listener=party.find(u=>gameId(u.id)===second)!;
+    const [mover,waiting]=params.has('reverse')?[listener,caller]:[caller,listener];
+    Object.assign(mover,{x:4,y:4});
+    Object.assign(waiting,{x:7,y:4});
+    for(const u of battle.raw().units)if(u.team==='enemy'){
+      // 紅蓮椿 needs a target in Rosa's own sword range.
+      if(u.x===5 && u.y===3)Object.assign(u,first==='rosa'?{x:waiting===caller?7:6,y:5}:{x:8,y:6});
+      else if(!u.boss)Object.assign(u,{alive:false,hp:0});
+    }
+    changeZoom(1.35);
+    select(mover,false);
+    const p=at({x:6,y:4});
+    camera({x:centerX-p.x*scale(),y:397-p.y*scale()});
+    await rehearseMove(names(caller)+' と '+names(listener)+'　／　掛け合いを再生',{x:6,y:4});
+    return;
+  }
+
+  if(artReview && stage===4 && demo==='chief'){
+    // Preview a real enemy phase with the boss in reach of Lilia.
+    const s=battle.raw();
+    const boss=s.units.find(u=>u.boss)!;
+    const lilia=party.find(u=>u.id==='lilia')!;
+    Object.assign(boss,{x:7,y:4});
+    Object.assign(lilia,{x:6,y:4});
+    for(const u of s.units)if(u.team==='enemy'&&u!==boss){
+      if(u.id==='armor'&&u.y===6)Object.assign(u,{x:8,y:6,mov:0});
+      else Object.assign(u,{alive:false,hp:0});
+    }
+    changeZoom(1.18);
+    const p=at(boss);
+    camera({x:centerX-p.x*scale(),y:chiefY()-p.y*scale()});
+    render();
+    const start=textElement('button','白傷の大熊　／　敵フェーズから再生');
+    start.className='phase-demo-start';
+    busy=board.inert=footer.inert=true;
+    root.append(start);
+    await new Promise<void>(resolve=>start.onclick=()=>resolve());
+    start.remove();
+    busy=board.inert=footer.inert=false;
+    await act({type:'endPhase'});
+    return;
+  }
+
   if(artReview && stage===4 && demo==='victory'){
     // Stage only the final position; use the ordinary combat and victory flow.
     const s=battle.raw();
@@ -2641,7 +2799,7 @@ async function play() {
       const node=world.querySelector<HTMLElement>('[data-unit="'+CSS.escape(boss.uid)+'"]');
       if (node) {
         const p=feet(node);
-        camera({x:centerX-p.x*scale(),y:318-p.y*scale()});
+        camera({x:centerX-p.x*scale(),y:chiefY()-p.y*scale()});
         await entrance(root,world,node,boss,names(boss),combatSound.play);
       }
     }
@@ -2664,6 +2822,11 @@ async function play() {
       if(guard)Object.assign(party.find(u=>u.id==='eris')!,{x:6,y:4,hp:4});
       const fiona=party.find(u=>u.id==='fiona')!;
       Object.assign(fiona,guard?{x:5,y:4,bulwark:true}:{x:5,y:5});
+      if(!guard && params.has('relief')){
+        party.find(u=>u.id==='lilia')!.hp=6;
+        Object.assign(fiona,{x:5,y:4});
+        changeZoom(1.24);
+      }
       // Optional rehearsal. The actual defensive exchange must earn the final point.
       if(guard && params.get('growth')==='1')fiona.exp=99;
       const point=at({x:guard?6:7,y:4});
@@ -2722,10 +2885,11 @@ async function play() {
         Object.assign(recipient,pos);
       }
       if (healing) recipient.hp = demo==='rescue'?Math.max(1,Math.floor(recipient.maxhp/5)):Math.max(1, recipient.maxhp - 14);
+      if(healing && params.has('relief'))changeZoom(1.24);
       select(user);
       if (!healing) await clickCell({x:demo === 'bow' ? 9 : 10, y:4});
       const point = at(recipient), k = scale();
-      camera({x:centerX-point.x*k,y:270-point.y*k});
+      camera({x:centerX-point.x*k,y:(healing && params.has('relief')?348:270)-point.y*k});
       await clickCell(recipient);
       if (target === recipient) return;
     }

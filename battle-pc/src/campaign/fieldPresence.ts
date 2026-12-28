@@ -24,7 +24,7 @@ function detail(parent:HTMLElement, name:string, point?:Pos) {
   return node;
 }
 
-function distance(a:Pos,b:Pos) {
+export function fieldDistance(a:Pos,b:Pos) {
   const dx=(b.x-a.x)/CELL_X, dy=(b.y-a.y)/CELL_Y;
   return Math.round(Math.max(Math.abs(dx),Math.abs(dy))); // Manhattan distance on the diamond grid
 }
@@ -108,7 +108,7 @@ export class FieldPresence {
 
   private nearby(p:Pos,team:string,radius:number){
     return Array.from(this.world.querySelectorAll<HTMLElement>('.piece.'+team+':not([hidden])'))
-      .map(node=>({node,d:distance(p,feet(node))})).filter(v=>v.d<=radius)
+      .map(node=>({node,d:fieldDistance(p,feet(node))})).filter(v=>v.d<=radius)
       .sort((a,b)=>a.d-b.d);
   }
 
@@ -148,7 +148,7 @@ export class FieldPresence {
   watch(node:HTMLElement,p:Pos,opponents:Pos[],focused?:Pos){
     let other=focused, best=4;
     if(!focused)for(const foe of opponents){
-      const d=distance(p,foe);
+      const d=fieldDistance(p,foe);
       if(d<best){best=d;other=foe;}
     }
     if(!other)return;
