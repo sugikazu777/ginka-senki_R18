@@ -26,6 +26,11 @@ function preload(url: string) {
   return request;
 }
 
+export function prepareIdle(id: string, facing: string) {
+  const url = sheets['../../assets/images/collections/tactical-battle/idle-v1/' + id + '-' + facing + '.webp'];
+  if (url && !ready.has(url)) void preload(url);
+}
+
 export function attachIdleClip(figure: HTMLElement, id: string, facing: string, phase: number) {
   const key = id + '-' + facing;
   const url = sheets['../../assets/images/collections/tactical-battle/idle-v1/' + key + '.webp'];
@@ -43,7 +48,10 @@ export function attachIdleClip(figure: HTMLElement, id: string, facing: string, 
     layer.style.setProperty('--idle-offset', -offset + 'ms');
     layer.style.left = (facing.endsWith('left') ? 88 : 48) / 384 * 100 + '%';
     layer.style.backgroundImage = 'url("' + url + '")';
-    figure.classList.replace('breathing','idle-ready');
+    // A temporary turn uses a single stance until its sheet is decoded.
+    // Only the regular figure has the split breathing rig.
+    figure.classList.remove('breathing');
+    figure.classList.add('idle-ready');
     figure.append(layer);
   };
   if (ready.has(url)) show();

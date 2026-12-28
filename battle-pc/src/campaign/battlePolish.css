@@ -50,17 +50,63 @@
   border-image:linear-gradient(90deg,transparent 4%,#ac7034 25%,#fff0b5,#b87b42 75%,transparent 96%) 1;
   text-align:center;
 }
-.chief-entrance {height:206px;top:24%;pointer-events:none;}
+.chief-shade {
+  position:absolute;inset:0;z-index:87999;pointer-events:none;
+  background:radial-gradient(ellipse 62% 48% at 50% 47%,transparent 28%,#100d2026 56%,#0d081ba1);
+  mask-image:linear-gradient(black 53%,transparent 80%);
+}
+.chief-entrance {
+  height:166px;top:0;pointer-events:none;overflow:hidden;
+  background:linear-gradient(90deg,#0a0c15ea,#15121de8 19%,#16121afa 52%,#19131be6 78%,#0a0c15ea),
+    linear-gradient(90deg,transparent,var(--chief-shade,#693345) 43% 72%,transparent);
+}
+.chief-entrance::before {
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 41% 120% at 38% 80%,var(--chief-shade,#693345),transparent),
+    radial-gradient(ellipse 21% 105% at 73% 5%,var(--chief-shade,#693345),transparent);
+  opacity:.74;
+}
+.chief-entrance::after {
+  content:'';position:absolute;left:75%;top:-8%;height:116%;width:95px;
+  background:linear-gradient(transparent,var(--chief-light,#ffd198) 44%,transparent);
+  clip-path:polygon(45% 0,17% 61%,0 100%,9% 57%,45% 0,75% 0,49% 59%,26% 100%,39% 55%,75% 0,100% 0,75% 60%,56% 100%,67% 57%,100% 0);
+  animation:chief-claws .56s ease-out both;
+}
+@keyframes chief-claws {
+  from {translate:25px -80%;opacity:0}
+  36% {translate:0 0;opacity:.95}
+  to {opacity:.38}
+}
+.piece .chief-wake {position:absolute;left:50%;margin-left:-160px;bottom:-60px;width:320px;height:256px;pointer-events:none;z-index:-1}
 .chief-art {
-  width:430px;height:200px;
+  position:relative;width:430px;height:160px;
   background:url('../../assets/images/collections/tactical-battle/enemy-lineup.png') no-repeat;
   background-size:3344px 1882px;
-  mask-image:linear-gradient(90deg,transparent,#000 35% 66%,transparent);
-  mix-blend-mode:screen;
+  mask-image:linear-gradient(90deg,transparent,#000 31% 68%,transparent);
+  animation:chief-push 1.38s ease-out both;
+}
+@keyframes chief-push {
+  from {translate:-45px 0;filter:brightness(.45)}
+  24% {translate:0 0;filter:brightness(1.22)}
+  39% {filter:brightness(1)}
+  to {scale:1.1}
+}
+.chief-art i {
+  position:absolute;width:78px;height:22px;translate:-50% -50%;
+  background:radial-gradient(ellipse 50% 11%,#fff,var(--chief-light) 14%,#fff0),
+    radial-gradient(circle closest-side,#fff 10%,var(--chief-light) 38%,#fff0);
+  mix-blend-mode:screen;animation:chief-glint 1.05s ease-out both;
+}
+@keyframes chief-glint {
+  0%,17% {opacity:0;scale:.25}
+  28% {opacity:1;scale:1.25}
+  49% {opacity:.6;scale:.71}
+  to {opacity:0;scale:.55}
 }
 .chief-art:has(img){background:none}
 .chief-art img {height:100%}
-.chief-name {width:390px;padding-right:72px;}
+.chief-name {position:relative;width:390px;padding-right:72px;animation:chief-name .34s ease-out both}
+@keyframes chief-name {from {opacity:0;translate:58px 0} to {opacity:1;translate:0 0}}
 .chief-entrance small,.field-ending small {display:block;font:600 18px/1.6 "Yu Mincho",serif;letter-spacing:.35em}
 .chief-entrance small::before,.field-ending small::before {content:'✧　'}
 .chief-entrance small::after,.field-ending small::after {content:'　✧'}

@@ -4,17 +4,26 @@ import type {BattleVoice} from './battleVoice';
 import type {Unit} from '../engine/types';
 import cues from './sortieCues.json';
 import {acknowledge} from './fieldLife';
+import {answerLink} from './answerLink';
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const pairs=[['mina','lilia'],['fiona','eris'],['rosa','serena']] as const;
-export function linkGesture(world:HTMLElement,u:Unit,partner:Unit,voice?:BattleVoice,force=false){
+export function linkGesture(world:HTMLElement,u:Unit,partners:Unit[],voice?:BattleVoice,force=false){
   const get=(unit:Unit)=>world.querySelector<HTMLElement>('[data-unit="'+CSS.escape(unit.uid)+'"]');
+  const id=gameId(u.id);
+  const pair=pairs.find(p=>p.some(k=>gameId(k)===id));
+  const match=partners.find(v=>pair?.some(k=>gameId(k)===gameId(v.id)));
+  const partner=match??partners[0];
   const a=get(u),b=get(partner);
+  if(!a||!b)return;
+  const key=[gameId(u.id),gameId(partner.id)].sort().join('/');
+  const thread=world.querySelector<HTMLElement>('.bond-live .thread[data-pair="'+key+'"]');
+  if(thread){
+    const spoken=match && (force||Math.random()<.24) ? pair : undefined;
+    return answerLink(a,b,thread,voice,spoken);
+  }
   acknowledge(a,b,'glance');
   acknowledge(b,a,'glance');
-  const cast=[gameId(u.id),gameId(partner.id)];
-  const pair=pairs.find(([x,y])=>cast.includes(gameId(x))&&cast.includes(gameId(y)));
-  if(pair && (force||Math.random()<.24))voice?.aside(pair[0],pair[1]);
 }
 
 // An interruptible overlay on the initial board. No battle moves, input locks or save flags.

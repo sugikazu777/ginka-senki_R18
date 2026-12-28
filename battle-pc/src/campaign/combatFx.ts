@@ -11,6 +11,7 @@ import { attackFrame, timeline } from '../s01/motion';
 import { gameId } from './encounter';
 import { attackSprite, enemyMotion, poseStrike } from './enemyMotions';
 import {enemyDuration} from './enemyPace';
+import {chiefs,chiefWake} from './chiefFx';
 
 type Strike = Extract<BattleEvent, { type: 'strike' }>;
 type Brush = CanvasRenderingContext2D;
@@ -24,7 +25,7 @@ const release = 0.26;
 // Start loading the directions used by this battle before the attack clock.
 // A sheet that hasn't arrived yet still takes the normal decode/fallback path.
 const attackSheets = new Map<string,HTMLImageElement>();
-function attackSheet(url:string) {
+export function attackSheet(url:string) {
   let sheet=attackSheets.get(url);
   if (!sheet) {
     sheet=new Image();
@@ -306,7 +307,8 @@ export async function playStrike(
     : motion?.shot;
   const hero = gameId(attacker.id);
   const motif = personal && ally && !effect && !event.skill && accents[hero] ? hero : undefined;
-  const color = effect === 'meteor' ? '#7effc6' : event.shield ? gold :
+  const chief = !ally && attacker.boss && !effect && chiefs[attacker.id];
+  const color = effect === 'meteor' ? '#7effc6' : event.shield ? gold : chief ? chief.light :
     personal && ally ? accents[hero]??silver : event.crit||bow ? gold : ally ? silver : amber;
   const figure = source.querySelector<HTMLElement>('.map-figure');
   const idle = figure ?? source.querySelector('img')!;
@@ -462,6 +464,12 @@ export async function playStrike(
         if (event.hit && struck) {
           // Let the first sparks open a little during hit stop.
           const spark = stop ? .1 * hold / stop + .9 * after : after;
+          if(chief && !event.shield){
+            c.save();
+            c.translate(0,height);
+            chiefWake(c,attacker.id,spark);
+            c.restore();
+          }
           if (motif && !event.shield) {
             flare(c, (event.crit ? 46 : 34)*(1-spark)**3+1, color);
             signature(c,motif,spark,event.crit);

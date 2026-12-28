@@ -14,12 +14,25 @@
 }
 .piece.player .map-figure:has(.answer-pose) {background-image:none}
 .map-figure:has(.answer-pose) > :is(canvas,.idle-clip),
-.piece.enemy:has(.beast-signal) > :is(img,.beast-clip) {visibility:hidden}
+.piece.enemy:has(.beast-signal) > .beast-clip,
+.piece.enemy:has(.beast-signal:not(.pack-look)) > img {visibility:hidden}
 .beast-signal {
   left:50%; translate:-50% 0; aspect-ratio:1;
   filter:drop-shadow(1px 2px 2px #19231eaa);
 }
 .beast-signal.right {scale:-1 1}
+/* Keep the real enemy image hit-testable while the decorative clip plays. */
+.piece.enemy:has(.pack-look) > img {opacity:0}
+.pack-look {transform-origin:72% 69%}
+.pack-look i {
+  position:absolute;translate:-50% -50%;opacity:0;width:8%;height:4%;border-radius:50%;
+  background:radial-gradient(ellipse,#fff 8%,#ffdf97 36%,transparent 72%);
+  filter:drop-shadow(0 0 3px #ffa633);
+}
+:is([data-beast=merc],[data-beast=mage]) .pack-look i {
+  background:radial-gradient(ellipse,#fff 10%,#b5edff 40%,transparent 71%);
+  filter:drop-shadow(0 0 3px #62caff);
+}
 :is([data-beast=mage],[data-beast=morgana]) .beast-signal {
   animation:moon-fur var(--signal-time) ease-in-out var(--signal-delay);
 }
