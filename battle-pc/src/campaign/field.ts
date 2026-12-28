@@ -1,4 +1,5 @@
 import {Formation} from './formation';
+import {prepareVictory} from './victoryMotion';
 import {FieldPresence} from './fieldPresence';
 import {answerPack, prepareReaction} from './reactions';
 import {displayTurn,warRecord} from './warRecord';
@@ -135,7 +136,7 @@ async function play() {
   function startBattle(snapshot?: NonNullable<typeof progress>['labSnapshot']) {
     if (artReview) return createLabBattle(campaignEngine, {
       stage, roster:campaignEngine.core.standardRoster(stage),
-      seed:stage===2 && demo==='evade' ? 5 :
+      seed:stage===4 && demo==='victory' ? 1 : stage===2 && demo==='evade' ? 5 :
         stage===2 && (demo==='presence'||demo==='guard') ? 1 : crypto.getRandomValues(new Uint32Array(1))[0],
       chapterId: 'ep0' + (stage + 1), battleId: scene.reviewId,
     });
@@ -186,6 +187,7 @@ async function play() {
   let relief:{uid:string;until:number}|undefined;
   const footer = root.querySelector('footer')!;
   const party = battle.raw().units.filter(u => u.team === 'player');
+  prepareVictory(party.map(u=>gameId(u.id)));
   const portraitsFx = params.get('portraits') === 'trial'
     ? new PortraitFx(root, party.map(u => gameId(u.id))) : undefined;
   const voices = two?.muted ? undefined : new BattleVoice((id,event) => {
@@ -2115,7 +2117,8 @@ async function play() {
     voices?.stop();
     bgm.setDucking(.35);
     try {
-      await ending(root,world,won,displayTurn(snapshot),casualties,phrase,speaker?names(speaker):'',
+      const living=new Set(units.filter(u=>u.team==='player'&&u.alive).map(u=>u.uid));
+      await ending(root,world,won,displayTurn(snapshot),casualties,living,phrase,speaker?names(speaker):'',
         ()=>{if (phrase) voices?.speak(phrase[1]);},combatSound.play,
         pair?{speaker:names(units.find(u=>u.id===pair[1][0])!),cue:pair[1][1],play:()=>voices?.speak(pair[1][1])}:undefined);
       if(won && (snapshot.result==='win'||demo==='report'))report(snapshot);
@@ -2304,6 +2307,36 @@ async function play() {
   save();
   render();
   // Rehearsal links are restricted to unsaved field previews.
+
+  if(artReview && stage===4 && demo==='victory'){
+    // Stage only the final position; use the ordinary combat and victory flow.
+    const s=battle.raw();
+    const positions:Record<string,[number,number]>={
+      fiona:[4,2],elis:[3,4],lilia:[5,4],mina:[4,6],rosa:[7,5],serena:[6,7],
+    };
+    for(const u of party){
+      const [x,y]=positions[gameId(u.id)];
+      Object.assign(u,{x,y,exp:0});
+      if(params.get('wounded')==='1'&&u.id==='rosa')Object.assign(u,{alive:false,hp:0});
+    }
+    const boss=s.units.find(u=>u.boss)!;
+    for(const u of s.units)if(u.team==='enemy'&&u!==boss)Object.assign(u,{alive:false,hp:0});
+    Object.assign(boss,{x:5,y:3,hp:1});
+    const lilia=party.find(u=>u.id==='lilia')!;
+    changeZoom(1.36);
+    const p=at({x:5,y:4.5});
+    camera({x:centerX-p.x*scale(),y:315-p.y*scale()});
+    render();
+    const start=textElement('button','最後の一撃から再生');
+    start.className='phase-demo-start';
+    busy=board.inert=footer.inert=true;
+    root.append(start);
+    await new Promise<void>(resolve=>start.onclick=()=>resolve());
+    start.remove();
+    busy=board.inert=footer.inert=false;
+    await act({type:'attack',unit:lilia.uid,to:{x:lilia.x,y:lilia.y},target:boss.uid});
+    return;
+  }
 
   if(artReview && stage===4 && demo==='tactics') {
     const mina=party.find(u=>u.id==='mina')!;
