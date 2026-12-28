@@ -5,6 +5,7 @@ import {displayTurn,warRecord} from './warRecord';
 import {dressIdle} from './idleMotion';
 import {previousPositions,reverseTurn} from './fieldMotion';
 import {enemyDuration, enemyTravel} from './enemyPace';
+import {enemyFrame, leadFrame, nextEnemy, nextTargets} from './enemyCamera';
 import {cryFor,FieldSound} from './fieldSound';
 import {fieldScene, isFieldPreview, type FieldStage} from './fieldScene';
 import {addSpringWater, springEmblem} from './honeyPassSprings';
@@ -44,7 +45,8 @@ import {guardCue} from './guardCue';
 import {cart,FieldMoments} from './fieldMoments';
 import {sceneFor, script, shelterEvent, type Scene} from './fieldDrama';
 import {deploy,linkGesture} from './sortie';
-import {acknowledge, beastIdle, condition, posture, stir, terrainLife, witness} from './fieldLife';
+import {acknowledge, beastIdle, condition, posture, stir, terrainLife} from './fieldLife';
+import {AllyReactions} from './allyReactions';
 import {decorateField} from './scenery';
 import stageLayout from '../s01/style.css?inline';
 import stageArt from '../s01/art.css?inline';
@@ -504,12 +506,40 @@ async function play() {
     numbers.style.transform = world.style.transform;
     numbers.style.fontSize = 34/Math.max(.4,zoom)+'px';
   }
+  let enemyHome:Pos|undefined;
+  let tracking:Animation[]=[];
+  function stopTracking(){
+    if(!tracking.length)return;
+    const current=new DOMMatrixReadOnly(getComputedStyle(world).transform);
+    tracking.forEach(a=>a.cancel());
+    tracking=[];
+    camera({x:current.e,y:current.f});
+  }
+  function takeCamera(){
+    // A manual drag or zoom during playback supersedes automatic framing.
+    enemyHome=undefined;
+    stopTracking();
+  }
+  function glide(next:Pos,duration:number,delay=0){
+    if(Math.hypot(pan.x-next.x,pan.y-next.y)<.1)return;
+    stopTracking();
+    const from=world.style.transform;
+    camera(next);
+    if(from===world.style.transform)return;
+    const frames=[{transform:from},{transform:world.style.transform}];
+    tracking=[world,numbers].map(layer=>layer.animate(frames,{
+      duration, delay, fill:'backwards', easing:'cubic-bezier(.28,.12,.72,.88)',
+    }));
+    const current=tracking;
+    current[0].onfinish=()=>{if(tracking===current)tracking=[];};
+  }
   function focusOn(unit:Pos) {
     const point = at(unit), k = scale();
     const x = point.x*k + pan.x, y = point.y*k + pan.y;
     camera({x:pan.x + clamp(x,155,board.clientWidth-280)-x, y:pan.y + clamp(y,95,404)-y});
   }
   function changeZoom(value:number, anchor:Pos = {x:centerX,y:245}) {
+    takeCamera();
     const next = clamp(value,minZoom,maxZoom), ratio = next/zoom;
     zoom = next;
     camera({x:anchor.x + (pan.x-anchor.x)*ratio, y:anchor.y + (pan.y-anchor.y)*ratio});
@@ -592,6 +622,7 @@ async function play() {
     changeZoom(zoom*Math.exp(-clamp(delta,-200,200)*.0015), {x:(e.clientX-rect.left)*k,y:(e.clientY-rect.top)*k});
   }, {passive:false});
   addEventListener('resize', () => {
+    takeCamera();
     const previousCenter = centerX;
     centerX = board.clientWidth / 2;
     if (hasGround) registerFarm();
@@ -677,6 +708,10 @@ async function play() {
     const dx = e.clientX - press.x, dy = e.clientY - press.y;
     if (!press.dragging && Math.hypot(dx,dy) <= 5) return;
     if (!press.dragging && !busy) clearPreview();
+    if (!press.dragging && (enemyHome || tracking.length)) {
+      takeCamera();
+      press.start=pan;
+    }
     press.dragging = true;
     const scale = board.getBoundingClientRect().width / board.offsetWidth;
     camera({x:press.start.x+dx/scale, y:press.start.y+dy/scale});
@@ -1368,7 +1403,6 @@ async function play() {
         relief={uid:u.uid,until:performance.now()+1650};
         reactFace(u,'relief');
       } else if(inDanger(hp,u.maxhp)) reactFace(u,'pain');
-      if(hp>0 && hp*4<=u.maxhp && before>25)witness(world,node,'alarm',305);
     }
     const after=100*hp/u.maxhp;
     if (!reduced && after>before) {
@@ -1447,9 +1481,17 @@ async function play() {
   } = {}) {
     let {tech}=options;
     const {dialoguePending,bridgeCall,guardTalk,health}=options;
+    const reactions=new AllyReactions(world,el('cards'));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const piece = (id: string) =>
       board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(id) + '"]');
+    function displayed(id:string){
+      const node=piece(id);
+      return node?feet(node):undefined;
+    }
+    function frame(points:Pos[],duration:number,route?:Pos[]){
+      if(enemyHome)glide(enemyFrame(pan,board.clientWidth,scale(),points,route),duration);
+    }
     let meteor: {actor: string; impact?: HTMLAudioElement} | undefined;
     let sanctuary: Promise<void> | undefined;
     let ginka: 'ended' | 'skipped' | false = false;
@@ -1459,9 +1501,7 @@ async function play() {
       if (!unit.boss || unit.team!=='enemy' || introduced.has(unit.uid) || reduced || tech) return;
       introduced.add(unit.uid);
       const point=feet(node);
-      const from=world.style.transform;
-      camera({x:centerX-point.x*scale(),y:318-point.y*scale()});
-      world.animate([{transform:from},{transform:world.style.transform}],{duration:320,easing:'ease-out'});
+      glide({x:centerX-point.x*scale(),y:318-point.y*scale()},320);
       await entrance(root,world,node,unit,names(unit),combatSound.play);
     }
     let dodgedBy:string|undefined;
@@ -1478,11 +1518,12 @@ async function play() {
       if(remaining>0)await new Promise(resolve=>setTimeout(resolve,remaining));
       noticeUntil=0;
     }
-    for (const e of events) {
+    for (const [index,e] of events.entries()) {
       // Let the dialogue play over the action, but finish it before a full-screen transition.
       if (e.type==='phaseStarted' || e.type==='levelUp') {
         if (exchangeEnd) await exchangeEnd;
         exchangeEnd=undefined;
+        reactions.clear();
       }
       if (enemyPhase && e.type==='expGained') {
         const unit=battle.raw().units.find(u=>u.uid===e.unit)!;
@@ -1509,7 +1550,8 @@ async function play() {
         if(guardTalk?.event===e) exchangeEnd=beginExchange(guardTalk.lines);
         const guard=battle.raw().units.find(u=>u.uid===e.by && u.id==='fiona');
         if(guard)reactFace(guard,'resolve');
-        acknowledge(piece(e.target),piece(e.by),'glance');
+        reactions.stop(piece(e.by));
+        reactions.respond(piece(e.target),piece(e.by),'guarded');
         acknowledge(piece(e.by),piece(e.target),'alarm');
       }
       if (e.type === 'unitArrived' && e.side === 'enemy') {
@@ -1605,6 +1647,13 @@ async function play() {
         ginka=false;
         meteor=undefined;
         // The engine has resolved the entire enemy turn before its replay starts.
+        if(enemyPhase && !reduced && !press?.dragging){
+          enemyHome={...pan};
+          // Bring an off-screen first actor into view under the phase banner.
+          const first=nextEnemy(events,index+1);
+          const actor=first && displayed(first);
+          if(actor)frame([actor],520);
+        }
         if (e.side === 'ally') {
           await fadeBulwark(world, reduced);
           await finishNotice();
@@ -1613,6 +1662,10 @@ async function play() {
         if (e.side === 'ally' && battle.raw().result) continue;
         if (e.side === 'ally' && arrivals.length) {
           arrivalMessage = await revealEnemies(arrivals.splice(0), reduced);
+        }
+        if(e.side==='ally' && enemyHome){
+          glide(enemyHome,520);
+          enemyHome=undefined;
         }
         bgm.setPhase(e.side);
         if(e.side==='enemy')presence.defend();
@@ -1637,6 +1690,10 @@ async function play() {
             moments.approach(mover.id,[...e.path,e.to]);
           }
           const travel = mover.team === 'enemy' ? enemyTravel(e.from, e.path, e.to) : undefined;
+          if(enemyHome && travel?.duration){
+            const targets=nextTargets(events,index+1,e.unit,displayed);
+            frame([...targets,dest],travel.duration,travel.route.map(at));
+          }
           const positions = (travel?.route ?? [e.from, ...e.path, e.to]).map((p) => ({
             left: at(p).x + 'px',
             top: at(p).y + 'px',
@@ -1675,11 +1732,23 @@ async function play() {
         if (!node) continue;
         const source = e.type==='strike' ? piece(e.attacker) : null;
         const attacker = e.type==='strike' ? battle.raw().units.find(unit=>unit.uid===e.attacker) : undefined;
+        reactions.stop(source);
+        reactions.stop(node);
         const impact=()=>{
           const current=health?.get(e.target);
+          const max=current?.maxhp??u.maxhp;
+          const before=current?.hp??(e.type==='strike'?e.targetHp+e.damage:e.targetHp-e.amount);
           if(current)current.hp=e.targetHp;
           showHp(node,current ? {...u,...current} : u,e.targetHp,reduced);
-          if(e.type==='healed' && e.source==='staff'&&!tech)acknowledge(node,piece(e.unit),'bow');
+          if(e.type==='healed' && e.source==='staff' && !tech){
+            const healer=piece(e.unit);
+            reactions.respond(node,healer,'thanks');
+            if(inDanger(before,max) && !inDanger(e.targetHp,max))acknowledge(healer,node,'bow');
+          }
+          if(e.type==='strike' && !tech && u.team==='player' && e.hit && !e.defeated &&
+            (e.damage>=max*.35 || (!inDanger(before,max) && inDanger(e.targetHp,max)))){
+            reactions.nearby(node,'concern',source,guarded??undefined);
+          }
           if (!tech && u.team === 'player' && portraitsFx) {
             if (e.type === 'healed') portraitsFx.react(u.uid,'recover');
             else if (!e.hit) portraitsFx.react(u.uid,'evade');
@@ -1696,6 +1765,11 @@ async function play() {
               const message=enemyLog.join(' ／ ');
               if(cue)cue.contact(e.hit,message);
               else el('notice').textContent=message;
+              if(enemyHome && !e.defeated){
+                const next=nextEnemy(events,index+1);
+                const start=next && displayed(next);
+                if(start)glide(leadFrame(pan,board.clientWidth,scale(),feet(node),start),300,130);
+              }
             } else if(!cue)el('notice').textContent=(line?line+'　':names(u)+'　')+strikeText(e);
             if (!tech && u.team === 'player' && !e.defeated) {
               if (!e.hit) voices?.say(u.id,'evade',.65);
@@ -1743,8 +1817,10 @@ async function play() {
           } else {
             const point=feet(node), k=scale();
             const x=point.x*k+pan.x, y=point.y*k+pan.y;
-            // Only move the camera when the impact would be behind the HUD or outside the map.
-            if (x<65 || x>board.clientWidth-65 || y<130 || y>495)
+            // Keep the same shot through counters. Player actions retain their original framing.
+            if(enemyPhase){
+              if(e.role==='active')frame([point,...(guarded?[feet(guarded)]:[]),feet(source)],enemyDuration(275));
+            } else if (x<65 || x>board.clientWidth-65 || y<130 || y>495)
               camera({x:pan.x+clamp(x,180,board.clientWidth-180)-x,y:pan.y+clamp(y,225,400)-y});
             if (!tech && attacking && portraitsFx) {
               portraitsFx.react(attacker.uid,'attack');
@@ -1786,7 +1862,7 @@ async function play() {
         dodgedBy=e.hit?undefined:e.target;
         if (e.defeated) {
           if(!reduced && u.team==='enemy'){
-            if(!tech&&source)witness(world,source,'cheer',280);
+            if(!tech&&source)reactions.nearby(source,'cheer');
             if(!tech)answerPack(world,node,false);
             if(u.boss||u.id==='armor')stir(world,feet(node),'gust');
           }
@@ -1815,6 +1891,9 @@ async function play() {
               const card = hud.querySelector<HTMLButtonElement>('#cards [data-uid="' + CSS.escape(u.uid) + '"]');
               if (card) markDown(card);
               el('notice').textContent = names(u) + '　戦闘不能';
+              const caller=cryFor(battle.raw().units,u);
+              const friend=caller && battle.raw().units.find(unit=>unit.id===caller[0] && unit.team==='player');
+              if(friend)reactions.respond(piece(friend.uid),node,'loss');
               if(!reacted && !tech && !dialoguePending) {
                 reacted=await lament(u);
               }
@@ -1835,6 +1914,7 @@ async function play() {
     }
     if (sanctuary) await sanctuary;
     if (exchangeEnd) await exchangeEnd;
+    reactions.clear();
     return arrivalMessage;
   }
   async function showGrowth(unit: Unit, level: number, gains: number[]) {
@@ -1918,6 +1998,7 @@ async function play() {
         {tech:cmd.type === 'art' ? cmd.tech : undefined, dialoguePending:!!chatter||!!drama,
           bridgeCall:drama==='bridge', guardTalk, health});
     } finally {
+      takeCamera();
       if(cmd.type==='art') air.hush(false);
     }
     render();
@@ -2372,7 +2453,7 @@ async function play() {
     el('notice').textContent='ミーナをリリアの隣、古橋の上に移動してください。';
     return;
   }
-  if(artReview && ((demo==='report' && (stage===2 || stage===4)) || (stage===2 && demo==='call'))){
+  if(artReview && (stage===2 || stage===4) && (demo==='report' || demo==='call')){
     const start=document.createElement('button');
     start.className='phase-demo-start';
     start.textContent=demo==='report'?'戦果報告を試す':'仲間の呼びかけを試す';
@@ -2383,7 +2464,11 @@ async function play() {
     const s=battle.raw();
     if(demo==='call'){
       const fallen=party.find(u=>u.id===params.get('hero'))??party[0];
-      await lament(fallen);
+      const reactions=new AllyReactions(world,el('cards'));
+      const caller=cryFor(s.units,fallen);
+      const piece=(id:string)=>world.querySelector<HTMLElement>('.piece.player[data-hero="'+CSS.escape(gameId(id))+'"]');
+      if(caller)reactions.respond(piece(caller[0]),piece(fallen.id),'loss');
+      try {await lament(fallen);} finally {reactions.clear();}
     }else{
       // Synthetic log only for this isolated, unsaved rehearsal.
       const sample={...s,turn:stage===4?7:s.stage.turns??s.turn,units:s.units.map(u=>({...u})),log:[...s.log]};

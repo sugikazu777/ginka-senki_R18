@@ -6,13 +6,13 @@
       "text": "はいっ、いただき！"
     },
     "guard": {
-      "start": 6.304807,
-      "duration": 2.211451,
+      "start": 6.133356,
+      "duration": 2.554331,
       "text": "フィオナ、助かったよ！"
     },
     "rescue": {
-      "start": 19.53898,
-      "duration": 2.610907,
+      "start": 19.514433,
+      "duration": 2.66,
       "text": "えへへっ、ごめんごめん！"
     },
     "victory": {
@@ -56,7 +56,7 @@
     },
     "rescue": {
       "start": 25.422721,
-      "duration": 2.960522,
+      "duration": 2.36,
       "text": "ありがとう。もう、大丈夫よ。"
     },
     "victory": {
@@ -107,12 +107,12 @@
   "serena": {
     "guard": {
       "start": 13.34542,
-      "duration": 2.715488,
-      "text": "おかげで、詠唱に集中できます。"
+      "duration": 2.600635,
+      "text": "ありがとうございます、フィオナさん。"
     },
     "rescue": {
       "start": 31.269705,
-      "duration": 2.338435,
+      "duration": 2.13,
       "text": "はい。気をつけますね。"
     },
     "victory": {

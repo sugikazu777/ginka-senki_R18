@@ -89,14 +89,21 @@ function slipstream(c:CanvasRenderingContext2D,t:number,tint:string) {
   c.restore();
 }
 
-export function defend(figure: HTMLElement, id: string, hit: boolean, side: number) {
-  const facing = directions.indexOf(figure.dataset.facing ?? 'back-right');
+// The first four rows also contain the individual ready poses before contact.
+export function allyPose(id:string,direction:string,hit=true){
+  const facing = directions.indexOf(direction);
   const sheet = strip(id, 8, hit ? 'answer-pose brace' : 'answer-pose dodge');
   if (!sheet || facing < 0 || !responses[id]) return;
-  const [distance, lift, tint] = responses[id];
   // Same 256px crop inside the 384px motion cell as the idle clips.
   sheet.style.left = (facing % 2 ? 88 : 48) / 384 * 100 + '%';
   sheet.style.backgroundPositionY = ((hit ? 0 : 4) + facing) * 100 / 7 + '%';
+  return sheet;
+}
+
+export function defend(figure: HTMLElement, id: string, hit: boolean, side: number) {
+  const sheet=allyPose(id,figure.dataset.facing ?? 'back-right',hit);
+  if(!sheet)return;
+  const [distance, lift, tint] = responses[id];
   figure.append(sheet);
   const echo=hit?undefined:afterimage(figure,sheet,tint);
   return {
