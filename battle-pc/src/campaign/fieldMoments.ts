@@ -36,7 +36,7 @@ export class FieldMoments {
   private last=new Map<string,number>();
   // Preserve the tail of a burst across an ordinary HUD redraw only.
   drifting(){
-    return Array.from(this.world.querySelectorAll<HTMLElement>('.pass-leaf,.apiary-bee,.hedge-bird'));
+    return Array.from(this.world.querySelectorAll<HTMLElement>('.pass-leaf,.apiary-bee,.hedge-bird,.battle-dust'));
   }
   clear(){
     this.drifting().forEach(el=>el.remove());

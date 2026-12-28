@@ -7,6 +7,7 @@ import {previousPositions,reverseTurn} from './fieldMotion';
 import {enemyDuration, enemyTravel} from './enemyPace';
 import {enemyFrame, leadFrame, nextEnemy, nextTargets} from './enemyCamera';
 import {cryFor,FieldSound} from './fieldSound';
+import {FieldAtmosphere} from './fieldAtmosphere';
 import {fieldScene, isFieldPreview, type FieldStage} from './fieldScene';
 import {addSpringWater, springEmblem} from './honeyPassSprings';
 import {openArtMenu, showArtBanner} from './artMenu';
@@ -176,6 +177,8 @@ async function play() {
   el('notice').textContent = scene.notice;
   // The preview can start in the art dialog, which is outside #field.
   const air=new FieldSound(stage);
+  const atmosphere=new FieldAtmosphere(board,air);
+  let replaying=false;
   const combatSound = new CombatSound();
   const introduced = new Set<string>();
   let exchanges = new Exchanges();
@@ -364,7 +367,7 @@ async function play() {
     }
     if (actor === u)
       el('notice').textContent =
-        names(u) + 'の移動先を選択。射程内の対象はそのまま選べます。';
+        names(u) + 'の移動先を選択。赤みが強いマスほど多くの敵の射程内です。';
     else if (isWagon(u))
       el('notice').textContent = names(u) + '　' + supplyNote(u);
     else if (u.team === 'enemy')
@@ -486,7 +489,11 @@ async function play() {
   numbers.className='combat-numbers';
   numbers.setAttribute('aria-hidden','true');
   board.append(world,numbers);
-  decorateField(board,world,stage);
+  const openingWind = decorateField(board,world,stage);
+  function openingBreeze() {
+    openingWind?.();
+    air.opening();
+  }
   for (const [key,url] of Object.entries(generatedTiles)) world.style.setProperty('--tile-'+key, 'url('+url+')');
   board.setAttribute('aria-description','左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。');
   const minZoom = map?.margin ? .27 : .3, maxZoom = 2;
@@ -678,9 +685,11 @@ async function play() {
       row.append(stat);
     }
     info.append(row);
-    if(actor && !target && !positioned && !battle.canto()) {
-      const frame=idleFrames.get(gameId(actor.id));
-      if(frame) formation.preview(s,actor,{x,y},info,frame,names);
+    const canto=battle.canto();
+    const mover=canto?s.units.find(v=>v.uid===canto.unit):actor;
+    if(mover && !target && !positioned) {
+      const frame=idleFrames.get(gameId(mover.id));
+      if(frame) formation.preview(s,mover,{x,y},info,frame,names,!!canto);
     }
     info.dataset.at = key;
     // 左上のマスを調べるときだけ反対側へ退避する。
@@ -889,7 +898,7 @@ async function play() {
     const s = battle.raw();
     cancelIdle();
     if(!actor||target||s.result) formation.reset();
-    air.update(s);
+    if(!replaying)atmosphere.sync(s);
     // Airborne particles finish their short arcs even if the last strike
     // immediately hands control back to the player and rebuilds the board.
     const key = s.stage.map.join('\n') + ':' + matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -940,7 +949,6 @@ async function play() {
     } else if (actor && !positioned) {
       for (const p of battle.reachable(actor.uid)) reachable.set(p.x + ',' + p.y, p.path);
     }
-    formation.paths(reachable);
     const attackRange = actor && actor.weapon.type !== 'staff'
       ? positioned && destination
         ? new Set(campaignEngine.core.rangeTiles(s,destination.x,destination.y,actor.weapon).map(p => p.x+','+p.y))
@@ -948,6 +956,8 @@ async function play() {
       : undefined;
     const enemy = !actor && inspected?.team === 'enemy' ? inspected : undefined;
     const threat = enemy && campaignEngine.core.threatTiles(s, enemy);
+    const mover=wait?s.units.find(u=>u.uid===wait.unit):actor;
+    const risks=formation.paths(reachable,s,!target&&!s.result?mover:undefined,enemy);
     const movement = new Set(enemy && enemy.ai !== 'boss'
       ? battle.reachable(enemy.uid).map(p => p.x + ',' + p.y) : []);
     for (let y = 0; y < s.h; y++)
@@ -975,6 +985,9 @@ async function play() {
           ((destination ?? selectedTile)?.x === x && (destination ?? selectedTile)?.y === y ? ' chosen' : '') +
           (s.stage.enemyBlock?.x===x && s.stage.enemyBlock.y===y ? ' herb-block' : '');
         if(cell.className!==classes)cell.className=classes;
+        const risk=risks.get(x+','+y);
+        if(risk && (threat?threat.has(x+','+y):!u)) cell.dataset.risk=String(Math.min(6,risk));
+        else cell.removeAttribute('data-risk');
         if(rebuild) {
           grid.push(cell);
           cell.style.left = p.x + 'px';
@@ -1013,6 +1026,7 @@ async function play() {
         const {name,stats,notes} = terrainDetails(x,y);
         const effects = stats.length ? stats.map(stat => stat.join(' ')) : ['進入不可'];
         const description = [(u ? names(u) + '　' : '') + name + ' (' + x + ', ' + y + ')', ...effects,...notes];
+        if(risk && cell.dataset.risk)description.push('敵 '+risk+' 体の攻撃範囲内');
         const label=description.join('　');
         if(cell.getAttribute('aria-label')!==label)cell.setAttribute('aria-label',label);
         const prop = tile.id === 'forest' ? propImages.tree : tile.id === 'house' ? propImages.barn : undefined;
@@ -1305,6 +1319,15 @@ async function play() {
     const options = selected ? s.units.filter(t => battle.check({
       type: selected.weapon.type === 'staff' ? 'skill' : 'attack', unit:selected.uid, to:destination, target:t.uid,
     }).ok) : [];
+    if(selected && destination && selected.weapon.type!=='staff')
+      formation.hints(s,selected,destination,target?[target]:options);
+    if(positioned && selected && destination && !target) {
+      const {danger,guard,wards}=formation.arrived(s,selected,destination);
+      if(inspected===selected) {
+        const cover=guard?'　'+names(guard)+'の護衛':wards.length?'　'+wards.map(names).join('・')+'を護衛':'';
+        el('notice').textContent=names(selected)+'　'+(danger.length?'敵 '+danger.length+' 体の攻撃範囲内':'敵の攻撃範囲外')+cover+'　対象または行動を選択してください。';
+      }
+    }
     const pick = (unit: Unit) => { inspected = target = unit; render(); };
     if(selected && u===selected && positioned && options.some(t=>t.team==='enemy') && !inDanger(u.hp,u.maxhp))
       showFace(details,options.some(t=>t.boss)?'resolve':'intent');
@@ -1351,7 +1374,7 @@ async function play() {
         forecastBar(world,target,-preview.loss,preview.twice);
         forecastBar(world,actor,-preview.counter,preview.replyTwice);
         const line = (a: typeof f.a) => a.dmg + 'ダメージ' + (a.double ? ' ×2' : '') + '　命中 ' + a.hit + '%　必殺 ' + a.crit + '%' + (a.crit ? '（' + a.critDmg + 'ダメージ）' : '');
-        el('notice').textContent = '攻撃　' + line(f.a) + '\n' + (f.d ? '反撃　' + line(f.d) : '反撃なし');
+        el('notice').textContent = '攻撃　' + line(f.a) + (preview.loss>=target.hp?'　命中時に撃破見込み':'') + '\n' + (f.d ? '反撃　' + line(f.d) : '反撃なし');
       } else if (valid && type === 'skill' && target && prediction) {
         forecastBar(world,target,prediction.amount);
         el('notice').textContent = names(target) + '　HP ' + prediction.amount + ' 回復';
@@ -1481,6 +1504,8 @@ async function play() {
   } = {}) {
     let {tech}=options;
     const {dialoguePending,bridgeCall,guardTalk,health}=options;
+    const winningBlow = battle.raw().result==='win' && ['rout','boss'].includes(battle.raw().stage.objective)
+      ? [...events].reverse().find(e=>e.type==='strike' && e.defeated) : undefined;
     const reactions=new AllyReactions(world,el('cards'));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const piece = (id: string) =>
@@ -1542,6 +1567,7 @@ async function play() {
           current.hp+=e.gains.maxhp;
           current.maxhp+=e.gains.maxhp;
           showHp(node,{...unit,...current},current.hp,true);
+          atmosphere.health(e.unit,current.hp,current.maxhp);
         }
         continue;
       }
@@ -1712,6 +1738,7 @@ async function play() {
         node.style.left = dest.x + 'px';
         node.style.top = dest.y + 'px';
         node.style.zIndex = String(2000 + Math.round(dest.y));
+        atmosphere.move(e.unit,e.to);
         if(node.dataset.beast==='armor'||node.dataset.beast==='ingrid'){
           stir(world,dest,'stone');
           presence.land(dest);
@@ -1732,6 +1759,7 @@ async function play() {
         if (!node) continue;
         const source = e.type==='strike' ? piece(e.attacker) : null;
         const attacker = e.type==='strike' ? battle.raw().units.find(unit=>unit.uid===e.attacker) : undefined;
+        if(attacker)atmosphere.engage(attacker,u);
         reactions.stop(source);
         reactions.stop(node);
         const impact=()=>{
@@ -1739,6 +1767,7 @@ async function play() {
           const max=current?.maxhp??u.maxhp;
           const before=current?.hp??(e.type==='strike'?e.targetHp+e.damage:e.targetHp-e.amount);
           if(current)current.hp=e.targetHp;
+          atmosphere.health(e.target,e.targetHp,max,e===winningBlow && u.team==='enemy');
           showHp(node,current ? {...u,...current} : u,e.targetHp,reduced);
           if(e.type==='healed' && e.source==='staff' && !tech){
             const healer=piece(e.unit);
@@ -1757,6 +1786,7 @@ async function play() {
           if (e.type==='strike') {
             if(e.hit && attacker && source){
               presence.hit(attacker,source,node,!!tech);
+              if(!tech)air.clash(combatSound);
               moments.impact(attacker.id,feet(node));
             }
             if(enemyPhase && attacker) {
@@ -1991,6 +2021,11 @@ async function play() {
     const guardTalk=guardEvent && chatter ? {event:guardEvent,lines:chatter} : undefined;
     const cast = result.events.findIndex(e => e.type === 'artUsed');
     let arrival:string|undefined;
+    if(previewed){
+      const step=result.events.find(e=>e.type==='moved' && e.unit===previewed);
+      if(step?.type==='moved')atmosphere.move(step.unit,step.to);
+    }
+    replaying=true;
     if(cmd.type==='art') air.hush(true);
     try {
       arrival = await showActions(result.events.filter((e, i) =>
@@ -1999,6 +2034,7 @@ async function play() {
           bridgeCall:drama==='bridge', guardTalk, health});
     } finally {
       takeCamera();
+      replaying=false;
       if(cmd.type==='art') air.hush(false);
     }
     render();
@@ -2069,7 +2105,7 @@ async function play() {
   }
   async function curtain(won:boolean, finisher?:string, allClear=false, snapshot=battle.raw()) {
     stopExchange();
-    air.update(battle.raw(),true);
+    atmosphere.finish(won);
     const units=snapshot.units;
     const casualties=units.filter(u=>u.team==='player'&&!u.alive).length;
     const pair=allClear && !talkBox.childElementCount ? script('allClear'):undefined;
@@ -2110,6 +2146,7 @@ async function play() {
     }
   }
   function clearPresentation() {
+    atmosphere.reset();
     root.querySelector('.war-record')?.remove();
     formation.reset();
     stopExchange();
@@ -2147,6 +2184,7 @@ async function play() {
     startCamera();
     el('notice').textContent = scene.notice;
     render();
+    openingBreeze();
     opening();
   }
   // ---------- 戦闘中の会話(戦闘を止めない短い吹き出し) ----------
@@ -2266,6 +2304,51 @@ async function play() {
   save();
   render();
   // Rehearsal links are restricted to unsaved field previews.
+
+  if(artReview && stage===4 && demo==='tactics') {
+    const mina=party.find(u=>u.id==='mina')!;
+    Object.assign(party.find(u=>u.id==='fiona')!,{x:4,y:4,bulwark:true,acted:true});
+    Object.assign(mina,{x:2,y:5});
+    Object.assign(battle.raw().units.find(u=>u.uid==='soldier#1')!,{x:5,y:2});
+    battle.raw().units.find(u=>u.uid==='soldier#2')!.hp=9;
+    select(mina,false);
+    changeZoom(1);
+    const point=at({x:4.5,y:5});
+    camera({x:centerX-point.x*scale(),y:365-point.y*scale()});
+    el('notice').textContent='ミーナをフィオナの右下へ。護衛と敵の射程を確認して、黒狼 #2 を狙ってみましょう。';
+    return;
+  }
+
+  if(artReview && stage===4 && demo==='atmosphere'){
+    const {atmospherePreview}=await import('./atmospherePreview');
+    busy=board.inert=footer.inert=true;
+    const home={...pan}, initial=zoom;
+    const start=textElement('button','戦場の空気の変化を再生');
+    start.className='phase-demo-start';
+    try {
+      await atmospherePreview(battle.raw(),events=>showActions(events,{dialoguePending:true}),async()=>{
+        changeZoom(1.2);
+        const p=at({x:4.3,y:4.7});
+        camera({x:centerX-p.x*scale(),y:305-p.y*scale()});
+        render();
+        root.append(start);
+        await new Promise<void>(resolve=>start.onclick=()=>resolve());
+        start.remove();
+        openingBreeze();
+        cancelIdle();
+      },caption=>el('round').textContent=caption);
+    } finally {
+      start.remove();
+      clearPresentation();
+      introduced.clear();
+      changeZoom(initial);
+      camera(home);
+      busy=board.inert=footer.inert=false;
+      render();
+      el('notice').textContent=scene.notice;
+    }
+    return;
+  }
 
   if(artReview && demo==='encore'){
     // Isolated rehearsal. Replay movement with the normal field renderer, then
@@ -2672,7 +2755,9 @@ async function play() {
   }
   // Keep the opening tutorial and spoken story cues intact. The first input
   // dismisses the visual entrance without consuming the player's command.
-  if(!demo && resumedTurn===undefined && !battle.raw().result && !battle.canto())
+  if(!demo && resumedTurn===undefined && !battle.raw().result && !battle.canto()){
+    openingBreeze();
     deploy(root,world,stage,party,voices);
+  }
   opening();
 }

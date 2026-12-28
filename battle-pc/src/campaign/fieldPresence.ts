@@ -185,6 +185,19 @@ export class FieldPresence {
     if(tile?.code==='B')stir(this.world,p,'bridge');
     else if(tile?.id!=='water')this.leave('print',p,1);
   }
+  // Kick up soil at the actual feet, underneath sprites and HP plates. The
+  // bridge and stream keep their own surface responses instead of dirt.
+  private dust(p:Pos,side:number) {
+    for(let i=0;i<3;i++) {
+      const puff=detail(this.world,'battle-dust',p);
+      const d=(i===1 ? -side : side)*(69+22*i);
+      puff.animate([
+        {opacity:0,translate:'-50% -50%',scale:.25},
+        {opacity:.89,translate:(d*.55-40)+'px -35px',scale:1.26,offset:.24},
+        {opacity:0,translate:(d-22)+'px '+(-45-i*11)+'px',scale:1.76}
+      ],{delay:i*60,duration:980+i*190,fill:'both',easing:'ease-out'}).onfinish=()=>puff.remove();
+    }
+  }
   hit(unit:Unit,source:HTMLElement,target:HTMLElement,art:boolean){
     if(quiet.matches)return;
     const p=feet(target),side=p.x>=feet(source).x?1:-1;
@@ -195,6 +208,8 @@ export class FieldPresence {
     if(tile?.code==='B'){
       stir(this.world,p,'bridge');
       this.leave('chips',p,side);
+    }else if(!art && this.world.parentElement?.dataset.air==='melee'){
+      this.dust(p,side);
     }
     if(magic)this.leave('embers',p,side);
     else if(bow&&unit.team==='player')this.leave('shaft',p,side);
