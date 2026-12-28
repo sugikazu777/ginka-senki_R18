@@ -23,16 +23,6 @@
   mask-image:linear-gradient(transparent 12%,black 37%,#000d 78%,transparent 98%);filter:brightness(.72) saturate(.65) blur(1px)}
 .bridge-mirror{width:100%;height:100%;transform:scaleY(-1);animation:mirror-wake .47s ease-in-out alternate infinite}
 @keyframes mirror-wake {to{translate:4px -3px;transform:scaleY(-.96) skewX(3deg)}}
-.stand-down:not(.look-back) .after-battle {display:none}
-.stand-down:not(.look-back) .after-battle.facing-stance + .map-figure{visibility:visible}
-.stand-down .piece .map-hp,.stand-down .hp-leader{opacity:0;transition:opacity .45s}
-.stand-down .piece.acted .map-figure:not(.atlas-step):not(:has(.answer-pose)){filter:none;opacity:1}
-#field button.field-ending.breath {background:transparent}
-.field-ending.breath .field-ribbon{animation:reveal-crest .42s ease-out 1.34s backwards}
-.field-ending.breath .field-ribbon span{animation:voice-in .22s ease-out 1.4s backwards}
-.field-ending.breath.wounded .field-ribbon{filter:saturate(.62)}
-.field-ending.breath.wounded i{opacity:.6}
-@keyframes voice-in {from{opacity:0}}
 @media(prefers-reduced-motion:reduce){
  .hedge-bird,.apiary-bee,.trail-grass,.pass-leaf,.bridge-pool{display:none}
 }

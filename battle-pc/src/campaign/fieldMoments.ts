@@ -1,6 +1,4 @@
 import type {Pos} from '../engine/battle/api';
-import {feet} from './combatFx';
-import {battlePose,faceOpponent} from './allyFacing';
 import cart from '../../assets/images/collections/tactical-battle/field-life/cart.webp?url';
 import startled from '../../assets/images/collections/tactical-battle/field-life/cart-alert.webp?url';
 import lulu from '../../assets/images/collections/tactical-battle/field-life/lulu.webp?url';
@@ -210,41 +208,4 @@ export class FieldMoments {
     c.clearRect(0,0,192,128);
     c.drawImage(image,0,0,192,128);
   }
-}
-
-// Pair nearby survivors from their actual positions. Temporary poses never
-// change the directions saved for battle, even if the ribbon is skipped.
-export function standDown(world:HTMLElement,casualties:number){
-  const heroes=Array.from(world.querySelectorAll<HTMLElement>('.piece.player[data-hero]:not([hidden])'));
-  const turns:HTMLElement[]=[];
-  const motion:Animation[]=[];
-  const remaining=new Set(heroes);
-  world.classList.add('stand-down');
-  for(const node of heroes){
-    const body=node.querySelector<HTMLElement>('.map-figure');
-    if(!body)continue;
-    motion.push(body.animate([{translate:'0 0'},{translate:'0 5px',rotate:'2deg',offset:.55},
-      {translate:'0 2px'}],{delay:560,duration:410,easing:'ease-in-out'}));
-    if(!remaining.delete(node))continue;
-    const d=(n:HTMLElement)=>Math.round(Math.hypot(feet(n).x-feet(node).x,feet(n).y-feet(node).y));
-    const other=[...remaining].sort((a,b)=>d(a)-d(b))[0];
-    if(!other)continue;
-    remaining.delete(other);
-    for(const [hero,friend] of [[node,other],[other,node]]){
-      const turn=document.createElement('span');
-      turn.className='turned-ally after-battle';
-      hero.insertBefore(turn,hero.querySelector('.map-figure'));
-      turns.push(turn);
-      faceOpponent(turn,battlePose(hero.dataset.hero!,feet(hero),feet(friend)));
-      motion.push(turn.animate([{translate:'-50% 0'},{translate:'-50% '+(casualties?6:3)+'px',offset:.58},
-        {translate:'-50% '+(casualties?4:0)+'px'}],{delay:960,duration:360,fill:'forwards'}));
-    }
-  }
-  const turnTimer=window.setTimeout(()=>world.classList.add('look-back'),960);
-  return ()=>{
-    clearTimeout(turnTimer);
-    world.classList.remove('stand-down','look-back');
-    motion.forEach(a=>a.cancel());
-    turns.forEach(el=>el.remove());
-  };
 }

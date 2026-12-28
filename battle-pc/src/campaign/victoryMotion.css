@@ -1,0 +1,34 @@
+.stand-down .after-battle:not(.playing) {display:none}
+.stand-down .turned-ally.after-battle:not(.playing) + .map-figure {visibility:visible}
+.stand-down .after-battle.playing:is(.victory-motion,.facing-stance) + .map-figure {visibility:hidden}
+.stand-down .victory-motion {
+  position:absolute;left:50%;bottom:var(--foot-offset);width:var(--figure-width);
+  height:var(--figure-height);translate:-50% 0;pointer-events:none;
+}
+.victory-motion > span {
+  position:absolute;bottom:0;
+  background-size:800% 600%;background-repeat:no-repeat;
+  filter:drop-shadow(0 2px 2px #22190d55);
+}
+.stand-down .piece .map-hp,.stand-down .hp-leader,
+.stand-down .bulwark-aura,.stand-down .piece.enemy,
+#field:has(.field-ending.breath) :is(header,#battle-hud) {
+  opacity:0;transition:opacity .36s ease;
+}
+.stand-down .piece.acted .map-figure:not(.atlas-step):not(:has(.answer-pose)){filter:none;opacity:1}
+.stand-down .cell {background-image:none;--tile:transparent}
+.stand-down .field-traces {opacity:.22;transition:opacity .6s}
+.stand-down .piece.player[data-hero]:not(:has(.after-battle)) {visibility:hidden}
+#field button.field-ending.breath {
+  background:linear-gradient(#091a2c45,transparent 26% 60%,#061329a6 87%,#091728);
+  align-items:end;
+}
+.field-ending.breath .field-ribbon {
+  margin-bottom:50px;padding:17px 0 22px;
+  animation:reveal-crest .42s ease-out var(--reveal) backwards;
+}
+.field-ending.breath .field-ribbon strong {font-size:62px}
+.field-ending.breath .field-ribbon span {animation:voice-in .22s ease-out calc(var(--reveal) + 60ms) backwards}
+.field-ending.breath.wounded .field-ribbon{filter:saturate(.62)}
+.field-ending.breath.wounded i{opacity:.6}
+@keyframes voice-in {from{opacity:0}}

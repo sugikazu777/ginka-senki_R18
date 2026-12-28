@@ -5,7 +5,7 @@ import {dialogueCue, type DialogueCue} from './battleVoice';
 import './battlePolish.css';
 import {answerPack, signal} from './reactions';
 import {enemyDuration} from './enemyPace';
-import {standDown} from './fieldMoments';
+import {standDown} from './victoryMotion';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 export function inDanger(hp:number, max:number) { return hp > 0 && hp*4 <= max; }
@@ -165,7 +165,7 @@ export class Exchanges {
   }
 }
 
-export async function ending(root:HTMLElement, world:HTMLElement, won:boolean, turn:number, casualties:number,
+export async function ending(root:HTMLElement, world:HTMLElement, won:boolean, turn:number, casualties:number,living:Set<string>,
   phrase:Phrase|undefined, speaker:string, voice:()=>void, sound:Sound,
   reply?:{speaker:string;cue:DialogueCue;play:()=>void}) {
   const stage=element('button','field-ending'+(won?'':' lost'));
@@ -175,7 +175,9 @@ export async function ending(root:HTMLElement, world:HTMLElement, won:boolean, t
     element('span','',phrase?speaker+'　「'+phrase[1].text+'」':won?(casualties?'戦闘不能　'+casualties+' 名':'全員生還'):'陣形を立て直し、もう一度挑みましょう。'));
   stage.append(panel);
   const drift = !reduce.matches && won;
-  const restore=drift?standDown(world,casualties):undefined;
+  const restore=drift?standDown(world,casualties,living):undefined;
+  const reveal=2360;
+  stage.style.setProperty('--reveal',reveal+'ms');
   stage.classList.toggle('breath',drift);
   stage.classList.toggle('wounded',casualties>0);
   if (drift) for (let i=0;i<(casualties?9:29);i++) {
@@ -187,16 +189,16 @@ export async function ending(root:HTMLElement, world:HTMLElement, won:boolean, t
   root.append(stage);
   stage.focus({preventScroll:true});
   const transform=world.style.transform;
-  const delay=drift?1400:reduce.matches?90:310;
+  const delay=drift?reveal+60:reduce.matches?90:310;
   const next=delay+(phrase?.[1].duration??0)*1000+180;
-  const duration=Math.max(reduce.matches?1450:2520,next+(reply?reply.cue.duration*1000+180:0)+60);
-  const move=reduce.matches?undefined:world.animate([{transform},{transform:'translate(4%, 3%) scale(.92) '+transform,offset:.8},{transform}],{duration:duration+230,easing:'ease-out'});
+  const duration=Math.max(reduce.matches?1450:drift?reveal+1360:2520,next+(reply?reply.cue.duration*1000+180:0)+60);
+  const move=reduce.matches||drift?undefined:world.animate([{transform},{transform:'translate(4%, 3%) scale(.92) '+transform,offset:.8},{transform}],{duration:duration+230,easing:'ease-out'});
   const bloom=()=>{
     stage.querySelectorAll('i').forEach(petal=>petal.hidden=false);
     sound(won?'bloom':'fade',won?(casualties?.68:1):.76,.86);
   };
   if(!drift)bloom();
-  const flowers=drift?window.setTimeout(bloom,1350):undefined;
+  const flowers=drift?window.setTimeout(bloom,reveal):undefined;
   const cue=window.setTimeout(voice,delay);
   const second=reply && window.setTimeout(()=>{
     panel.querySelector('span')!.textContent=reply.speaker+'　「'+reply.cue.text+'」';
