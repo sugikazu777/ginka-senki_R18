@@ -127,9 +127,19 @@ export async function playHeal(world: HTMLElement, caster: HTMLElement, target: 
         c.save();
         c.globalAlpha = clamp(p*9)*clamp((.58-p)*6);
         const x = dx + (dx > 0 ? -36 : 36);
+        const arcY = (u:number) => (dy-126)*(1-u)-u*72-63*Math.sin(Math.PI*u);
+        // Small blossoms follow the staff's arc and drift up before the seal opens.
+        for (let i=0; i<4; i++) {
+          const u = (i+1)/5, age = clamp((p-.12-u*.33)/.19);
+          if (!age || age===1) continue;
+          const px = x*(1-u), py = arcY(u);
+          const bloom = Math.sin(Math.PI*age);
+          light(c,px,py-21*age,17*bloom,'#b6f077');
+          lily(c,px,py-21*age,9*bloom,bloom*c.globalAlpha);
+        }
         for (let i=16; i>=0; i--) {
           const u = clamp((p-.12-i*.006)/.33);
-          const px = x*(1-u), py = (dy-126)*(1-u)-u*72-63*Math.sin(Math.PI*u);
+          const px = x*(1-u), py = arcY(u);
           if (i) light(c,px,py,2+(16-i)*.57,'#58ffb3');
           else star(c,px,py,19);
         }

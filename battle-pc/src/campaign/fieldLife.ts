@@ -72,15 +72,6 @@ export function acknowledge(node:HTMLElement|null,other:HTMLElement|null,kind:'g
     {rotate:'0deg',translate:'0 0'}],{duration:kind==='glance'?740:510,easing:'ease-in-out'});
 }
 
-// Use displayed positions. During enemy playback the engine is already several actions ahead.
-export function witness(world:HTMLElement,subject:HTMLElement,kind:'alarm'|'cheer',radius:number){
-  const distance=(n:HTMLElement)=>Math.hypot(parseFloat(n.style.left)-parseFloat(subject.style.left),
-    (parseFloat(n.style.top)-parseFloat(subject.style.top))*Math.SQRT2);
-  Array.from(world.querySelectorAll<HTMLElement>('.piece.player:not([hidden])'))
-    .filter(n=>n!==subject&&distance(n)<radius).sort((a,b)=>distance(a)-distance(b))
-    .slice(0,2).forEach(n=>acknowledge(n,subject,kind));
-}
-
 export function stir(world:HTMLElement,point:Pos,kind:'grass'|'bridge'|'stone'|'gust'){
   if(reduced.matches)return;
   const stone=kind==='stone',bridge=kind==='bridge';

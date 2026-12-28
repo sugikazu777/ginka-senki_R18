@@ -14,8 +14,15 @@
 #board .hp-forecast-mark.lethal {background:#922134;color:white;}
 .piece.enemy.hunting::after {
   content:"";position:absolute;inset:79% 4% -9%;z-index:-1;
-  background:radial-gradient(ellipse,#ff3e1bcb,#ff2b1277 46%,transparent 72%);
-  filter:drop-shadow(0 0 5px #ff734f);
+  background:radial-gradient(ellipse,#ffb57870 0%,#b20d16db 39%,#65061299 57%,transparent 72%);
+  box-shadow:inset 0 0 0 2px #f7ac738c,0 0 11px #840c1c80;
+  border-radius:50%;
+  animation:hunt-pulse .36s ease-out both;
+}
+@keyframes hunt-pulse {
+  from {opacity:0;scale:.52}
+  34% {opacity:1;scale:1.06}
+  to {opacity:.38;scale:.93}
 }
 .piece.enemy.hunting img {transform-origin:50% 100%}
 .wolf-sight {

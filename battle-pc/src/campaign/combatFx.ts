@@ -5,7 +5,7 @@ import type { Unit } from '../engine';
 import type { BattleEvent } from '../engine/battle/api';
 import { frontLeftStrip } from './frontLeft';
 import { battlePose } from './allyFacing';
-import {arrowWind,signature} from './signature';
+import {bladeTrail, shieldBloom, shieldRipple, shotTrail, signature} from './signature';
 import { silverBloom } from './ginkaFx';
 import { attackFrame, timeline } from '../s01/motion';
 import { gameId } from './encounter';
@@ -60,6 +60,9 @@ export function prepareStrikes(units:Unit[]) {
 const silver = '#8ee9ff',
   gold = '#ffc451',
   amber = '#ff7850';
+const accents:Record<string,string> = {
+  lilia:silver, mina:gold, fiona:'#ffc064', rosa:'#ff4266', serena:'#c09aff',
+};
 
 // Use displayed positions. The engine has already resolved the whole phase,
 // including later moves, counterattacks and casualties.
@@ -128,23 +131,26 @@ function slash(c: Brush, progress: number, color: string, claws: boolean) {
   c.restore();
 }
 
-function projectile(c: Brush, x: number, y: number, t: number, shot: 'arrow' | 'wind' | 'magic', wind:boolean) {
-  if (t < 0 || t > 1) return;
-  c.save();
+function projectile(c: Brush, x: number, y: number, t: number, shot: 'arrow' | 'wind' | 'magic', motif:string | undefined, critical:boolean) {
   const arrow = shot === 'arrow';
   const arc = arrow ? 27 : 10;
+  const personal = (arrow && motif==='mina') || (shot==='magic' && motif==='serena');
+  if (personal) shotTrail(c,x,y,arc,t,!arrow,critical);
+  if (t < 0 || t > 1) return;
+  c.save();
   c.translate(x * (1 - t), y * (1 - t) - 4 * arc * t * (1 - t));
   c.rotate(Math.atan2(-y - 4 * arc * (1 - 2 * t), -x));
-  const color = arrow ? '#ffda76' : shot === 'wind' ? '#afffea' : '#ae94ff';
-  const trail = c.createLinearGradient(-90, 0, 0, 0);
-  trail.addColorStop(0, color + '00');
-  trail.addColorStop(1, color);
-  c.fillStyle = trail;
+  const color = arrow ? '#ffda76' : shot === 'wind' ? '#afffea' : personal ? '#9261ff' : '#ae94ff';
   c.shadowColor = color;
   c.shadowBlur = 8;
-  c.fillRect(-90, -2, 90, 4);
+  if (!personal) {
+    const trail = c.createLinearGradient(-90, 0, 0, 0);
+    trail.addColorStop(0, color + '00');
+    trail.addColorStop(1, color);
+    c.fillStyle = trail;
+    c.fillRect(-90, -2, 90, 4);
+  }
   if (arrow) {
-    if (wind) arrowWind(c,t);
     c.fillStyle = '#573620';
     c.fillRect(-52, -2, 51, 4);
     c.fillStyle = '#fff7c4';
@@ -298,13 +304,14 @@ export async function playStrike(
   const shot = ally
     ? bow ? 'arrow' : ['magic', 'staff'].includes(attacker.weapon.type) ? 'magic' : undefined
     : motion?.shot;
-  const accents:Record<string,string>={lilia:silver,mina:gold,elis:'#88f3b6',fiona:'#ffc064',rosa:'#ff4266',serena:'#c09aff'};
+  const hero = gameId(attacker.id);
+  const motif = personal && ally && !effect && !event.skill && accents[hero] ? hero : undefined;
   const color = effect === 'meteor' ? '#7effc6' : event.shield ? gold :
-    personal && ally ? accents[gameId(attacker.id)]??silver : event.crit||bow ? gold : ally ? silver : amber;
+    personal && ally ? accents[hero]??silver : event.crit||bow ? gold : ally ? silver : amber;
   const figure = source.querySelector<HTMLElement>('.map-figure');
   const idle = figure ?? source.querySelector('img')!;
   const victim = target.querySelector<HTMLElement>('.map-figure, img')!;
-  const pose = !meteor && figure ? battlePose(gameId(attacker.id), a, b) : undefined;
+  const pose = !meteor && figure ? battlePose(hero, a, b) : undefined;
   const atlas = pose?.url;
   // Do not hide the original pose until the replacement sheet is available.
   const url = motion?.url ?? atlas;
@@ -440,16 +447,26 @@ export async function playStrike(
             -Math.max(18, Math.abs(dx) - 36),
             -dy + height - (ally ? 112 : 52),
             (p - release) / (contact - release),
-            shot, personal && attacker.id==='mina',
+            shot, motif, event.crit,
           );
-        else slash(c, (p - 0.31) / 0.41, color, !ally);
+        else if (motif==='lilia' || motif==='rosa' || motif==='fiona') {
+          bladeTrail(c,motif,(p-.31)/.41,event.crit);
+          if (motif==='fiona' && pose && ready) {
+            // Keep the ripple on the moving shield, independent of the victim's recoil.
+            const x = -Math.abs(dx)*(1-lunge*push)-7*Math.sin(windup*Math.PI);
+            const y = -dy*(1-lunge*push)+height;
+            shieldRipple(c,x,y,pose.direction,(p-.35)/.27,event.crit);
+          }
+        } else slash(c, (p - 0.31) / 0.41, color, !ally);
         if (struck) reaction?.glints(c, after);
         if (event.hit && struck) {
           // Let the first sparks open a little during hit stop.
           const spark = stop ? .1 * hold / stop + .9 * after : after;
-          impact(c, spark, color, event.shield, event.crit);
-          if (personal && !event.skill && !event.shield && ally) signature(c,gameId(attacker.id),spark,event.crit);
-          if (personal && !ally && target.dataset.unit==='fiona' && event.shield) signature(c,'fiona',spark);
+          if (motif && !event.shield) {
+            flare(c, (event.crit ? 46 : 34)*(1-spark)**3+1, color);
+            signature(c,motif,spark,event.crit);
+          } else impact(c, spark, color, event.shield, event.crit);
+          if (personal && !ally && target.dataset.unit==='fiona' && event.shield) shieldBloom(c,spark);
           if (effect === 'ginka-blade') silverBloom(c, spark, 132);
           if ((event.crit || event.shield) && spark < .68) {
             c.globalAlpha = .75 * (1 - spark / .68);
