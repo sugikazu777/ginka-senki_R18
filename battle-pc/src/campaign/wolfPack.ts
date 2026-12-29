@@ -94,3 +94,25 @@ export class WolfPack {
     this.active.delete(node);
   }
 }
+
+const species: Record<string,string> = {
+  bandit:'red', garda:'red', merc:'swift', vera:'swift', soldier:'black', helga:'black',
+  mage:'moon', morgana:'moon', armor:'bear', ingrid:'bear', archer:'hawk',
+};
+
+// During phase playback the engine may already be several actions ahead.
+// Only visible neighbours react. The signal never persists as a new facing.
+export function answerPack(world: HTMLElement, subject: HTMLElement, call: boolean) {
+  const family = species[subject.dataset.beast ?? ''];
+  if (reduced.matches || !family || family === 'hawk' || (!call && family === 'bear')) return;
+  const origin=feet(subject);
+  const near = Array.from(world.querySelectorAll<HTMLElement>('.piece.enemy[data-beast]:not([hidden])'))
+    .filter(n => n !== subject && !n.matches('.boss,.hunting,:has(.beast-stride,.enemy-attack)') &&
+      species[n.dataset.beast!] === family)
+    .map(n => ({n, distance: fieldDistance(origin,feet(n))}))
+    .filter(p => p.distance <= (call ? 5 : 3))
+    .sort((a,b) => a.distance - b.distance);
+  return near.slice(0,call ? 3 : 2).map(({n}, i) =>
+    signal(n, call ? 720 : 440, feet(n).x < origin.x, call ? 238 + i * 32 : i * 30,
+      call ? 'listen' : 'flinch'));
+}

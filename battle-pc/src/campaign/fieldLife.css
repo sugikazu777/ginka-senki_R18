@@ -1,4 +1,4 @@
-.beast-clip,.local-life,.ground-stir,.entry-leaf {position:absolute;pointer-events:none;display:none}
+.beast-clip,.local-life,.ground-stir,.entry-leaf,.wound-clip {position:absolute;pointer-events:none;display:none}
 @media (prefers-reduced-motion:no-preference){
   .at-rest .enemy:not(.hunting):has(.beast-clip)>img {opacity:0;animation:none}
   .at-rest .enemy:not(.hunting) .beast-clip{
@@ -23,6 +23,23 @@
     animation-duration:1.68s;rotate:var(--lean);filter:saturate(.82);--rise:.952
   }
   .at-rest .piece.player[data-condition="critical"] .map-figure.trail-right{rotate:calc(-1 * var(--lean))}
+  /* Other combatants keep their stance while an action plays. Let the
+     active attack, dodge, interception or movement own the entire figure. */
+  .piece.player:not(.walking,.intercepting,[data-condition=down]) .map-figure:not(.atlas-step,.drawing-bow,:has(.answer-pose)):has(> .wound-clip) {
+    background-image:none;
+    rotate:none;
+    --rise:.979;
+    & > :is(.idle-clip,canvas), &::before, &::after {display:none}
+    & > .wound-clip {
+      display:block;inset:0;background-size:800% 800%;background-repeat:no-repeat;
+    }
+  }
+  .piece[data-hero=serena][data-condition=critical] .wound-clip:not(.rising)::after {
+    content:"";position:absolute;left:var(--orb-x);top:37%;translate:-50% -50%;
+    width:12%;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(#402552c9,#54246f59 36%,transparent 68%);
+    animation:fading-orb 3350ms ease-in-out var(--orb-delay) infinite;
+  }
   .ground-stir{display:block;width:8px;height:4px;border-radius:85% 5%;z-index:3000;box-shadow:0 1px 2px #17231955}
   .ground-stir.stone{background:#87705c;border-radius:2px;width:5px;height:5px}
   .ground-stir.bridge{width:4px;height:3px;background:#f0d097}
@@ -41,6 +58,7 @@
 @keyframes beast-y{from{background-position-y:0}to{background-position-y:calc(800% / 7)}}
 @keyframes hawk-shadow{50%{scale:.75;opacity:.65}}
 @keyframes labored{0%,100%{scale:1 var(--rise,.98)}50%{scale:1 calc(var(--rise,.98) + .026)}}
+@keyframes fading-orb{0%,100%{opacity:.22}40%,65%{opacity:1}}
 @keyframes stream{0%{translate:0 -13px;rotate:18deg;opacity:0}40%,70%{opacity:.84}100%{translate:88px 46px;rotate:43deg;opacity:0}}
 @keyframes bend{0%,100%{rotate:-15deg}40%{rotate:29deg}68%{rotate:5deg}}
 @keyframes dew{0%,61%,95%,100%{opacity:0}65%{opacity:1;translate:0 0}85%{opacity:.75;translate:1px 17px}}
@@ -55,6 +73,9 @@
   #details:not(.enemy-details) .detail-portrait{animation:portrait-rest 5.6s ease-in-out infinite}
   #details[data-mood="relief"] .detail-portrait{animation:exhale .8s ease-in-out}
 }
+/* Keep the original face and blink layer as the loading/error fallback. */
+#battle-hud #details:has(.living-portrait:not([hidden])) :is(img.detail-portrait,.eyelids){visibility:hidden}
+#battle-hud #details .living-portrait{animation:none;pointer-events:none}
 @keyframes portrait-rest{50%{translate:.6px -1px;rotate:.16deg}}
 @keyframes exhale{35%{translate:0 3px;rotate:.8deg;opacity:.96}}
 

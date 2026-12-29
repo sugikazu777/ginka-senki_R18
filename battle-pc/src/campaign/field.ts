@@ -1,14 +1,15 @@
 import {Formation} from './formation';
+import {LivingPortrait} from './livingPortrait';
 import {prepareVictory} from './victoryMotion';
 import {SelectionGestures} from './selectionGestures';
 import {FieldPresence} from './fieldPresence';
-import {answerPack, prepareReaction} from './reactions';
+import {prepareReaction} from './reactions';
 import {displayTurn,warRecord} from './warRecord';
 import {dressIdle} from './idleMotion';
 import {previousPositions,reverseTurn} from './fieldMotion';
 import {enemyDuration, enemyTravel} from './enemyPace';
 import {beastStride, travelEase} from './beastStride';
-import {WolfPack} from './wolfPack';
+import {answerPack, WolfPack} from './wolfPack';
 import {enemyFrame, leadFrame, nextEnemy, nextTargets} from './enemyCamera';
 import {cryFor,FieldSound} from './fieldSound';
 import {FieldAtmosphere} from './fieldAtmosphere';
@@ -30,6 +31,7 @@ import { layoutMapHp } from './mapHp';
 import { footfall, makeWay, showRoute, stride } from './movementFx';
 import { blendStride, lastPose, settleStride } from './walkBlend';
 import { prepareIdle } from './idleClip';
+import { dressWound, riseAfterHeal } from './wounds';
 import { phaseLabel, showPhaseBanner } from './phaseBanner';
 import {battlePose, faceOpponent, type BattlePose} from './allyFacing';
 import {idleMapFrame, mapSpriteHeight, feetAnchorY, motionAtlases} from '../s01/detailTextures';
@@ -196,9 +198,12 @@ async function play() {
   prepareVictory(heroIds);
   const gestures=new SelectionGestures(heroIds);
   let endLink:(()=>void)|undefined;
+  const portraitPreview=artReview ? params.get('living') : null;
+  const living=new LivingPortrait(portraitPreview==='lilia');
   const portraitsFx = params.get('portraits') === 'trial'
     ? new PortraitFx(root, party.map(u => gameId(u.id))) : undefined;
   const voices = two?.muted ? undefined : new BattleVoice((id,event) => {
+    living.listen(gameId(id));
     if (!portraitsFx || ['attack','heal','evade','hurt'].includes(event)) return;
     const unit = battle.raw().units.find(u => u.team === 'player' && u.id === id);
     if (unit) portraitsFx.react(unit.uid,'voice');
@@ -457,6 +462,9 @@ async function play() {
             const tile=path[step];
             if(tile) {
               const code=battle.raw().stage.map[tile.y][tile.x];
+              // Match the planted foot, including the last tile on arrival.
+              // Step zero is the starting pose, also when retracing a move.
+              if (step > 0) air.step(id,code,tile.y,step);
               if(code==='B'){
                 if(stage===2)air.play('bridge');
                 stir(world,screen,'bridge');
@@ -593,6 +601,7 @@ async function play() {
     takeCamera();
     const next = clamp(value,minZoom,maxZoom), ratio = next/zoom;
     zoom = next;
+    world.style.setProperty('--inverse-zoom',String(1/zoom));
     camera({x:anchor.x + (pan.x-anchor.x)*ratio, y:anchor.y + (pan.y-anchor.y)*ratio});
     placeHp();
     el('zoom-reset').textContent = Math.round(zoom*100) + '%';
@@ -1180,6 +1189,7 @@ async function play() {
         presence.shade(piece,p,pose?.url ?? motionAtlases[(id+'.webp') as keyof typeof motionAtlases]);
         if (pose) faceOpponent(figure, pose);
         dressIdle(figure,id,frame,pose?.direction);
+        if (!s.result) dressWound(piece,figure);
         piece.append(figure);
         const tile=shown(u);
         if(stage===3 && s.stage.map[tile.y][tile.x]==='B')moments.crossing(piece,frame,true);
@@ -1193,7 +1203,7 @@ async function play() {
           presence.shade(piece,p,img.src);
           piece.classList.toggle('aimed',u===target&&actor?.weapon.type==='bow');
           piece.classList.toggle('alert',u===target||u===inspected);
-          beastIdle(piece,u.id,s.units.indexOf(u));
+          beastIdle(piece,u.id,s.units.indexOf(u),inDanger(u.hp,u.maxhp));
         }
       }
       const badge = document.createElement('b');
@@ -1352,6 +1362,7 @@ async function play() {
           },relief.until-performance.now());
         }
         liveFace(img,id);
+        living.mount(img);
       }
     }
     if (s.result) {
@@ -1412,7 +1423,9 @@ async function play() {
           const arts=campaignEngine.core.techOptions(s,selected,destination.x,destination.y);
           if(u===selected && arts.length){
             details.classList.add('art-lit');
-            if(arts.some(o=>o.partner) && !inDanger(u.hp,u.maxhp) && details.dataset.mood!=='resolve')showFace(details,'trust');
+            // In the idle preview, keep the neutral pose when selecting an adjacent pair.
+            const previewIdle=portraitPreview==='party' && demo==='selection' && !positioned && details.dataset.mood==='normal';
+            if(!previewIdle && arts.some(o=>o.partner) && !inDanger(u.hp,u.maxhp) && details.dataset.mood!=='resolve')showFace(details,'trust');
           }
         }
         continue;
@@ -1476,7 +1489,12 @@ async function play() {
     const before=parseFloat(badge.style.getPropertyValue('--hp-fill'));
     updateMapHp(badge,u,hp);
     if(u.team==='player'){
+      const previous = node.dataset.condition;
       posture(node,u,hp);
+      if (previous !== node.dataset.condition && !reduced) {
+        const figure = node.querySelector<HTMLElement>('.map-figure');
+        if (figure && !figure.querySelector('.rising')) dressWound(node,figure,true);
+      }
       const details=el('details');
       if(details.dataset.uid===u.uid){
         details.dataset.condition=condition(hp,u.maxhp);
@@ -1835,12 +1853,13 @@ async function play() {
           const max=current?.maxhp??u.maxhp;
           const before=current?.hp??(e.type==='strike'?e.targetHp+e.damage:e.targetHp-e.amount);
           if(current)current.hp=e.targetHp;
+          const rising = e.type === 'healed' && e.amount > 0 ? riseAfterHeal(node) : 0;
           atmosphere.health(e.target,e.targetHp,max,e===winningBlow && u.team==='enemy');
           showHp(node,current ? {...u,...current} : u,e.targetHp,reduced);
           releaseWatch?.(e.type==='healed' ? 'healed' : e.hit ? 'hit' : 'evaded');
           if(e.type==='healed' && e.source==='staff' && !tech){
             const healer=piece(e.unit);
-            reactions.respond(node,healer,'thanks');
+            reactions.respond(node,healer,'thanks',rising);
             if(inDanger(before,max) && !inDanger(e.targetHp,max))acknowledge(healer,node,'bow');
           }
           if(e.type==='strike' && !tech && u.team==='player' && e.hit && !e.defeated &&
@@ -1976,7 +1995,7 @@ async function play() {
         if (e.defeated) {
           if(!reduced && u.team==='enemy'){
             if(!tech&&source)reactions.nearby(source,'cheer');
-            if(!tech)answerPack(world,node,false);
+            answerPack(world,node,false);
             if(u.boss||u.id==='armor')stir(world,feet(node),'gust');
           }
           if (u.boss && !reduced && !tech) {
@@ -2319,6 +2338,7 @@ async function play() {
     copy.append(textElement('b',names(speaker)),textElement('p',cue.text));
     bubble.append(face,copy);
     talkBox.append(bubble);
+    if(voices)living.listen(gameId(id));
     voices?.speak(cue);
     replyTimer=window.setTimeout(()=>{
       if(!rest.length)return stopExchange();
@@ -2389,6 +2409,51 @@ async function play() {
   render();
   // Rehearsal links are restricted to unsaved field previews.
 
+  if(artReview && stage===1 && demo==='beasts'){
+    const pause=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
+    // Isolated choreography: replay presentation events, never issue a battle command.
+    const enemies=battle.raw().units.filter(u=>u.team==='enemy');
+    const [front,wing]=enemies.filter(u=>u.id==='merc');
+    const leader=enemies.find(u=>u.boss)!;
+    const injured=enemies.find(u=>u.id==='bandit')!;
+    const hawk=enemies.find(u=>u.id==='archer')!;
+    const lilia=party.find(u=>u.id==='lilia')!;
+    for(const u of enemies)u.alive=[front,wing,leader,injured,hawk].includes(u);
+    Object.assign(lilia,{x:7,y:4});
+    Object.assign(front,{x:8,y:4,hp:7});
+    Object.assign(wing,{x:8,y:6});
+    Object.assign(leader,{x:9,y:5});
+    Object.assign(injured,{x:6,y:4,hp:1});
+    Object.assign(hawk,{x:7,y:2});
+    changeZoom(1.35);
+    const center=at({x:7.5,y:4.5});
+    camera({x:centerX-center.x*scale(),y:413-center.y*scale()});
+    render();
+    const start=textElement('button','迅狼の群れと飛鷹　／　演出を再生');
+    start.className='phase-demo-start';
+    busy=board.inert=footer.inert=true;
+    root.append(start);
+    await new Promise<void>(resolve=>start.onclick=()=>resolve());
+    start.remove();
+    el('notice').textContent='迅狼はリリアを警戒し、傷を負った荒狼は息を荒げている。';
+    await pause(2150);
+    cancelIdle();
+    el('notice').textContent='銀爪の迅狼の遠吠えに、群れが顔を上げる。';
+    await entrance(root,world,world.querySelector<HTMLElement>('.piece.boss')!,leader,names(leader),combatSound.play);
+    el('notice').textContent='リリアの一撃に、もう一頭がたじろいだ。';
+    await showActions([{type:'strike',attacker:lilia.uid,target:front.uid,role:'active',skill:null,
+      hit:true,crit:false,shield:false,damage:7,targetHp:0,defeated:true}],{dialoguePending:true});
+    await pause(420);
+    el('notice').textContent='飛鷹が翼を畳み、急降下する。';
+    await showActions([{type:'strike',attacker:hawk.uid,target:lilia.uid,role:'active',skill:null,
+      hit:true,crit:false,shield:false,damage:2,targetHp:lilia.hp-2,defeated:false}],{dialoguePending:true});
+    await pause(800);
+    start.textContent='もう一度再生';
+    start.onclick=()=>location.reload();
+    root.append(start);
+    return;
+  }
+
   if(artReview && stage===4 && demo==='pack'){
     const lilia=party.find(u=>u.id==='lilia')!;
     select(lilia,false);
@@ -2396,6 +2461,27 @@ async function play() {
     const middle=at({x:3.7,y:4.2});
     camera({x:centerX-middle.x*scale(),y:329-middle.y*scale()});
     el('notice').textContent='リリアをフィオナの右上へ2マス進めて、黒狼たちの反応を確認できます。';
+    return;
+  }
+
+  if (artReview && stage === 4 && demo === 'wounds') {
+    // Unsaved rehearsal. Keep the normal board and commands available.
+    const ratio = params.get('hp') === 'half' ? .5 : params.get('hp') === 'full' ? 1 : .25;
+    // Leave four tiles to the nearest wolf so lookouts don't override the facing.
+    for (const scout of battle.raw().units) {
+      if (scout.team === 'enemy' && ((scout.x === 5 && scout.y === 3) || (scout.x === 6 && scout.y === 5))) scout.x++;
+    }
+    party.forEach((unit,i) => {
+      const row = Math.floor(i/3);
+      Object.assign(unit,{x:1+i%3-row, y:3+i%3+2*row, hp:Math.max(1,Math.floor(unit.maxhp*ratio))});
+      const direction = params.get('face') ?? 'front-right';
+      stances.set(unit.uid,battlePose(gameId(unit.id),{x:0,y:0},
+        {x:direction.endsWith('left')?-1:1,y:direction.startsWith('back')?-1:1}));
+    });
+    render();
+    changeZoom(1.65);
+    const center = at({x:1.5,y:5});
+    camera({x:centerX-center.x*scale(),y:356-center.y*scale()});
     return;
   }
 
@@ -2438,6 +2524,33 @@ async function play() {
     start.remove();
     busy=board.inert=footer.inert=false;
     await clickCell(destination);
+  }
+
+  if (artReview && demo === 'footsteps' && stage >= 2) {
+    // Unsaved sound checks follow real paths and use the normal move command.
+    const hero = params.get('hero');
+    const id = stage === 2 ? 'lilia' : stage === 3 ? (hero === 'mina' ? 'mina' : 'fiona')
+      : hero === 'mina' || hero === 'rosa' || hero === 'serena' ? hero : 'elis';
+    const unit = party.find(u => gameId(u.id) === id)!;
+    let to: Pos;
+    if (stage === 2) to = {x:3,y:2};
+    else if (stage === 3) {
+      const y = id === 'mina' ? 2 : 7;
+      Object.assign(unit,{x:5,y});
+      to = {x:y === 2 ? 7 : 8,y};
+    } else if (id === 'serena') {
+      // Clear the southern spring only for this rehearsal.
+      const sentry = battle.raw().units.find(u => u.team === 'enemy' && u.x === 6 && u.y === 9);
+      if (sentry) sentry.x = 4;
+      Object.assign(unit,{x:9,y:9});
+      to = {x:6,y:9};
+    } else to = {x:4,y:unit.y};
+    select(unit,false);
+    changeZoom(1.35);
+    const a = at(unit), b = at(to);
+    camera({x:centerX-(a.x+b.x)*scale()/2,y:334-(a.y+b.y)*scale()/2});
+    await rehearseMove(names(unit)+'の足音と装備音　／　再生',to);
+    return;
   }
 
   if(artReview && stage===4 && demo==='passage'){

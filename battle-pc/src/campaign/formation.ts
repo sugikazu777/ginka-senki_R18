@@ -141,7 +141,7 @@ export class Formation {
     }
   }
   clearHover() {
-    this.world.querySelectorAll('.plan-layer,.plan-links.transient,.target-hint.transient').forEach(n=>n.remove());
+    this.world.querySelectorAll('.plan-layer,.plan-links.transient,.target-hint.transient,.cell > .risk-count').forEach(n=>n.remove());
     this.world.querySelectorAll('.in-reach').forEach(n=>n.classList.remove('in-reach'));
     this.world.classList.remove('proposing');
   }
@@ -191,6 +191,25 @@ export class Formation {
     }
     this.last=key;
   }
+  private showRisks(halo:HTMLElement,to:Pos,danger:number) {
+    const badge=(parent:HTMLElement,count:number)=>{
+      const el=document.createElement('span');
+      el.className='risk-count';
+      el.setAttribute('aria-hidden','true');
+      el.toggleAttribute('data-high',count>=6);
+      el.textContent=String(count);
+      parent.append(el);
+    };
+    if(danger)badge(halo,danger);
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const key=(to.x+dx)+','+(to.y+dy);
+      // The tile's shading level is capped at six. Use the actual projection for the number.
+      const count=this.plans.get(key)?.danger.length;
+      if(!count)continue;
+      const cell=this.world.querySelector<HTMLElement>('.reachable[data-risk][data-cell="'+key+'"]');
+      if(cell)badge(cell,count);
+    }
+  }
   preview(s:BattleState,u:Unit,to:Pos,info:HTMLElement,frame:HTMLCanvasElement,name:(u:Unit)=>string,canto=false) {
     const path=this.routes.get(to.x+','+to.y);
     if(!path || path.length<2) return;
@@ -220,6 +239,7 @@ export class Formation {
     ghost.style.height=model.style.getPropertyValue('--figure-height');
     ghost.style.bottom=model.style.getPropertyValue('--foot-offset');
     halo.append(ghost);
+    this.showRisks(halo,to,danger.length);
     if(guard && guard.uid!==u.uid) mark(layer,'guard-sign',end);
     if(!canto)for(const enemy of targets) this.world.querySelector('[data-unit="'+CSS.escape(enemy.uid)+'"]')?.classList.add('in-reach');
     const notes=[danger.length?(danger.length>=3?'⚠ ':'')+'敵 '+danger.length+' 体の攻撃範囲内':'敵の攻撃範囲外'];

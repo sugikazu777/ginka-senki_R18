@@ -3,7 +3,8 @@ import type {Sound} from './combatSound';
 import type {BattleEvent} from '../engine/battle/api';
 import {dialogueCue, type DialogueCue} from './battleVoice';
 import './battlePolish.css';
-import {answerPack, signal} from './reactions';
+import {signal} from './reactions';
+import {answerPack} from './wolfPack';
 import {enemyDuration} from './enemyPace';
 import {standDown} from './victoryMotion';
 import {chiefs,entranceWake} from './chiefFx';
@@ -60,7 +61,7 @@ export async function lockOn(source:HTMLElement, target:HTMLElement) {
   target.append(scope);
   source.classList.add('hunting');
   const duration = enemyDuration(275);
-  const finish = signal(source,duration);
+  const finish = signal(source,duration,undefined,0,'prepare');
   const img = finish ? null : source.querySelector('img');
   const crouch = img?.animate([{transform:'scale(1)'},{transform:'scale(1.09,.79)',offset:.74},{transform:'scale(1.04,.95)'}],{duration});
   try {
