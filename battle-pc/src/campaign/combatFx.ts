@@ -1,5 +1,7 @@
 import {dust,prepareReturn} from './fieldMotion';
 import {defend} from './reactions';
+import {exchangeClip, handoff} from './exchangeClip';
+import type { Exchange } from './exchangePlan';
 import type { Sound } from './combatSound';
 import type { Unit } from '../engine';
 import type { BattleEvent } from '../engine/battle/api';
@@ -297,6 +299,7 @@ export async function playStrike(
   personal = !effect,
   dodged = false,
   intercept?: ReturnType<typeof guardCue>['intercept'],
+  exchange?: Exchange,
 ) {
   const meteor = effect === 'meteor' || effect === 'ginka-arrow';
   const a = feet(source),
@@ -320,6 +323,17 @@ export async function playStrike(
   const victim = target.querySelector<HTMLElement>('.map-figure, img')!;
   const pose = !meteor && figure ? battlePose(hero, a, b) : undefined;
   const atlas = pose?.url;
+  const normal = personal && !effect && !event.skill;
+  const defender = normal && !ally ? target.dataset.hero : undefined;
+  const cover = defender === 'fiona' && !!intercept;
+  const regainsStance = defender === 'elis' && !event.defeated;
+  const answer = cover ? ['cover', 'recover'] : regainsStance ? [event.hit ? 'recover' : 'slip']
+    : exchange?.defending ? exchange.connect : undefined;
+  const clips = Promise.all([
+    exchangeClip(figure, hero, pose?.direction, normal && ally ? exchange?.attack : undefined),
+    exchangeClip(figure, hero, pose?.direction, normal && ally ? exchange?.connect : undefined),
+    exchangeClip(victim, defender, victim.dataset.facing, answer),
+  ]);
   // Do not hide the original pose until the replacement sheet is available.
   const url = motion?.url ?? atlas;
   const sheet = url ? attackSheet(url) : new Image();
@@ -331,6 +345,7 @@ export async function playStrike(
           () => true,
           () => false,
         ));
+  const [attack, chain, response] = await clips;
   const sprite = ready && motion ? attackSprite(motion, attacker.id) : undefined;
   const finish = ready && figure && pose && personal && ally && !effect && !event.skill
     ? recovery(figure, pose) : undefined;
@@ -377,8 +392,8 @@ export async function playStrike(
   const duration = ally ? baseDuration : enemyDuration(baseDuration);
   const bossFall = !effect && event.defeated && target.classList.contains('boss');
   const stop = !event.hit || meteor ? 0 : bossFall ? 175 : event.crit ? 105 : event.shield ? 76 : 58;
-  const reaction = !ally && personal && !effect && target.dataset.hero
-    ? defend(victim, target.dataset.hero, event.hit, side) : undefined;
+  const reaction = !ally && personal && !effect && target.dataset.hero && !(cover && response)
+    ? defend(victim, target.dataset.hero, event.hit, side, !!response) : undefined;
   try {
     if (!meteor) {
       if (bow) sound?.('draw');
@@ -436,12 +451,22 @@ export async function playStrike(
           'px ' +
           (blockLunge ? blockLunge.y * push : dy * lunge * push - lift) +
           'px';
-        if (finish && after > 0) {
+        if (chain && after > 0) {
+          attack?.remove();
+          chain.draw(handoff * clamp((after - .14) / .86));
+        } else if (attack && (bow ? p < release : p <= contact)) {
+          // The archer changes from drawn to loose on the projectile clock.
+          const t = clamp(p / (shot ? release : contact));
+          attack.draw(exchange?.linked ? handoff + (1 - handoff) * t : t);
+        } else if (finish && after > 0) {
+          attack?.remove();
           // Keep the extended pose during hit stop. Return to guard a little
           // early if the target can still answer, especially on a riposte.
           finish.draw(event.defeated ? after * .65 : after * (reply ? 1.2 : 1.08));
         } else if (figure && ready) {
-          const frame = attackFrame(p < contact ? windup * (bow ? 0.8 : 0.62) : 0.62 + after * 0.38);
+          attack?.remove();
+          const frame = bow && attack && p < contact ? 10 :
+            attackFrame(p < contact ? windup * (bow ? 0.8 : 0.62) : 0.62 + after * 0.38);
           figure.style.backgroundPosition = ((frame % 4) * 100) / 3 + '% 100%';
         }
         if (sprite && motion) poseStrike(sprite, motion, p, shot ? release : contact);
@@ -450,6 +475,15 @@ export async function playStrike(
           : Math.sin(Math.PI * clamp((p - 0.27) / 0.65)) * 37;
         intercept?.pose(windup, after);
         reaction?.pose(windup, after);
+        if (response) {
+          if (cover) {
+            const step = clamp((windup - .06) / .78);
+            const retreat = clamp((after - .29) / .71);
+            response.draw((15 * step + 16 * retreat) / 31);
+          } else if (after > .14) {
+            response.draw((regainsStance ? 1 : handoff) * clamp((after - .14) / .86));
+          }
+        }
         if (event.hit || !reaction) {
           victim.style.translate = side * recoil + 'px ' + (event.hit ? 0 : -recoil * 0.42) + 'px';
           victim.style.filter = event.hit && struck && after < .24 ? (intercept ? 'brightness(1.25)' : 'brightness(1.85)')
@@ -523,6 +557,9 @@ export async function playStrike(
   } finally {
     model.style.translate = victim.style.translate = victim.style.filter = '';
     reaction?.remove();
+    attack?.remove();
+    chain?.remove();
+    response?.remove();
     model.style.rotate = '';
     model.style.scale = idle.style.visibility = '';
     sprite?.remove();

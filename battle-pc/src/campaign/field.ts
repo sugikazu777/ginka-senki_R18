@@ -1,9 +1,12 @@
 import {Formation} from './formation';
+import {drawRangeEdges} from './rangeEdges';
 import {LivingPortrait} from './livingPortrait';
 import {prepareVictory} from './victoryMotion';
 import {SelectionGestures} from './selectionGestures';
 import {FieldPresence} from './fieldPresence';
 import {prepareReaction} from './reactions';
+import {planExchanges} from './exchangePlan';
+import {prepareExchange} from './exchangeClip';
 import {displayTurn,warRecord} from './warRecord';
 import {dressIdle} from './idleMotion';
 import {previousPositions,reverseTurn} from './fieldMotion';
@@ -1110,6 +1113,8 @@ async function play() {
         if(!el.classList.contains('terrain-prop')&&!drifting.some(n=>n===el))terrainLayer.add(el);
       }
     }
+    // Transient, like the units. Keep it out of the cached terrain layer.
+    if (reachable.size || attackRange?.size) drawRangeEdges(world, grid, s.w, at);
     // Evaluate protection at the displayed destination without committing a preview move.
     const hasBulwark = !s.result && s.units.some(u => u.alive && u.bulwark);
     const previewUnit = hasBulwark && positioned && actor && destination ? {...actor, ...destination} : undefined;
@@ -1588,6 +1593,7 @@ async function play() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const piece = (id: string) =>
       board.querySelector<HTMLElement>('[data-unit="' + CSS.escape(id) + '"]');
+    const motionPlan = !tech && !reduced ? planExchanges(events, uid => piece(uid)?.dataset.hero) : undefined;
     function displayed(id:string){
       const node=piece(id);
       return node?feet(node):undefined;
@@ -1673,6 +1679,7 @@ async function play() {
           if (!played) await showArtBanner(hud, e.name, [{name:'エリス', portrait:portraits.elis}]);
           if (caster) {
             // Keep pre-heal HP visible until the wave reaches the actual recipients.
+            world.querySelector('.range-edges')?.remove();
             world.querySelectorAll('.reachable, .targetable, .chosen').forEach(cell =>
               cell.classList.remove('reachable', 'targetable', 'healing', 'chosen'));
             const targets = events.flatMap(h => h.type === 'healed' && h.source === 'art' && h.unit === e.unit
@@ -1729,6 +1736,7 @@ async function play() {
         }
         if (tech === 'C01' && e.partner) {
           // Keep the projected movement and attack ranges out of the return shot.
+          world.querySelector('.range-edges')?.remove();
           world.querySelectorAll('.cell').forEach(cell =>
             cell.classList.remove('chosen', 'reachable', 'attack-range', 'targetable', 'arrived'));
           ginka = await playGinka(piece('mina'), bgm, !!two?.muted);
@@ -1939,6 +1947,15 @@ async function play() {
           const figure = hero.querySelector<HTMLElement>('.map-figure');
           if (figure) {
             const pose = battlePose(gameId(ally.id), facingFrom, feet(attacking ? node : source));
+            const moves = motionPlan?.get(e);
+            // Use the existing lock-on time to load the exact defensive angle.
+            if (!reduced && !tech) {
+              void prepareExchange(pose.id, pose.direction, moves?.attack);
+              void prepareExchange(pose.id, pose.direction, moves?.connect);
+              if (block) void prepareExchange(pose.id, pose.direction, ['cover','recover']);
+              if (!attacking && pose.id === 'elis' && !e.defeated)
+                void prepareExchange(pose.id, pose.direction, [e.hit ? 'recover' : 'slip']);
+            }
             stances.set(ally.uid, pose);
             faceOpponent(figure, pose);
           }
@@ -1983,7 +2000,7 @@ async function play() {
                 await playStrike(world, source, node, attacker, e, () => {
                   if (critical) bgm.setDucking(1);
                   impact();
-                }, undefined, combatSound.play, !tech,dodgedBy===e.attacker,cue?.intercept);
+                }, undefined, combatSound.play, !tech,dodgedBy===e.attacker,cue?.intercept,motionPlan?.get(e));
               } finally {
                 cue?.finish();
                 if (critical) bgm.setDucking(1);
@@ -2408,6 +2425,42 @@ async function play() {
   save();
   render();
   // Rehearsal links are restricted to unsaved field previews.
+  if (artReview && stage === 4 && demo === 'exchange') {
+    const { exchangeReview } = await import('./exchangeReview');
+    const { stage: stageTake, controls } = exchangeReview(battle.raw().units, params);
+    busy = board.inert = footer.inert = true;
+    changeZoom(1.65);
+    const preview = (i: number) => {
+      const { actor, foe, events, label } = stageTake(i);
+      stances.set(actor.uid, battlePose(gameId(actor.id), at(actor), at(foe)));
+      render();
+      const a = at(actor), b = at(events[0].type === 'intercepted' ? actor : foe);
+      camera({x:centerX-(a.x+b.x)*scale()/2, y:343-(a.y+b.y)*scale()/2});
+      el('notice').textContent = names(actor) + '　／　' + label;
+      return events;
+    };
+    preview(0);
+    const start = textElement('button','戦闘モーション3種を再生');
+    start.className = 'phase-demo-start';
+    start.style.top = '62%';
+    root.append(controls, start);
+    controls.onchange = () => preview(0);
+    start.onclick = async () => {
+      start.hidden = controls.hidden = true;
+      try {
+        for (let i = 0; i < 3; i++) {
+          const events = preview(i);
+          cancelIdle();
+          await showActions(events, {dialoguePending:true});
+          await new Promise(resolve => setTimeout(resolve, 450));
+        }
+      } finally {
+        start.textContent = 'もう一度再生';
+        start.hidden = controls.hidden = false;
+      }
+    };
+    return;
+  }
 
   if(artReview && stage===1 && demo==='beasts'){
     const pause=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
