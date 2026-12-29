@@ -35,13 +35,27 @@
   background:url('./bulwark-gold.svg') center/contain no-repeat;
   filter:drop-shadow(0 1px 3px #51310e) drop-shadow(0 0 7px var(--warm));
 }
-.piece.guarded-now {z-index:4400!important}
+.piece.guarded-now {z-index:4400!important;translate:var(--give-way,0px 0px)}
+.piece.intercepting {z-index:4500!important;translate:var(--step-x,0px) var(--step-y,0px)}
+.piece.intercepting :is(.map-figure,.dodge-echo) {
+  margin-bottom:var(--step-lift,0px);
+}
+.piece.guarded-now .map-hp {margin-left:var(--guard-label-x,0px)}
+.guard-step .guard-halo {transform:translate(-50%,-50%);translate:var(--give-way,0px 0px)}
+.guard-step .guard-shadow {
+  width:75px;height:25px;border-radius:50%;z-index:1152;
+  background:radial-gradient(ellipse,#2e1c1199,transparent 70%);
+  transform:translate(-50%,-50%);translate:var(--shadow-step,0px 0px);
+}
+.guard-step:not(.shield-raised) .guard-crest {visibility:hidden;animation:none}
+.guard-step.shield-raised .guard-crest {animation:guard-open .12s backwards}
 .piece.guarded-now .bulwark-protected ~ .map-hp::before {animation:guard-lily .78s ease-out}
 @keyframes guard-lily {38%{scale:1.3;filter:brightness(1.4) drop-shadow(0 0 4px #8cecff)}}
 .guard-crest i {left:50%;top:50%;opacity:0;width:6px;height:10px;border-radius:90% 0;background:white;box-shadow:0 0 6px 2px var(--warm)}
 .guard-hit .guard-crest i {animation:guard-spark .36s ease-out}
 .guard-hit .guard-crest::after {animation:guard-flash .32s ease-out}
 .guard-cue:is(.guard-hit,.guard-evade) :is(.guard-crest,.guard-halo) {animation:guard-fade .34s ease-in forwards}
+.guard-step.guard-hit .guard-crest::after {animation:guard-fade .09s forwards}
 #battle-hud #notice:has(.guard-caption)::before {display:none}
 #notice .guard-caption {
   display:flex;align-items:center;justify-content:center;gap:22px;height:var(--notice-line);width:100%;

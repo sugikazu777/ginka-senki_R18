@@ -1,6 +1,8 @@
 import {lily} from './signature';
 import { timeline } from '../s01/motion';
 import { effectSurface, feet } from './combatFx';
+import type { BattlePose } from './allyFacing';
+import { clearActionPose, recovery } from './followThrough';
 import type { Sound } from './combatSound';
 
 type Brush = CanvasRenderingContext2D;
@@ -101,7 +103,7 @@ function blossom(c: Brush, t: number) {
 }
 
 export async function playHeal(world: HTMLElement, caster: HTMLElement, target: HTMLElement,
-  restore: () => void, sound: Sound) {
+  restore: () => void, sound: Sound, pose?: BattlePose) {
   const a = feet(caster), b = feet(target);
   const dx = a.x-b.x, dy = a.y-b.y;
   const layer = document.createElement('canvas');
@@ -116,10 +118,14 @@ export async function playHeal(world: HTMLElement, caster: HTMLElement, target: 
   c.translate(b.x-left,b.y-top);
   world.append(layer);
   const figure = target.querySelector<HTMLElement>('.map-figure');
+  const staff = caster.querySelector<HTMLElement>('.map-figure');
+  const gesture = staff && pose ? recovery(staff, pose) : undefined;
   let applied = false;
   try {
     sound('prayer');
     await timeline(1190, () => 1, p => {
+      // Extend the staff as the light leaves, then draw it back after healing.
+      gesture?.draw(p < .2 ? 1 - p / .2 : (p - .45) / .55);
       c.clearRect(left-b.x,top-b.y,layer.width,layer.height);
       const t = clamp((p-.31)/.69);
       if (t > 0) blossom(c,t);
@@ -157,6 +163,7 @@ export async function playHeal(world: HTMLElement, caster: HTMLElement, target: 
       }
     });
   } finally {
+    if (gesture && staff) clearActionPose(staff);
     layer.remove();
   }
 }

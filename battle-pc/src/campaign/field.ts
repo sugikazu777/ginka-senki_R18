@@ -48,7 +48,7 @@ import './field.css';
 import {clearForecast, ending, entrance, exchange, Exchanges, forecastBar, inDanger, lockOn, victoryPhrase, type Phrase} from './battlePolish';
 import {expression, liveFace} from './fatigue';
 import {faceUrl, showFace} from './fieldFaces';
-import {guardCue} from './guardCue';
+import {guardCue, interceptPoint} from './guardCue';
 import {cart,FieldMoments} from './fieldMoments';
 import {sceneFor, script, shelterEvent, type Scene} from './fieldDrama';
 import {deploy,linkGesture} from './sortie';
@@ -141,7 +141,7 @@ async function play() {
   function startBattle(snapshot?: NonNullable<typeof progress>['labSnapshot']) {
     if (artReview) return createLabBattle(campaignEngine, {
       stage, roster:campaignEngine.core.standardRoster(stage),
-      seed:stage===4 && (demo==='victory'||demo==='chief') ? 1 : stage===2 && demo==='evade' ? 5 :
+      seed:stage===4 && (demo==='victory'||demo==='chief'||demo==='recovery') ? 1 : stage===2 && demo==='evade' ? 5 :
         stage===2 && (demo==='presence'||demo==='guard') ? 1 : crypto.getRandomValues(new Uint32Array(1))[0],
       chapterId: 'ep0' + (stage + 1), battleId: scene.reviewId,
     });
@@ -1854,9 +1854,9 @@ async function play() {
           }
           if (e.type==='strike') {
             if(e.hit && attacker && source){
-              presence.hit(attacker,source,node,!!tech);
+              presence.hit(attacker,source,node,!!tech,cue?.intercept?.impact);
               if(!tech)air.clash(combatSound);
-              moments.impact(attacker.id,feet(node));
+              moments.impact(attacker.id,cue?.intercept?.impact ?? feet(node));
             }
             if(enemyPhase && attacker) {
               if(e.role==='active')enemyLog=line?[line]:[];
@@ -1875,7 +1875,7 @@ async function play() {
               else if (e.damage > 0) voices?.say(u.id,'hurt',.7);
             }
           }
-          if (!reduced) floatResult(numbers,node,e);
+          if (!reduced) floatResult(numbers,node,e,cue?.intercept);
         };
         if (e.type === 'healed') {
           const caster = piece(e.unit);
@@ -1890,7 +1890,14 @@ async function play() {
               portraitsFx.react(healer.uid,'heal');
               portraitsFx.cutIn(gameId(healer.id),caster,node,true);
             }
-            await playHeal(world, caster, node, impact, combatSound.play);
+            const staff = caster.querySelector<HTMLElement>('.map-figure');
+            const pose = !tech && caster !== node && caster.dataset.hero === 'elis'
+              ? battlePose('elis',feet(caster),feet(node)) : undefined;
+            if (pose && staff) {
+              stances.set(e.unit, pose);
+              faceOpponent(staff, pose);
+            }
+            await playHeal(world, caster, node, impact, combatSound.play, pose);
           } else impact();
           if (healer && afterHeal) voices.say(healer.id,'relief');
           continue;
@@ -1906,10 +1913,13 @@ async function play() {
           const ally = attacking ? attacker : u;
           const hero = attacking ? source : node;
           const beast = attacking ? node : source;
-          beast.classList.toggle('watch-right',feet(hero).x>feet(beast).x);
+          const block = !reduced && guarded && !attacking && u.id==='fiona'
+            ? interceptPoint(feet(node),feet(guarded),feet(source)) : undefined;
+          const facingFrom = block ?? feet(hero);
+          beast.classList.toggle('watch-right',facingFrom.x>feet(beast).x);
           const figure = hero.querySelector<HTMLElement>('.map-figure');
           if (figure) {
-            const pose = battlePose(gameId(ally.id), feet(hero), feet(attacking ? node : source));
+            const pose = battlePose(gameId(ally.id), facingFrom, feet(attacking ? node : source));
             stances.set(ally.uid, pose);
             faceOpponent(figure, pose);
           }
@@ -1945,7 +1955,7 @@ async function play() {
               const critical = (e.hit && e.crit && !e.shield) || (u.boss && e.defeated);
               try {
                 if(!tech && attacker.team==='enemy' && e.role==='active'){
-                  if(guarded)cue=guardCue(world,el('notice'),node,guarded,source,line);
+                  if(guarded)cue=guardCue(world,el('notice'),node,guarded,source,line,block);
                   else if(u.team==='player' && (attacker.boss || node.dataset.condition==='critical' || node.dataset.condition==='hurt'))
                     releaseWatch=reactions.watch(node,source,'threat');
                   await lockOn(source,guarded||node);
@@ -1954,7 +1964,7 @@ async function play() {
                 await playStrike(world, source, node, attacker, e, () => {
                   if (critical) bgm.setDucking(1);
                   impact();
-                }, undefined, combatSound.play, !tech,dodgedBy===e.attacker);
+                }, undefined, combatSound.play, !tech,dodgedBy===e.attacker,cue?.intercept);
               } finally {
                 cue?.finish();
                 if (critical) bgm.setDucking(1);
@@ -2387,6 +2397,28 @@ async function play() {
     camera({x:centerX-middle.x*scale(),y:329-middle.y*scale()});
     el('notice').textContent='リリアをフィオナの右上へ2マス進めて、黒狼たちの反応を確認できます。';
     return;
+  }
+
+  if (artReview && stage === 4 && demo === 'recovery') {
+    // Unsaved preview only. Stage the pair, then use the normal command,
+    // hit roll, counter and defeat handling.
+    const unit = party.find(u => gameId(u.id) === params.get('hero')) ?? party[0];
+    const heal = unit.id === 'eris';
+    const recipient = heal ? party.find(u => u.id === 'lilia')
+      : battle.raw().units.find(u => u.team === 'enemy' && !u.boss);
+    if (recipient) {
+      const mage = unit.id === 'serena';
+      Object.assign(unit, { x: 4, y: mage ? 5 : 4 });
+      Object.assign(recipient, { x: mage ? 2 : 4, y: unit.id === 'mina' ? 6 : 5 });
+      if (heal) recipient.hp = Math.max(1, recipient.maxhp - 14);
+      else if (params.has('finish')) recipient.hp = 1;
+      select(unit, false);
+      changeZoom(1.65);
+      const a = at(unit), b = at(recipient);
+      camera({x:centerX-(a.x+b.x)*scale()/2, y:343-(a.y+b.y)*scale()/2});
+      await clickCell(recipient);
+      return;
+    }
   }
 
   if(artReview && stage===4 && demo==='selection'){
@@ -2829,6 +2861,7 @@ async function play() {
       }
       // Optional rehearsal. The actual defensive exchange must earn the final point.
       if(guard && params.get('growth')==='1')fiona.exp=99;
+      if(guard && params.has('close'))changeZoom(1.6);
       const point=at({x:guard?6:7,y:4});
       camera({x:centerX-point.x*scale(),y:318-point.y*scale()});
       render();
