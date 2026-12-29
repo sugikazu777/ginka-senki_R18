@@ -198,10 +198,10 @@ export class FieldPresence {
       ],{delay:i*60,duration:980+i*190,fill:'both',easing:'ease-out'}).onfinish=()=>puff.remove();
     }
   }
-  hit(unit:Unit,source:HTMLElement,target:HTMLElement,art:boolean){
+  hit(unit:Unit,source:HTMLElement,target:HTMLElement,art:boolean,p=feet(target)){
     if(quiet.matches)return;
-    const p=feet(target),side=p.x>=feet(source).x?1:-1;
-    const tile=this.terrain.get(this.key(p));
+    const side=p.x>=feet(source).x?1:-1;
+    const tile=this.terrain.get(this.key(feet(target)));
     const bow=unit.weapon.type==='bow',magic=['magic','staff'].includes(unit.weapon.type);
     if(art||magic)this.light(p,bow?'#ffcf69':magic?'#bc97ff':'#b4eaff');
     if(tile?.id==='water')return;

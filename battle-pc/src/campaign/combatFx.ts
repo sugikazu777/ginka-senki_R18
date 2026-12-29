@@ -5,6 +5,8 @@ import type { Unit } from '../engine';
 import type { BattleEvent } from '../engine/battle/api';
 import { frontLeftStrip } from './frontLeft';
 import { battlePose } from './allyFacing';
+import { clearActionPose, prepareRecovery, recovery } from './followThrough';
+import type { guardCue } from './guardCue';
 import {bladeTrail, shieldBloom, shieldRipple, shotTrail, signature} from './signature';
 import { silverBloom } from './ginkaFx';
 import { attackFrame, timeline } from '../s01/motion';
@@ -46,6 +48,7 @@ export function prepareStrikes(units:Unit[]) {
       if (url) void attackSheet(url).decode().catch(()=>{});
       continue;
     }
+    prepareRecovery(id);
     for (const [x,y] of [[1,1],[-1,1],[1,-1],[-1,-1]]) {
       const pose=battlePose(id,{x:0,y:0},{x,y});
       if (!pose.url) continue;
@@ -242,8 +245,9 @@ export function floatResult(
   layer: HTMLElement,
   piece: HTMLElement,
   event: Strike | Extract<BattleEvent, { type: 'healed' }>,
+  intercept?: ReturnType<typeof guardCue>['intercept'],
 ) {
-  const { x, y } = feet(piece);
+  const { x, y } = intercept?.impact ?? feet(piece);
   const label = document.createElement('span');
   const heal = event.type === 'healed';
   const kind = heal
@@ -264,7 +268,7 @@ export function floatResult(
         : '回避'
       : (event.shield ? '大盾 ' : event.crit ? '必殺！ ' : '') + event.damage;
   label.style.left = x + 'px';
-  const aboveHead = kind === 'miss' && piece.dataset.hero ? 188 : 140;
+  const aboveHead = intercept || (kind === 'miss' && piece.dataset.hero) ? 188 : 140;
   label.style.top = y - (piece.classList.contains('player') ? aboveHead : 90) + 'px';
   layer.append(label);
   label
@@ -292,10 +296,11 @@ export async function playStrike(
   sound?: Sound,
   personal = !effect,
   dodged = false,
+  intercept?: ReturnType<typeof guardCue>['intercept'],
 ) {
   const meteor = effect === 'meteor' || effect === 'ginka-arrow';
   const a = feet(source),
-    b = feet(target),
+    b = intercept?.impact ?? feet(target),
     dx = b.x - a.x,
     dy = b.y - a.y;
   const side = dx < 0 ? -1 : 1;
@@ -327,11 +332,18 @@ export async function playStrike(
           () => false,
         ));
   const sprite = ready && motion ? attackSprite(motion, attacker.id) : undefined;
+  const finish = ready && figure && pose && personal && ally && !effect && !event.skill
+    ? recovery(figure, pose) : undefined;
   const model = sprite ?? idle;
+  // Meet the moving shield with the leading edge of the attack sprite.
+  const height = target.classList.contains('player') ? 82 : 42;
+  const blockLunge = intercept && !shot ? {
+    x: dx - side * Math.min(72, source.offsetWidth * .58),
+    y: dy - height + (attacker.id === 'armor' || attacker.id === 'ingrid' ? 42 : 9),
+  } : undefined;
   const fx = document.createElement('canvas');
   fx.className = 'combat-fx';
   fx.dataset.effect = effect ?? shot ?? (ally ? 'sword' : 'claw');
-  const height = target.classList.contains('player') ? 82 : 42;
   const x0 = Math.min(a.x, b.x) - 170,
     y0 = Math.min(a.y, b.y) - 220;
   fx.width = Math.ceil(Math.abs(dx) + 340);
@@ -419,12 +431,16 @@ export async function playStrike(
         if(reply && !shot) model.style.rotate=side*(1-windup)*(dodged?13:7)+'deg';
         const lift = (motion?.lift ?? (ally ? 0 : 21)) * push;
         model.style.translate =
-          dx * lunge * push -
-          side * (meteor ? 0 : 7) * Math.sin(windup * Math.PI) +
+          (blockLunge?.x ?? dx * lunge) * push -
+          side * (meteor ? 0 : blockLunge ? 39 : 7) * Math.sin(windup * Math.PI) +
           'px ' +
-          (dy * lunge * push - lift) +
+          (blockLunge ? blockLunge.y * push : dy * lunge * push - lift) +
           'px';
-        if (figure && ready) {
+        if (finish && after > 0) {
+          // Keep the extended pose during hit stop. Return to guard a little
+          // early if the target can still answer, especially on a riposte.
+          finish.draw(event.defeated ? after * .65 : after * (reply ? 1.2 : 1.08));
+        } else if (figure && ready) {
           const frame = attackFrame(p < contact ? windup * (bow ? 0.8 : 0.62) : 0.62 + after * 0.38);
           figure.style.backgroundPosition = ((frame % 4) * 100) / 3 + '% 100%';
         }
@@ -432,10 +448,11 @@ export async function playStrike(
         const recoil = event.hit
           ? Math.sin(Math.PI * clamp(after * 1.7)) * (event.shield ? 4 : 15)
           : Math.sin(Math.PI * clamp((p - 0.27) / 0.65)) * 37;
+        intercept?.pose(windup, after);
         reaction?.pose(windup, after);
         if (event.hit || !reaction) {
           victim.style.translate = side * recoil + 'px ' + (event.hit ? 0 : -recoil * 0.42) + 'px';
-          victim.style.filter = event.hit && struck && after < .24 ? 'brightness(1.85)'
+          victim.style.filter = event.hit && struck && after < .24 ? (intercept ? 'brightness(1.25)' : 'brightness(1.85)')
             : !event.hit && recoil > 12 ? 'drop-shadow(' + -side * 16 + 'px 6px 2px #b7eaff72)' : '';
         }
         c.clearRect(x0 - b.x, y0 - b.y + height, fx.width, fx.height);
@@ -460,6 +477,20 @@ export async function playStrike(
             shieldRipple(c,x,y,pose.direction,(p-.35)/.27,event.crit);
           }
         } else slash(c, (p - 0.31) / 0.41, color, !ally);
+        if (finish && motif === 'serena' && after > 0 && after < .84) {
+          // A few violet motes drift up from the spell's launch point.
+          c.save();
+          c.translate(-Math.abs(dx) + 47, -dy + height - 112);
+          const fade = after / .84;
+          for (let i = 0; i < 4; i++) {
+            c.save();
+            c.globalAlpha = Math.sin(Math.PI * Math.sqrt(fade)) * .85;
+            c.translate(i * 8 + 13 * fade, 6 * Math.sin(i * 4) - (17 + 5 * i) * fade);
+            flare(c, (7 - i) * (1 - fade), '#c392ff');
+            c.restore();
+          }
+          c.restore();
+        }
         if (struck) reaction?.glints(c, after);
         if (event.hit && struck) {
           // Let the first sparks open a little during hit stop.
@@ -488,17 +519,14 @@ export async function playStrike(
         c.restore();
       },
     );
+    if (event.defeated) finish?.settle();
   } finally {
     model.style.translate = victim.style.translate = victim.style.filter = '';
     reaction?.remove();
     model.style.rotate = '';
     model.style.scale = idle.style.visibility = '';
     sprite?.remove();
-    figure?.classList.remove('atlas-step');
-    if (figure) {
-      figure.style.backgroundImage = '';
-      figure.style.backgroundPosition = '';
-    }
+    if (figure) clearActionPose(figure);
     fx.remove();
   }
 }
