@@ -22,8 +22,10 @@ export function lastPose(piece: HTMLElement, surface: HTMLCanvasElement) {
   const body = piece.querySelector<HTMLElement>('.map-figure');
   const turn = piece.querySelector<HTMLElement>('.turned-ally.facing-stance');
   const idle = piece.querySelector<HTMLElement>('.idle-clip');
+  const wound = piece.querySelector<HTMLElement>('.wound-clip');
   const source = selection && Number(getComputedStyle(selection).opacity) > .5 ? selection
-    : turn ?? (idle && getComputedStyle(idle).display !== 'none' ? idle : body);
+    : turn ?? (wound && getComputedStyle(wound).display !== 'none' ? wound
+      : idle && getComputedStyle(idle).display !== 'none' ? idle : body);
   if (!source) return;
   const style = getComputedStyle(source);
   if (style.backgroundImage === 'none') return;

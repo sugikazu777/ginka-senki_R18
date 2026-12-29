@@ -30,6 +30,7 @@ import { layoutMapHp } from './mapHp';
 import { footfall, makeWay, showRoute, stride } from './movementFx';
 import { blendStride, lastPose, settleStride } from './walkBlend';
 import { prepareIdle } from './idleClip';
+import { dressWound, riseAfterHeal } from './wounds';
 import { phaseLabel, showPhaseBanner } from './phaseBanner';
 import {battlePose, faceOpponent, type BattlePose} from './allyFacing';
 import {idleMapFrame, mapSpriteHeight, feetAnchorY, motionAtlases} from '../s01/detailTextures';
@@ -1180,6 +1181,7 @@ async function play() {
         presence.shade(piece,p,pose?.url ?? motionAtlases[(id+'.webp') as keyof typeof motionAtlases]);
         if (pose) faceOpponent(figure, pose);
         dressIdle(figure,id,frame,pose?.direction);
+        if (!s.result) dressWound(piece,figure);
         piece.append(figure);
         const tile=shown(u);
         if(stage===3 && s.stage.map[tile.y][tile.x]==='B')moments.crossing(piece,frame,true);
@@ -1476,7 +1478,12 @@ async function play() {
     const before=parseFloat(badge.style.getPropertyValue('--hp-fill'));
     updateMapHp(badge,u,hp);
     if(u.team==='player'){
+      const previous = node.dataset.condition;
       posture(node,u,hp);
+      if (previous !== node.dataset.condition && !reduced) {
+        const figure = node.querySelector<HTMLElement>('.map-figure');
+        if (figure && !figure.querySelector('.rising')) dressWound(node,figure,true);
+      }
       const details=el('details');
       if(details.dataset.uid===u.uid){
         details.dataset.condition=condition(hp,u.maxhp);
@@ -1835,12 +1842,13 @@ async function play() {
           const max=current?.maxhp??u.maxhp;
           const before=current?.hp??(e.type==='strike'?e.targetHp+e.damage:e.targetHp-e.amount);
           if(current)current.hp=e.targetHp;
+          const rising = e.type === 'healed' && e.amount > 0 ? riseAfterHeal(node) : 0;
           atmosphere.health(e.target,e.targetHp,max,e===winningBlow && u.team==='enemy');
           showHp(node,current ? {...u,...current} : u,e.targetHp,reduced);
           releaseWatch?.(e.type==='healed' ? 'healed' : e.hit ? 'hit' : 'evaded');
           if(e.type==='healed' && e.source==='staff' && !tech){
             const healer=piece(e.unit);
-            reactions.respond(node,healer,'thanks');
+            reactions.respond(node,healer,'thanks',rising);
             if(inDanger(before,max) && !inDanger(e.targetHp,max))acknowledge(healer,node,'bow');
           }
           if(e.type==='strike' && !tech && u.team==='player' && e.hit && !e.defeated &&
@@ -2396,6 +2404,27 @@ async function play() {
     const middle=at({x:3.7,y:4.2});
     camera({x:centerX-middle.x*scale(),y:329-middle.y*scale()});
     el('notice').textContent='リリアをフィオナの右上へ2マス進めて、黒狼たちの反応を確認できます。';
+    return;
+  }
+
+  if (artReview && stage === 4 && demo === 'wounds') {
+    // Unsaved rehearsal. Keep the normal board and commands available.
+    const ratio = params.get('hp') === 'half' ? .5 : params.get('hp') === 'full' ? 1 : .25;
+    // Leave four tiles to the nearest wolf so lookouts don't override the facing.
+    for (const scout of battle.raw().units) {
+      if (scout.team === 'enemy' && ((scout.x === 5 && scout.y === 3) || (scout.x === 6 && scout.y === 5))) scout.x++;
+    }
+    party.forEach((unit,i) => {
+      const row = Math.floor(i/3);
+      Object.assign(unit,{x:1+i%3-row, y:3+i%3+2*row, hp:Math.max(1,Math.floor(unit.maxhp*ratio))});
+      const direction = params.get('face') ?? 'front-right';
+      stances.set(unit.uid,battlePose(gameId(unit.id),{x:0,y:0},
+        {x:direction.endsWith('left')?-1:1,y:direction.startsWith('back')?-1:1}));
+    });
+    render();
+    changeZoom(1.65);
+    const center = at({x:1.5,y:5});
+    camera({x:centerX-center.x*scale(),y:356-center.y*scale()});
     return;
   }
 
