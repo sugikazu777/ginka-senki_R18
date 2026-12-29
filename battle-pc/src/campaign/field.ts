@@ -2,13 +2,13 @@ import {Formation} from './formation';
 import {prepareVictory} from './victoryMotion';
 import {SelectionGestures} from './selectionGestures';
 import {FieldPresence} from './fieldPresence';
-import {answerPack, prepareReaction} from './reactions';
+import {prepareReaction} from './reactions';
 import {displayTurn,warRecord} from './warRecord';
 import {dressIdle} from './idleMotion';
 import {previousPositions,reverseTurn} from './fieldMotion';
 import {enemyDuration, enemyTravel} from './enemyPace';
 import {beastStride, travelEase} from './beastStride';
-import {WolfPack} from './wolfPack';
+import {answerPack, WolfPack} from './wolfPack';
 import {enemyFrame, leadFrame, nextEnemy, nextTargets} from './enemyCamera';
 import {cryFor,FieldSound} from './fieldSound';
 import {FieldAtmosphere} from './fieldAtmosphere';
@@ -1198,7 +1198,7 @@ async function play() {
           presence.shade(piece,p,img.src);
           piece.classList.toggle('aimed',u===target&&actor?.weapon.type==='bow');
           piece.classList.toggle('alert',u===target||u===inspected);
-          beastIdle(piece,u.id,s.units.indexOf(u));
+          beastIdle(piece,u.id,s.units.indexOf(u),inDanger(u.hp,u.maxhp));
         }
       }
       const badge = document.createElement('b');
@@ -1987,7 +1987,7 @@ async function play() {
         if (e.defeated) {
           if(!reduced && u.team==='enemy'){
             if(!tech&&source)reactions.nearby(source,'cheer');
-            if(!tech)answerPack(world,node,false);
+            answerPack(world,node,false);
             if(u.boss||u.id==='armor')stir(world,feet(node),'gust');
           }
           if (u.boss && !reduced && !tech) {
@@ -2399,6 +2399,51 @@ async function play() {
   save();
   render();
   // Rehearsal links are restricted to unsaved field previews.
+
+  if(artReview && stage===1 && demo==='beasts'){
+    const pause=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
+    // Isolated choreography: replay presentation events, never issue a battle command.
+    const enemies=battle.raw().units.filter(u=>u.team==='enemy');
+    const [front,wing]=enemies.filter(u=>u.id==='merc');
+    const leader=enemies.find(u=>u.boss)!;
+    const injured=enemies.find(u=>u.id==='bandit')!;
+    const hawk=enemies.find(u=>u.id==='archer')!;
+    const lilia=party.find(u=>u.id==='lilia')!;
+    for(const u of enemies)u.alive=[front,wing,leader,injured,hawk].includes(u);
+    Object.assign(lilia,{x:7,y:4});
+    Object.assign(front,{x:8,y:4,hp:7});
+    Object.assign(wing,{x:8,y:6});
+    Object.assign(leader,{x:9,y:5});
+    Object.assign(injured,{x:6,y:4,hp:1});
+    Object.assign(hawk,{x:7,y:2});
+    changeZoom(1.35);
+    const center=at({x:7.5,y:4.5});
+    camera({x:centerX-center.x*scale(),y:413-center.y*scale()});
+    render();
+    const start=textElement('button','迅狼の群れと飛鷹　／　演出を再生');
+    start.className='phase-demo-start';
+    busy=board.inert=footer.inert=true;
+    root.append(start);
+    await new Promise<void>(resolve=>start.onclick=()=>resolve());
+    start.remove();
+    el('notice').textContent='迅狼はリリアを警戒し、傷を負った荒狼は息を荒げている。';
+    await pause(2150);
+    cancelIdle();
+    el('notice').textContent='銀爪の迅狼の遠吠えに、群れが顔を上げる。';
+    await entrance(root,world,world.querySelector<HTMLElement>('.piece.boss')!,leader,names(leader),combatSound.play);
+    el('notice').textContent='リリアの一撃に、もう一頭がたじろいだ。';
+    await showActions([{type:'strike',attacker:lilia.uid,target:front.uid,role:'active',skill:null,
+      hit:true,crit:false,shield:false,damage:7,targetHp:0,defeated:true}],{dialoguePending:true});
+    await pause(420);
+    el('notice').textContent='飛鷹が翼を畳み、急降下する。';
+    await showActions([{type:'strike',attacker:hawk.uid,target:lilia.uid,role:'active',skill:null,
+      hit:true,crit:false,shield:false,damage:2,targetHp:lilia.hp-2,defeated:false}],{dialoguePending:true});
+    await pause(800);
+    start.textContent='もう一度再生';
+    start.onclick=()=>location.reload();
+    root.append(start);
+    return;
+  }
 
   if(artReview && stage===4 && demo==='pack'){
     const lilia=party.find(u=>u.id==='lilia')!;

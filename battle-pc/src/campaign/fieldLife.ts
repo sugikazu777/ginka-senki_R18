@@ -3,17 +3,19 @@ import type {Pos} from '../engine/battle/api';
 import './fieldLife.css';
 import {battlePose, faceOpponent} from './allyFacing';
 import {enemyDuration} from './enemyPace';
+import {prepareBeast,watchBeast} from './beastReactions';
 
 const beasts=import.meta.glob('../../assets/images/collections/tactical-battle/enemy-rest/*.webp',
   {eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const cache=new Map<string,Promise<boolean>>();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 
-export function beastIdle(node:HTMLElement,id:string,index:number){
+export function beastIdle(node:HTMLElement,id:string,index:number,critical:boolean){
   const url=beasts['../../assets/images/collections/tactical-battle/enemy-rest/'+id+'.webp'];
   if(!url||reduced.matches)return;
   const bird=id==='archer';
   node.dataset.beast=id;
+  prepareBeast(id);
   if(!cache.has(id)){
     const img=new Image();
     img.src=url;
@@ -37,6 +39,7 @@ export function beastIdle(node:HTMLElement,id:string,index:number){
       clip.style.setProperty('--period',cycle+'ms');
       clip.style.setProperty('--delay',-((Number(document.timeline.currentTime)+index*1429)%cycle)+'ms');
       node.insertBefore(clip,node.querySelector('.map-hp'));
+      if(critical || node.classList.contains('watchful'))watchBeast(clip,id,index,base,critical);
     }
     if(base.complete)mount();
     else base.addEventListener('load',mount,{once:true});

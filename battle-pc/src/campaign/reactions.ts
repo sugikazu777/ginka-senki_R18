@@ -1,4 +1,5 @@
 import './reactions.css';
+import {beastCue} from './beastReactions';
 
 const quiet = matchMedia('(prefers-reduced-motion: reduce)');
 const sheets = import.meta.glob<string>(
@@ -144,45 +145,37 @@ export function defend(figure: HTMLElement, id: string, hit: boolean, side: numb
   };
 }
 
-const species: Record<string,string> = {
-  bandit:'red', garda:'red', merc:'swift', vera:'swift', soldier:'black', helga:'black',
-  mage:'moon', morgana:'moon', armor:'bear', ingrid:'bear', archer:'hawk',
-};
-
-// The first and last cells are rest poses. Reuse the lock-on and entrance clocks.
-export function signal(node: HTMLElement, duration: number, right?: boolean, delay = 0) {
+// Reuse the lock-on and entrance clocks, including when a take is unavailable.
+export function signal(node: HTMLElement, duration: number, right?: boolean, delay = 0, cue?:'listen'|'flinch'|'prepare') {
   const id = node.dataset.beast;
   const base = node.querySelector('img');
   if (!id || !base?.naturalWidth || node.querySelector('.beast-signal')) return;
-  const clip = strip(id, 1, 'beast-signal');
+  const take = cue && !quiet.matches && beastCue(id,cue);
+  const clip = take ? document.createElement('span') : strip(id, 1, 'beast-signal');
   if (!clip) return;
-  const size = 1024 / (id === 'archer' ? 672 : 816);
+  if(take){
+    clip.className='beast-signal';
+    clip.setAttribute('aria-hidden','true');
+    clip.dataset.behavior=take.action;
+    clip.style.backgroundImage='url("'+take.url+'")';
+    clip.style.backgroundSize='800% '+take.rows*100+'%';
+  }
+  const size = take ? take.size : 1024 / (id === 'archer' ? 672 : 816);
   clip.style.width = size * 100 + '%';
   clip.style.bottom = (base.naturalHeight / base.naturalWidth - size) * 50 + '%';
   clip.style.setProperty('--signal-time', duration + 'ms');
   clip.style.setProperty('--signal-delay', delay + 'ms');
   clip.classList.toggle('right', right ?? node.classList.contains('watch-right'));
   node.insertBefore(clip, node.querySelector('.map-hp'));
+  if(take && take.action==='dive')clip.animate([
+    {transform:'translate(0,0)'},{transform:'translate(3%,-14%)',offset:.28},
+    {transform:'translate(-9%,4%)',offset:.87},{transform:'translate(-6%,2%)'},
+  ],{duration,delay,easing:'ease-in-out'});
   const motion = clip.animate(
-    Array.from({length:8}, (_, i) => ({backgroundPositionX: i * 100 / 7 + '%', easing:'steps(1,end)'})),
-    {duration,delay},
+    take ? take.frames : Array.from({length:8}, (_, i) => ({backgroundPositionX: i * 100 / 7 + '%', easing:'steps(1,end)'})),
+    {duration,delay,fill:'backwards'},
   );
   const remove = () => clip.remove();
   motion.onfinish = motion.oncancel = remove;
   return () => { motion.cancel(); remove(); };
-}
-
-// During phase playback the engine may already be several actions ahead.
-// Only visible neighbours react. The signal never persists as a new facing.
-export function answerPack(world: HTMLElement, subject: HTMLElement, call: boolean) {
-  const family = species[subject.dataset.beast ?? ''];
-  if (quiet.matches || !family || family === 'hawk' || (!call && family === 'bear')) return;
-  const x = parseFloat(subject.style.left), y = parseFloat(subject.style.top);
-  const near = Array.from(world.querySelectorAll<HTMLElement>('.piece.enemy[data-beast]:not([hidden])'))
-    .filter(n => n !== subject && species[n.dataset.beast!] === family)
-    .map(n => ({n, distance: Math.hypot(parseFloat(n.style.left) - x, (parseFloat(n.style.top) - y) * 1.4)}))
-    .filter(p => p.distance <= (call ? 450 : 290))
-    .sort((a,b) => a.distance - b.distance);
-  return near.slice(0,call ? 3 : 2).map(({n}, i) =>
-    signal(n, call ? 590 : 260, parseFloat(n.style.left) < x, call ? 260 + i * 96 : i * 30));
 }

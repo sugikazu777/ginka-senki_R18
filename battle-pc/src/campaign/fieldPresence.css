@@ -60,7 +60,7 @@
     animation:leaf-sway 5.3s ease-in-out infinite alternate;
   }
   .at-rest .by-water .idle-clip {--reflection:river-bounce 3.4s ease-in-out var(--water-delay) infinite}
-  .at-rest .piece.enemy.watchful:not(.alert) .beast-clip {translate:-50% 2%;rotate:-2deg}
+  .at-rest .piece.enemy.watchful:not(.alert) .beast-clip:not([data-behavior]) {translate:-50% 2%;rotate:-2deg}
   .at-rest .piece.enemy.alert:not([data-beast=archer]) .beast-clip {scale:1.06 .84;rotate:-5deg}
   .at-rest .piece.enemy.alert.watch-right:not([data-beast=archer]) .beast-clip {scale:-1.06 .84;rotate:5deg}
   .at-rest .piece.enemy.aimed .beast-clip {filter:drop-shadow(0 1px 4px #ffc584)}
