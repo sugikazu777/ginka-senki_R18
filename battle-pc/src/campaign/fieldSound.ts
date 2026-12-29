@@ -4,6 +4,7 @@ import type {Atmosphere} from './fieldAtmosphere';
 import type {CombatSound} from './combatSound';
 import type {Phrase} from './battlePolish';
 import {gameId} from './encounter';
+import {Footsteps, footing} from './footsteps';
 
 export function cryFor(units:Unit[],fallen:Unit):Phrase|undefined {
   const id=fallen.id==='celia'?'rosa':fallen.id;
@@ -17,6 +18,7 @@ export function cryFor(units:Unit[],fallen:Unit):Phrase|undefined {
 
 // All sounds use the game's unlocked context; the heartbeat and low rumble are non-musical effects.
 export class FieldSound {
+  private footsteps = new Footsteps();
   private context?:AudioContext;
   private ready?:Promise<void>;
   private bank?:AudioBuffer;
@@ -38,6 +40,7 @@ export class FieldSound {
   load(ctx?:AudioContext) {
     if(!ctx || this.context) return;
     this.context=ctx;
+    void this.footsteps.load(ctx);
     this.far=ctx.createGain();
     this.far.gain.value=0;
     this.far.connect(ctx.destination);
@@ -83,6 +86,10 @@ export class FieldSound {
         wind.start();
         this.mix();
       }).catch(()=>{});
+  }
+  step(hero:string, code:string, y:number, step:number) {
+    if (!this.context || this.quiet) return;
+    this.footsteps.play(this.context,hero,footing(this.stage,code,y),step);
   }
   play(kind:'bell'|'bridge'|'rewind'){
     const ctx=this.context;

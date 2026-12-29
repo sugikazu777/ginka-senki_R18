@@ -458,6 +458,9 @@ async function play() {
             const tile=path[step];
             if(tile) {
               const code=battle.raw().stage.map[tile.y][tile.x];
+              // Match the planted foot, including the last tile on arrival.
+              // Step zero is the starting pose, also when retracing a move.
+              if (step > 0) air.step(id,code,tile.y,step);
               if(code==='B'){
                 if(stage===2)air.play('bridge');
                 stir(world,screen,'bridge');
@@ -2467,6 +2470,33 @@ async function play() {
     start.remove();
     busy=board.inert=footer.inert=false;
     await clickCell(destination);
+  }
+
+  if (artReview && demo === 'footsteps' && stage >= 2) {
+    // Unsaved sound checks follow real paths and use the normal move command.
+    const hero = params.get('hero');
+    const id = stage === 2 ? 'lilia' : stage === 3 ? (hero === 'mina' ? 'mina' : 'fiona')
+      : hero === 'mina' || hero === 'rosa' || hero === 'serena' ? hero : 'elis';
+    const unit = party.find(u => gameId(u.id) === id)!;
+    let to: Pos;
+    if (stage === 2) to = {x:3,y:2};
+    else if (stage === 3) {
+      const y = id === 'mina' ? 2 : 7;
+      Object.assign(unit,{x:5,y});
+      to = {x:y === 2 ? 7 : 8,y};
+    } else if (id === 'serena') {
+      // Clear the southern spring only for this rehearsal.
+      const sentry = battle.raw().units.find(u => u.team === 'enemy' && u.x === 6 && u.y === 9);
+      if (sentry) sentry.x = 4;
+      Object.assign(unit,{x:9,y:9});
+      to = {x:6,y:9};
+    } else to = {x:4,y:unit.y};
+    select(unit,false);
+    changeZoom(1.35);
+    const a = at(unit), b = at(to);
+    camera({x:centerX-(a.x+b.x)*scale()/2,y:334-(a.y+b.y)*scale()/2});
+    await rehearseMove(names(unit)+'の足音と装備音　／　再生',to);
+    return;
   }
 
   if(artReview && stage===4 && demo==='passage'){
