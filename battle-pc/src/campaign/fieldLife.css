@@ -73,6 +73,9 @@
   #details:not(.enemy-details) .detail-portrait{animation:portrait-rest 5.6s ease-in-out infinite}
   #details[data-mood="relief"] .detail-portrait{animation:exhale .8s ease-in-out}
 }
+/* Keep the original face and blink layer as the loading/error fallback. */
+#battle-hud #details:has(.living-portrait:not([hidden])) :is(img.detail-portrait,.eyelids){visibility:hidden}
+#battle-hud #details .living-portrait{animation:none;pointer-events:none}
 @keyframes portrait-rest{50%{translate:.6px -1px;rotate:.16deg}}
 @keyframes exhale{35%{translate:0 3px;rotate:.8deg;opacity:.96}}
 

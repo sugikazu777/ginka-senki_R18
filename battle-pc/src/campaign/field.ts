@@ -1,4 +1,5 @@
 import {Formation} from './formation';
+import {LivingPortrait} from './livingPortrait';
 import {prepareVictory} from './victoryMotion';
 import {SelectionGestures} from './selectionGestures';
 import {FieldPresence} from './fieldPresence';
@@ -197,9 +198,12 @@ async function play() {
   prepareVictory(heroIds);
   const gestures=new SelectionGestures(heroIds);
   let endLink:(()=>void)|undefined;
+  const portraitPreview=artReview ? params.get('living') : null;
+  const living=new LivingPortrait(portraitPreview==='lilia');
   const portraitsFx = params.get('portraits') === 'trial'
     ? new PortraitFx(root, party.map(u => gameId(u.id))) : undefined;
   const voices = two?.muted ? undefined : new BattleVoice((id,event) => {
+    living.listen(gameId(id));
     if (!portraitsFx || ['attack','heal','evade','hurt'].includes(event)) return;
     const unit = battle.raw().units.find(u => u.team === 'player' && u.id === id);
     if (unit) portraitsFx.react(unit.uid,'voice');
@@ -597,6 +601,7 @@ async function play() {
     takeCamera();
     const next = clamp(value,minZoom,maxZoom), ratio = next/zoom;
     zoom = next;
+    world.style.setProperty('--inverse-zoom',String(1/zoom));
     camera({x:anchor.x + (pan.x-anchor.x)*ratio, y:anchor.y + (pan.y-anchor.y)*ratio});
     placeHp();
     el('zoom-reset').textContent = Math.round(zoom*100) + '%';
@@ -1357,6 +1362,7 @@ async function play() {
           },relief.until-performance.now());
         }
         liveFace(img,id);
+        living.mount(img);
       }
     }
     if (s.result) {
@@ -1417,7 +1423,9 @@ async function play() {
           const arts=campaignEngine.core.techOptions(s,selected,destination.x,destination.y);
           if(u===selected && arts.length){
             details.classList.add('art-lit');
-            if(arts.some(o=>o.partner) && !inDanger(u.hp,u.maxhp) && details.dataset.mood!=='resolve')showFace(details,'trust');
+            // In the idle preview, keep the neutral pose when selecting an adjacent pair.
+            const previewIdle=portraitPreview==='party' && demo==='selection' && !positioned && details.dataset.mood==='normal';
+            if(!previewIdle && arts.some(o=>o.partner) && !inDanger(u.hp,u.maxhp) && details.dataset.mood!=='resolve')showFace(details,'trust');
           }
         }
         continue;
@@ -2330,6 +2338,7 @@ async function play() {
     copy.append(textElement('b',names(speaker)),textElement('p',cue.text));
     bubble.append(face,copy);
     talkBox.append(bubble);
+    if(voices)living.listen(gameId(id));
     voices?.speak(cue);
     replyTimer=window.setTimeout(()=>{
       if(!rest.length)return stopExchange();
