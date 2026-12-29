@@ -2,6 +2,13 @@
   position:absolute; pointer-events:none; background-repeat:no-repeat;
 }
 .answer-pose {top:0; width:66.666667%; height:100%}
+.exchange-options {
+  position:absolute; top:10%; left:50%; translate:-50% 0; z-index:6;
+}
+.exchange-options select {
+  margin:0 4px; padding:8px 16px; border:1px solid #d9ac69;
+  font:600 20px 'Yu Mincho',serif; color:#fff6d6; background:#142336;
+}
 .dodge-echo {
   position:absolute;pointer-events:none;opacity:0;
   width:var(--figure-width);height:var(--figure-height);
@@ -13,6 +20,7 @@
   background:linear-gradient(150deg,var(--glint) 12%,white 38%,var(--glint) 55%,transparent 89%);
 }
 .piece.player .map-figure:has(.answer-pose) {background-image:none}
+.piece.player .map-figure:has(> .exchange-clip) {background-image:none !important}
 .map-figure:has(.answer-pose) > :is(canvas,.idle-clip),
 .piece.enemy:has(.beast-signal) > .beast-clip,
 .piece.enemy:has(.beast-signal:not(.pack-look)) > img {visibility:hidden}

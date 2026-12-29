@@ -101,8 +101,10 @@ export function allyPose(id:string,direction:string,hit=true){
   return sheet;
 }
 
-export function defend(figure: HTMLElement, id: string, hit: boolean, side: number) {
-  const sheet=allyPose(id,figure.dataset.facing ?? 'back-right',hit);
+export function defend(figure: HTMLElement, id: string, hit: boolean, side: number, connected = false) {
+  // Fiona's riposte starts with a sidestep, her parry behind the raised shield.
+  const braceRow = connected && id === 'fiona' ? !hit : hit;
+  const sheet=allyPose(id,figure.dataset.facing ?? 'back-right',braceRow);
   if(!sheet)return;
   const [distance, lift, tint] = responses[id];
   figure.append(sheet);
@@ -112,7 +114,14 @@ export function defend(figure: HTMLElement, id: string, hit: boolean, side: numb
     pose(windup: number, after: number) {
       const progress = after > 0 ? Math.min(1, (1 - after) * 1.35)
         : Math.max(0, (windup - (hit ? .38 : .28)) / (hit ? .62 : .72));
-      sheet.style.backgroundPositionX = Math.round(progress * 7) * 100 / 7 + '%';
+      const end = connected && braceRow && ['fiona','rosa','serena'].includes(id) ? 6 : 7;
+      sheet.style.backgroundPositionX = Math.round(progress * end) * 100 / 7 + '%';
+      if (connected) {
+        sheet.hidden = after > .14;
+        // Slide the off-centred reaction crop back onto the attack anchor.
+        const left = figure.dataset.facing?.endsWith('left');
+        sheet.style.left = (64 + (left ? 24 : -16) * (1 - progress)) / 384 * 100 + '%';
+      }
       if (hit) return;
       const travel = Math.sin(Math.PI * progress / 2);
       figure.style.translate = side * distance * travel + 'px ' + -lift * travel ** 2 + 'px';
