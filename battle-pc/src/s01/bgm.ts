@@ -20,11 +20,11 @@ export class StageBgm {
    this.gain.gain.setTargetAtTime(this.volume*factor,this.context.currentTime,.03);
  }
  constructor(){try{const value=localStorage.getItem(KEY);if(value!==null&&Number.isFinite(Number(value)))this.volume=Math.max(0,Math.min(1,Number(value)))}catch{}}
- unlock(){
+ unlock(output?: (context: AudioContext) => AudioNode){
   if(this.disposed)return;
   try{
    this.context??=new AudioContext();
-   if(!this.gain){this.gain=this.context.createGain();this.gain.gain.value=0;this.gain.connect(this.context.destination)}
+   if(!this.gain){this.gain=this.context.createGain();this.gain.gain.value=0;this.gain.connect(output?.(this.context) ?? this.context.destination)}
    if(this.active)void this.context.resume().catch(()=>{});
    if(!this.loading&&!this.buffer){
     const context=this.context;

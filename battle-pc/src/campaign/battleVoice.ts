@@ -1,3 +1,4 @@
+import {fieldOutput} from './fieldAudio';
 import cues from './voiceCues.json';
 import sortie from './sortieCues.json';
 
@@ -92,7 +93,7 @@ export class BattleVoice {
     const voice=ctx.createBufferSource(), volume=ctx.createGain();
     voice.buffer=buffer;
     volume.gain.value=.88;
-    voice.connect(volume).connect(ctx.destination);
+    voice.connect(volume).connect(fieldOutput(ctx));
     voice.onended=()=>{
       voice.disconnect();
       volume.disconnect();

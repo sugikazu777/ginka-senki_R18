@@ -1,3 +1,4 @@
+import {fieldOutput} from './fieldAudio';
 import cues from './combatCues.json';
 
 export type Cue = keyof typeof cues;
@@ -37,7 +38,7 @@ export class CombatSound {
     voice.buffer = this.buffer;
     voice.playbackRate.value = rate;
     gain.gain.value = .65 * level;
-    voice.connect(gain).connect(ctx.destination);
+    voice.connect(gain).connect(fieldOutput(ctx));
     voice.onended = () => { voice.disconnect(); gain.disconnect(); };
     voice.start(0, start, duration);
   };

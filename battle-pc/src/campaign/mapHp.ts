@@ -26,18 +26,19 @@ export function layoutMapHp(world:HTMLElement, scale:number) {
   if (scale <= 0) return;
   world.style.setProperty('--hp-inverse', String(1/scale));
   world.querySelectorAll('.hp-leader').forEach(line=>line.remove());
-  // In the five-person formation, reserve the full width of the front
-  // sprites so a bow or cloak cannot cover the middle unit's HP.
-  const allyWidth = world.querySelectorAll('.piece.player').length >= 5 ? 100 : 42;
+  // Leave room for allies to stand shoulder to shoulder without moving a bar off its owner.
+  const allyWidth = 42;
   const labels = Array.from(world.querySelectorAll<HTMLElement>('.map-hp'), badge=>{
     const piece = badge.parentElement!;
     const p = feet(piece);
     const x = p.x * scale, y = p.y * scale;
     const ally = piece.classList.contains('player');
-    const h = (ally ? 130 : piece.offsetHeight * .72) * scale;
+    const h = (ally ? 147 : piece.offsetHeight * .72) * scale;
     const body = { x, y:y-h/2, w:(ally ? allyWidth : piece.offsetWidth * .76)*scale, h };
-    const anchor = y + (piece.classList.contains('wagon') ? 8*scale : 0);
-    return { badge, body, x, y:anchor, w:badge.offsetWidth, h:badge.offsetHeight };
+    // Start an ally's leader at the crown. Enemies keep their number at their feet.
+    const anchor = ally ? y - h - 7 : y + (piece.classList.contains('wagon') ? 8*scale : 0);
+    badge.style.setProperty('--hp-anchor', (anchor - y) / scale + 'px');
+    return { badge, body, ally, x, y:anchor, w:badge.offsetWidth, h:badge.offsetHeight };
   });
   const placed:{from:Box; box:Box}[] = [];
   // 回復地点の印にはHP札を重ねない。座標は札と同じく盤面原点からの画面ピクセル。
@@ -48,7 +49,7 @@ export function layoutMapHp(world:HTMLElement, scale:number) {
   for (const item of labels) {
     const {badge, x, y, w, h} = item;
     // Ease the badge below the feet at low zoom to keep the sprite visible.
-    const base = Math.max(0, h/2 - 13*scale);
+    const base = item.ally ? 0 : Math.max(0, h/2 - 13*scale);
     let box = { x, y:y+base, w, h };
     let best = Infinity;
     for (const {dx,dy,cost} of slots) {
@@ -56,9 +57,9 @@ export function layoutMapHp(world:HTMLElement, scale:number) {
       const next = {x:x+dx, y:y+base+dy, w, h};
       if (placed.some(o=>touches(o.box,next))) continue;
       if (emblems.some(mark=>touches(mark,next))) continue;
-      if (dy<0 && touches(item.body,next)) continue;
+      if ((item.ally || dy<0) && touches(item.body,next)) continue;
       let score = cost;
-      if (labels.some(o=>o!==item && touches(o.body,next))) score += 120;
+      if (labels.some(o=>o!==item && touches(o.body,next))) score += item.ally ? 18 : 120;
       if (placed.some(o=>crosses(item,next,o.box) || crosses(o.from,o.box,next))) score += 100;
       if (labels.some(o=>o!==item && crosses(item,next,o.body))) score += 50;
       if (score < best) { best = score; box = next; }
@@ -70,6 +71,7 @@ export function layoutMapHp(world:HTMLElement, scale:number) {
     if (Math.abs(dx)>w/2 || Math.abs(dy)>h/2) {
       const line = document.createElement('span');
       line.className = 'hp-leader';
+      line.style.top = 'calc(100% + ' + badge.style.getPropertyValue('--hp-anchor') + ')';
       line.style.width = Math.hypot(dx,dy)+'px';
       line.style.transform = 'scale('+1/scale+') rotate('+Math.atan2(dy,dx)+'rad)';
       badge.before(line);
