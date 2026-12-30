@@ -7,32 +7,42 @@
   </head>
   <body>
     <main id="field">
-      <header>
-        <h1 class="glass"></h1>
-        <aside id="terrain-info" aria-label="地形効果" hidden></aside>
-        <div class="glass phase"><strong id="round" aria-live="polite" aria-atomic="true"></strong><small id="remaining"></small></div>
-        <div hidden><span id="objective"></span><small id="defeat"></small></div>
-        <nav aria-label="戦場メニュー">
-          <button id="conditions" aria-label="勝利・敗北条件" title="勝利・敗北条件">⚑</button>
-          <button id="intel" aria-label="戦場情報" title="戦場情報"></button><button id="units" aria-label="ユニット一覧" title="ユニット一覧"></button>
-          <section id="intel-panel" class="glass" aria-labelledby="panel-title" hidden>
-            <h2 id="panel-title"></h2><div id="panel-content"></div>
-            <button id="close-panel" hidden>閉じる</button>
-          </section>
-        </nav>
-      </header>
       <section id="board" aria-label="戦術マップ"></section>
       <div id="battle-hud">
+      <header>
+        <h1></h1>
+        <aside id="terrain-info" aria-label="地形効果" hidden></aside>
+        <div class="phase"><strong id="round" aria-live="polite" aria-atomic="true"></strong><small id="remaining"></small></div>
+        <div hidden><span id="objective"></span><small id="defeat"></small></div>
+        <nav aria-label="戦場メニュー">
+          <button id="conditions" aria-label="勝利・敗北条件"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 22V3Q8 1 13 4Q17 6 21 4V15Q18 17 13 15Q8 12 5 14"/></svg><span></span></button>
+          <div id="rail">
+            <button id="danger-zone" aria-pressed="false" title="敵全員の攻撃範囲を表示（D）"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2L23 21H1ZM12 9V14M12 17V18"/></svg>危険範囲</button>
+            <button id="fast" aria-pressed="false" title="移動・通常攻撃を1.6倍速にする"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5L11 12L3 19M12 5L20 12L12 19"/></svg>高速</button>
+            <button id="sound" aria-label="消音" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2ZM16 8Q20 12 16 16M19 5Q25 12 19 19"/></svg><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2ZM16 9L22 15M16 15L22 9"/></svg><span>音 ON</span></button>
+            <button id="help"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4V19Q9 18 12 21Q15 18 22 19V4Q16 3 12 6V21M5 8L9 9M15 9L19 8M5 12L9 13M15 13L19 12"/></svg>操作</button>
+            <button id="field-menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5H21M3 12H21M3 19H21"/></svg>メニュー</button>
+          </div>
+          <section id="intel-panel" class="glass" aria-labelledby="panel-title" hidden>
+            <h2 id="panel-title"></h2>
+            <div id="panel-tabs">
+              <button id="mission">勝敗条件</button><button id="intel">戦場情報</button><button id="units">ユニット一覧</button>
+            </div>
+            <div id="panel-content"></div>
+            <button id="close-panel">閉じる</button>
+          </section>
+        </nav>
+        <div class="map-zoom" role="group" aria-label="マップの表示倍率">
+          <button id="zoom-reset" aria-label="等倍に戻す" title="等倍に戻す">100%</button>
+          <button id="zoom-out" aria-label="マップを縮小" title="縮小">−</button>
+          <button id="zoom-in" aria-label="マップを拡大" title="拡大">＋</button>
+        </div>
+      </header>
       <footer>
         <section id="details" class="glass" aria-label="ユニット詳細"></section>
         <section id="party" class="party glass" aria-label="銀花の仲間たち"><div id="cards"></div><aside id="unit-context" aria-label="スキルと足元の地形"></aside></section>
         <section id="commands" aria-label="戦闘操作">
-          <div id="action-list" class="glass" role="group" aria-label="戦闘コマンド"></div>
-          <div class="map-zoom" role="group" aria-label="マップの表示倍率">
-            <button id="zoom-out" aria-label="マップを縮小" title="縮小">−</button>
-            <button id="zoom-reset" aria-label="等倍に戻す" title="等倍に戻す">100%</button>
-            <button id="zoom-in" aria-label="マップを拡大" title="拡大">＋</button>
-          </div>
+          <div id="action-list" role="group" aria-label="戦闘コマンド"></div>
           <button id="rewind" class="command" aria-label="ターンを巻き戻す" title="現在または前のターンの開始時に戻します" aria-haspopup="dialog" disabled>
             <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/>
@@ -41,7 +51,7 @@
           </button>
         </section>
       </footer>
-      <div class="glass" id="notice" role="status"></div>
+      <div id="notice" role="status"></div>
       <section class="glass" id="targets" aria-label="対象と追加行動" hidden></section>
       </div>
 

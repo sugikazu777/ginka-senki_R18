@@ -1,3 +1,4 @@
+import {fieldOutput} from './fieldAudio';
 // The bank holds three different takes per sound, padded to 375 ms each.
 // Leave a silent guard interval between slices.
 const slots = ['grass','stone','wood','water','lilia','mina','elis','fiona','rosa','serena'] as const;
@@ -49,7 +50,7 @@ export class Footsteps {
       src.buffer = buffer;
       src.playbackRate.value = speed;
       gain.gain.value = level;
-      src.connect(gain).connect(ctx.destination);
+      src.connect(gain).connect(fieldOutput(ctx));
       src.start(now+delay, (slots.indexOf(sample)*3+index)*.375, .34);
       src.onended = () => { src.disconnect(); gain.disconnect(); };
     };

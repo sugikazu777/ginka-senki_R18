@@ -199,17 +199,6 @@ body {
   box-shadow: 0 5px 18px #07132566,inset 0 0 0 3px #a9986b22;
 }
 header, dialog { font-family: 'Yu Gothic UI', Meiryo, sans-serif; }
-header { display: grid; gap: 8px; padding: 4px 10px; }
-header { height: 60px; grid-template-columns: 1fr 200px 285px auto; }
-header > * { min-width: 0; }
-header > .glass { display: grid; align-content: center; padding: 1px 14px; }
-header small { color: #e0c995; font-size: 12px; }
-header h1, dialog h2 {
-  font-family: 'Yu Mincho', serif; color: #fff1d2; margin: 0;
-}
-header h1 { font-size: 24px; }
-header .phase { text-align: center; }
-header nav.glass { display: flex; gap: 6px; align-items: center; padding: 5px; }
 :is(header,dialog) button {
   cursor: pointer; color: inherit; background: linear-gradient(#324c69,#1e3049);
   font: inherit; border: 1px solid #bda877; border-radius: 6px; padding: 5px 10px;
@@ -219,12 +208,6 @@ header nav.glass { display: flex; gap: 6px; align-items: center; padding: 5px; }
 }
 .art-icon { display:inline-block; width:24px; height:24px; vertical-align:middle;
   background-image:var(--hud-icons); background-size:var(--is); background-position:var(--ix) var(--iy); }
-header button .art-icon { margin-right:4px; }
-#intel-panel { width:min(460px,90vw); max-height:80vh; padding:20px; }
-#intel-panel::backdrop {background:#07132588;}
-#intel-panel h2 {font-size:22px;}
-#intel-panel h3 {font-size:15px;color:#e0c995;margin:12px 0 3px;}
-#intel-panel form {text-align:right;margin-top:12px;}
 .unit-row {display:grid;grid-template-columns:1fr 60px 100px;border-bottom:1px solid #a9986b44;padding:4px 0;}
 
 #board { touch-action: none; user-select: none; }
@@ -270,47 +253,7 @@ header button .art-icon { margin-right:4px; }
   box-shadow:0 0 0 2px #522f19, 0 0 0 4px #ffe8a1;
 }
 
-#board { height:calc(100% - 60px); }
-
-#battle-hud {
-  --hud-navy:16 30 48;
-  --dock-surface:rgb(var(--hud-navy) / 75%);
-  /* Over the dock, a 20% tint leaves 25% × 80% = 20% scenery visible. */
-  --selection-tint:rgb(var(--hud-navy) / 20%);
-  --message-surface:rgb(var(--hud-navy) / 50%);
-  --message-text-shadow:0 1px 3px #101922;
-  --party-scale:.8;
-  --footer-height:calc(258px * var(--party-scale));
-  --command-width:360px;
-  --notice-line:32px;
-  --notice-pad:12px;
-  --notice-gap:10px;
-  --command-height:calc(var(--footer-height) + var(--notice-gap) + var(--notice-line) + 2 * var(--notice-pad));
-  position:absolute; inset:0 auto auto 0; transform-origin:top left;
-  font:16px var(--battle-ui-font); pointer-events:none;
-  --lily-emblem:url('../../assets/images/collections/tactical-battle/generated-v12/lily-crest.png');
-}
-#battle-hud footer > section, #battle-hud #targets { pointer-events:auto; }
-#battle-hud #targets { top:auto; bottom:calc(var(--command-height) + 6px); right:12px; max-height:285px; overflow:auto; }
-#battle-hud #notice {
-  left:50%; right:auto; bottom:calc(var(--footer-height) + var(--notice-gap)); transform:translateX(-50%);
-  width:64%; padding:var(--notice-pad) 18px; max-width:calc(100% - 2 * (var(--command-width) + 18px));
-  background:var(--message-surface);
-  text-shadow:var(--message-text-shadow);
-  font-size:22px; line-height:var(--notice-line); white-space:pre-line;
-}
-#battle-hud #details .enemy-portrait { height:225px; width:285px; left:0; bottom:0; }
-#battle-hud #details.enemy-details .enemy-portrait {
-  left:12px; width:302px; object-position:center; mask-image:none;
-  filter:drop-shadow(0 2px 5px #101d34) drop-shadow(0 0 14px #eac48e55);
-}
-#battle-hud #details.enemy-details .detail-copy > small:first-child {
-  color:#ffceae; font-size:13px; line-height:18px; letter-spacing:1px;
-}
-#battle-hud #details.enemy-details .unit-name { font-size:23px; justify-content:space-between; }
-#battle-hud #details.enemy-details .unit-gauges meter::-webkit-meter-optimum-value {
-  background:linear-gradient(#ffb6a7,#cf6255);
-}
+#field > #board { height:100%; }
 
 .piece.enemy img { inset:auto 0 0; height:auto; }
 
@@ -380,42 +323,6 @@ header button .art-icon { margin-right:4px; }
 .illustrated-farm .cell:not(:hover, :focus-visible, .enemy-threat, .enemy-move, .targetable, .chosen, .reachable, .attack-range) { --tile: transparent; }
 .illustrated-farm .cell small { visibility: hidden; }
 
-/* Give all three panels the same bottom edge inside the playable viewport. */
-#battle-hud footer {
-  bottom:0; height:var(--footer-height); grid-template-rows:minmax(0,1fr);
-  grid-template-columns:calc(550px * var(--party-scale)) minmax(0,1fr) var(--command-width);
-}
-#battle-hud #details, #battle-hud #party { zoom:var(--party-scale); }
-#battle-hud #details .detail-portrait:not(.enemy-portrait) { width:332px; height:351px; }
-#battle-hud #party { padding-top:9px; }
-#battle-hud #cards { height:100%; }
-#battle-hud #details .unit-gauges {
-  display:grid; gap:2px; margin:4px 0; font:14px Georgia,'Yu Mincho',serif;
-}
-.unit-gauges > div { display:grid; grid-template-columns:82px 1fr; align-items:center; white-space:nowrap; }
-#battle-hud #details .unit-gauges meter { margin:0; }
-#battle-hud #details .unit-name { gap:5px; letter-spacing:1px; }
-#battle-hud #details .unit-name::before { content:none; }
-#battle-hud #details .unit-type-icon { width:32px; height:36px; flex:none; object-fit:contain; }
-#battle-hud #details .art-icon.unit-type-icon { height:32px; margin-block:2px; }
-#battle-hud #details:has(.enemy-portrait) .unit-name { font-size:18px; }
-#battle-hud #details .unit-name small { font:bold 20px Georgia,serif; }
-#battle-hud #details .detail-copy > p { min-height:18px; }
-#battle-hud #details .stats > span {
-  border-image:none;
-  border:2px solid #ad9872;
-}
-.unit-gauges meter[aria-label$=" EXP"]::-webkit-meter-optimum-value {
-  background:linear-gradient(#addffa,#699fd8);
-}
-
-/* Compact campaign controls over the field. */
-#field > header {
-  position:absolute; z-index:3; inset:7px 10px auto; height:auto; padding:0;
-  display:flex; align-items:flex-start; pointer-events:none;
-}
-#field > header > .glass { background:rgb(16 32 51 / 65%); padding:4px 13px; }
-#field > header h1 { font-size:19px; }
 #terrain-info {
   position:absolute; top:40px; left:0; min-width:268px; pointer-events:none;
   background:linear-gradient(112deg,#102b3ced,#101e30df);
@@ -438,234 +345,11 @@ header button .art-icon { margin-right:4px; }
 }
 #terrain-info b { margin-left:5px; font-size:17px; color:white; font-variant-numeric:tabular-nums; }
 #terrain-info div > b { color:#ffc5ab; margin-left:0; }
-#field > header .phase { position:absolute; left:50%; transform:translateX(-50%); gap:1px; font-size:14px; }
-#field > header nav {
-  position:absolute; left:0; top:140px; display:grid; gap:6px; pointer-events:auto;
-}
-#field > header nav button {
-  display:grid; place-items:center; width:40px; height:40px; padding:0;
-  color:#ffe8af; font-size:23px; background:rgb(18 34 51 / 72%);
-}
-#field > header nav .art-icon { margin:0; }
-#field > #board { height:100%; }
-/* Keep the four rows fixed when a multi-line combat report grows upwards. */
-#battle-hud #commands {
-  --command-gap:6px;
-  --frame-pad:12px;
-  --row-height:calc((var(--command-height) - 2 * var(--frame-pad) - 3 * var(--command-gap)) / 4);
-  width:var(--command-width); height:var(--command-height);
-  grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:1fr var(--row-height);
-  gap:var(--command-gap); padding:0 9px; border:0; background:none;
-}
-/* Only the three action rows share a frame. Zoom and rewind sit on the map below it. */
-#battle-hud #action-list {
-  grid-column:1 / -1; display:grid; grid-auto-flow:column; gap:var(--command-gap);
-  grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr));
-  margin-inline:-9px; border-width:7px; padding:calc(var(--frame-pad) - 7px) 2px; box-shadow:none;
-}
-#battle-hud #commands #rewind { color:#ffdf99; }
-#battle-hud #commands .map-zoom {
-  position:relative; bottom:auto; min-height:0; display:grid;
-  grid-template-columns:1fr 68px 1fr; gap:0; padding:0; border-radius:0;
-  border:2px solid transparent; border-image-slice:180; box-shadow:none;
-}
-#battle-hud #commands .map-zoom button {
-  width:auto; height:100%; min-width:0; padding:0; display:block; color:#fff1d3;
-  background:transparent; font:600 24px/1 system-ui; letter-spacing:normal; text-shadow:none;
-}
-#battle-hud #commands .map-zoom #zoom-reset { font-size:19px; font-variant-numeric:tabular-nums; }
-#battle-hud #commands .map-zoom button:is(:hover,:focus-visible):enabled { background:#405773; outline-offset:-5px; }
-#battle-hud #commands .command, #battle-hud #commands #end, #battle-hud #commands #cancel {
-  padding-inline:18px 9px; grid-template-columns:30px minmax(0,1fr); gap:9px;
-}
-#battle-hud #commands .command > span { text-align:left; font-size:22px; line-height:1.45; font-weight:400; letter-spacing:normal; text-shadow:none; }
-#battle-hud #action-list .command:has(> span:only-child) {
-  grid-column:1 / -1; grid-template-columns:auto; justify-content:center; padding-inline:9px;
-}
-#battle-hud #commands .command .art-icon, #battle-hud #commands .cancel-icon { width:30px; height:30px; }
-#battle-hud #commands .cancel-icon { font-size:30px; line-height:30px; }
-#battle-hud #cards { grid-template-columns:repeat(6,minmax(0,1fr)); }
-
 #field {
   --battle-ui-font:'Yu Gothic UI',Meiryo,sans-serif;
   font-family:var(--battle-ui-font);
 }
-#field :is(header, dialog, #board) :where(*),
-#field #battle-hud :where(*):not(.unit-name, .card > b, .levelup-name) {
-  font-family:var(--battle-ui-font);
-}
-
-#battle-hud #cards .card:disabled { opacity:1; cursor:default; background:#091422aa; }
-#battle-hud #cards .card:disabled :is(.portrait, .role-emblem) { filter:grayscale(1) brightness(.4); }
-#battle-hud #cards .card:disabled .health { color:#f3dcc1; font-weight:bold; }
-
-#battle-hud #party {
-  display:grid; grid-template-columns:minmax(0,985px) minmax(220px,1fr); gap:10px;
-}
-#battle-hud #unit-context {
-  align-self:center; padding:6px 12px; border-left:1px solid #ad9872;
-  color:#f4f2e8; background:transparent; font-size:17px; line-height:1.5;
-}
-#battle-hud #unit-context strong { display:block; color:#ffe2a4; }
-#battle-hud #unit-context p { margin:1px 0 8px; }
-#battle-hud #unit-context p:last-child { margin-bottom:0; }
-
-#field #intel-panel {
-  position:absolute; left:100%; top:0; margin-left:6px; padding:13px 16px;
-  width:280px; max-height:335px; overflow:auto; pointer-events:auto;
-  color:#eff6ff; background:rgb(21 37 55 / 95%); font-size:15px;
-}
-#field > header nav::after { content:''; position:absolute; left:100%; top:0; bottom:0; width:6px; }
-#field #intel-panel h2 { margin:0 0 8px; font-size:18px; }
-#field #intel-panel p { margin:6px 0; }
-#field #intel-panel #close-panel { width:auto; height:auto; padding:4px 12px; margin:10px 0 0 auto; font-size:14px; }
-#field #intel-panel [hidden] { display:none; }
-
-#battle-hud :is(#details, #party, #action-list) { background:var(--dock-surface); }
-#battle-hud #cards .card { background:transparent; }
-#battle-hud #cards .card > b { background:transparent; text-shadow:var(--message-text-shadow); }
-#battle-hud #cards .card.selected {
-  background:var(--selection-tint);
-  border-image-source:url('../../assets/images/collections/tactical-battle/generated-v10/panel.png');
-  border-image-outset:0;
-  outline:2px solid #ffdf91;
-  outline-offset:-3px;
-  box-shadow:0 0 6px #eeb95766;
-}
-#battle-hud #commands .command {
-  --command-frame:url('../../assets/images/collections/tactical-battle/generated-v10/panel.png') 180 / 14px stretch;
-  background:transparent;
-  border:2px solid transparent;
-  border-image:var(--command-frame);
-  border-radius:0;
-  color:#eff6ff;
-}
-#battle-hud #commands .cancel-icon { color:#ffe3ae; text-shadow:none; }
-#battle-hud #commands .command .art-icon { filter:drop-shadow(0 1px 2px #101922); }
-#battle-hud #commands .command:is(:hover,:focus-visible,.active):not(:disabled) {
-  filter:brightness(1.15) drop-shadow(0 0 4px #b5ddff);
-  box-shadow:none;
-  border-color:#ffebae;
-  outline:2px solid #ffebae;
-  outline-offset:-3px;
-}
-#battle-hud #commands .command:disabled { position:relative; border-image:none; opacity:1; }
-#battle-hud #commands .command:disabled::before {
-  content:''; position:absolute; inset:-2px; pointer-events:none;
-  border:2px solid transparent; border-image:var(--command-frame); opacity:.35;
-}
-#battle-hud #commands .command:disabled > :is(i, span, svg) { opacity:.25; }
-
-
-/* The header and HUD scale independently. Use screen pixels for the common frame. */
-#field > header h1, #field > header nav > button { position:relative; }
-#field :is(header > h1, header > .phase, header nav > button, #battle-hud #notice) {
-  border:0;
-  border-radius:0;
-  box-shadow:none;
-  background:rgb(16 30 48 / 50%);
-}
-#field :is(header > h1, header > .phase, header nav > button, #battle-hud #notice)::after {
-  content:'';
-  position:absolute;
-  inset:calc(2 * var(--frame-pixel));
-  border:1px solid transparent;
-  border-image:url('../../assets/images/collections/tactical-battle/generated-v10/panel.png') 180 / calc(10 * var(--frame-pixel)) stretch;
-  pointer-events:none;
-}
-
-
-#field.corner-frame-preview {
-  --corner-frame:url('../../assets/images/collections/tactical-battle/generated-v10/panel-corners-symmetric.png');
-}
-#field.corner-frame-preview :is(header > h1, header > .phase, header nav > button, #battle-hud #notice)::after,
-#field.corner-frame-preview #intel-panel,
-#field.corner-frame-preview #battle-hud :is(#details, #party, #action-list, #targets, #cards .card),
-#field.corner-frame-preview #commands .command:enabled,
-#field.corner-frame-preview #commands .map-zoom,
-#field.corner-frame-preview #commands .command:disabled::before {
-  border-image-source:var(--corner-frame);
-  border-image-width:calc(12 * var(--frame-pixel));
-  outline:none;
-}
-#field.corner-frame-preview #battle-hud #cards .card.selected,
-#field.corner-frame-preview #battle-hud #commands .command:is(:hover,:focus-visible,.active):enabled,
-#field.corner-frame-preview header nav > button:is(:hover,:focus-visible) {
-  border-color:transparent;
-
-  box-shadow:none;
-}
-/* Measure the straight edges in screen pixels, including the card dock's zoom. */
-#field.corner-frame-preview { --edge-color:#ead09e; }
-#field.corner-frame-preview :is(header > h1, header > .phase, header nav > button, #battle-hud #notice),
-#field.corner-frame-preview #intel-panel,
-#field.corner-frame-preview #battle-hud :is(#details, #party, #action-list, #targets, #cards .card),
-#field.corner-frame-preview #battle-hud #commands .command:enabled,
-#field.corner-frame-preview #battle-hud #commands .map-zoom,
-#field.corner-frame-preview #battle-hud #commands .command:disabled::before {
-
-  --edge-inset:calc(4 * var(--frame-pixel));
-  --edge-stops:var(--edge-color) 0 var(--frame-pixel), transparent var(--frame-pixel) calc(100% - var(--frame-pixel)), var(--edge-color) calc(100% - var(--frame-pixel));
-  background:linear-gradient(to bottom,var(--edge-stops)) center / var(--frame-size) no-repeat border-box,
-    linear-gradient(to right,var(--edge-stops)) center / var(--frame-size) no-repeat border-box,
-    linear-gradient(var(--surface,transparent),var(--surface,transparent)) center / var(--frame-size) no-repeat border-box;
-  --frame-size:calc(100% - 2 * var(--edge-inset)) calc(100% - 2 * var(--edge-inset));
-}
-#field.corner-frame-preview :is(header > h1, header > .phase, header nav > button) {
-  --surface:rgb(16 30 48 / 50%);
-  --edge-inset:calc(6 * var(--frame-pixel));
-}
-#field.corner-frame-preview #battle-hud #notice { --surface:var(--message-surface); }
-#field.corner-frame-preview #battle-hud :is(#details, #party, #action-list, #targets, .map-zoom, #rewind) { --surface:var(--dock-surface); }
-#field.corner-frame-preview #battle-hud #rewind:disabled {
-  background:linear-gradient(var(--dock-surface),var(--dock-surface)) center / calc(100% - 8 * var(--frame-pixel)) calc(100% - 8 * var(--frame-pixel)) no-repeat border-box;
-}
-#field.corner-frame-preview #battle-hud #cards .card:is(.selected,:focus-visible),
-#field.corner-frame-preview #battle-hud #commands .command:is(:hover,:focus-visible,.active):enabled {
-  --corner-frame:url('../../assets/images/collections/tactical-battle/selection-v21/selected-frame-royal.png');
-  position:relative;
-  --edge-color:#7694d8;
-  filter:none;
-}
-#field.corner-frame-preview #cards .card {
-  --card-inner-inset:calc(8 * var(--frame-pixel) - 7px);
-}
-#field.corner-frame-preview #cards .card-portrait-window {
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-}
-#field.corner-frame-preview #cards .card:is(.selected,:focus-visible) .card-portrait-window {
-  clip-path:inset(calc(var(--card-inner-inset) + var(--frame-pixel)));
-}
-/* The inner highlight sits above portraits as well as transparent buttons. */
-#field.corner-frame-preview #battle-hud #cards .card:is(.selected,:focus-visible)::after,
-#field.corner-frame-preview #battle-hud #commands .command:is(:hover,:focus-visible,.active):enabled::after {
-  content:"";
-  position:absolute;
-  inset:calc(8 * var(--frame-pixel) - 2px);
-  z-index:2;
-  pointer-events:none;
-  box-shadow:inset 0 0 0 var(--frame-pixel) #bfd2fa,
-    0 0 calc(2 * var(--frame-pixel)) #698ee4b3,
-    inset 0 0 calc(3 * var(--frame-pixel)) #6587d999;
-}
-#field.corner-frame-preview #battle-hud #cards .card:is(.selected,:focus-visible)::after {
-  inset:var(--card-inner-inset);
-}
-#field.corner-frame-preview header nav > button:is(:hover,:focus-visible) { --surface:#304761; }
-#field.corner-frame-preview #battle-hud { --dock-frame-pixel:var(--frame-pixel); }
-#field.corner-frame-preview #battle-hud :is(#details, #party) {
-  --frame-pixel:calc(var(--dock-frame-pixel) / var(--party-scale));
-}
-#field.corner-frame-preview #intel-panel {
-  --surface:rgb(21 37 55 / 95%);
-  border:1px solid transparent;
-  border-image:var(--corner-frame) 180 / calc(12 * var(--frame-pixel));
-  border-radius:0;
-  box-shadow:none;
-}
-#field.corner-frame-preview :where(#battle-hud #cards .card, #battle-hud #commands .command) { --surface:transparent; }
+#field :is(dialog,#board) :where(*) {font-family:var(--battle-ui-font)}
 
 /* ---- 第1話: 荷馬車(戦わない味方) ---- */
 .piece.wagon img { inset:auto 0 -14% 0; height:auto; }

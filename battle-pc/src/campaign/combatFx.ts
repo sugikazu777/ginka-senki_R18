@@ -300,6 +300,7 @@ export async function playStrike(
   dodged = false,
   intercept?: ReturnType<typeof guardCue>['intercept'],
   exchange?: Exchange,
+  speed = 1,
 ) {
   const meteor = effect === 'meteor' || effect === 'ginka-arrow';
   const a = feet(source),
@@ -402,7 +403,7 @@ export async function playStrike(
     }
     await timeline(
       duration + stop,
-      () => 1,
+      () => speed,
       (clock) => {
         // Hold the contact pose on the same clock as the projectile and recoil.
         const elapsed = clock * (duration + stop);

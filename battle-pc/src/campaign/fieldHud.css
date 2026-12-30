@@ -1,0 +1,243 @@
+/* 白百合 — the HUD has its own 1600 × 900 reference plane. */
+#battle-hud {
+  --gold:#ffe1a9;
+  --rim:#d5b97b;
+  --serif:'Noto Serif JP','Yu Mincho',serif;
+  --shadow:0 1px 2px #081528;
+  --glass:radial-gradient(ellipse at 32% 5%,#4277a63d,transparent 78%),
+    linear-gradient(126deg,rgb(16 43 75 / .45),rgb(5 19 41 / .64) 79%,rgb(21 57 85 / .45));
+  --edge:0 0 0 1px #0a172699,inset 0 0 0 2px #091728,inset 0 0 0 3px #daeaff26,0 4px 12px #07152159;
+  position:absolute; left:0; height:900px; transform-origin:0 0; pointer-events:none;
+  color:#fff9ed; text-shadow:var(--shadow); user-select:none;
+  font:550 18px/1.35 'Noto Sans JP',var(--battle-ui-font);
+  background:linear-gradient(#091c3440,transparent 12%,transparent 68%,#07192b22 77%,#09182768);
+}
+#battle-hud button {pointer-events:auto;cursor:pointer;color:inherit;font:inherit;text-shadow:inherit;padding:0;border:none;background:none}
+#battle-hud button:disabled {cursor:default}
+#battle-hud button:focus-visible {outline:2px solid #fff1bd;outline-offset:2px}
+#battle-hud button:enabled:hover {filter:brightness(1.12)}
+#battle-hud [hidden] {display:none}
+#battle-hud :where(h1,.phase,#conditions,#details,.card,.command,#targets):not([hidden]) {
+  background:var(--glass);border:1px solid var(--rim);box-shadow:var(--edge);
+  backdrop-filter:blur(4px) saturate(.94);
+}
+#battle-hud header {font:inherit}
+#battle-hud header svg {fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#battle-hud h1,#battle-hud .phase,#conditions {position:absolute;display:flex;align-items:center;justify-content:center}
+#battle-hud h1 {left:40px;top:20px;height:55px;padding:0 36px 0 52px;gap:14px;margin:0;
+  font:700 24px var(--serif);letter-spacing:2px;border-radius:4px 35px 35px 4px}
+#battle-hud h1 span {font-size:17px;color:var(--gold);padding-right:13px;border-right:1px solid var(--rim)}
+#battle-hud h1::before,#notice::before,#unit-context::before {
+  content:'';background:url('./fieldLily.svg') center/contain no-repeat;
+  display:inline-block;width:32px;height:32px;filter:drop-shadow(0 2px 3px #26323e96)
+}
+#battle-hud h1::before {position:absolute;left:-29px;top:-16px;width:84px;height:84px;rotate:-15deg}
+#battle-hud .phase {top:0;left:50%;translate:-50% 0;border-top:none;border-radius:0 0 65px 65px;
+  min-width:444px;height:63px;padding:0 50px 6px;gap:15px}
+#round {font:700 23px var(--serif);letter-spacing:2px}
+#round::after,#cards .selected::after,.focused .map-hp::before {
+  content:'';position:absolute;left:50%;bottom:-9px;width:15px;height:15px;
+  transform:translateX(-50%) scaleX(.76) rotate(45deg);border:1px solid #ffedaf;
+  background:conic-gradient(#73b4e5,#103262,#e1efff,#487baf,#73b4e5);box-shadow:1px 1px 4px #071528;
+}
+#remaining:not(:empty) {font-size:18px;border-left:1px solid var(--rim);padding-left:15px}
+.phase::before,.phase::after,#end::before,#end::after {
+  content:'';position:absolute;left:4px;bottom:12px;width:46px;height:28px;
+  background:url('./fieldBranch.svg') center/contain no-repeat;transform:rotate(-86deg);pointer-events:none
+}
+.phase::after,#end::after {left:auto;right:4px;scale:-1 1}
+#battle-hud #conditions {right:20px;top:18px;min-height:48px;padding:6px 23px;max-width:490px;
+  gap:11px;letter-spacing:1px;border-radius:26px 3px 3px 26px}
+#conditions svg {width:21px;color:var(--gold)}
+#battle-hud #terrain-info {left:116px;top:90px;z-index:4;font-size:17px}
+#battle-hud #terrain-info.opposite {left:auto;right:20px}
+
+/* 14px labels, original hit areas. The falloff is on the map, outside the empty frames. */
+#battle-hud header::before {
+  content:'';position:absolute;top:58px;left:0;width:148px;height:567px;
+  background:linear-gradient(90deg,#04102569,#0412213d 47%,transparent);
+  mask-image:linear-gradient(transparent,#000 16% 88%,transparent)
+}
+#rail,.map-zoom {
+  position:absolute;left:18px;top:113px;width:81px;padding:6px 5px;
+  border-radius:40px 40px 10px 10px;border:1px solid #ffe4a6ed;
+  box-shadow:0 0 0 1px #1b172364,inset 0 0 0 1px #151a2a45;
+  display:flex;flex-direction:column;pointer-events:auto;
+}
+#battle-hud :is(#rail,.map-zoom) button {
+  position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  gap:4px;border-radius:9px;letter-spacing:.25px;white-space:nowrap;outline:none;
+  font-size:14px;font-weight:600;color:#fff9eb;
+  text-shadow:0 1px 2px #040d1a,0 0 5px #031026,0 0 13px #00102f
+}
+#rail button {height:77px}
+#battle-hud #rail button:first-child {height:85px;padding-top:8px;border-radius:36px 36px 8px 8px}
+#rail svg {width:29px;height:29px;color:#ffefd1;filter:drop-shadow(0 1px 2px #061429) drop-shadow(0 0 4px #0c2840d6)}
+#sound[aria-pressed=false] svg+svg,#sound[aria-pressed=true] svg:first-child {display:none}
+#battle-hud :is(#rail,.map-zoom) button:is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]):enabled {
+  box-shadow:inset 0 0 0 1px #ffedbbd1;color:#fff7d7
+}
+#rail button[aria-pressed=true]::after {content:'';position:absolute;right:11px;top:14px;width:5px;height:5px;rotate:45deg;background:#ffeabb}
+#battle-hud #rail #danger-zone[aria-pressed=true] {
+  box-shadow:inset 0 0 0 2px #ffa3a0,inset 0 0 0 3px #65132c80,0 0 0 1px #75112c99;
+  color:#fff7e3;text-shadow:0 1px 2px #381421,0 0 5px #72142e
+}
+#danger-zone[aria-pressed=true] svg {color:#ffe9df;filter:drop-shadow(0 1px 1px #8c1b38) drop-shadow(0 0 3px #78152c)}
+.map-zoom {top:528px;height:68px;padding:6px;display:grid;grid-template-columns:1fr 1fr;border-radius:8px 8px 20px 20px}
+#battle-hud .map-zoom button:not(#zoom-reset) {font:600 24px/1 var(--battle-ui-font)}
+#battle-hud .map-zoom #zoom-reset {grid-column:1/3;height:21px;font:600 16.5px/21px Georgia,serif}
+#battle-hud header button:disabled {opacity:.48}
+#board .cell.in-danger:not(.chosen,.targetable,.enemy-threat,.enemy-move) {background-color:#b309364f}
+#board .cell.in-danger.reachable {background-color:#a4083a55}
+#battle-hud #intel-panel {
+  position:absolute;left:115px;top:113px;width:428px;padding:20px 24px;z-index:6;
+  display:flex;flex-direction:column;max-height:480px;pointer-events:auto;background:#0f2237f5;
+}
+#battle-hud #intel-panel[hidden] {display:none}
+#intel-panel h2 {font:700 24px var(--serif);margin:0 0 12px;color:var(--gold)}
+#intel-panel h3 {font-size:17px;color:#e0c995;margin:14px 0 3px}
+#panel-content {overflow:auto;font-size:17px;line-height:1.6}
+#panel-content p {margin:8px 0}
+#battle-hud #intel-panel button {padding:6px 12px;border:1px solid #dbbb7e99;font-size:17px}
+#battle-hud #intel-panel button[aria-pressed=true] {background:#f7dfa8;color:#1e3141;text-shadow:none}
+#battle-hud #close-panel {position:absolute;right:20px;top:16px}
+#panel-tabs {display:flex;gap:6px;margin:4px 0 8px}
+
+
+/* Map health stays in screen pixels. Preserve full numeric values for assistive technology. */
+#board .piece .map-hp {
+  top:calc(100% + var(--hp-anchor,0px));min-width:0;width:54px;height:9px;line-height:1;
+  background:#102035;padding:0;border:1px solid #102035;border-radius:5px;
+  box-shadow:0 0 0 1px #f4e9cdbb,0 1px 4px #020718;--hp-height:7px
+}
+#board .piece.enemy .map-hp {width:38px;height:8px;--hp-height:6px;margin-left:0}
+#board .piece.player .map-hp {--hp-color:#70e798}
+#board .piece.player .map-hp.wounded {--hp-color:#ffca64}
+#board .piece.player .map-hp.critical {--hp-color:#ff7664}
+#board .piece .map-hp::after {margin:0;border-radius:5px;box-shadow:inset 0 2px 1px #ffffff65,inset 0 -2px 1px #0003}
+#board .piece .map-hp i {bottom:0;border-radius:4px}
+#board .piece .map-hp .hp-preview {left:calc(100% * var(--from));width:calc(100% * var(--delta))}
+#board .piece.enemy .map-hp::before {
+  content:attr(data-number);position:absolute;right:100%;top:50%;transform:translate(-2px,-50%);
+  background:#501925;border:1px solid #fff1cf;border-radius:7px;min-width:14px;
+  font:700 13px/17px 'Segoe UI',sans-serif;box-shadow:0 1px 3px #24120b;padding:0 3px
+}
+#board .piece.boss .map-hp::before {background:#704213;color:#ffdf80}
+#board .piece.enemy.inspected .map-hp {box-shadow:0 0 0 2px #ffe8a1,0 0 8px #431e08}
+.focused .map-hp::before {bottom:14px}
+#board .piece .bulwark-aura ~ .map-hp::before {
+  position:absolute;left:-23px;top:-7px;transform:none;box-shadow:none;border:none
+}
+#board .piece .bulwark-aura:not(.forming):not(.dissolving) ~ .map-hp {border-color:var(--ward-light);box-shadow:0 0 5px var(--ward-light)}
+.hp-value,#cards .status,#details .detail-copy > small,#details meter {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+
+/* Keep battle feedback clear of the portrait, target list and commands. */
+#battle-hud footer {position:absolute;inset:auto 14px 15px;display:grid;
+  grid-template-columns:501px minmax(0,1fr) 276px;height:216px;gap:15px}
+#battle-hud footer > section,#battle-hud #targets {pointer-events:auto}
+#battle-hud #details {position:relative;border-radius:4px 32px 5px 4px}
+#details::before {content:'';position:absolute;right:4px;top:0;width:43px;height:20px;background:url('./fieldBranch.svg') center/contain no-repeat;rotate:180deg}
+#details .detail-portrait {position:absolute;width:268px;height:284px;bottom:0;left:-26px;
+  object-fit:contain;object-position:bottom;pointer-events:none;mask-image:linear-gradient(90deg,black 85%,transparent)}
+#details .enemy-portrait {left:6px;width:206px;height:192px;object-position:center;mask-image:none;filter:drop-shadow(0 2px 5px #101d34)}
+.detail-copy {position:absolute;top:10px;left:222px;right:25px}
+.detail-copy > p {font-size:16px;margin:0;color:var(--gold)}
+.unit-name {display:flex;align-items:center;gap:7px;margin:0;letter-spacing:1px;height:43px;font:700 26px var(--serif)}
+.unit-name small {margin-left:auto;letter-spacing:0;font:600 19px 'Segoe UI';color:var(--gold)}
+.unit-type-icon {width:23px;height:23px;object-fit:contain}
+#details:has(.enemy-portrait) .unit-name {font-size:21px;height:34px}
+.unit-gauges {display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e3bf7670;height:36px;font:600 19px 'Segoe UI',var(--battle-ui-font)}
+.unit-gauges span {white-space:nowrap}
+#details:has(.enemy-portrait) .stats span {height:25px}
+#details:has(.enemy-portrait) .unit-gauges {height:31px}
+#details:not(:has(.enemy-portrait)) .unit-gauges {font-size:22px}
+.unit-gauges em,.card .health em {color:#9debd3;font:600 14px 'Segoe UI'}
+.unit-gauges div+div em {color:#eac98d}
+.unit-gauges small,.card .health small {color:#d9e4ef;font-size:16px}
+.card.selected .health em {color:#175453}
+.card.selected .health small {color:#344657}
+.stats {display:grid;grid-template-columns:1fr 1fr;gap:0 26px;position:relative;margin-top:6px}
+.stats::before {content:'';position:absolute;left:50%;top:4px;bottom:2px;width:1px;background:#daeaff42}
+.stats span,.stats strong {display:flex;align-items:center;justify-content:space-between;font-size:18px;height:28px;color:#d9e4ef;letter-spacing:1px}
+.stats span b {color:#fff9ed;font:650 22px 'Segoe UI',sans-serif;letter-spacing:0}
+.stats strong {color:var(--gold);white-space:nowrap;font-size:17px;letter-spacing:0}
+#party {background:none;border:0;box-shadow:none;min-width:0}
+#cards {display:flex;justify-content:center;gap:9px;height:100%}
+#battle-hud #cards .card {
+  position:relative;display:flex;flex-direction:column;align-items:center;flex:1;max-width:120px;min-width:0;
+  border-radius:53% 53% 10px 10px / 32px 32px 10px 10px;line-height:1.25
+}
+.card-portrait-window {
+  position:relative;width:calc(100% - 6px);height:124px;overflow:hidden;flex:none;margin:3px auto 0;
+  border-radius:51% 51% 0 0 / 29px 29px 0 0;clip-path:inset(0 round 51% 51% 0 0 / 29px 29px 0 0);
+  background:radial-gradient(ellipse at 50% 100%,#f4e2ba,#a5bac3 58%,#2d4964);border-bottom:1px solid var(--rim)
+}
+.card-portrait-window .portrait {width:158%;height:auto;position:absolute;left:-28%;top:-4px;pointer-events:none}
+.card .role-emblem {position:absolute;left:3px;top:104px;width:21px;height:21px;z-index:1;filter:drop-shadow(1px 1px 2px #081528)}
+.card b {font:700 22px/32px var(--serif);letter-spacing:.04em;margin-top:2px}
+.card .health {white-space:nowrap;font:650 22px/26px 'Segoe UI',var(--battle-ui-font);font-variant-numeric:tabular-nums}
+.card meter {height:8px;margin:6px auto 0;width:83%;appearance:none;border:1px solid #103028;border-radius:5px;background:#0b1827;box-shadow:0 0 0 1px #efdba599}
+.card meter::-webkit-meter-bar {border:0;background:none;height:100%}
+.card meter::-webkit-meter-optimum-value {background:linear-gradient(#b7ffbf,#55cb87)}
+#battle-hud #cards .card.selected {
+  transform:translateY(-5px);border-color:#fff4b6;
+  background:linear-gradient(160deg,#fffef9,#f7f3e7 42%,#f4e7c9);color:#112b42;
+  text-shadow:0 1px #fff;box-shadow:0 0 0 2px #ffd778,0 0 19px #fff3b58a,inset 0 0 0 2px #d2a95e
+}
+#cards .selected::after {top:-11px;bottom:auto}
+#battle-hud #cards .card:enabled:hover {border-color:#fff2aa}
+#cards .acted .card-portrait-window {filter:saturate(.32) brightness(.65)}
+#cards .acted::before {content:'行動済';position:absolute;top:100px;right:4px;z-index:1;background:#172538cb;color:white;font:600 14px var(--battle-ui-font);padding:2px 6px}
+#battle-hud #cards .card:disabled {background:#091422cc;color:#f3dcc1}
+#cards .card:disabled .health {font-size:18px}
+#cards .card:disabled :is(.portrait,.role-emblem) {filter:grayscale(1) brightness(.45)}
+#battle-hud #cards .card.selected.danger .health {color:#a72b22;text-shadow:none}
+#battle-hud #cards .card.danger meter::-webkit-meter-optimum-value {background:#ff8e76}
+
+#notice,#unit-context {
+  position:absolute;left:526px;right:300px;bottom:244px;padding:6px 46px;
+  min-height:42px;text-align:center;white-space:pre-line;font-size:18px;line-height:1.5;
+  border-block:1px solid;border-image:linear-gradient(90deg,transparent,#e2bc7c 28% 72%,transparent) 1;
+  background:linear-gradient(90deg,transparent,#0d1e34cc 10% 90%,transparent);
+  pointer-events:none;
+}
+#notice::before,#unit-context::before {vertical-align:middle;margin:-4px 11px -2px 0}
+#unit-context {left:512px;right:286px;bottom:229px;pointer-events:auto}
+#unit-context strong {margin-right:10px;color:var(--gold);font-size:19px;letter-spacing:2px}
+#unit-context p {display:inline;margin:0}
+#battle-hud:has(#unit-context:not([hidden])):not(:has(footer[inert])) #notice {visibility:hidden}
+#battle-hud:has(footer[inert]) #unit-context {display:none}
+#battle-hud #targets {position:absolute;right:14px;bottom:244px;width:276px;max-height:280px;overflow:auto;
+  border-radius:12px;padding:6px;background:#10213cef}
+#battle-hud #targets button {padding:8px 6px;display:block;width:100%;border-bottom:1px solid #dac79244}
+#battle-hud #targets button:hover {background:#36537b}
+#commands {display:grid;grid-template:repeat(3,46px) 57px / 1fr 1fr;gap:7px}
+#action-list {display:contents}
+#battle-hud .command {
+  position:relative;display:flex;justify-content:center;align-items:center;gap:8px;
+  font:700 22px var(--serif);border-radius:6px 14px 6px 14px;
+}
+#battle-hud .command:nth-child(even) {border-radius:14px 6px 14px 6px}
+#battle-hud .command:disabled {color:#c0c9d5;border-color:#898b89;background:linear-gradient(130deg,#27364997,#14233992)}
+#battle-hud .command:is(:focus-visible,:hover,.active):enabled {box-shadow:0 0 0 2px #ffe59b,inset 0 0 18px #fff4b144}
+#battle-hud .command.active {color:#112b42;background:linear-gradient(160deg,#fffef9,#f4e7c9);text-shadow:0 1px #fff}
+#battle-hud .command svg {width:24px;height:24px;flex:none;color:var(--gold);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#battle-hud .command:is(.active,:disabled,#end) svg {color:inherit}
+#battle-hud #rewind,#battle-hud #cancel {grid-row:3;border-radius:6px}
+#battle-hud #rewind {grid-column:1/3}
+#battle-hud #commands:has(#cancel:enabled) #rewind {grid-column:1;font-size:20px;gap:5px}
+#battle-hud #cancel {grid-column:2}
+#battle-hud #cancel:disabled {display:none}
+#rewind svg {width:24px}
+#battle-hud #end {
+  grid-area:4/1/5/3;border-radius:6px 6px 28px 28px;letter-spacing:3px;font-size:23px;
+  color:#352408;background:linear-gradient(175deg,#fff3c8,#f2d298 48%,#e4b775);
+  text-shadow:0 1px #fffc;border-color:#fff1b2;box-shadow:inset 0 0 0 3px #edcb91,inset 0 0 0 4px #997038,0 3px 10px #1116
+}
+#end::before,#end::after {bottom:15px;left:12px;transform:rotate(-5deg);filter:sepia(1) brightness(.56)}
+#end::after {left:auto;right:12px}
+#battle-hud #end:disabled {filter:grayscale(.85) brightness(.65)}
+#battle-hud .command:has(>span:only-child) {grid-column:1/3}
+.cancel-icon {font-style:normal}

@@ -1,3 +1,4 @@
+import {fieldOutput} from './fieldAudio';
 import {beds,cries} from './fieldCues.json';
 import type {Unit} from '../engine/types';
 import type {Atmosphere} from './fieldAtmosphere';
@@ -43,10 +44,10 @@ export class FieldSound {
     void this.footsteps.load(ctx);
     this.far=ctx.createGain();
     this.far.gain.value=0;
-    this.far.connect(ctx.destination);
+    this.far.connect(fieldOutput(ctx));
     this.calls=ctx.createGain();
     this.calls.gain.value=0;
-    this.calls.connect(ctx.destination);
+    this.calls.connect(fieldOutput(ctx));
     this.mix();
     void fetch(new URL('../../assets/audio/sfx/ep01/birds.wav',import.meta.url))
       .then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(buffer=>{
@@ -61,7 +62,7 @@ export class FieldSound {
           const src=ctx.createBufferSource(),gain=ctx.createGain();
           src.buffer=buffer;src.loop=true;src.loopStart=cue.start;src.loopEnd=cue.start+cue.duration;
           gain.gain.value=0;
-          src.connect(gain).connect(ctx.destination);
+          src.connect(gain).connect(fieldOutput(ctx));
           src.start(0,cue.start);
           return gain;
         };
@@ -75,14 +76,14 @@ export class FieldSound {
         const wind=ctx.createBufferSource();
         wind.buffer=noise;wind.loop=true;
         this.rumble=ctx.createGain();this.rumble.gain.value=0;
-        wind.connect(filter).connect(this.rumble).connect(ctx.destination);
+        wind.connect(filter).connect(this.rumble).connect(fieldOutput(ctx));
         const sweep=ctx.createBiquadFilter();
         sweep.type='bandpass';
         sweep.frequency.value=510;
         sweep.Q.value=.72;
         this.gust=ctx.createGain();
         this.gust.gain.value=0;
-        wind.connect(sweep).connect(this.gust).connect(ctx.destination);
+        wind.connect(sweep).connect(this.gust).connect(fieldOutput(ctx));
         wind.start();
         this.mix();
       }).catch(()=>{});
@@ -107,7 +108,7 @@ export class FieldSound {
         src.buffer=b;
         src.playbackRate.value=1.4;
       } else src.buffer=this.bank;
-      src.connect(gain).connect(ctx.destination);
+      src.connect(gain).connect(fieldOutput(ctx));
       src.start(0,kind==='rewind'?0:start,duration);
     });
   }
@@ -171,7 +172,7 @@ export class FieldSound {
         const thump=ctx.createOscillator(),g=ctx.createGain();
         thump.frequency.setValueAtTime(92,t);thump.frequency.exponentialRampToValueAtTime(43,t+.14);
         g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.033,t+.016);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
-        thump.connect(g).connect(ctx.destination);
+        thump.connect(g).connect(fieldOutput(ctx));
         thump.start(t);thump.stop(t+.17);
       }
     },1850);

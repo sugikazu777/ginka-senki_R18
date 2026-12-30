@@ -45,18 +45,40 @@ try {
     await checkSprings();
     const layout = await p.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
-      const commands = box('#action-list'), notice = box('#notice');
-      const zoom = box('.map-zoom'), rewind = box('#rewind'), cancel = box('#cancel');
-      const rows = [...document.querySelectorAll('#commands .command, #commands .map-zoom')].map(b=>b.getBoundingClientRect());
+      const rail = box('#rail'), zoom = box('.map-zoom'), rewind = box('#rewind'), end = box('#end');
+      const left = document.querySelector('#rail');
+      const scale = innerHeight/900;
       return {
-        count: rows.length, heights: rows.map(r=>r.height),
-        aligned: Math.abs(commands.top-notice.top)<1 && notice.right<commands.left,
-        bottomRow: commands.bottom<zoom.top && zoom.top===rewind.top && zoom.right<rewind.left &&
-          Math.abs(rewind.left-cancel.left)<1 && rewind.top>cancel.bottom && rewind.bottom<=innerHeight,
+        font: getComputedStyle(left.firstElementChild).fontSize,
+        transparent: getComputedStyle(left).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+          getComputedStyle(left).borderTopWidth === '1px',
+        heights: [...left.children].map(b=>Math.round(b.getBoundingClientRect().height / scale)),
+        aligned: Math.abs(rail.left-zoom.left)<1 && Math.abs(zoom.top-rail.bottom-8*scale)<1 &&
+          rewind.bottom<end.top && end.bottom<=innerHeight && box('#cards').right<end.left,
       };
     });
-    assert.equal(layout.count,8);
-    assert.ok(layout.aligned && layout.bottomRow && Math.max(...layout.heights)-Math.min(...layout.heights)<1,JSON.stringify(layout));
+    assert.deepEqual(layout,{font:'14px', transparent:true, heights:[85,77,77,77,77], aligned:true});
+    await p.click('#danger-zone');
+    assert.ok(await p.locator('.cell.in-danger').count()>0);
+    await p.keyboard.press('d');
+    assert.equal(await p.locator('.cell.in-danger').count(),0);
+    for (const id of ['sound','fast']) {
+      await p.click('#'+id);
+      assert.equal(await p.getAttribute('#'+id,'aria-pressed'),'true');
+      await p.click('#'+id);
+      assert.equal(await p.getAttribute('#'+id,'aria-pressed'),'false');
+    }
+    await p.click('#field-menu');
+    await p.click('#units');
+    assert.ok(await p.locator('#panel-content .unit-row').count()>count);
+    await p.keyboard.press('Escape');
+    assert.ok(await p.locator('#intel-panel').isHidden());
+    await p.click('#help');
+    assert.match(await p.innerText('#panel-content'),/危険範囲/);
+    await p.click('#close-panel');
+    await p.click('#conditions');
+    assert.match(await p.innerText('#panel-content'),/勝利/);
+    await p.click('#close-panel');
     assert.equal(await p.locator('#zoom-reset').innerText(),wide ? '80%' : '100%');
     if (episode === 'ep05') {
       assert.equal(await p.locator('.piece.enemy').count(),15);
@@ -122,9 +144,10 @@ try {
     const initialHp = await hpSizes();
     assert.ok(initialHp.length >= count);
     assert.ok(await p.locator('.piece .map-hp').evaluateAll(nodes => nodes.every(node =>
-      getComputedStyle(node).fontSize === '16px' &&
-      getComputedStyle(node).minWidth === '66px' &&
-      getComputedStyle(node,'::after').height === '6px'
+      node.getAttribute('aria-label').includes('HP ') &&
+      node.querySelector('.hp-value').offsetWidth === 1 &&
+      (!node.closest('.player') || (node.getBoundingClientRect().bottom < node.parentElement.getBoundingClientRect().bottom &&
+        getComputedStyle(node,'::after').height === '7px'))
     )));
     for (let n=0;n<(wide?12:10);n++) await p.click('#zoom-in');
     assert.equal(await p.locator('#zoom-reset').innerText(),'200%');
