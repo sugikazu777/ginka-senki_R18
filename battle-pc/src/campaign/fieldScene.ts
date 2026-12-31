@@ -11,7 +11,9 @@ import ferryBoardHD from '../../assets/images/collections/tactical-battle/ep07-f
 import passBoard from '../../assets/images/collections/tactical-battle/ep08-alps.webp?url';
 import passBoardHD from '../../assets/images/collections/tactical-battle/ep08-alps-hd.webp?url';
 import originalPass from '../../assets/images/collections/tactical-battle/ep08-pass.webp?url';
-import {forestGateEngine, mistFerryEngine, mountainPassEngine} from './forestGate';
+import villageBoard from '../../assets/images/collections/tactical-battle/ep09-village-model.webp?url';
+import villageBoardHD from '../../assets/images/collections/tactical-battle/ep09-village-model-hd.webp?url';
+import {forestGateEngine, mistFerryEngine, mountainPassEngine, villageEngine} from './forestGate';
 import gateBoard from '../../assets/images/collections/tactical-battle/ep06-forest.webp?url';
 import gateBoardHD from '../../assets/images/collections/tactical-battle/ep06-forest-hd.webp?url';
 import originalGate from '../../assets/images/collections/tactical-battle/ep06-miniature.png?url';
@@ -39,7 +41,7 @@ import type { Progress as HollowProgress } from '../ep02/progress';
 import { campaignSnapshot, type Episode } from './encounter';
 import type { Pos } from '../engine/battle/api';
 
-export type FieldStage = Episode | 2 | 3 | 4 | 5 | 6 | 7;
+export type FieldStage = Episode | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 // 各話の戦場、初期配置を含むルール、目標、演出だけを定義する。
 // 枠・カード・能力値・ズームは全戦場で共通。focus は画面中央に寄せるマス。
@@ -183,6 +185,22 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
         initialZoom:overview ? .27 : zoom === '100' ? 1 : .42,
         objective:'夕星の雪梟を撃破',
         notice:'山道を抜け、回復の泉にいる夕星の雪梟を倒してください。',
+      };
+    }
+    case 8: {
+      const engine = villageEngine();
+      const {title, turns} = engine.data.STAGES[stage];
+      const image = detail === 'standard' ? villageBoard : villageBoardHD;
+      const zoom = params.get('zoom');
+      return {
+        title, engine, reviewId:'ep09-village-review',
+        map:{image, grid:{ox:223,oy:519,dx:49,dy:30.5},
+          margin:{columns:0,top:96,bottom:0},
+          raisedArt:async () => ({composite:image, rim:[[76,615],[713,1011.5],[1595,462.5]]})},
+        focus:{x:7.5,y:5},
+        initialZoom:zoom === 'fit' ? .33 : zoom === '30' ? .3 : zoom === '100' ? 1 : .52,
+        objective:turns+'ターン生存',
+        notice:'広場を守り、'+turns+'ターン持ちこたえてください。',
       };
     }
     case 5: {

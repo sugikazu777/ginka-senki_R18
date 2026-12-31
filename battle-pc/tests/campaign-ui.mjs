@@ -17,6 +17,7 @@ try {
     ['ep06','floating-forest-gate',6],
     ['ep07','floating-mist-ferry',6],
     ['ep08','floating-mountain-pass',6],
+    ['ep09','floating-village',6],
   ]) {
     const p = await browser.newPage({viewport:{width:1672,height:941}});
     const errors = [];
@@ -38,7 +39,7 @@ try {
     await p.locator('.farm-ground.raised-hollow canvas:first-child').waitFor({state:'attached'});
     assert.equal(await cards.count(),count);
     assert.equal(await p.locator('.card-portrait-window .portrait').count(),count);
-    const wide = ['ep04','ep05','ep06','ep07','ep08'].includes(episode);
+    const wide = ['ep04','ep05','ep06','ep07','ep08','ep09'].includes(episode);
     const terrainInfo = p.locator('#terrain-info');
     const sun = p.locator('.farm-ground .forest-sunlight');
     assert.equal(await sun.count(),episode==='ep06' ? 1 : 0);
@@ -52,7 +53,7 @@ try {
     };
     const checkSprings = async () => {
       const marks = p.locator('.spring-emblem');
-      assert.equal(await marks.count(),episode === 'ep05' ? 2 : episode === 'ep06' || episode === 'ep08' ? 1 : 0);
+      assert.equal(await marks.count(),episode === 'ep05' || episode === 'ep09' ? 2 : episode === 'ep06' || episode === 'ep08' ? 1 : 0);
       assert.equal(await p.locator('.spring-water').count(),episode === 'ep05' ? 2 : 0);
       assert.ok(await marks.evaluateAll(nodes => nodes.every(mark => {
         const a = mark.getBoundingClientRect();
@@ -100,7 +101,7 @@ try {
     await p.click('#conditions');
     assert.match(await p.innerText('#panel-content'),/勝利/);
     await p.click('#close-panel');
-    assert.equal(await p.locator('#zoom-reset').innerText(),episode === 'ep08' ? '42%' : episode === 'ep07' ? '36%' : episode === 'ep06' ? '55%' : wide ? '80%' : '100%');
+    assert.equal(await p.locator('#zoom-reset').innerText(),episode === 'ep09' ? '52%' : episode === 'ep08' ? '42%' : episode === 'ep07' ? '36%' : episode === 'ep06' ? '55%' : wide ? '80%' : '100%');
     if (episode === 'ep07') {
       assert.equal(await p.locator('.cell').count(),176);
       assert.equal(await p.locator('.piece.enemy').count(),11);
@@ -113,6 +114,17 @@ try {
       await p.locator('[data-enemy-cell="10,3"] img').click();
       assert.match(await p.locator('#details img.enemy-portrait').getAttribute('src'),/base-cavalry/);
       await p.keyboard.press('Escape');
+    }
+    if (episode === 'ep09') {
+      assert.equal(await p.locator('.cell').count(),176);
+      assert.equal(await p.locator('.piece.enemy').count(),10);
+      assert.match(await p.innerText('#conditions'),/10ターン生存/);
+      assert.equal(await p.locator('.cell[aria-label*="廃屋"]').count(),8);
+      assert.equal(await p.locator('.cell[aria-label*="石塀"][aria-label*="進入不可"]').count(),18);
+      for (const pos of ['7,4','8,6']) {
+        assert.match(await p.getAttribute('[data-cell="'+pos+'"]','aria-label'),/回復の泉/);
+      }
+      assert.deepEqual(await p.locator('.farm-ground canvas:first-child').evaluate(c => [c.width,c.height]),[3344,2266]);
     }
     if (episode === 'ep08') {
       assert.equal(await p.locator('.cell').count(),176);
@@ -227,7 +239,7 @@ try {
       (!node.closest('.player') || (node.getBoundingClientRect().bottom < node.parentElement.getBoundingClientRect().bottom &&
         getComputedStyle(node,'::after').height === '7px'))
     )));
-    for (let n=0;n<(episode==='ep07'?17:episode==='ep08'?16:episode==='ep06'?15:wide?12:10);n++) await p.click('#zoom-in');
+    for (let n=0;n<(episode==='ep07'?17:episode==='ep08'?16:episode==='ep06'||episode==='ep09'?15:wide?12:10);n++) await p.click('#zoom-in');
     assert.equal(await p.locator('#zoom-reset').innerText(),'200%');
     await checkLight();
     await checkSprings();

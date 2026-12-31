@@ -91,10 +91,10 @@ import valleyScenery from '../../assets/images/collections/tactical-battle/east-
 const artCommand = '奥義';
 const params = new URLSearchParams(location.search);
 const story = params.get('story');
-const stage: FieldStage = story === 'ep08' ? 7 : story === 'ep07' ? 6 : story === 'ep06' ? 5 : story === 'ep05' ? 4 : story === 'ep04' ? 3 : story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
+const stage: FieldStage = story === 'ep09' ? 8 : story === 'ep08' ? 7 : story === 'ep07' ? 6 : story === 'ep06' ? 5 : story === 'ep05' ? 4 : story === 'ep04' ? 3 : story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
 const art = params.get('art');
-const artReview = stage === 2 || stage === 3 || stage === 4 || stage === 5 || stage === 6 || stage === 7 || isFieldPreview(stage, art);
+const artReview = (stage !== 0 && stage !== 1) || isFieldPreview(stage, art);
 const one: ReturnType<typeof loadOne> = stage === 0 && artReview ? {...initialOne(),scene:7,rules:defaultRules} : stage === 0 ? loadOne() : null,
   two: ReturnType<typeof loadTwo> = stage === 1 && artReview ? {...initialTwo(),mode:'battle',rules:defaultRules,storyVersion:art==='floating-hollow'?2:undefined} : stage === 1 ? loadTwo() : null;
 const state = one ?? two;
@@ -1007,11 +1007,12 @@ async function play() {
     if (event.code === 'KeyD' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
       !document.querySelector('dialog[open]') && !root.inert) el('danger-zone').click();
   });
+  const hasSprings = stage === 4 || stage === 5 || stage === 7 || stage === 8;
   const terrainMark: Record<string, string> = {
     forest: '林',
     mountain: '山',
     house: stage === 3 ? '柵' : '家',
-    fort: stage === 4 || stage === 5 || stage === 7 ? '泉' : '砦',
+    fort: hasSprings ? '泉' : '砦',
     throne: stage === 5 ? '石門' : '',
   };
   function setReading(node: Element, label: string, value: number, max: number) {
@@ -1152,7 +1153,7 @@ async function play() {
             if (event.detail === 0 && !busy && !battle.raw().result) clickCell({ x, y });
           };
           world.append(cell);
-          if ((stage === 4 || stage === 5 || stage === 7) && tile.id === 'fort' && tile.heal) world.append(springEmblem(p.x,p.y));
+          if (hasSprings && tile.id === 'fort' && tile.heal) world.append(springEmblem(p.x,p.y));
         }
         const route = reachable.get(x+','+y);
         if (route && !u && !target) {
