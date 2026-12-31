@@ -1,14 +1,17 @@
 import {apiaryEngine, apiaryTitle} from './apiary';
 import apiaryArt from '../../assets/images/collections/tactical-battle/ep04-forest-apiary.png?url';
+import apiaryModel from '../../assets/images/collections/tactical-battle/ep04-apiary-model.webp?url';
+import apiaryModelHD from '../../assets/images/collections/tactical-battle/ep04-apiary-model-hd.webp?url';
 import {apiaryArtwork, apiaryMargin, boardGrid} from './apiaryArtwork';
 import {honeyPassEngine, honeyPassGrid, honeyPassTitle} from './honeyPass';
 import {honeyPassArtwork, honeyPassMargin} from './honeyPassArtwork';
 import honeyPassArt from '../../assets/images/collections/tactical-battle/ep05-honey-pass.png?url';
+import ferryBoard from '../../assets/images/collections/tactical-battle/ep07-ferry.webp?url';
+import ferryBoardHD from '../../assets/images/collections/tactical-battle/ep07-ferry-hd.webp?url';
 import passBoard from '../../assets/images/collections/tactical-battle/ep08-alps.webp?url';
 import passBoardHD from '../../assets/images/collections/tactical-battle/ep08-alps-hd.webp?url';
 import originalPass from '../../assets/images/collections/tactical-battle/ep08-pass.webp?url';
-import alpenglow from '../../assets/images/collections/tactical-battle/ep08-sky.png?url';
-import {forestGateEngine, mountainPassEngine} from './forestGate';
+import {forestGateEngine, mistFerryEngine, mountainPassEngine} from './forestGate';
 import gateBoard from '../../assets/images/collections/tactical-battle/ep06-forest.webp?url';
 import gateBoardHD from '../../assets/images/collections/tactical-battle/ep06-forest-hd.webp?url';
 import originalGate from '../../assets/images/collections/tactical-battle/ep06-miniature.png?url';
@@ -17,6 +20,8 @@ import type {BakedBoard, ScenicMargin} from './raisedBoard';
 import { bridgeArtGrid, bridgeReviewEngine, bridgeTitle } from './bridgeReview';
 import { bridgeArtwork } from './bridgeArtwork';
 import bridgeArt from '../../assets/images/collections/tactical-battle/ep03-berna-footpaths.webp?url';
+import bridgeModel from '../../assets/images/collections/tactical-battle/ep03-berna-model.webp?url';
+import bridgeModelHD from '../../assets/images/collections/tactical-battle/ep03-berna-model-hd.webp?url';
 import bridgeDetailArt from '../../assets/images/collections/tactical-battle/ep03-berna-footpaths-windows-hd.webp?url';
 import {stableHash} from '../engine/battle/api';
 import {den, hollowReviewEngine} from './hollowReview';
@@ -24,6 +29,8 @@ import hollowArt from '../../assets/images/collections/tactical-battle/ep02-holl
 import hollowArtHD from '../../assets/images/collections/tactical-battle/ep02-hollow-west-woodland-hd.webp?url';
 import hollowTrail from '../../assets/images/collections/tactical-battle/ep02-hollow-footpath-hd.webp?url';
 import floatingValley from '../../assets/images/collections/tactical-battle/east-farm-floating-valley.webp?url';
+import eastRoadModel from '../../assets/images/collections/tactical-battle/ep01-east-road-model.webp?url';
+import eastRoadModelHD from '../../assets/images/collections/tactical-battle/ep01-east-road-model-hd.webp?url';
 import floatingCastle from '../../assets/images/collections/tactical-battle/east-farm-floating-castle.webp?url';
 import floatingGarden from '../../assets/images/collections/tactical-battle/east-farm-floating-garden.webp?url';
 import { eastRoadEngine, type BattleLine } from './eastRoad';
@@ -32,7 +39,7 @@ import type { Progress as HollowProgress } from '../ep02/progress';
 import { campaignSnapshot, type Episode } from './encounter';
 import type { Pos } from '../engine/battle/api';
 
-export type FieldStage = Episode | 2 | 3 | 4 | 5 | 7;
+export type FieldStage = Episode | 2 | 3 | 4 | 5 | 6 | 7;
 
 // 各話の戦場、初期配置を含むルール、目標、演出だけを定義する。
 // 枠・カード・能力値・ズームは全戦場で共通。focus は画面中央に寄せるマス。
@@ -70,15 +77,22 @@ export function isFieldPreview(stage: Episode, art: string | null) {
 
 export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchParams, two: HollowProgress | null): FieldScene {
   const art = params.get('art'), detail = params.get('detail');
+  // Keep the previous miniature available for comparison without changing older review URLs.
+  const baseModel = detail === 'model';
   const notice = '味方を選び、移動先と行動を選択してください。';
   switch (stage) {
     case 0: {
       const image = valleyImages.get(art ?? '') ?? floatingValley;
+      const useModel = image === floatingValley && detail !== 'standard';
+      const model = baseModel ? eastRoadModel : eastRoadModelHD;
       const engine = eastRoadEngine(base.cfg);
       const rows = engine.data.STAGES[0].map;
       return {
         title:'東の街道', engine, reviewId:'ep01-floating-review',
-        map: rows.length === 11 && rows[0].length === 16 ? {image, valley:image === floatingValley} : undefined,
+        map: rows.length !== 11 || rows[0].length !== 16 ? undefined : useModel
+          ? {image:model, grid:{ox:223.5,oy:531,dx:49,dy:32.6},
+            raisedArt:async () => ({composite:model, rim:[[81,621],[717,1043],[1592,462]]})}
+          : {image, valley:image === floatingValley},
         // 縦に離れた荷馬車とミーナを、中央のフェーズ表示・下段の案内から外す。
         focus:{x:6.5,y:5.5}, objective:'敵を全て撃退', notice,
       };
@@ -103,12 +117,15 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
       };
     }
     case 2: {
-      const image = detail === 'windows-hd' ? bridgeDetailArt : bridgeArt;
+      const model = baseModel ? bridgeModel : bridgeModelHD;
+      const image = detail === 'windows-hd' ? bridgeDetailArt : detail === 'standard' ? bridgeArt : model;
       const engine = bridgeReviewEngine(base.cfg);
       const turns = engine.data.STAGES[stage].turns;
       return {
         title:bridgeTitle, engine, reviewId:'ep03-bridge-review',
-        map:{image, grid:bridgeArtGrid, raisedArt:() => bridgeArtwork(image)},
+        map:{image, grid:bridgeArtGrid, raisedArt:async () => image === model
+          ? {composite:image, rim:[[155,644],[727,1049],[1515,491]]}
+          : bridgeArtwork(image)},
         // 西の土の側面と谷を左に残し、右に橋と4人の初期配置を収める。
         focus:{x:3.5,y:1.5}, objective:'古橋を'+turns+'ターン防衛',
         notice:'フィオナたちと古橋を'+turns+'ターン守ってください。',
@@ -118,25 +135,50 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
     }
     case 3: {
       const engine = apiaryEngine(base.cfg);
+      const model = baseModel ? apiaryModel : apiaryModelHD;
       const overview = ['30','fit'].includes(params.get('zoom') ?? '');
       return {
         title:apiaryTitle, engine, reviewId:'ep04-apiary-review',
-        map:{image:apiaryArt, grid:boardGrid, margin:apiaryMargin,
-          raisedArt:() => apiaryArtwork(apiaryArt, engine.data.STAGES[stage].map)},
+        // The six fences are part of the miniature. Only the original needs the cover overlay.
+        map:detail === 'standard'
+          ? {image:apiaryArt, grid:boardGrid, margin:apiaryMargin,
+            raisedArt:() => apiaryArtwork(apiaryArt, engine.data.STAGES[stage].map)}
+          : {image:model, grid:boardGrid, margin:apiaryMargin,
+            raisedArt:async () => ({composite:model, rim:[[86,670],[665,1062],[1649,397]]})},
         // 両方の橋と自軍5人を同時に見せる。
         focus:overview ? {x:7.5+apiaryMargin.columns/2,y:5} : {x:4.6,y:3.65}, initialZoom:overview ? .27 : .8,
         objective:'敵を全て撃退（後から現れる敵を含む）', notice,
       };
     }
+    case 6: {
+      const engine = mistFerryEngine();
+      const image = detail === 'standard' ? ferryBoard : ferryBoardHD;
+      const zoom = params.get('zoom');
+      const overview = zoom === '30' || zoom === 'fit';
+      return {
+        title:engine.data.STAGES[stage].title, engine, reviewId:'ep07-mist-ferry-review',
+        map:{image, grid:{ox:199,oy:510,dx:49,dy:28.4},
+          margin:{columns:0,top:100,bottom:92},
+          // Follow the bottom of the ravine, including the bend at the water outlet.
+          raisedArt:async () => ({composite:image,
+            rim:[[134,757],[682,1034],[1040,912],[1080,896],[1100,886],[1470,662]]})},
+        focus:overview ? {x:7.5,y:5} : zoom === '100' ? {x:4.8,y:4.7} : {x:9.2,y:3.3},
+        initialZoom:overview ? .27 : zoom === '100' ? 1 : .36,
+        objective:'敵を全て撃退（後から現れる敵を含む）',
+        notice:'二つの吊り橋を渡り、増援を含む全ての敵を撃退してください。',
+      };
+    }
     case 7: {
       const engine = mountainPassEngine();
+      const image = art === 'original' ? originalPass : detail === 'standard' ? passBoard : passBoardHD;
       const zoom = params.get('zoom');
       const overview = zoom === '30' || zoom === 'fit';
       return {
         title:engine.data.STAGES[stage].title, engine, reviewId:'ep08-mountain-pass-review',
-        map:{image:alpenglow, panorama:alpenglow, grid:{ox:198.5,oy:542,dx:51,dy:29},
+        map:{image, grid:{ox:198.5,oy:542,dx:51,dy:29},
           margin:{columns:0,top:154,bottom:38},
-          raisedArt:async () => ({composite:art === 'original' ? originalPass : detail === 'standard' ? passBoard : passBoardHD})},
+          raisedArt:async () => ({composite:image,
+            rim:art === 'original' ? false : [[148,711],[703,1031],[1529,562]]})},
         focus:overview ? {x:7.5,y:5} : zoom === '100' ? {x:3.5,y:4} : {x:7.55,y:3.8},
         initialZoom:overview ? .27 : zoom === '100' ? 1 : .42,
         objective:'夕星の雪梟を撃破',
@@ -152,7 +194,8 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
         title, engine, reviewId:'ep06-forest-gate-review',
         map:{image:dusk, panorama:dusk, grid:{ox:186,oy:545.5,dx:52,dy:30},
           margin:{columns:0,top:132,bottom:40},
-          raisedArt:async () => ({composite:art === 'original' ? originalGate : detail === 'standard' ? gateBoard : gateBoardHD})},
+          raisedArt:async () => ({composite:art === 'original' ? originalGate : detail === 'standard' ? gateBoard : gateBoardHD,
+            rim:art === 'original' ? false : [[134,673],[707,1004],[1537,528]]})},
         focus:overview ? {x:7.5,y:5} : close ? {x:6.95,y:7.15} : {x:8.9,y:6.2},
         initialZoom:overview ? .27 : close ? 1 : .55,
         objective:'街道の石門を制圧',

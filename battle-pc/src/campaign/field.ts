@@ -91,10 +91,10 @@ import valleyScenery from '../../assets/images/collections/tactical-battle/east-
 const artCommand = '奥義';
 const params = new URLSearchParams(location.search);
 const story = params.get('story');
-const stage: FieldStage = story === 'ep08' ? 7 : story === 'ep06' ? 5 : story === 'ep05' ? 4 : story === 'ep04' ? 3 : story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
+const stage: FieldStage = story === 'ep08' ? 7 : story === 'ep07' ? 6 : story === 'ep06' ? 5 : story === 'ep05' ? 4 : story === 'ep04' ? 3 : story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
 const art = params.get('art');
-const artReview = stage === 2 || stage === 3 || stage === 4 || stage === 5 || stage === 7 || isFieldPreview(stage, art);
+const artReview = stage === 2 || stage === 3 || stage === 4 || stage === 5 || stage === 6 || stage === 7 || isFieldPreview(stage, art);
 const one: ReturnType<typeof loadOne> = stage === 0 && artReview ? {...initialOne(),scene:7,rules:defaultRules} : stage === 0 ? loadOne() : null,
   two: ReturnType<typeof loadTwo> = stage === 1 && artReview ? {...initialTwo(),mode:'battle',rules:defaultRules,storyVersion:art==='floating-hollow'?2:undefined} : stage === 1 ? loadTwo() : null;
 const state = one ?? two;
@@ -761,7 +761,9 @@ async function play() {
   function terrainDetails(x:number,y:number) {
     const s = battle.raw();
     const tile = campaignEngine.core.terrain(s,x,y);
-    const name = tile.name.replace(/（進入不可）$/,'');
+    const name = stage === 6 && tile.id === 'house'
+      ? (y === 1 ? '狩人の家' : '木こり小屋')
+      : tile.name.replace(/（進入不可）$/,'');
     const stats = tile.cost >= 99 ? [] :
       [['移動コスト',String(tile.cost)],['守備','+'+tile.def],['回避','+'+tile.avo]];
     const notes = [];
@@ -2866,7 +2868,7 @@ async function play() {
     return;
   }
 
-  if(artReview && stage!==7 && demo==='encore'){
+  if(artReview && stage<6 && demo==='encore'){
     // Isolated rehearsal. Replay movement with the normal field renderer, then
     // restore the untouched starting encounter without applying any commands.
     const s=battle.raw(), originalTurn=s.turn;

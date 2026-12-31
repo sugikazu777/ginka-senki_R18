@@ -14,6 +14,10 @@ export const forestGateEngine = () => fieldEngine({
   '#':'岩と古木（進入不可）', '_':'森の土道', O:'回復の泉', T:'街道の石門',
 });
 
+export const mistFerryEngine = () => fieldEngine({
+  W:'渓谷（進入不可）', B:'吊り橋', r:'山道',
+});
+
 export const mountainPassEngine = () => fieldEngine({
   M:'岩山', r:'山道', O:'回復の泉',
 });
