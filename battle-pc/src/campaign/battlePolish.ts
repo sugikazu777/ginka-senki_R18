@@ -35,7 +35,7 @@ export function forecastBar(world:HTMLElement, unit:Unit, delta:number, twice=fa
   const label = bar.getAttribute('aria-label')!;
   bar.dataset.current = label;
   bar.setAttribute('aria-label',label+'　命中時の予測 HP '+hp+(twice?' 追撃':'')+(!hp?' 撃破見込み':''));
-  bar.append(segment);
+  (bar.querySelector('.enemy-hp-track') ?? bar).append(segment);
   if (!hp || twice) {
     const mark = document.createElement('span');
     mark.className = 'hp-forecast-mark'+(!hp?' lethal':'');
