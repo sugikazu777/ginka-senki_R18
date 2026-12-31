@@ -1,6 +1,6 @@
 /**
  * 第1話 戦闘前・街道(台本 v2)。本文は pre-road.json、v1 の台本は pre-road.v1.json に残してある。
- * 曲と環境音は、場面の頭で v1 と同じものを鳴らす(行ごとの効果音は付けていない)。
+ * 曲と環境音は場面の頭で切り替え、動画の音声は使わず台本の音声と効果音を鳴らす。
  */
 import { sceneEffects } from './adoptedAudio';
 import rows from './pre-road.json';
@@ -37,8 +37,20 @@ export function preRoadScene(flags: RouteFlags = defaultRouteFlags()): SpatialSc
       return cues;
     },
   });
-  // 最後の「――参ります！」のあと、戦闘へ切り替わる前に暗転する
-  beats[beats.length - 1].actions.push({at: 900, action: {type: 'fade', opacity: 1, duration: 500}});
+  // 薪小屋の動画は台本の行ごとに分割。手動送りでも台詞を追い越さず、終了後は最終フレームを保つ。
+  rows.forEach((row, i) => {
+    if (!row.video || !row.videoMs) return;
+    const src = url(row.video);
+    if (!src) throw new Error(`街道 No.${row.no}: 動画 ${row.video} がありません`);
+    const beat = beats[i];
+    beat.clip = {src};
+    beat.duration = Math.max(beat.duration, row.videoMs);
+  });
+  // 「――参ります！」の直後に刃が動き、約1.2秒で光る。抜剣音の立ち上がりを合わせる。
+  const last = beats[beats.length - 1];
+  const draw = last.actions.find(cue => cue.action.type === 'sound');
+  if (draw) draw.at = 800;
+  last.actions.push({at: last.duration - 500, action: {type: 'fade', opacity: 1, duration: 500}});
   return {title: '第1話　戦闘前・街道', background: beats[0].image!, music: music('01'), actors: [], beats,
     soundFiles: {...sceneEffects(rows), ...Object.fromEntries(ambience.map(id => [id, url(id + '_Claude_20261210-1.wav')]))}};
 }
