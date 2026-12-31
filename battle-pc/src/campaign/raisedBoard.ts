@@ -4,7 +4,7 @@ export const boardPadding = 96;
 export type ScenicMargin = {columns:number; top:number; side?:number; bottom?:number};
 export const artWidth = 1672, artHeight = 941;
 // Use the same fraction of a cell after each map's independent vertical scaling.
-const plinthHeight = .64;
+const plinthHeight = 3.2; // In vertical grid steps (dy), five times the original .64.
 
 // Left to right in padded art coordinates, with the nearest corner at max y.
 // Only explicit original-art previews keep their own base.
@@ -70,17 +70,22 @@ export async function raisedBoard(art:BakedBoard | string | HTMLCanvasElement, w
   const side = margin?.side ?? 0;
   const widthWithSides = artWidth + 2*side;
   const resolution = Math.min(3, Math.max(baked ? 1 : 2,picture.width/widthWithSides));
-  canvas.width = Math.round(widthWithSides * resolution);
-  canvas.height = Math.round((artHeight + 2*boardPadding) * resolution);
-  const ctx = canvas.getContext('2d')!;
-  ctx.scale(canvas.width/widthWithSides,canvas.height/(artHeight+2*boardPadding));
   const inset = Math.max(boardPadding,margin?.top ?? 0);
   const point = (x:number,y:number) => ({x:side+originX+dx*(x+y), y:inset+originY+dy*(y-x)});
   const back = width+.5+(margin?.columns ?? 0);
   const left = point(-1.5,-1.5), top = point(back,-1.5);
   const right = point(back,height+.5), front = point(-1.5,height+.5);
+  // Grow only below the picture. The grid, treetops and sunlight keep their original scale.
+  const depth = dy*plinthHeight;
+  const rim = baked ? art.rim : [[left.x,left.y],[front.x,front.y],[right.x,right.y]] as const;
+  const paintedHeight = artHeight + 2*boardPadding;
+  const tip = rim ? Math.max(...rim.map(p=>p[1])) + depth : 0;
+  const drawHeight = Math.max(paintedHeight, Math.ceil(tip) + 2);
+  canvas.width = Math.round(widthWithSides * resolution);
+  canvas.height = Math.round(drawHeight * resolution);
+  const ctx = canvas.getContext('2d')!;
+  ctx.scale(canvas.width/widthWithSides,canvas.height/drawHeight);
   if (baked) {
-    const rim = art.rim;
     if (rim) {
       // Clip away only the old base. Leave the treetops and cliffs unmasked.
       ctx.save();
@@ -92,12 +97,12 @@ export async function raisedBoard(art:BakedBoard | string | HTMLCanvasElement, w
       ctx.lineTo(widthWithSides,0);
       ctx.clip();
     }
-    ctx.drawImage(picture,0,0,widthWithSides,artHeight+2*boardPadding);
+    ctx.drawImage(picture,0,0,widthWithSides,paintedHeight);
     if (rim) {
       ctx.restore();
-      drawPlinth(ctx,grain,rim,dy*plinthHeight);
+      drawPlinth(ctx,grain,rim,depth);
     }
-    return canvas;
+    return {canvas,drawHeight};
   }
   ctx.save();
   ctx.beginPath();
@@ -123,9 +128,9 @@ export async function raisedBoard(art:BakedBoard | string | HTMLCanvasElement, w
     fade.addColorStop(0,'black');
     fade.addColorStop(1,'transparent');
     ctx.fillStyle = fade;
-    ctx.fillRect(0,0,widthWithSides,artHeight+2*boardPadding);
+    ctx.fillRect(0,0,widthWithSides,paintedHeight);
   }
   ctx.restore();
-  drawPlinth(ctx,grain,[[left.x,left.y],[front.x,front.y],[right.x,right.y]],dy*plinthHeight);
-  return canvas;
+  if (rim) drawPlinth(ctx,grain,rim,depth);
+  return {canvas,drawHeight};
 }

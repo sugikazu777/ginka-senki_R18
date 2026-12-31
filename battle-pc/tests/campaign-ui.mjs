@@ -30,6 +30,11 @@ try {
     await cards.first().waitFor();
     const scenery = await p.locator('#field').evaluate(el => getComputedStyle(el).backgroundImage);
     assert.ok(scenery.includes(episode === 'ep06' ? 'ep06-sky' : 'east-farm-valley-panorama'), scenery);
+    const valley = await p.locator('#field').evaluate(el => {
+      const style = getComputedStyle(el, '::before');
+      return style.transform !== 'none' && style.backgroundPositionX === '0%' && new DOMMatrixReadOnly(style.transform).a === -1;
+    });
+    assert.equal(valley, episode !== 'ep06');
     await p.locator('.farm-ground.raised-hollow canvas:first-child').waitFor({state:'attached'});
     assert.equal(await cards.count(),count);
     assert.equal(await p.locator('.card-portrait-window .portrait').count(),count);
@@ -315,6 +320,24 @@ try {
     assert.equal(await details.locator('.enemy-portrait').count(),0);
     await p.click('#zoom-reset');
     assert.equal(await p.locator('#zoom-reset').innerText(),'100%');
+    // Drag to the near edge at 100%. The painted tip must be intact and clear of the HUD.
+    for (let i=0; i<5; i++) {
+      await p.mouse.move(840,580);
+      await p.mouse.down({button:'right'});
+      await p.mouse.move(840,120,{steps:3});
+      await p.mouse.up({button:'right'});
+    }
+    const edge = await p.locator('.farm-ground canvas:first-child').evaluate(c => {
+      const rows = 256;
+      const pixels = c.getContext('2d').getImageData(0,c.height-rows,c.width,rows).data;
+      const last = pixels.findLastIndex((alpha,i) => i%4===3 && alpha>128);
+      const blank = rows - 1 - Math.floor(last/(4*c.width));
+      const box = c.getBoundingClientRect();
+      return {blank, bottom:box.bottom-blank*box.height/c.height};
+    });
+    assert.ok(edge.blank > 0 && edge.blank < 256, 'plinth tip fits the canvas');
+    assert.ok(edge.bottom > 0 && edge.bottom < (await p.locator('#notice').boundingBox()).y, 'plinth clears the HUD');
+    await shot('plinth');
     if (episode === 'ep01') {
       // Isolated chapter save. Lilia defeats the first wolf, then the second downs Mina.
       await p.evaluate(async()=>{

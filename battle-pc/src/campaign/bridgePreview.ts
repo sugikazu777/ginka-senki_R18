@@ -27,7 +27,8 @@ async function loadImage(url:string) {
 async function start() {
   const floating = new URLSearchParams(location.search).get('art') === 'floating-bridge';
   const painting = await bridgeArtwork(background);
-  const ground = floating ? await raisedBoard(painting,battle.w,battle.h,ox,oy,dx,dy) : painting;
+  const ground = floating ? await raisedBoard(painting,battle.w,battle.h,ox,oy,dx,dy)
+    : {canvas:painting,drawHeight:artHeight};
   const scenery = floating ? await loadImage(valley) : undefined;
   const scale = floating ? .87 : 1;
   const marginX = (1-scale)*canvas.width/2, marginY = (1-scale)*canvas.height/2;
@@ -44,7 +45,7 @@ async function start() {
     ctx.setTransform(1,0,0,1,0,0);
     if (scenery) ctx.drawImage(scenery,0,0,canvas.width,canvas.height);
     ctx.setTransform(scale,0,0,scale,marginX,marginY);
-    ctx.drawImage(ground,0,floating ? -boardPadding : 0,artWidth,artHeight+(floating ? 2*boardPadding : 0));
+    ctx.drawImage(ground.canvas,0,floating ? -boardPadding : 0,artWidth,ground.drawHeight);
     if (grid.checked) {
       ctx.beginPath();
       for (let y=0;y<battle.h;y++) for (let x=0;x<battle.w;x++) {

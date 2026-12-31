@@ -597,6 +597,7 @@ async function play() {
   if (map?.valley || map?.raisedArt) {
     root.style.backgroundImage = 'url("' + (map.panorama ?? valleyScenery) + '")';
     root.style.backgroundSize = 'cover';
+    root.classList.toggle('valley-view', !map.panorama);
     board.style.backgroundColor = 'transparent';
   }
   // Result numbers outlive the board redraw at the end of a command.
@@ -616,11 +617,13 @@ async function play() {
   // Keep a rearing bear clear of the 166px nameplate, even at 200%.
   const chiefY = () => Math.max(380,180+166*scale());
   const clamp = (v:number, lo:number, hi:number) => Math.max(lo,Math.min(hi,v));
+  // Let the near edge clear the command bar without moving the opening view.
+  const frontAllowance = map?.raisedArt ? 6 : 0;
   function camera(next:Pos) {
     const k = scale();
     const span = (battle.raw().w + battle.raw().h - 2) / 2;
     pan = {x:clamp(next.x, centerX - span*CELL_X*k, centerX + span*CELL_X*k),
-      y:clamp(next.y, 265 - span*CELL_Y*k, 265 + span*CELL_Y*k)};
+      y:clamp(next.y, 265 - (span+frontAllowance)*CELL_Y*k, 265 + span*CELL_Y*k)};
     world.style.transform = 'translate(' + pan.x + 'px,' + pan.y + 'px) scale(' + k + ')';
     numbers.style.transform = world.style.transform;
     numbers.style.fontSize = 34/Math.max(.4,zoom)+'px';
@@ -676,11 +679,11 @@ async function play() {
   if (map?.raisedArt && map.grid) {
     const g = map.grid;
     const terrainArt = await map.raisedArt();
-    const terrain = await raisedBoard(terrainArt,battle.raw().w,battle.raw().h,g.ox,g.oy,g.dx,g.dy,map.margin);
+    const {canvas:terrain,drawHeight} = await raisedBoard(terrainArt,battle.raw().w,battle.raw().h,g.ox,g.oy,g.dx,g.dy,map.margin);
     ground.style.background = 'none';
     const inset = Math.max(boardPadding,map.margin?.top ?? 0);
     const side = (map.margin?.side ?? 0)/artWidth;
-    Object.assign(terrain.style,{position:'absolute',left:-side*100+'%',width:(1+2*side)*100+'%',height:(1+2*boardPadding/artHeight)*100+'%',top:-inset/artHeight*100+'%'});
+    Object.assign(terrain.style,{position:'absolute',left:-side*100+'%',width:(1+2*side)*100+'%',height:drawHeight/artHeight*100+'%',top:-inset/artHeight*100+'%'});
     ground.append(terrain);
     if (stage === 4) addSpringWater(ground);
     ground.classList.add('raised-hollow');
