@@ -1,3 +1,5 @@
+import { forestGateEngine } from '../src/campaign/forestGate';
+import { createLabBattle } from '../src/engine/battle/lab-rules';
 import { apiaryEngine } from '../src/campaign/apiary';
 import { honeyPassEngine } from '../src/campaign/honeyPass';
 import { bridgeReviewEngine } from '../src/campaign/bridgeReview';
@@ -359,4 +361,47 @@ test('峠の蜜蔵はLAB第5話の配置・地形・増援を引き継ぎ、大�
   battle.bossDefeated=false;
   for (const u of core.alive(battle,'player')) u.alive=false;
   assert.equal(core.outcome(battle),'lose');
+});
+
+test('第6話はLABの三経路・増援と地形効果を保ち、魔狼撃破後に石門の制圧が必要', () => {
+  const engine = forestGateEngine();
+  const {core} = engine;
+  assert.equal(engine.data.STAGES.length,15);
+  const battle = createLabBattle(engine,{stage:5,roster:core.standardRoster(5),seed:607});
+  const s = battle.raw();
+  const lab = campaignEngine.core.createBattle(5,campaignEngine.core.standardRoster(5),607);
+  assert.deepEqual(s.stage.map,lab.stage.map);
+  assert.deepEqual(s.units,lab.units);
+  assert.deepEqual(s.stage.reinforce,lab.stage.reinforce);
+  assert.equal(core.alive(s,'player').length,6);
+  assert.equal(core.alive(s,'enemy').length,17);
+  assert.equal(core.terrain(s,7,9).name,'回復の泉');
+  assert.equal(core.terrain(s,7,8).name,'森の土道');
+  assert.equal(core.terrain(s,8,1).name,'街道の石門');
+  assert.equal(campaignEngine.core.terrain(lab,8,1).name,'玉座');
+  for (let y=0;y<s.h;y++) for (let x=0;x<s.w;x++) {
+    const tile = core.terrain(s,x,y);
+    assert.deepEqual(tile,{...campaignEngine.core.terrain(lab,x,y),name:tile.name});
+  }
+  for (const [turn,count] of [[4,2],[7,1]]) {
+    s.turn=turn;
+    assert.equal(core.spawnReinforcements(s).length,count);
+  }
+  const wolf = s.units.find(u=>u.boss)!;
+  assert.deepEqual([wolf.id,wolf.x,wolf.y],['helga',8,1]);
+  const lilia=core.lord(s), mina=s.units.find(u=>u.id==='mina')!;
+  Object.assign(lilia,{x:8,y:2});
+  const cmd = {type:'seize' as const,unit:lilia.uid,to:{x:8,y:1}};
+  assert.equal(battle.check(cmd).ok,false);
+  wolf.alive=false;
+  s.bossDefeated=true;
+  assert.equal(core.outcome(s),null);
+  Object.assign(mina,{x:8,y:1});
+  assert.equal(core.canSeize(s,mina),false);
+  lilia.alive=false;
+  assert.equal(core.canSeize(s,mina),true);
+  lilia.alive=true;
+  Object.assign(mina,{x:6,y:9});
+  assert.ok(battle.apply(cmd).ok);
+  assert.equal(s.result,'win');
 });
