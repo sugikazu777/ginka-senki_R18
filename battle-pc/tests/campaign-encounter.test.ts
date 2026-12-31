@@ -1,10 +1,12 @@
-import { forestGateEngine } from '../src/campaign/forestGate';
+import { forestGateEngine, mountainPassEngine } from '../src/campaign/forestGate';
 import { createLabBattle } from '../src/engine/battle/lab-rules';
 import { apiaryEngine } from '../src/campaign/apiary';
 import { honeyPassEngine } from '../src/campaign/honeyPass';
 import { bridgeReviewEngine } from '../src/campaign/bridgeReview';
 import { fileURLToPath } from 'node:url';
 import { firstDiff, loadReference, loadPort, playChapter } from '../tools/lab/parity/harness';
+import {createEngine} from '../src/engine';
+import v8 from '../../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v8.json';
 import preset from '../../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v6.json';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -404,4 +406,30 @@ test('第6話はLABの三経路・増援と地形効果を保ち、魔狼撃破�
   Object.assign(mina,{x:6,y:9});
   assert.ok(battle.apply(cmd).ok);
   assert.equal(s.result,'win');
+});
+
+test('第8話は15話版LABの山道・配置・増援を維持し、夕星の雪梟の撃破で勝利する', () => {
+  const engine=mountainPassEngine(), {core}=engine;
+  const battle=createLabBattle(engine,{stage:7,roster:core.standardRoster(7),seed:808});
+  const state=battle.raw(), ref=createEngine(v8).core;
+  const lab=ref.createBattle(7,ref.standardRoster(7),808);
+  assert.deepEqual(state.stage.map,lab.stage.map);
+  assert.deepEqual(state.units,lab.units);
+  assert.deepEqual(state.stage.reinforce,lab.stage.reinforce);
+  assert.equal(core.alive(state,'player').length,6);
+  assert.equal(core.alive(state,'enemy').length,14);
+  assert.equal(core.terrain(state,13,4).name,'回復の泉');
+  assert.equal(core.terrain(state,0,0).cost,3);
+  for(let y=0;y<state.h;y++) for(let x=0;x<state.w;x++) {
+    const terrain=core.terrain(state,x,y);
+    assert.deepEqual(terrain,{...ref.terrain(lab,x,y),name:terrain.name});
+  }
+  state.turn=4;
+  assert.equal(core.spawnReinforcements(state).length,2);
+  const boss=state.units.find(u=>u.boss)!;
+  assert.deepEqual([boss.id,boss.x,boss.y],['greta',13,4]);
+  assert.equal(core.outcome(state),null);
+  boss.alive=false;
+  state.bossDefeated=true;
+  assert.equal(core.outcome(state),'win');
 });

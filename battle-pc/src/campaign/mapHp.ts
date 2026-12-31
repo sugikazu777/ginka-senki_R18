@@ -33,8 +33,10 @@ export function layoutMapHp(world:HTMLElement, scale:number) {
     const p = feet(piece);
     const x = p.x * scale, y = p.y * scale;
     const ally = piece.classList.contains('player');
-    const h = (ally ? 147 : piece.offsetHeight * .72) * scale;
-    const body = { x, y:y-h/2, w:(ally ? allyWidth : piece.offsetWidth * .76)*scale, h };
+    // 夕星の雪梟は泉の左に翼を広げるため、名前の配置判定も立ち姿に合わせる。
+    const owl = piece.dataset.unit?.startsWith('greta#');
+    const h = (ally ? 147 : owl ? 165 : piece.offsetHeight * .72) * scale;
+    const body = { x:owl ? x-28*scale : x, y:y-h/2, w:(ally ? allyWidth : piece.offsetWidth * .76)*scale, h };
     // Start an ally's leader at the crown. Enemy names and gauges share one measured box at the feet.
     const anchor = ally ? y - h - 7 : y + (piece.classList.contains('wagon') ? 8*scale : 0);
     badge.style.setProperty('--hp-anchor', (anchor - y) / scale + 'px');

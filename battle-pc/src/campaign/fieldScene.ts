@@ -4,8 +4,14 @@ import {apiaryArtwork, apiaryMargin, boardGrid} from './apiaryArtwork';
 import {honeyPassEngine, honeyPassGrid, honeyPassTitle} from './honeyPass';
 import {honeyPassArtwork, honeyPassMargin} from './honeyPassArtwork';
 import honeyPassArt from '../../assets/images/collections/tactical-battle/ep05-honey-pass.png?url';
-import {forestGateEngine} from './forestGate';
-import gateBoard from '../../assets/images/collections/tactical-battle/ep06-miniature.png?url';
+import passBoard from '../../assets/images/collections/tactical-battle/ep08-alps.webp?url';
+import passBoardHD from '../../assets/images/collections/tactical-battle/ep08-alps-hd.webp?url';
+import originalPass from '../../assets/images/collections/tactical-battle/ep08-pass.webp?url';
+import alpenglow from '../../assets/images/collections/tactical-battle/ep08-sky.png?url';
+import {forestGateEngine, mountainPassEngine} from './forestGate';
+import gateBoard from '../../assets/images/collections/tactical-battle/ep06-forest.webp?url';
+import gateBoardHD from '../../assets/images/collections/tactical-battle/ep06-forest-hd.webp?url';
+import originalGate from '../../assets/images/collections/tactical-battle/ep06-miniature.png?url';
 import dusk from '../../assets/images/collections/tactical-battle/ep06-sky.png?url';
 import type {BakedBoard, ScenicMargin} from './raisedBoard';
 import { bridgeArtGrid, bridgeReviewEngine, bridgeTitle } from './bridgeReview';
@@ -26,7 +32,7 @@ import type { Progress as HollowProgress } from '../ep02/progress';
 import { campaignSnapshot, type Episode } from './encounter';
 import type { Pos } from '../engine/battle/api';
 
-export type FieldStage = Episode | 2 | 3 | 4 | 5;
+export type FieldStage = Episode | 2 | 3 | 4 | 5 | 7;
 
 // 各話の戦場、初期配置を含むルール、目標、演出だけを定義する。
 // 枠・カード・能力値・ズームは全戦場で共通。focus は画面中央に寄せるマス。
@@ -122,6 +128,21 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
         objective:'敵を全て撃退（後から現れる敵を含む）', notice,
       };
     }
+    case 7: {
+      const engine = mountainPassEngine();
+      const zoom = params.get('zoom');
+      const overview = zoom === '30' || zoom === 'fit';
+      return {
+        title:engine.data.STAGES[stage].title, engine, reviewId:'ep08-mountain-pass-review',
+        map:{image:alpenglow, panorama:alpenglow, grid:{ox:198.5,oy:542,dx:51,dy:29},
+          margin:{columns:0,top:154,bottom:38},
+          raisedArt:async () => ({composite:art === 'original' ? originalPass : detail === 'standard' ? passBoard : passBoardHD})},
+        focus:overview ? {x:7.5,y:5} : zoom === '100' ? {x:3.5,y:4} : {x:7.55,y:3.8},
+        initialZoom:overview ? .27 : zoom === '100' ? 1 : .42,
+        objective:'夕星の雪梟を撃破',
+        notice:'山道を抜け、回復の泉にいる夕星の雪梟を倒してください。',
+      };
+    }
     case 5: {
       const engine = forestGateEngine();
       const {title} = engine.data.STAGES[stage];
@@ -130,7 +151,8 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
       return {
         title, engine, reviewId:'ep06-forest-gate-review',
         map:{image:dusk, panorama:dusk, grid:{ox:186,oy:545.5,dx:52,dy:30},
-          margin:{columns:0,top:132,bottom:40}, raisedArt:async () => ({composite:gateBoard})},
+          margin:{columns:0,top:132,bottom:40},
+          raisedArt:async () => ({composite:art === 'original' ? originalGate : detail === 'standard' ? gateBoard : gateBoardHD})},
         focus:overview ? {x:7.5,y:5} : close ? {x:6.95,y:7.15} : {x:8.9,y:6.2},
         initialZoom:overview ? .27 : close ? 1 : .55,
         objective:'街道の石門を制圧',

@@ -10,7 +10,8 @@ type Hero = Exclude<Sample,Surface>;
 // southern footbridge. Chapters five and six paint the healing forts as springs.
 export function footing(stage: number, code: string, y: number): Surface {
   if (code === 'B') return stage === 3 && y === 2 ? 'stone' : 'wood';
-  if (code === 'W' || (code === 'O' && (stage === 4 || stage === 5))) return 'water';
+  if (code === 'W' || (code === 'O' && (stage === 4 || stage === 5 || stage === 7))) return 'water';
+  if (stage === 7 && code === 'r') return 'stone';
   if (stage === 5 && code === '_') return 'grass';
   if (code === '_' || code === 'T' || code === 'M' || (code === 'O' && stage === 2)) return 'stone';
   return 'grass';

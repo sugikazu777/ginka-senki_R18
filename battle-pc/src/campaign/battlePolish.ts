@@ -101,7 +101,7 @@ export async function entrance(root:HTMLElement, world:HTMLElement, node:HTMLEle
   }
   else {const image=node.querySelector('img'); if (image) vignette.append(image.cloneNode());}
   const caption=element('div','chief-name');
-  caption.append(element('small','',unit.id==='ingrid'?'森のヌシ':unit.id==='morgana'?'妖狼の古個体':'群れの長'),element('strong','',name));
+  caption.append(element('small','',unit.id==='greta'?'岩棚の主':unit.id==='ingrid'?'森のヌシ':unit.id==='morgana'?'妖狼の古個体':'群れの長'),element('strong','',name));
   const shade=element('div','chief-shade');
   band.append(vignette,caption);
   root.append(shade,band);
@@ -111,7 +111,7 @@ export async function entrance(root:HTMLElement, world:HTMLElement, node:HTMLEle
   const focus = board.animate([{scale:1},{scale:1.12,offset:.38},{scale:1.12,offset:.74},{scale:1}]
     .map(key=>({...key,transformOrigin:'50% 50%'})),{duration,easing:'ease-in-out'});
   const clearWake=chief && entranceWake(node,unit.id,focus);
-  sound(unit.id==='ingrid'?'bear':'wolf',.8);
+  sound(unit.id==='greta'?'hawk':unit.id==='ingrid'?'bear':'wolf',.8);
   const finish = signal(node,1120);
   const pack = answerPack(world,node,true);
   try {

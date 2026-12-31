@@ -1,3 +1,5 @@
+import {passBeasts} from '../s01/passBeasts';
+
 const sheets = import.meta.glob('../../assets/images/collections/tactical-battle/enemies-v1/attack-*.png', {
   eager: true, query: '?url', import: 'default',
 }) as Record<string, string>;
@@ -31,6 +33,13 @@ const motions: Record<string, Motion> = {
 };
 
 export function enemyMotion(id: string) {
+  const pass=passBeasts.get(id);
+  if (pass) {
+    const owl=id==='sniper'||id==='greta';
+    const motion:Motion={width:256*pass.width/pass.attack,feet:pass.impact,lift:owl?10:6,
+      travel:owl?.06:.33,peak:7,frames:Array.from({length:16},(_,i)=>i),shot:owl?'wind':undefined};
+    return {...motion,url:pass.strike};
+  }
   const motion = motions[id];
   const url = sheets['../../assets/images/collections/tactical-battle/enemies-v1/attack-' + id + '.png'];
   return motion && url ? { ...motion, url } : undefined;
