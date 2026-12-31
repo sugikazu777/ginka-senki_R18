@@ -7,10 +7,11 @@ type Surface = 'grass'|'stone'|'wood'|'water';
 type Hero = Exclude<Sample,Surface>;
 
 // Chapter four uses the same terrain code for its northern stone bridge and
-// southern footbridge. Only chapter five paints the healing forts as springs.
+// southern footbridge. Chapters five and six paint the healing forts as springs.
 export function footing(stage: number, code: string, y: number): Surface {
   if (code === 'B') return stage === 3 && y === 2 ? 'stone' : 'wood';
-  if (code === 'W' || (code === 'O' && stage === 4)) return 'water';
+  if (code === 'W' || (code === 'O' && (stage === 4 || stage === 5))) return 'water';
+  if (stage === 5 && code === '_') return 'grass';
   if (code === '_' || code === 'T' || code === 'M' || (code === 'O' && stage === 2)) return 'stone';
   return 'grass';
 }

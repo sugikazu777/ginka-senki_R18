@@ -4,7 +4,10 @@ import {apiaryArtwork, apiaryMargin, boardGrid} from './apiaryArtwork';
 import {honeyPassEngine, honeyPassGrid, honeyPassTitle} from './honeyPass';
 import {honeyPassArtwork, honeyPassMargin} from './honeyPassArtwork';
 import honeyPassArt from '../../assets/images/collections/tactical-battle/ep05-honey-pass.png?url';
-import type {ScenicMargin} from './raisedBoard';
+import {forestGateEngine} from './forestGate';
+import gateBoard from '../../assets/images/collections/tactical-battle/ep06-miniature.png?url';
+import dusk from '../../assets/images/collections/tactical-battle/ep06-sky.png?url';
+import type {BakedBoard, ScenicMargin} from './raisedBoard';
 import { bridgeArtGrid, bridgeReviewEngine, bridgeTitle } from './bridgeReview';
 import { bridgeArtwork } from './bridgeArtwork';
 import bridgeArt from '../../assets/images/collections/tactical-battle/ep03-berna-footpaths.webp?url';
@@ -23,7 +26,7 @@ import type { Progress as HollowProgress } from '../ep02/progress';
 import { campaignSnapshot, type Episode } from './encounter';
 import type { Pos } from '../engine/battle/api';
 
-export type FieldStage = Episode | 2 | 3 | 4;
+export type FieldStage = Episode | 2 | 3 | 4 | 5;
 
 // 各話の戦場、初期配置を含むルール、目標、演出だけを定義する。
 // 枠・カード・能力値・ズームは全戦場で共通。focus は画面中央に寄せるマス。
@@ -31,6 +34,7 @@ type FieldScene = {
   title: string;
   engine: Engine;
   objective: string;
+  objectiveDetail?: string;
   defeat?: string;
   notice: string;
   opening?: BattleLine;
@@ -39,11 +43,12 @@ type FieldScene = {
   reviewId: string;
   map?: {
     image: string;
+    panorama?: string;
     valley?: boolean;
     den?: Pos;
     grid?: { ox:number; oy:number; dx:number; dy:number };
     margin?: ScenicMargin;
-    raisedArt?: () => Promise<string | HTMLCanvasElement>;
+    raisedArt?: () => Promise<string | HTMLCanvasElement | BakedBoard>;
   };
 };
 
@@ -115,6 +120,22 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
         // 両方の橋と自軍5人を同時に見せる。
         focus:overview ? {x:7.5+apiaryMargin.columns/2,y:5} : {x:4.6,y:3.65}, initialZoom:overview ? .27 : .8,
         objective:'敵を全て撃退（後から現れる敵を含む）', notice,
+      };
+    }
+    case 5: {
+      const engine = forestGateEngine();
+      const {title} = engine.data.STAGES[stage];
+      const close = params.get('zoom') === '100';
+      const overview = ['30','fit'].includes(params.get('zoom') ?? '');
+      return {
+        title, engine, reviewId:'ep06-forest-gate-review',
+        map:{image:dusk, panorama:dusk, grid:{ox:186,oy:545.5,dx:52,dy:30},
+          margin:{columns:0,top:132,bottom:40}, raisedArt:async () => ({composite:gateBoard})},
+        focus:overview ? {x:7.5,y:5} : close ? {x:6.95,y:7.15} : {x:8.9,y:6.2},
+        initialZoom:overview ? .27 : close ? 1 : .55,
+        objective:'街道の石門を制圧',
+        objectiveDetail:'魔狼を退け、リリアで街道の石門に進み「制圧」を選択。リリアが戦闘不能なら他の味方でも制圧できます。',
+        notice:'人里へ続く道を守れ。魔狼を退け、リリアで石門を制圧してください。',
       };
     }
     case 4: {

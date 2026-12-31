@@ -91,10 +91,10 @@ import valleyScenery from '../../assets/images/collections/tactical-battle/east-
 const artCommand = '奥義';
 const params = new URLSearchParams(location.search);
 const story = params.get('story');
-const stage: FieldStage = story === 'ep05' ? 4 : story === 'ep04' ? 3 : story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
+const stage: FieldStage = story === 'ep06' ? 5 : story === 'ep05' ? 4 : story === 'ep04' ? 3 : story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
 const art = params.get('art');
-const artReview = stage === 2 || stage === 3 || stage === 4 || isFieldPreview(stage, art);
+const artReview = stage === 2 || stage === 3 || stage === 4 || stage === 5 || isFieldPreview(stage, art);
 const one: ReturnType<typeof loadOne> = stage === 0 && artReview ? {...initialOne(),scene:7,rules:defaultRules} : stage === 0 ? loadOne() : null,
   two: ReturnType<typeof loadTwo> = stage === 1 && artReview ? {...initialTwo(),mode:'battle',rules:defaultRules,storyVersion:art==='floating-hollow'?2:undefined} : stage === 1 ? loadTwo() : null;
 const state = one ?? two;
@@ -180,7 +180,7 @@ async function play() {
   root.style.backgroundImage = map ? 'url("' + map.image + '")' :
     'linear-gradient(#15203622,#17253040),url("' + (stage === 0 ? fieldImage : forest) + '")';
   el('defeat').textContent = '敗北　' + (scene.defeat ?? campaignEngine.core.loseText());
-  el('objective').textContent = '勝利　' + scene.objective;
+  el('objective').textContent = '勝利　' + (scene.objectiveDetail ?? scene.objective);
   el('notice').textContent = scene.notice;
   // The preview can start in the art dialog, which is outside #field.
   const air=new FieldSound(stage);
@@ -595,7 +595,7 @@ async function play() {
   }
   world.style.setProperty('--battle-scenery', root.style.backgroundImage);
   if (map?.valley || map?.raisedArt) {
-    root.style.backgroundImage = 'url("' + valleyScenery + '")';
+    root.style.backgroundImage = 'url("' + (map.panorama ?? valleyScenery) + '")';
     root.style.backgroundSize = 'cover';
     board.style.backgroundColor = 'transparent';
   }
@@ -767,6 +767,7 @@ async function play() {
     const notes = [];
     if (tile.heal) notes.push('HP回復 ' + Math.round(tile.heal * 100) + '%');
     if (tile.noArmor) notes.push('重装進入不可');
+    if (stage === 5 && tile.id === 'throne') notes.push('勝利地点・制圧');
     if (den && x === den.x && y === den.y) notes.push('森の小獣の窪み（防衛地点）');
     if (s.stage.enemyBlock?.x === x && s.stage.enemyBlock.y === y) notes.push('苦い草・敵進入不可');
     return {name,stats,notes,heal:tile.heal};
@@ -1005,7 +1006,8 @@ async function play() {
     forest: '林',
     mountain: '山',
     house: stage === 3 ? '柵' : '家',
-    fort: stage === 4 ? '泉' : '砦',
+    fort: stage === 4 || stage === 5 ? '泉' : '砦',
+    throne: stage === 5 ? '石門' : '',
   };
   function setReading(node: Element, label: string, value: number, max: number) {
     node.replaceChildren(textElement('em', label), ' '+value, textElement('small', ' / '+max));
@@ -1145,7 +1147,7 @@ async function play() {
             if (event.detail === 0 && !busy && !battle.raw().result) clickCell({ x, y });
           };
           world.append(cell);
-          if (stage === 4 && tile.id === 'fort' && tile.heal) world.append(springEmblem(p.x,p.y));
+          if ((stage === 4 || stage === 5) && tile.id === 'fort' && tile.heal) world.append(springEmblem(p.x,p.y));
         }
         const route = reachable.get(x+','+y);
         if (route && !u && !target) {
@@ -1544,7 +1546,16 @@ async function play() {
     }
     if (actor) for (const [type,label] of [['item','傷薬'],['supply','補給を受ける'],['seize','制圧']] as const) {
       const cmd = {type, unit:actor.uid, to:destination};
-      if (battle.check(cmd).ok) button(targets, label, () => void act(cmd));
+      if (battle.check(cmd).ok) {
+        const action = button(targets, label, () => void act(cmd));
+        if (type === 'seize') {
+          targets.prepend(action);
+          if (!target && inspected === actor) {
+            context.hidden = true;
+            el('notice').textContent = '「制圧」を選ぶと勝利します。';
+          }
+        }
+      }
     }
     targets.hidden = !targets.childElementCount;
     button(commands, '行動終了', () => void act({type:'endPhase'})).disabled = positioned;
@@ -2120,7 +2131,14 @@ async function play() {
           if(two?.storyVersion && u.team==='enemy'){
             el('notice').textContent=names(u)+'は森へ退いた。';
             if(!reduced)await node.animate([{opacity:1},{opacity:0,translate:'85px -32px'}],{duration:420}).finished;
-          }else if (stage === 0 && u.boss) {
+          } else if (stage === 5 && u.id === 'helga') {
+            el('notice').textContent = '魔狼は石門を抜け、森の奥へ退いた。';
+            if (!reduced) await node.animate([
+              {opacity:1, translate:'0 0'},
+              {opacity:.95, translate:'-56px -40px', offset:.55},
+              {opacity:0, translate:'-152px -108px'},
+            ], {duration:720, easing:'ease-in'}).finished;
+          } else if (stage === 0 && u.boss) {
             el('notice').textContent = names(u) + 'は、群れを率いて森へ退いていった。';
             if (!reduced) await node.animate(
               [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: (6 * CELL_X) + 'px ' + (-6 * CELL_Y) + 'px' }],
@@ -2269,6 +2287,7 @@ async function play() {
       if (e.type !== 'strike' || !e.defeated) continue;
       const fallen = find(e.target);
       if (isWagon(fallen)) log.push('荷馬車が壊された。補給は受けられません');
+      else if (stage === 5 && fallen.boss) log.push('魔狼は森の奥へ退いた。' + (campaignEngine.core.lord(battle.raw()).alive ? 'リリア' : '仲間') + 'で石門を制圧してください');
       else if (stage === 0 && fallen.boss) log.push(names(fallen) + 'は、群れを率いて森へ退いた');
     }
     if (arrival) log.unshift(arrival);
@@ -2838,12 +2857,12 @@ async function play() {
     // restore the untouched starting encounter without applying any commands.
     const s=battle.raw(), originalTurn=s.turn;
     const lilia=party.find(u=>u.id==='lilia')!;
-    const enemy=s.units.find(u=>u.id===['bandit','soldier','merc','armor','armor'][stage])
+    const enemy=s.units.find(u=>u.id===['bandit','soldier','merc','armor','armor','armor'][stage])
       ?? s.units.find(u=>u.team==='enemy'&&!u.boss)!;
     const paths=[
       [[7,4],[7,3],[7,2],[6,2]],[[5,3],[4,3],[3,3],[3,2]],
       [[9,10],[8,10],[7,10],[6,10],[5,10],[4,10]],
-      [[5,2],[6,2],[7,2],[8,2]],[[11,7],[10,7],[9,7],[8,7]],
+      [[5,2],[6,2],[7,2],[8,2]],[[11,7],[10,7],[9,7],[8,7]],[[8,6],[8,5],[8,4],[8,3]],
     ];
     const route=paths[stage].map(([x,y])=>({x,y}));
     const restore=s.units.map(u=>({u,x:u.x,y:u.y,alive:u.alive,hp:u.hp}));
@@ -2866,7 +2885,7 @@ async function play() {
       Object.assign(enemy,{x:9,y:2});
     }
     if(stage===2)s.turn=s.stage.turns!;
-    const anchor=[{x:7,y:1.6},{x:1.9,y:1.5},{x:6.5,y:10},{x:7.7,y:2},{x:9,y:7.4}][stage];
+    const anchor=[{x:7,y:1.6},{x:1.9,y:1.5},{x:6.5,y:10},{x:7.7,y:2},{x:9,y:7.4},{x:8,y:5}][stage];
     changeZoom(stage===2?1.12:1.48);
     focus(anchor);
     render();

@@ -5,6 +5,9 @@ export type ScenicMargin = {columns:number; top:number; side?:number; bottom?:nu
 export const artWidth = 1672, artHeight = 941;
 const soilDepth = 18;
 
+// Precomposed boards already include the soil faces, skyline and padding.
+export type BakedBoard = {composite:string};
+
 type Point = {x:number,y:number};
 
 async function loadImage(src:string) {
@@ -34,8 +37,16 @@ function drawSoil(ctx:CanvasRenderingContext2D, soil:HTMLImageElement,
 
 // Paint the existing registered picture onto a raised board. Coordinates and
 // unit anchors stay in the original 1672 x 941 art coordinate system.
-export async function raisedBoard(art:string | HTMLCanvasElement, width:number, height:number,
+export async function raisedBoard(art:BakedBoard | string | HTMLCanvasElement, width:number, height:number,
   originX:number, originY:number, dx:number, dy:number, margin?:ScenicMargin) {
+  if (typeof art !== 'string' && 'composite' in art) {
+    const image = await loadImage(art.composite);
+    const board = document.createElement('canvas');
+    board.width = image.naturalWidth;
+    board.height = image.naturalHeight;
+    board.getContext('2d')!.drawImage(image,0,0);
+    return board;
+  }
   const [picture, soil] = await Promise.all([typeof art === 'string' ? loadImage(art) : art,loadImage(soilUrl)]);
   const canvas = document.createElement('canvas');
   const side = margin?.side ?? 0;

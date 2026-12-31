@@ -14,6 +14,7 @@ try {
     ['ep03','floating-bridge&detail=windows-hd',4],
     ['ep04','floating-apiary',5],
     ['ep05','floating-honey-pass',6],
+    ['ep06','floating-forest-gate',6],
   ]) {
     const p = await browser.newPage({viewport:{width:1672,height:941}});
     const errors = [];
@@ -27,11 +28,11 @@ try {
     await cards.first().waitFor();
     assert.equal(await cards.count(),count);
     assert.equal(await p.locator('.card-portrait-window .portrait').count(),count);
-    const wide = episode === 'ep04' || episode === 'ep05';
+    const wide = ['ep04','ep05','ep06'].includes(episode);
     const terrainInfo = p.locator('#terrain-info');
     const checkSprings = async () => {
       const marks = p.locator('.spring-emblem');
-      assert.equal(await marks.count(),episode === 'ep05' ? 2 : 0);
+      assert.equal(await marks.count(),episode === 'ep05' ? 2 : episode === 'ep06' ? 1 : 0);
       assert.equal(await p.locator('.spring-water').count(),episode === 'ep05' ? 2 : 0);
       assert.ok(await marks.evaluateAll(nodes => nodes.every(mark => {
         const a = mark.getBoundingClientRect();
@@ -79,7 +80,15 @@ try {
     await p.click('#conditions');
     assert.match(await p.innerText('#panel-content'),/勝利/);
     await p.click('#close-panel');
-    assert.equal(await p.locator('#zoom-reset').innerText(),wide ? '80%' : '100%');
+    assert.equal(await p.locator('#zoom-reset').innerText(),episode === 'ep06' ? '55%' : wide ? '80%' : '100%');
+    if (episode === 'ep06') {
+      assert.equal(await p.locator('.piece.enemy').count(),17);
+      assert.deepEqual(await p.locator('.farm-ground canvas').evaluate(c => [c.width,c.height]),[3344,2266]);
+      assert.equal(await p.locator('.cell.wall').count(),78);
+      assert.match(await p.innerText('#conditions'),/石門を制圧/);
+      assert.match(await p.getAttribute('[data-cell="8,1"]','aria-label'),/街道の石門/);
+      assert.match(await p.getAttribute('[data-cell="7,9"]','aria-label'),/回復の泉/);
+    }
     if (episode === 'ep05') {
       assert.equal(await p.locator('.piece.enemy').count(),15);
       assert.equal(await p.locator('.cell').count(),176);
@@ -149,7 +158,7 @@ try {
       (!node.closest('.player') || (node.getBoundingClientRect().bottom < node.parentElement.getBoundingClientRect().bottom &&
         getComputedStyle(node,'::after').height === '7px'))
     )));
-    for (let n=0;n<(wide?12:10);n++) await p.click('#zoom-in');
+    for (let n=0;n<(episode==='ep06'?15:wide?12:10);n++) await p.click('#zoom-in');
     assert.equal(await p.locator('#zoom-reset').innerText(),'200%');
     await checkSprings();
     assert.deepEqual(await hpSizes(),initialHp);
