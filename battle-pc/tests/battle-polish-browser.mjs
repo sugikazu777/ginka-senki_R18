@@ -29,6 +29,12 @@ try {
   };
   await check('ep03&demo=sword','.hp-preview');
   assert.equal(await page.locator('.hp-preview').count(),2);
+  assert.ok(await page.locator('.piece.enemy .hp-preview').evaluate(segment=>{
+    const bar = segment.closest('.enemy-hp-track').getBoundingClientRect();
+    const fill = segment.getBoundingClientRect();
+    return fill.width > 0 && fill.left >= bar.left && fill.right <= bar.right &&
+      fill.top >= bar.top && fill.bottom <= bar.bottom;
+  }), 'enemy damage forecast should stay inside its HP bar');
   assert.equal(await page.locator('.hp-forecast-mark.lethal').textContent(),'⚔');
   assert.equal(await page.locator('.river-light').count()>0,true);
   const previews=await page.evaluate(async()=>{

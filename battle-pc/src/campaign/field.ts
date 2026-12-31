@@ -1287,6 +1287,9 @@ async function play() {
       }
       const badge = document.createElement('b');
       badge.className = 'map-hp';
+      if (u.team === 'enemy' && !wagon) {
+        badge.dataset.name = u.boss ? names(u) : enemyIdleArt.get(u.id)?.name ?? u.name;
+      }
       updateMapHp(badge, u, u.hp);
       piece.append(badge);
       world.append(piece);
@@ -1575,7 +1578,11 @@ async function play() {
     const value = textElement('span',prefix + hp + '/' + u.maxhp);
     value.className = 'hp-value';
     badge.replaceChildren(value);
-    if (prefix) badge.dataset.number = u.boss ? '★' : u.uid.split('#')[1];
+    if (badge.dataset.name) {
+      const track = document.createElement('span');
+      track.className = 'enemy-hp-track';
+      badge.append(track);
+    }
     badge.classList.toggle('wounded', hp / u.maxhp < .5);
     badge.classList.toggle('critical', hp / u.maxhp < .25);
     badge.style.setProperty('--hp-fill', (100 * hp / u.maxhp) + '%');
@@ -1610,6 +1617,7 @@ async function play() {
         reactFace(u,'relief');
       } else if(inDanger(hp,u.maxhp)) reactFace(u,'pain');
     }
+    const track = badge.querySelector('.enemy-hp-track') ?? badge;
     const after=100*hp/u.maxhp;
     if (!reduced && after>before) {
       badge.animate([
@@ -1621,7 +1629,7 @@ async function play() {
       gain.style.left=before+'%';
       gain.style.width=(after-before)+'%';
       gain.style.background='#afffe0';
-      badge.append(gain);
+      track.append(gain);
       gain.animate([{scale:'0 1'},{scale:'1 1',offset:.7},{opacity:0}],
         {duration:450,easing:'ease-out'}).finished.finally(()=>gain.remove());
     }
@@ -1629,7 +1637,7 @@ async function play() {
       const loss=document.createElement('i');
       loss.style.left=after+'%';
       loss.style.width=(before-after)+'%';
-      badge.append(loss);
+      track.append(loss);
       loss.animate([{scale:'1 1'},{scale:'0 1'}],{delay:110,duration:240,easing:'ease-out'}).finished.finally(()=>loss.remove());
     }
     const id='[data-uid="'+CSS.escape(u.uid)+'"]';

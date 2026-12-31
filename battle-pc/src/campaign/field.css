@@ -132,7 +132,7 @@ body {
 :where(.piece.player) :is(.map-hp,.hp-leader) { opacity:var(--passing-hp,1); }
 .piece.enemy .map-hp { --hp-color:#ff9691; }
 .piece.boss .map-hp { --hp-color:#ffce72; }
-.map-hp::after {
+.map-hp::after, .enemy-hp-track::after {
   content:''; display:block; height:var(--hp-height,6px); margin-top:1px; border-radius:1px;
   background:linear-gradient(to right,var(--hp-color) var(--hp-fill),#17212b var(--hp-fill));
 }

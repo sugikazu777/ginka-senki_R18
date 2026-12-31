@@ -85,6 +85,7 @@ try {
       assert.equal(await p.locator('.piece.enemy').count(),17);
       assert.deepEqual(await p.locator('.farm-ground canvas').evaluate(c => [c.width,c.height]),[3344,2266]);
       assert.equal(await p.locator('.cell.wall').count(),78);
+      assert.equal(await p.locator('[data-enemy-cell="8,1"] .map-hp').getAttribute('data-name'),'魔狼');
       assert.match(await p.innerText('#conditions'),/石門を制圧/);
       assert.match(await p.getAttribute('[data-cell="8,1"]','aria-label'),/街道の石門/);
       assert.match(await p.getAttribute('[data-cell="7,9"]','aria-label'),/回復の泉/);
@@ -150,6 +151,18 @@ try {
       const {width,height} = node.getBoundingClientRect();
       return [Math.round(width),Math.round(height)];
     }));
+    assert.ok(await p.locator('.piece.enemy .map-hp').evaluateAll(labels => {
+      const card = getComputedStyle(document.querySelector('#cards .card b'));
+      return labels.length > 0 && labels.every(label => {
+        const style = getComputedStyle(label, '::before');
+        const name = label.parentElement.querySelector('img').alt.replace(/\s+\d+$/, '');
+        const track = label.querySelector('.enemy-hp-track');
+        return label.dataset.name === name && style.content === JSON.stringify(name) &&
+          style.fontFamily === card.fontFamily && style.fontWeight === card.fontWeight &&
+          style.fontSize === '14px' && style.borderTopWidth === '0px' &&
+          track.offsetWidth === 38 && track.offsetLeft > 0;
+      });
+    }), episode + ' enemy names should match party typography and precede the HP bar');
     const initialHp = await hpSizes();
     assert.ok(initialHp.length >= count);
     assert.ok(await p.locator('.piece .map-hp').evaluateAll(nodes => nodes.every(node =>
