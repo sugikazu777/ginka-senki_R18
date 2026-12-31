@@ -19,6 +19,16 @@ body {
   background-size: cover;
   isolation: isolate;
 }
+/* Keep the valley's left edge (lilies and castle) clear of the menu and portrait. */
+#field.valley-view::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: inherit;
+  background-position: left center;
+  transform: scaleX(-1);
+}
 #board {
   position: relative;
   height: 548px;

@@ -1,4 +1,4 @@
-import { forestGateEngine, mistFerryEngine, mountainPassEngine } from '../src/campaign/forestGate';
+import { forestGateEngine, mistFerryEngine, mountainPassEngine, villageEngine } from '../src/campaign/forestGate';
 import { createLabBattle } from '../src/engine/battle/lab-rules';
 import { apiaryEngine } from '../src/campaign/apiary';
 import { honeyPassEngine } from '../src/campaign/honeyPass';
@@ -433,6 +433,26 @@ test('第7話はLABの渓谷の2本の橋、配置と5ターン目の増援を�
   assert.equal(core.spawnReinforcements(state).length,2);
   assert.deepEqual(core.alive(state,'enemy').map(u=>[u.id,u.x,u.y]),[['cavalry',15,3],['cavalry',15,7]]);
   for(const u of core.alive(state,'enemy')) u.alive=false;
+  assert.equal(core.outcome(state),'win');
+});
+
+test('第9話の廃村はLABの地形と配置を保ち、10ターンを生き延びると勝利する', () => {
+  const engine = villageEngine(), {core} = engine;
+  const state = createLabBattle(engine,{stage:8,roster:core.standardRoster(8),seed:909}).raw();
+  const ref = createEngine(v8).core;
+  const lab = ref.createBattle(8,ref.standardRoster(8),909);
+  assert.deepEqual(state.stage.map,lab.stage.map);
+  assert.deepEqual(state.units,lab.units);
+  assert.deepEqual(state.stage.reinforce,lab.stage.reinforce);
+  assert.equal(core.alive(state,'player').length,6);
+  assert.equal(core.alive(state,'enemy').length,10);
+  for(let y=0;y<state.h;y++) for(let x=0;x<state.w;x++) {
+    const tile = core.terrain(state,x,y);
+    assert.deepEqual(tile,{...ref.terrain(lab,x,y),name:tile.name});
+  }
+  state.turn = 10;
+  assert.equal(core.outcome(state),null);
+  state.turn++;
   assert.equal(core.outcome(state),'win');
 });
 
