@@ -1,8 +1,9 @@
 import type {FieldStage} from './fieldScene';
+import {forestSunlight} from './forestSunlight';
 
 // Screen-space wind and light. Water glints are children of actual river cells,
 // and mist is behind the raised ground, so neither can slide across the grid.
-export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldStage) {
+export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldStage,ground:HTMLElement) {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const mist=document.createElement('div');
   mist.className='valley-mist';
@@ -14,6 +15,7 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
   const c=layer.getContext('2d');
   if (!c) return;
   const ctx=c;
+  const sunlight = stage===5 ? forestSunlight(ground) : undefined;
   function resize() {
     layer.width=board.clientWidth;
     layer.height=board.clientHeight;
@@ -42,6 +44,7 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
     sun+=((won?1:0)-sun)*(1-Math.exp(-dt*1.8));
     const softness=quiet ? .19 : scene==='melee'||gale ? .38 : 1;
     calm+=(softness-calm)*(1-Math.exp(-dt*2.7));
+    sunlight?.paint(dt,wind,calm);
     ctx.clearRect(0,0,w,h);
     if(sun>.01 || intro>0) {
       ctx.save();
@@ -169,6 +172,7 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
   function toggle() {
     cancelAnimationFrame(frame);
     layer.hidden=reduced.matches;
+    if(sunlight) sunlight.layer.hidden=reduced.matches;
     if (!document.hidden && !reduced.matches) frame=requestAnimationFrame(paint);
   }
   reduced.addEventListener('change',toggle);

@@ -604,11 +604,6 @@ async function play() {
   numbers.className='combat-numbers';
   numbers.setAttribute('aria-hidden','true');
   board.append(world,numbers);
-  const openingWind = decorateField(board,world,stage);
-  function openingBreeze() {
-    openingWind?.();
-    air.opening();
-  }
   for (const [key,url] of Object.entries(generatedTiles)) world.style.setProperty('--tile-'+key, 'url('+url+')');
   board.setAttribute('aria-description','左クリックで選択・確定、右クリックで一段戻る。左右ドラッグで盤面を移動。');
   const minZoom = map?.margin ? .27 : .3, maxZoom = 2;
@@ -696,6 +691,11 @@ async function play() {
     const tile = document.createElement('div');
     tile.style.transform = 'translate('+x*100+'%,'+y*100+'%) scale('+(x?-1:1)+','+(y?-1:1)+')';
     ground.append(tile);
+  }
+  const openingWind = decorateField(board,world,stage,ground);
+  function openingBreeze() {
+    openingWind?.();
+    air.opening();
   }
   function registerFarm() {
     if (map?.grid) {
