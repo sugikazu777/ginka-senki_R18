@@ -6,10 +6,10 @@ const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const b64 = (p) => fs.readFileSync(path.join(root, p)).toString('base64');
 
-// ゲームが実際に使う画像だけを入れる(tiles / objects は一枚絵マップが無い時の予備なので省く)
+// 追加マップは tiles と objects を使う。
 const assets = {};
-for (const dir of ['bg', 'maps', 'portraits', 'units']) {
-  for (const f of fs.readdirSync(path.join(root, 'assets', dir))) if (f.endsWith('.webp')) assets[`${dir}/${f.slice(0, -5)}`] = b64(`assets/${dir}/${f}`);
+for (const dir of ['bg', 'maps', 'portraits', 'units', 'tiles', 'objects', 'beasts']) {
+  for (const f of fs.readdirSync(path.join(root, 'assets', dir))) if (/\.(webp|png)$/.test(f)) assets[`${dir}/${path.parse(f).name}`] = b64(`assets/${dir}/${f}`);
 }
 
 let html = read('index.html');
@@ -25,16 +25,16 @@ window.__A = (function () {
     if (cache[key]) return cache[key];
     const b = window.__ASSET_B64[key]; if (!b) return 'assets/' + key + '.webp';
     const bin = atob(b), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    return (cache[key] = URL.createObjectURL(new Blob([u8], { type: 'image/webp' })));
+    return (cache[key] = URL.createObjectURL(new Blob([u8], { type: b.startsWith('iVBOR') ? 'image/png' : 'image/webp' })));
   };
 })();`;
 
 let count = 0;
-const scripts = ['data', 'config', 'preset_v6', 'preset_v7', 'core', 'lab', 'labui', 'ui'].map((n) => {
+const scripts = [...html.matchAll(/<script src="js\/([\w.]+)\.js"><\/script>/g)].map(([, n]) => {
   let js = read(`js/${n}.js`);
   // `assets/<dir>/${式}.webp` → `${__A('<dir>/' + (式))}`
   js = js.replace(/assets\/(\w+)\/\$\{([^}]+)\}\.webp/g, (m, dir, expr) => { count++; return '${__A(\'' + dir + '/\' + (' + expr + '))}'; });
-  if (/assets\/\w+\//.test(js.replace(/\/\/.*$/gm, ''))) throw new Error(`js/${n}.js に未対応の画像参照があります`);
+  if (n !== 'beasts' && /assets\/\w+\//.test(js.replace(/\/\/.*$/gm, ''))) throw new Error(`js/${n}.js に未対応の画像参照があります`);
   if (js.includes('</script')) throw new Error(`js/${n}.js に </script が含まれています`);
   return `<script>\n${js}\n</script>`;
 });

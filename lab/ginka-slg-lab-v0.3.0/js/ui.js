@@ -1,6 +1,7 @@
 // 画面描画・入力・ゲーム進行
 (function () {
   const S = window.SRPG, C = S.core, K = S.Config, L = S.lab;
+  const beasts = S.beasts;
   let W = S.MAP_W, H = S.MAP_H; // マップの横・縦。話ごとに地形を差し替えた設定(LAB の実験)では buildMap で変わる
   // セーブは原版(lilium_saga_save_v1)・銀花戦記本体と別のキーにしている
   const TILE = 56, SAVE_KEY = 'ginka_slg_lab_save_v1', REVIEW_KEY = 'ginka_slg_lab_reviews_v1';
@@ -60,7 +61,7 @@
     await Promise.all(jobs);
   }
   const bgUrl = (n) => `url(assets/bg/${n}.webp)`;
-  const faceSrc = (u) => (u.portrait ? `assets/portraits/${u.portrait}.webp` : `assets/units/${u.sprite}.webp`);
+  const faceSrc = (u) => beasts.face(u) || (u.portrait ? `assets/portraits/${u.portrait}.webp` : `assets/units/${u.sprite}.webp`);
 
   // ---------- マップ描画(斜め45度のクォータービュー) ----------
   // CW×CH=画面、WW×WH=スクロールできるワールド全体。セルは横96×縦64(俯瞰寄りの3:2)
@@ -192,6 +193,8 @@
   function drawUnit(u, now) {
     const p = center(u.draw ? u.draw.x : u.x, u.draw ? u.draw.y : u.y), px = p.x, py = p.y;
     const img = IMG.sprite[u.sprite];
+    const beast = beasts.placement(u, HW);
+    const sx = px + (beast?.dx || 0);
     const isP = u.team === 'player';
     // 足元の陣営マーカー
     ctx.fillStyle = isP ? 'rgba(60,140,255,.62)' : 'rgba(230,60,80,.62)';
@@ -200,19 +203,20 @@
     const bob = !u.acted && isP && st.phase === 'player' && !u.draw ? Math.sin(now / 260 + u.x) * 1.5 : 0;
     ctx.save();
     if (u.acted && st.phase === u.team) { ctx.filter = 'grayscale(1) brightness(.75)'; }
-    if (img) {
+    const drawn = beast && beasts.draw(ctx, u, now, sx, py + 9, beast.scale, false);
+    if (!drawn && img) {
       const h = UNIT_H, w = (img.width / img.height) * h;
       ctx.drawImage(img, px - w / 2, py + 14 - h + bob, w, h); // 味方は右上向きの後ろ姿、敵は左下向き
-    } else {
+    } else if (!drawn) {
       ctx.fillStyle = isP ? '#4a8fe0' : '#c2475a'; ctx.beginPath(); ctx.arc(px, py - 16, 18, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(u.name[0], px, py - 10);
     }
     ctx.restore();
-    // 頭上のHPバーと武器アイコン
-    const bw = 46, bx = px - bw / 2 + 9, by = py - UNIT_H + 2, r = u.hp / u.maxhp;
+    // 背の高い魔獣と重ならないよう、魔獣のHPは足元のマーカーに沿わせる
+    const bw = beast ? 36 : 46, bx = px - bw / 2 + 9, by = beast ? py + 12 : py - UNIT_H + 2, r = u.hp / u.maxhp;
     ctx.fillStyle = 'rgba(10,12,28,.85)'; ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, 8);
     ctx.fillStyle = isP ? (r > 0.5 ? '#5fd35f' : r > 0.25 ? '#f0c040' : '#f05050') : '#e8475c'; ctx.fillRect(bx, by, bw * r, 5);
-    ctx.fillStyle = 'rgba(16,20,42,.95)'; ctx.beginPath(); ctx.arc(bx - 10, by + 2.5, 9.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(16,20,42,.95)'; ctx.beginPath(); ctx.arc(bx - 10, by + 2.5, beast ? 8 : 9.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = u.boss ? '#ffd84a' : isP ? '#bcd4ff' : '#ffb0bc'; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(u.boss ? '♛' : S.WEAPON_ICON[u.weapon.type], bx - 10, by + 6.5);
   }
@@ -236,6 +240,7 @@
   function render(now) {
     requestAnimationFrame(render);
     if (!st || !mapCanvas) return;
+    beasts.renderCard(now);
     ctx.imageSmoothingQuality = 'high';
     if (camTarget) { camX += (camTarget.x - camX) * 0.2; camY += (camTarget.y - camY) * 0.2; if (Math.abs(camTarget.x - camX) + Math.abs(camTarget.y - camY) < 1) { camX = camTarget.x; camY = camTarget.y; camTarget = null; } }
     ctx.setTransform(1, 0, 0, 1, -Math.round(camX), -Math.round(camY));
@@ -261,6 +266,12 @@
     // 壁・立体物・ユニットを奥から手前の順に描く
     const list = statics.slice();
     for (const u of st.units) if (u.alive) list.push({ depth: (u.draw ? u.draw.y - u.draw.x : u.y - u.x) + 0.01, unit: u });
+    // 密集した隊列では確認中の敵を手前に出す。
+    const viewed = !busy && ((hover && C.unitAt(st, hover.x, hover.y)) || inspect?.unit);
+    if (beasts.spec(viewed)) {
+      const item = list.find(s => s.unit === viewed);
+      if (item) item.depth = Infinity;
+    }
     list.sort((a, b) => a.depth - b.depth);
     for (const s of list) { if (s.unit) drawUnit(s.unit, now); else drawStatic(s); }
     drawCursors(0.35); // 物陰でもカーソル位置が分かるように薄く重ねる
@@ -309,9 +320,9 @@
       artLine = artLine ? `${artLine} ◆ ${txt}` : txt;
     }
     return `${skillLine ? `<div class="uskill">◆ ${skillLine}</div>` : ''}${artLine ? `<div class="uskill uart">${artLine}</div>` : ''}
-      <img class="uface ${u.portrait ? '' : 'sprite'} ${isP ? '' : 'enemy'}" src="${faceSrc(u)}">
+      <img class="uface ${u.portrait && !beasts.spec(u) ? '' : 'sprite'} ${isP ? '' : 'enemy'}" src="${faceSrc(u)}">
       <div class="ubox ${isP ? '' : 'enemy'}">
-        <div class="uname"><i>${u.boss ? '♛' : '⚜'}</i>${u.name}</div>
+        <div class="uname"><i>${u.boss ? '♛' : '⚜'}</i>${beasts.name(u)}</div>
         <div class="ucls"><span>${u.cls}${isP ? `　傷薬×${u.potions}` : '　敵軍'}</span><span>Lv. <b>${u.lv}</b>${isP ? `<small>EXP ${u.exp}</small>` : ''}</span></div>
         <div class="uhp"><span>HP</span><b>${u.hp}</b> / ${u.maxhp}</div><div class="bar"><i style="width:${(u.hp / u.maxhp) * 100}%"></i></div>
         <div class="stats">${st6.map(([k, v]) => `<span>${k}<b>${v}</b></span>`).join('')}</div>
@@ -431,7 +442,8 @@
   function setCard(id, u, hp, s) {
     const c = $(id); c.className = 'bcard';
     const img = c.querySelector('img'); img.src = faceSrc(u); img.className = u.portrait ? '' : 'sprite';
-    c.querySelector('.bname').innerHTML = `${u.name}<small>${u.cls} Lv${u.lv}</small>`;
+    if (id === 'bL') beasts.setCard(c, u);
+    c.querySelector('.bname').innerHTML = `${beasts.name(u)}<small>${u.cls} Lv${u.lv}</small>`;
     const bw = C.milestone() ? S.WEAPON_TYPE_NAME[u.weapon.type] : u.weapon.name;
     c.querySelector('.bstats').innerHTML = s ? `${S.WEAPON_ICON[u.weapon.type]} ${bw}　威力 <b>${s.dmg}${s.double ? '×2' : ''}</b>　命中 <b>${s.hit}</b>　必殺 <b>${s.crit}</b>` : `${S.WEAPON_ICON[u.weapon.type]} ${bw}　<span class="dim">反撃不可</span>`;
     setCardHp(id, hp, u.maxhp);
@@ -463,9 +475,11 @@
       const third = !link && ev.att !== L && ev.att !== R; // 紅蓮の城壁・白百合と紅椿: 3人目の味方の特殊反撃
       const ts = ev.tgt === L ? 'bL' : 'bR', as = link || third ? null : ev.att === L ? 'bL' : 'bR';
       if (link) toast(`${ev.att.name}の連携攻撃!`); else if (third) toast(`${ev.att.name}の特殊反撃!`); else $(as).classList.add(as === 'bL' ? 'lungeL' : 'lungeR');
+      beasts.cue(ev.att, 'attack', fast);
       await sleep(200);
       if (ev.hit) {
         if (ev.crit) { sfx.crit(); $('battle').classList.remove('flash'); void $('battle').offsetWidth; $('battle').classList.add('flash'); } else sfx.hit();
+        beasts.cue(ev.tgt, 'hit', fast);
         $(ts).classList.add('shake');
         pop(ts, (link ? '連携 ' : '') + (ev.crit ? '必殺! ' : '') + (ev.shield ? '大盾 ' : '') + ev.dmg, ev.crit ? 'crit' : '');
         setCardHp(ts, ev.tgtHp, ev.tgt.maxhp);
@@ -476,6 +490,7 @@
     }
     await sleep(200);
     await showExp(r.exp);
+    beasts.closeCard();
     $('battle').classList.add('hidden'); $('battle').classList.remove('flash');
     await bondToasts(log0);
     for (const u of [a, d, ...r.events.filter((e) => e.role === 'link').map((e) => e.att)]) {
@@ -568,7 +583,7 @@
     const tri = f.a.tri > 0 ? '<span class="adv">▲有利</span>' : f.a.tri < 0 ? '<span class="dis">▼不利</span>' : '';
     const row = (k, a, b) => `<tr><td>${a}</td><td class="k">${k}</td><td>${b}</td></tr>`;
     const d = f.d;
-    $('forecast').innerHTML = `<table><tr><th class="p">${u.name} ${tri}</th><th></th><th class="e">${e.name}</th></tr>
+    $('forecast').innerHTML = `<table><tr><th class="p">${u.name} ${tri}</th><th></th><th class="e">${beasts.name(e)}</th></tr>
       ${row('HP', u.hp, e.hp)}${row('威力', f.a.dmg + (f.a.double ? ' ×2' : ''), d ? d.dmg + (d.double ? ' ×2' : '') : '—')}
       ${row('命中', f.a.hit + '%', d ? d.hit + '%' : '—')}${row('必殺', f.a.crit + '%', d ? d.crit + '%' : '—')}
       ${C.milestone() ? '' : row('武器', u.weapon.name, e.weapon.name)}</table>
@@ -585,10 +600,10 @@
     mode = 'forecast'; pendingTarget = e; artFc = true;
     const art = C.artOf(u), f = C.artForecast(st, u, e), d = f.d, splash = C.artSplash(st, u, e);
     const row = (k, a, b) => `<tr><td>${a}</td><td class="k">${k}</td><td>${b}</td></tr>`;
-    $('forecast').innerHTML = `<div class="artname">✦ ${art.name}</div><div class="artsub">${art.desc}</div><table><tr><th class="p">${u.name}</th><th></th><th class="e">${e.name}</th></tr>
+    $('forecast').innerHTML = `<div class="artname">✦ ${art.name}</div><div class="artsub">${art.desc}</div><table><tr><th class="p">${u.name}</th><th></th><th class="e">${beasts.name(e)}</th></tr>
       ${row('HP', u.hp, e.hp)}${row('威力', f.a.dmg, d ? d.dmg + (d.double ? ' ×2' : '') : '—')}
       ${row('命中', f.a.hit + '%', d ? d.hit + '%' : '—')}${row('必殺', f.a.crit + '%', d ? d.crit + '%' : '—')}</table>
-      ${splash.length ? `<div class="artsub">巻き込む敵: ${splash.map((s) => `${s.name}(${C.artForecast(st, u, s).a.dmg})`).join('・')}</div>` : ''}
+      ${splash.length ? `<div class="artsub">巻き込む敵: ${splash.map((s) => `${beasts.name(s)}(${C.artForecast(st, u, s).a.dmg})`).join('・')}</div>` : ''}
       <div class="btns"><button class="primary" id="fcGo">放つ</button><button id="fcNo">やめる</button></div>`;
     const fc = $('forecast'); fc.classList.remove('hidden');
     fc.style.top = ((center(e.x, e.y).y + center(u.x, u.y).y) / 2 - camY > 330 ? 62 : 368) + 'px';
@@ -601,7 +616,7 @@
     mode = 'forecast'; pendingTarget = e; artFc = 'combo';
     const f = C.comboForecast(st, u, p, e);
     $('forecast').innerHTML = `<div class="artname">✦ ${C.comboNameOf(u, p)}</div><div class="artsub">${u.name}と${p.name}の合体奥義。2人とも奥義を使い、${p.name}の行動も終わる。必ず当たり、反撃を受けない</div>
-      <table><tr><th class="p">${u.name}・${p.name}</th><th></th><th class="e">${e.name}</th></tr>
+      <table><tr><th class="p">${u.name}・${p.name}</th><th></th><th class="e">${beasts.name(e)}</th></tr>
       <tr><td>${f.a.dmg} + ${f.b.dmg}</td><td class="k">威力</td><td>HP ${e.hp}</td></tr></table>
       <div class="btns"><button class="primary" id="fcGo">放つ</button><button id="fcNo">やめる</button></div>`;
     const fc = $('forecast'); fc.classList.remove('hidden');
@@ -616,7 +631,7 @@
     await artCutIn(u, { name: C.comboNameOf(u, p) }, p);
     const r = C.useCombo(st, u, p, t);
     for (const ev of r.events) {
-      if (ev.hit) { sfx.hit(); float(ev.tgt, ev.dmg, '#ffb15e'); }
+      if (ev.hit) { beasts.cue(ev.tgt, 'hit', fast); sfx.hit(); float(ev.tgt, ev.dmg, '#ffb15e'); }
       await sleep(fast ? 250 : 520);
     }
     await sleep(300);
@@ -647,7 +662,8 @@
     if (art.id === 'bulwark') { sfx.select(); float(u, '不落', '#ffd866'); toast(`次の敵フェイズの終わりまで、${u.name}が隣の味方をかばう`); }
     if (r.heals.length) applyHeals(r.heals);
     for (const ev of r.events) {
-      if (ev.hit) { if (ev.crit) sfx.crit(); else sfx.hit(); float(ev.tgt, (ev.crit ? '必殺! ' : '') + (ev.shield ? '大盾 ' : '') + ev.dmg, ev.att.team === 'player' ? '#ffb15e' : '#ff6b6b'); }
+      beasts.cue(ev.att, 'attack', fast);
+      if (ev.hit) { beasts.cue(ev.tgt, 'hit', fast); if (ev.crit) sfx.crit(); else sfx.hit(); float(ev.tgt, (ev.crit ? '必殺! ' : '') + (ev.shield ? '大盾 ' : '') + ev.dmg, ev.att.team === 'player' ? '#ffb15e' : '#ff6b6b'); }
       else { sfx.miss(); float(ev.tgt, 'MISS', '#cccccc'); }
       await sleep(fast ? 250 : 520);
     }
@@ -679,7 +695,7 @@
   function techStepHtml(r) {
     const rows = [];
     for (const s of r.steps) {
-      if (s.k === 'strike') rows.push(`<li>${SURE} ${s.att.name} → ${s.tgt.name}: ${s.crit ? '<b class="crit">必殺</b> ' : ''}${s.dmg}ダメージ${s.rate !== 1 ? `(${Math.round(s.rate * 100)}%)` : ''}${s.kill ? ' <b>撃破</b>' : ` 残りHP ${s.hp}`}</li>`);
+      if (s.k === 'strike') rows.push(`<li>${SURE} ${s.att.name} → ${beasts.name(s.tgt)}: ${s.crit ? '<b class="crit">必殺</b> ' : ''}${s.dmg}ダメージ${s.rate !== 1 ? `(${Math.round(s.rate * 100)}%)` : ''}${s.kill ? ' <b>撃破</b>' : ` 残りHP ${s.hp}`}</li>`);
       else if (s.k === 'heal') rows.push(`<li>${SURE} ${s.unit.name} HP+${s.amt}</li>`);
       else if (s.k === 'move') rows.push(`<li>${SURE} ${s.unit.name}が踏み込む(青いマス)</li>`);
       else if (s.k === 'react') rows.push(`<li>${SURE} ${s.unit.name}が再行動できる(奥義は戻らない)</li>`);
@@ -719,6 +735,7 @@
       if (s.k === 'strike') {
         float(s.att, '⚔', '#ffd866'); await sleep(fast ? 120 : 260);
         if (s.crit) sfx.crit(); else sfx.hit();
+        beasts.cue(s.tgt, 'hit', fast);
         float(s.tgt, (s.crit ? '必殺! ' : '') + (s.dmg || 0), '#ffb15e');
         await sleep(fast ? 250 : 520);
       } else if (s.k === 'heal') { sfx.heal(); float(s.unit, '+' + s.amt); await sleep(fast ? 150 : 300); }
@@ -791,7 +808,7 @@
       else if (u && u.team === 'enemy') {
         sfx.select();
         if (inspect && inspect.unit === u) inspect = null;
-        else { const r = C.reachable(st, u), mv = new Set(); if (u.ai !== 'boss') for (const n of r.values()) if (C.canStop(st, u, n.x, n.y)) mv.add(key(n.x, n.y)); inspect = { unit: u, move: mv, threat: C.threatTiles(st, u) }; }
+        else { const r = C.reachable(st, u), mv = new Set(); if (u.ai !== 'boss') for (const n of r.values()) if (C.canStop(st, u, n.x, n.y)) mv.add(key(n.x, n.y)); inspect = { unit: u, move: mv, threat: C.threatTiles(st, u) }; beasts.cue(u, 'threat', fast); }
       } else inspect = null;
     } else if (mode === 'move') {
       if (moveSet.has(key(x, y))) {
@@ -838,12 +855,26 @@
     // 地面のマスに意味があればそれを優先、なければキャラの体(上にはみ出た部分)をクリックしたとみなす
     if (g && (C.unitAt(st, x, y) || (mode === 'move' && moveSet && moveSet.has(key(x, y))))) return g;
     let best = null;
-    for (const u of st.units) { if (!u.alive) continue; const p = center(u.x, u.y); if (Math.abs(px - p.x) < 24 && py > p.y - UNIT_H + 12 && py < p.y + 16 && (!best || u.y - u.x > best.y - best.x)) best = u; }
+    for (const u of st.units) {
+      if (!u.alive) continue;
+      const p = center(u.x, u.y), b = beasts.placement(u, HW);
+      const inside = b ? Math.abs(px - p.x - b.dx) < b.w / 2 && py > p.y - b.h + 9
+        : Math.abs(px - p.x) < 24 && py > p.y - UNIT_H + 12;
+      if (inside && py < p.y + 16 && (!best || u.y - u.x > best.y - best.x)) best = u;
+    }
     return best ? { x: best.x, y: best.y } : g;
   }
   // マウスとタッチの両方を Pointer Events で受ける。タッチではホバーがないので、タップした位置をカーソルにする
   const isTouch = (e) => e.pointerType === 'touch' || e.pointerType === 'pen';
-  canvas.addEventListener('pointermove', (e) => { if (!isTouch(e)) hover = tileFromEvent(e); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (isTouch(e)) return;
+    const p = tileFromEvent(e);
+    if (p && st && !busy && (p.x !== hover?.x || p.y !== hover?.y)) {
+      const u = C.unitAt(st, p.x, p.y);
+      if (u && u !== inspect?.unit) beasts.cue(u, 'alert', fast);
+    }
+    hover = p;
+  });
   canvas.addEventListener('pointerleave', (e) => { if (!isTouch(e)) hover = null; });
   // ドラッグ(スワイプ)・ホイール・矢印キー(WASD)でマップをスクロール
   let drag = null, dragged = false;
@@ -894,6 +925,7 @@
     for (const e of C.alive(st, 'enemy')) {
       if (!e.alive) continue;
       const p = C.planEnemy(st, e);
+      if (p.path.length > 1 || p.target) beasts.cue(e, p.target ? 'threat' : 'alert', fast);
       if ((p.path.length > 1 || p.target) && focusTile(e.x, e.y)) await sleep(280);
       if (p.path.length > 1) { await animateMove(e, p.path); if (focusTile(e.x, e.y)) await sleep(200); }
       if (p.target) { await sleep(120); await runCombat(e, p.target); }
@@ -988,10 +1020,12 @@
     if (playMode === 'chapter') roster = C.standardRoster(stageIdx); else joined = C.joinRoster(roster, stageIdx);
     const stage = S.STAGES[stageIdx];
     $('title').classList.add('hidden'); $('result').classList.add('hidden'); $('pausePanel').classList.add('hidden');
-    ended = false; busy = 0; st = null; undoStack = []; pendingSnap = null; clearSel(); inspect = null; floats.length = 0;
+    ended = false; busy = 0; st = null; hover = null; undoStack = []; pendingSnap = null; clearSel(); inspect = null; floats.length = 0;
     $('stageNo').textContent = `STAGE ${stageIdx + 1}`; $('chapter').textContent = stage.title; partyKey = '';
     busy++;
+    const sprites = beasts.prepare(stageIdx + 1, stage, loadImg);
     if (!skipIntro && storyOn()) await playScene(stage.intro, stage.bg);
+    await sprites;
     st = C.createBattle(stageIdx, roster, fixedSeed === null ? undefined : fixedSeed); L.begin(st, roster, playMode);
     buildMap(); { const l = C.lord(st); focusTile(l.x, l.y, true, true); } refreshDanger(); panelKey = '';
     await banner(`第${stageIdx + 1}話　${stage.title}`, 'gold', `勝利条件:${C.objectiveText(st)}`, 1900);
@@ -1037,7 +1071,18 @@
   setInterval(updatePanels, 100);
   requestAnimationFrame(render);
   loadHistory();
-  preload().then(showTitle);
+  preload().then(async () => {
+    showTitle();
+    // 章別テストの直リンク。通しプレイのセーブは使わない。
+    const params = new URLSearchParams(location.search);
+    const chapter = Number(params.get('chapter'));
+    if (!Number.isInteger(chapter) || chapter < 7 || chapter > 15 || chapter > K.loadStored().stages.length) return;
+    await window.__srpg.jump(chapter - 1);
+    if (params.get('focus') === 'boss') {
+      const boss = st.units.find(u => u.boss);
+      if (boss) focusTile(boss.x, boss.y, true, true);
+    }
+  });
 
   // デバッグ・検証用フック
   S.game = {
