@@ -30,11 +30,21 @@ try {
     await cards.first().waitFor();
     const scenery = await p.locator('#field').evaluate(el => getComputedStyle(el).backgroundImage);
     assert.ok(scenery.includes(episode === 'ep06' ? 'ep06-sky' : 'east-farm-valley-panorama'), scenery);
-    await p.locator('.farm-ground.raised-hollow canvas').waitFor({state:'attached'});
+    await p.locator('.farm-ground.raised-hollow canvas:first-child').waitFor({state:'attached'});
     assert.equal(await cards.count(),count);
     assert.equal(await p.locator('.card-portrait-window .portrait').count(),count);
     const wide = ['ep04','ep05','ep06','ep07','ep08'].includes(episode);
     const terrainInfo = p.locator('#terrain-info');
+    const sun = p.locator('.farm-ground .forest-sunlight');
+    assert.equal(await sun.count(),episode==='ep06' ? 1 : 0);
+    const checkLight = async () => {
+      if(episode!=='ep06') return;
+      assert.ok(await sun.evaluate(layer=>{
+        const a=layer.getBoundingClientRect(), b=layer.parentElement.getBoundingClientRect();
+        return getComputedStyle(layer).pointerEvents==='none' &&
+          ['x','y','width','height'].every(k=>Math.abs(a[k]-b[k])<1);
+      }), 'sunlight follows the ground');
+    };
     const checkSprings = async () => {
       const marks = p.locator('.spring-emblem');
       assert.equal(await marks.count(),episode === 'ep05' ? 2 : episode === 'ep06' || episode === 'ep08' ? 1 : 0);
@@ -112,7 +122,19 @@ try {
     }
     if (episode === 'ep06') {
       assert.equal(await p.locator('.piece.enemy').count(),17);
-      assert.deepEqual(await p.locator('.farm-ground canvas').evaluate(c => [c.width,c.height]),[3344,2266]);
+      assert.deepEqual(await p.locator('.farm-ground canvas:first-child').evaluate(c => [c.width,c.height]),[3344,2266]);
+      await checkLight();
+      const sample = () => sun.evaluate(c=>{
+        const data = c.getContext('2d').getImageData(440,450,120,60).data;
+        return data.reduce((sum,v,i)=>i%4===3 ? sum+v*(i+1) : sum,0);
+      });
+      const before=await sample();
+      await p.waitForTimeout(360);
+      assert.notEqual(await sample(),before,'leaf shadows should drift');
+      await p.emulateMedia({reducedMotion:'reduce'});
+      await sun.waitFor({state:'hidden'});
+      await p.emulateMedia({reducedMotion:'no-preference'});
+      await sun.waitFor({state:'visible'});
       assert.equal(await p.locator('.cell.wall').count(),78);
       assert.equal(await p.locator('[data-enemy-cell="8,1"] .map-hp').getAttribute('data-name'),'魔狼');
       assert.match(await p.innerText('#conditions'),/石門を制圧/);
@@ -202,11 +224,13 @@ try {
     )));
     for (let n=0;n<(episode==='ep07'?17:episode==='ep08'?16:episode==='ep06'?15:wide?12:10);n++) await p.click('#zoom-in');
     assert.equal(await p.locator('#zoom-reset').innerText(),'200%');
+    await checkLight();
     await checkSprings();
     assert.deepEqual(await hpSizes(),initialHp);
     await p.click('#zoom-reset');
     for (let n=0;n<(wide?8:7);n++) await p.click('#zoom-out');
     assert.equal(await p.locator('#zoom-reset').innerText(),wide ? '27%' : '30%');
+    await checkLight();
     await checkSprings();
     assert.deepEqual(await hpSizes(),initialHp);
     assert.ok(await p.isDisabled('#zoom-out'));
