@@ -1,3 +1,4 @@
+import {passBeasts} from '../s01/passBeasts';
 import type {Unit} from '../engine/types';
 import type {Pos} from '../engine/battle/api';
 import './fieldLife.css';
@@ -11,7 +12,8 @@ const cache=new Map<string,Promise<boolean>>();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 
 export function beastIdle(node:HTMLElement,id:string,index:number,critical:boolean){
-  const url=beasts['../../assets/images/collections/tactical-battle/enemy-rest/'+id+'.webp'];
+  const pass=passBeasts.get(id);
+  const url=pass?.sheet ?? beasts['../../assets/images/collections/tactical-battle/enemy-rest/'+id+'.webp'];
   if(!url||reduced.matches)return;
   const bird=id==='archer';
   node.dataset.beast=id;
@@ -30,11 +32,11 @@ export function beastIdle(node:HTMLElement,id:string,index:number,critical:boole
       const clip=document.createElement('span');
       clip.className='beast-clip';
       // Match the standing sprite's width, aspect and baseline inside the keying matte.
-      const size=1024/(bird?672:816);
+      const size=pass ? pass.idle/pass.width : 1024/(bird?672:816);
       clip.style.width=size*100+'%';
-      clip.style.bottom=(base.naturalHeight/base.naturalWidth-size)*50+'%';
+      clip.style.bottom=(pass ? size*(pass.foot/224-1)*100 : (base.naturalHeight/base.naturalWidth-size)*50)+'%';
       clip.style.backgroundImage='url("'+url+'")';
-      const cycle=enemyDuration(bird?3800:5500+index*131%920);
+      const cycle=enemyDuration(pass?3600:bird?3800:5500+index*131%920);
       if(bird)node.style.setProperty('--wing-cycle',cycle+'ms');
       clip.style.setProperty('--period',cycle+'ms');
       clip.style.setProperty('--delay',-((Number(document.timeline.currentTime)+index*1429)%cycle)+'ms');

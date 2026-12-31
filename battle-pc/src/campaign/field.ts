@@ -91,10 +91,10 @@ import valleyScenery from '../../assets/images/collections/tactical-battle/east-
 const artCommand = '奥義';
 const params = new URLSearchParams(location.search);
 const story = params.get('story');
-const stage: FieldStage = story === 'ep06' ? 5 : story === 'ep05' ? 4 : story === 'ep04' ? 3 : story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
+const stage: FieldStage = story === 'ep08' ? 7 : story === 'ep07' ? 6 : story === 'ep06' ? 5 : story === 'ep05' ? 4 : story === 'ep04' ? 3 : story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
 const art = params.get('art');
-const artReview = stage === 2 || stage === 3 || stage === 4 || stage === 5 || isFieldPreview(stage, art);
+const artReview = stage === 2 || stage === 3 || stage === 4 || stage === 5 || stage === 6 || stage === 7 || isFieldPreview(stage, art);
 const one: ReturnType<typeof loadOne> = stage === 0 && artReview ? {...initialOne(),scene:7,rules:defaultRules} : stage === 0 ? loadOne() : null,
   two: ReturnType<typeof loadTwo> = stage === 1 && artReview ? {...initialTwo(),mode:'battle',rules:defaultRules,storyVersion:art==='floating-hollow'?2:undefined} : stage === 1 ? loadTwo() : null;
 const state = one ?? two;
@@ -761,7 +761,9 @@ async function play() {
   function terrainDetails(x:number,y:number) {
     const s = battle.raw();
     const tile = campaignEngine.core.terrain(s,x,y);
-    const name = tile.name.replace(/（進入不可）$/,'');
+    const name = stage === 6 && tile.id === 'house'
+      ? (y === 1 ? '狩人の家' : '木こり小屋')
+      : tile.name.replace(/（進入不可）$/,'');
     const stats = tile.cost >= 99 ? [] :
       [['移動コスト',String(tile.cost)],['守備','+'+tile.def],['回避','+'+tile.avo]];
     const notes = [];
@@ -1006,7 +1008,7 @@ async function play() {
     forest: '林',
     mountain: '山',
     house: stage === 3 ? '柵' : '家',
-    fort: stage === 4 || stage === 5 ? '泉' : '砦',
+    fort: stage === 4 || stage === 5 || stage === 7 ? '泉' : '砦',
     throne: stage === 5 ? '石門' : '',
   };
   function setReading(node: Element, label: string, value: number, max: number) {
@@ -1147,7 +1149,7 @@ async function play() {
             if (event.detail === 0 && !busy && !battle.raw().result) clickCell({ x, y });
           };
           world.append(cell);
-          if ((stage === 4 || stage === 5) && tile.id === 'fort' && tile.heal) world.append(springEmblem(p.x,p.y));
+          if ((stage === 4 || stage === 5 || stage === 7) && tile.id === 'fort' && tile.heal) world.append(springEmblem(p.x,p.y));
         }
         const route = reachable.get(x+','+y);
         if (route && !u && !target) {
@@ -1378,7 +1380,7 @@ async function play() {
     if (u) {
       const ally = u.team === 'player', wagon = isWagon(u), id = gameId(u.id);
       const img = new Image();
-      img.src = ally ? detailPortraits[id] ?? portraits[id] : wagon ? cart : enemyIdleArt.get(u.id)?.url ?? '';
+      img.src = ally ? detailPortraits[id] ?? portraits[id] : wagon ? cart : enemyIdleArt.get(u.id)?.portrait ?? enemyIdleArt.get(u.id)?.url ?? '';
       img.alt = u.team === 'enemy' ? names(u) : '';
       img.className = ally ? 'detail-portrait' : 'detail-portrait enemy-portrait';
       if (ally) {
@@ -2139,6 +2141,12 @@ async function play() {
           if(two?.storyVersion && u.team==='enemy'){
             el('notice').textContent=names(u)+'は森へ退いた。';
             if(!reduced)await node.animate([{opacity:1},{opacity:0,translate:'85px -32px'}],{duration:420}).finished;
+          } else if (stage === 7 && u.id === 'greta') {
+            el('notice').textContent = '夕星の雪梟は岩棚を離れ、夕空へ飛び去った。';
+            if (!reduced) await node.animate([
+              {opacity:1,translate:'0 0'}, {opacity:.9,translate:'42px -92px',offset:.5},
+              {opacity:0,translate:'158px -235px'},
+            ],{duration:900,easing:'ease-in'}).finished;
           } else if (stage === 5 && u.id === 'helga') {
             el('notice').textContent = '魔狼は石門を抜け、森の奥へ退いた。';
             if (!reduced) await node.animate([
@@ -2860,7 +2868,7 @@ async function play() {
     return;
   }
 
-  if(artReview && demo==='encore'){
+  if(artReview && stage<6 && demo==='encore'){
     // Isolated rehearsal. Replay movement with the normal field renderer, then
     // restore the untouched starting encounter without applying any commands.
     const s=battle.raw(), originalTurn=s.turn;

@@ -1,10 +1,12 @@
-import { forestGateEngine } from '../src/campaign/forestGate';
+import { forestGateEngine, mistFerryEngine, mountainPassEngine } from '../src/campaign/forestGate';
 import { createLabBattle } from '../src/engine/battle/lab-rules';
 import { apiaryEngine } from '../src/campaign/apiary';
 import { honeyPassEngine } from '../src/campaign/honeyPass';
 import { bridgeReviewEngine } from '../src/campaign/bridgeReview';
 import { fileURLToPath } from 'node:url';
 import { firstDiff, loadReference, loadPort, playChapter } from '../tools/lab/parity/harness';
+import {createEngine} from '../src/engine';
+import v8 from '../../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v8.json';
 import preset from '../../lab/ginka-slg-lab-v0.3.0/configs/ginka_patch_v6.json';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -404,4 +406,58 @@ test('第6話はLABの三経路・増援と地形効果を保ち、魔狼撃破�
   Object.assign(mina,{x:6,y:9});
   assert.ok(battle.apply(cmd).ok);
   assert.equal(s.result,'win');
+});
+
+test('第7話はLABの渓谷の2本の橋、配置と5ターン目の増援を維持する', () => {
+  const engine=mistFerryEngine(), {core}=engine;
+  const battle=createLabBattle(engine,{stage:6,roster:core.standardRoster(6),seed:707});
+  const state=battle.raw(), ref=createEngine(v8).core;
+  const lab=ref.createBattle(6,ref.standardRoster(6),707);
+  assert.deepEqual(state.stage.map,lab.stage.map);
+  assert.deepEqual(state.units,lab.units);
+  assert.deepEqual(state.stage.reinforce,lab.stage.reinforce);
+  assert.equal(core.alive(state,'player').length,6);
+  assert.equal(core.alive(state,'enemy').length,11);
+  for(let y=0;y<state.h;y++) for(let x=0;x<state.w;x++) {
+    const terrain=core.terrain(state,x,y);
+    assert.deepEqual(terrain,{...ref.terrain(lab,x,y),name:terrain.name});
+    if(x===7 || x===8) {
+      const bridge=y===3 || y===7;
+      assert.equal(terrain.name,bridge?'吊り橋':'渓谷（進入不可）');
+      assert.equal(terrain.cost,bridge?1:99);
+    }
+  }
+  for(const u of core.alive(state,'enemy')) u.alive=false;
+  assert.equal(core.outcome(state),null);
+  state.turn=5;
+  assert.equal(core.spawnReinforcements(state).length,2);
+  assert.deepEqual(core.alive(state,'enemy').map(u=>[u.id,u.x,u.y]),[['cavalry',15,3],['cavalry',15,7]]);
+  for(const u of core.alive(state,'enemy')) u.alive=false;
+  assert.equal(core.outcome(state),'win');
+});
+
+test('第8話は15話版LABの山道・配置・増援を維持し、夕星の雪梟の撃破で勝利する', () => {
+  const engine=mountainPassEngine(), {core}=engine;
+  const battle=createLabBattle(engine,{stage:7,roster:core.standardRoster(7),seed:808});
+  const state=battle.raw(), ref=createEngine(v8).core;
+  const lab=ref.createBattle(7,ref.standardRoster(7),808);
+  assert.deepEqual(state.stage.map,lab.stage.map);
+  assert.deepEqual(state.units,lab.units);
+  assert.deepEqual(state.stage.reinforce,lab.stage.reinforce);
+  assert.equal(core.alive(state,'player').length,6);
+  assert.equal(core.alive(state,'enemy').length,14);
+  assert.equal(core.terrain(state,13,4).name,'回復の泉');
+  assert.equal(core.terrain(state,0,0).cost,3);
+  for(let y=0;y<state.h;y++) for(let x=0;x<state.w;x++) {
+    const terrain=core.terrain(state,x,y);
+    assert.deepEqual(terrain,{...ref.terrain(lab,x,y),name:terrain.name});
+  }
+  state.turn=4;
+  assert.equal(core.spawnReinforcements(state).length,2);
+  const boss=state.units.find(u=>u.boss)!;
+  assert.deepEqual([boss.id,boss.x,boss.y],['greta',13,4]);
+  assert.equal(core.outcome(state),null);
+  boss.alive=false;
+  state.bossDefeated=true;
+  assert.equal(core.outcome(state),'win');
 });

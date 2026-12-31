@@ -1,3 +1,5 @@
+import {passBeasts} from './passBeasts';
+
 // Chapter 1 save files identify individual wolves by w1/w2/w3.
 export const eastFarmEnemies: Readonly<Record<string, {art: string; boss?: boolean}>> = {
   w1: {art: 'bandit'}, w2: {art: 'bandit'}, w3: {art: 'garda', boss: true},
@@ -11,6 +13,7 @@ const roster = {
   morgana: ['月影の妖狼', 156], ingrid: ['白傷の大熊', 168], helga: ['魔狼', 172],
 } as const;
 
-export const enemyIdleArt = new Map(Object.entries(roster).map(([id, [name, width]]) => [
+export const enemyIdleArt = new Map<string,{name:string;width:number;url:string;portrait?:string}>(Object.entries(roster).map(([id, [name, width]]) => [
   id, {name, width, url: new URL(`../../assets/images/collections/tactical-battle/enemies-v1/unit-${id}.webp`, import.meta.url).href},
 ]));
+for(const [id,art] of passBeasts) enemyIdleArt.set(id,art);

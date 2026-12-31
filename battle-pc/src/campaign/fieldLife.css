@@ -1,3 +1,5 @@
+.piece.enemy[data-unit^="greta#"] > :is(img,.beast-clip,.enemy-attack){margin-left:-28px}
+.piece.enemy[data-unit^="greta#"] > img{height:auto;top:auto}
 .beast-clip,.local-life,.ground-stir,.entry-leaf,.wound-clip {position:absolute;pointer-events:none;display:none}
 @media (prefers-reduced-motion:no-preference){
   .at-rest .enemy:not(.hunting):has(.beast-clip)>img {opacity:0;animation:none}
