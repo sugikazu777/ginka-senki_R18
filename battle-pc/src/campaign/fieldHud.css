@@ -87,7 +87,7 @@
 #battle-hud .map-zoom button:not(#zoom-reset) {font:600 24px/1 var(--battle-ui-font)}
 #battle-hud .map-zoom #zoom-reset {grid-column:1/3;height:21px;font:600 16.5px/21px Georgia,serif}
 #battle-hud header button:disabled {opacity:.48}
-#board .cell.in-danger:not(.chosen,.targetable,.enemy-threat,.enemy-move) {background-color:#b309364f}
+#board .cell.in-danger:not(.targetable,.enemy-threat,.enemy-move) {background-color:#b309364f}
 #board .cell.in-danger.reachable {background-color:#a4083a55}
 #battle-hud #intel-panel {
   position:absolute;left:115px;top:113px;width:428px;padding:20px 24px;z-index:6;

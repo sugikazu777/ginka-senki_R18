@@ -36,8 +36,9 @@ export function enemyMotion(id: string) {
   const pass=passBeasts.get(id);
   if (pass) {
     const owl=id==='sniper'||id==='greta';
-    const motion:Motion={width:256*pass.width/pass.attack,feet:pass.impact,lift:owl?10:6,
-      travel:owl?.06:.33,peak:7,frames:Array.from({length:16},(_,i)=>i),shot:owl?'wind':undefined};
+    const fox=id==='sorcerer'||id==='odile';
+    const motion:Motion={width:256*pass.width/pass.attack,feet:pass.impact,lift:owl?10:fox?0:6,
+      travel:owl || fox ? .06 : .33,peak:7,frames:Array.from({length:16},(_,i)=>i),shot:owl?'wind':fox?'magic':undefined};
     return {...motion,url:pass.strike};
   }
   const motion = motions[id];

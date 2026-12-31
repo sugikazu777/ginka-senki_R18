@@ -13,7 +13,9 @@ import passBoardHD from '../../assets/images/collections/tactical-battle/ep08-al
 import originalPass from '../../assets/images/collections/tactical-battle/ep08-pass.webp?url';
 import villageBoard from '../../assets/images/collections/tactical-battle/ep09-village-model.webp?url';
 import villageBoardHD from '../../assets/images/collections/tactical-battle/ep09-village-model-hd.webp?url';
-import {forestGateEngine, mistFerryEngine, mountainPassEngine, villageEngine} from './forestGate';
+import marshBoard from '../../assets/images/collections/tactical-battle/ep10-marsh.webp?url';
+import marshBoardHD from '../../assets/images/collections/tactical-battle/ep10-marsh-hd.webp?url';
+import {forestGateEngine, marshEngine, mistFerryEngine, mountainPassEngine, villageEngine} from './forestGate';
 import gateBoard from '../../assets/images/collections/tactical-battle/ep06-forest.webp?url';
 import gateBoardHD from '../../assets/images/collections/tactical-battle/ep06-forest-hd.webp?url';
 import originalGate from '../../assets/images/collections/tactical-battle/ep06-miniature.png?url';
@@ -41,7 +43,7 @@ import type { Progress as HollowProgress } from '../ep02/progress';
 import { campaignSnapshot, type Episode } from './encounter';
 import type { Pos } from '../engine/battle/api';
 
-export type FieldStage = Episode | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type FieldStage = Episode | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 // 各話の戦場、初期配置を含むルール、目標、演出だけを定義する。
 // 枠・カード・能力値・ズームは全戦場で共通。focus は画面中央に寄せるマス。
@@ -201,6 +203,20 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
         initialZoom:zoom === 'fit' ? .33 : zoom === '30' ? .3 : zoom === '100' ? 1 : .52,
         objective:turns+'ターン生存',
         notice:'広場を守り、'+turns+'ターン持ちこたえてください。',
+      };
+    }
+    case 9: {
+      const image = detail === 'standard' ? marshBoard : marshBoardHD;
+      const zoom = params.get('zoom');
+      return {
+        title:'白姫の泉', engine:marshEngine(), reviewId:'ep10-marsh-review',
+        map:{image, grid:{ox:259,oy:530,dx:45.75,dy:30},
+          margin:{columns:0,top:96,bottom:0},
+          raisedArt:async () => ({composite:image, rim:[[118,631.5],[722.5,1015],[1550,501]]})},
+        focus:zoom === '100' ? {x:3.5,y:4} : zoom === 'fit' || zoom === '30' ? {x:7.5,y:5} : {x:7.95,y:4.55},
+        initialZoom:zoom === 'fit' ? .33 : zoom === '30' ? .3 : zoom === '100' ? 1 : .43,
+        objective:'狐火の白姫を撃破',
+        notice:'沼を避けて森を進み、泉にいる狐火の白姫を倒してください。',
       };
     }
     case 5: {

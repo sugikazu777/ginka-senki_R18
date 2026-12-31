@@ -1,3 +1,4 @@
+import {enemyThreats} from './danger';
 import type {BattleState, Unit} from '../engine/types';
 import type {Pos} from '../engine/battle/api';
 import type {campaignEngine} from './encounter';
@@ -24,10 +25,8 @@ export function projected(core:Core,s:BattleState,actor:Unit,to:Pos) {
   const state={...s,units:s.units.map(u=>u===actor?unit:u)};
   const guard=core.coverFor(state,{team:'enemy'},unit);
   const foes=state.units.filter(u=>u.alive && u.team==='enemy');
-  // Vacating a tile can open a route, and moving Fiona can relocate her ZOC.
-  // Discard only foes too far away even on open ground.
-  const danger=foes.filter(u=>Math.abs(u.x-to.x)+Math.abs(u.y-to.y)<=(u.ai==='boss'?0:u.mov)+u.weapon.rmax
-    && core.threatTiles(state,u).has(to.x+','+to.y));
+  const threats=enemyThreats(core,state,true);
+  const danger=foes.filter(u=>threats.get(u)?.has(core.key(to.x,to.y)));
   const wards=unit.bulwark || unit.coverFor ? state.units.filter(v=>v.alive && v!==unit &&
     v.team===unit.team && core.coverFor(state,{team:'enemy'},v)===unit) : [];
   const reach=actor.weapon.type==='staff'?[]:core.rangeTiles(state,to.x,to.y,unit.weapon);
@@ -81,7 +80,7 @@ export class Formation {
     this.world.querySelectorAll('.bond-live').forEach(node=>node.remove());
     this.field.querySelectorAll('.paired').forEach(node=>node.classList.remove('paired'));
   }
-  paths(routes:Map<string,Pos[]>,s:BattleState,u?:Unit,enemy?:Unit) {
+  paths(routes:Map<string,Pos[]>,s:BattleState,u?:Unit,threats?:Map<Unit,Set<string>>) {
     this.routes=routes;
     this.plans.clear();
     const counts=new Map<string,number>();
@@ -92,11 +91,13 @@ export class Formation {
       this.plans.set(key,plan);
       counts.set(key,plan.danger.length);
     }
-    if(enemy) for(const foe of s.units) {
-      if(!foe.alive || foe.team!=='enemy')continue;
-      for(const key of this.core.threatTiles(s,foe))counts.set(key,(counts.get(key)??0)+1);
+    if(threats) for(const tiles of threats.values()) {
+      for(const key of tiles)counts.set(key,(counts.get(key)??0)+1);
     }
     return counts;
+  }
+  destinationRisk(key:string) {
+    return this.plans.get(key)?.danger.length;
   }
   private clearGuides() {
     this.world.querySelectorAll('.plan-links,.target-hint').forEach(n=>n.remove());
@@ -242,7 +243,7 @@ export class Formation {
     this.showRisks(halo,to,danger.length);
     if(guard && guard.uid!==u.uid) mark(layer,'guard-sign',end);
     if(!canto)for(const enemy of targets) this.world.querySelector('[data-unit="'+CSS.escape(enemy.uid)+'"]')?.classList.add('in-reach');
-    const notes=[danger.length?(danger.length>=3?'⚠ ':'')+'敵 '+danger.length+' 体の攻撃範囲内':'敵の攻撃範囲外'];
+    const notes=[danger.length?(danger.length>=3?'⚠ ':'')+'敵 '+danger.length+' 体の攻撃範囲内':'現在の配置では攻撃範囲外'];
     if(guard)notes.push(name(guard)+'の護衛');
     if(plan.wards.length)notes.push(plan.wards.map(name).join('・')+'を護衛');
     if(!canto)for(const o of this.core.techOptions(s,u,to.x,to.y)) {

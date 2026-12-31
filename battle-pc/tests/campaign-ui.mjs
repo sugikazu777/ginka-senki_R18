@@ -18,6 +18,7 @@ try {
     ['ep07','floating-mist-ferry',6],
     ['ep08','floating-mountain-pass',6],
     ['ep09','floating-village',6],
+    ['ep10','floating-marsh',6],
   ]) {
     const p = await browser.newPage({viewport:{width:1672,height:941}});
     const errors = [];
@@ -39,7 +40,7 @@ try {
     await p.locator('.farm-ground.raised-hollow canvas:first-child').waitFor({state:'attached'});
     assert.equal(await cards.count(),count);
     assert.equal(await p.locator('.card-portrait-window .portrait').count(),count);
-    const wide = ['ep04','ep05','ep06','ep07','ep08','ep09'].includes(episode);
+    const wide = ['ep04','ep05','ep06','ep07','ep08','ep09','ep10'].includes(episode);
     const terrainInfo = p.locator('#terrain-info');
     const sun = p.locator('.farm-ground .forest-sunlight');
     assert.equal(await sun.count(),episode==='ep06' ? 1 : 0);
@@ -53,7 +54,7 @@ try {
     };
     const checkSprings = async () => {
       const marks = p.locator('.spring-emblem');
-      assert.equal(await marks.count(),episode === 'ep05' || episode === 'ep09' ? 2 : episode === 'ep06' || episode === 'ep08' ? 1 : 0);
+      assert.equal(await marks.count(),episode === 'ep05' || episode === 'ep09' ? 2 : episode === 'ep06' || episode === 'ep08' || episode === 'ep10' ? 1 : 0);
       assert.equal(await p.locator('.spring-water').count(),episode === 'ep05' ? 2 : 0);
       assert.ok(await marks.evaluateAll(nodes => nodes.every(mark => {
         const a = mark.getBoundingClientRect();
@@ -101,7 +102,7 @@ try {
     await p.click('#conditions');
     assert.match(await p.innerText('#panel-content'),/勝利/);
     await p.click('#close-panel');
-    assert.equal(await p.locator('#zoom-reset').innerText(),episode === 'ep09' ? '52%' : episode === 'ep08' ? '42%' : episode === 'ep07' ? '36%' : episode === 'ep06' ? '55%' : wide ? '80%' : '100%');
+    assert.equal(await p.locator('#zoom-reset').innerText(),episode === 'ep10' ? '43%' : episode === 'ep09' ? '52%' : episode === 'ep08' ? '42%' : episode === 'ep07' ? '36%' : episode === 'ep06' ? '55%' : wide ? '80%' : '100%');
     if (episode === 'ep07') {
       assert.equal(await p.locator('.cell').count(),176);
       assert.equal(await p.locator('.piece.enemy').count(),11);
@@ -114,6 +115,20 @@ try {
       await p.locator('[data-enemy-cell="10,3"] img').click();
       assert.match(await p.locator('#details img.enemy-portrait').getAttribute('src'),/base-cavalry/);
       await p.keyboard.press('Escape');
+    }
+    if (episode === 'ep10') {
+      assert.equal(await p.locator('.cell').count(),176);
+      assert.equal(await p.locator('.cell.forest').count(),34);
+      assert.equal(await p.locator('.cell.water[aria-label*="進入不可"]').count(),23);
+      assert.equal(await p.locator('.piece.enemy').count(),13);
+      assert.match(await p.innerText('#conditions'),/狐火の白姫を撃破/);
+      assert.match(await p.getAttribute('[data-cell="13,4"]','aria-label'),/白姫の泉.*HP回復 20%/);
+      assert.deepEqual(await p.locator('.farm-ground canvas:first-child').evaluate(c => [c.width,c.height]),[3344,2266]);
+      for (const [pos,name] of [['13,4','狐火の白姫'],['6,2','影狼'],['11,2','鬼火狐']]) {
+        const piece = p.locator('[data-enemy-cell="'+pos+'"]');
+        assert.equal(await piece.locator('.map-hp').getAttribute('data-name'),name);
+        await piece.locator('.beast-clip').waitFor({state:'attached'});
+      }
     }
     if (episode === 'ep09') {
       assert.equal(await p.locator('.cell').count(),176);
@@ -239,7 +254,7 @@ try {
       (!node.closest('.player') || (node.getBoundingClientRect().bottom < node.parentElement.getBoundingClientRect().bottom &&
         getComputedStyle(node,'::after').height === '7px'))
     )));
-    for (let n=0;n<(episode==='ep07'?17:episode==='ep08'?16:episode==='ep06'||episode==='ep09'?15:wide?12:10);n++) await p.click('#zoom-in');
+    for (let n=0;n<(episode==='ep07'?17:episode==='ep08'||episode==='ep10'?16:episode==='ep06'||episode==='ep09'?15:wide?12:10);n++) await p.click('#zoom-in');
     assert.equal(await p.locator('#zoom-reset').innerText(),'200%');
     await checkLight();
     await checkSprings();

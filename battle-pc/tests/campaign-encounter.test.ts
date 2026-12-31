@@ -1,4 +1,5 @@
-import { forestGateEngine, mistFerryEngine, mountainPassEngine, villageEngine } from '../src/campaign/forestGate';
+import { enemyThreats } from '../src/campaign/danger';
+import { forestGateEngine, marshEngine, mistFerryEngine, mountainPassEngine, villageEngine } from '../src/campaign/forestGate';
 import { createLabBattle } from '../src/engine/battle/lab-rules';
 import { apiaryEngine } from '../src/campaign/apiary';
 import { honeyPassEngine } from '../src/campaign/honeyPass';
@@ -433,6 +434,56 @@ test('第7話はLABの渓谷の2本の橋、配置と5ターン目の増援を�
   assert.equal(core.spawnReinforcements(state).length,2);
   assert.deepEqual(core.alive(state,'enemy').map(u=>[u.id,u.x,u.y]),[['cavalry',15,3],['cavalry',15,7]]);
   for(const u of core.alive(state,'enemy')) u.alive=false;
+  assert.equal(core.outcome(state),'win');
+});
+
+test('第10話で前衛が連続して倒れた後のセレナへの攻撃も事前に警告する', () => {
+  const engine = marshEngine(), {core} = engine;
+  const battle = createLabBattle(engine,{stage:9,roster:core.standardRoster(9),seed:42});
+  const s = battle.raw();
+  assert.ok(battle.apply({type:'wait',unit:'serena',to:{x:1,y:4}}).ok);
+  const tile = core.key(1,4);
+  for (let t=1;t<=3;t++) {
+    assert.ok([...enemyThreats(core,s).values()].every(tiles=>!tiles.has(tile)));
+    assert.ok(battle.apply({type:'endPhase'}).ok);
+  }
+  const snapshot = battle.snapshot();
+  const wolf = s.units.find(u=>u.uid==='wolf#15')!;
+  // The route crosses Mina and Eris. It is closed at the start of the phase.
+  assert.ok(!core.threatTiles(s,wolf).has(tile));
+  for (const playersOnly of [false,true]) {
+    assert.ok(enemyThreats(core,s,playersOnly).get(wolf)?.has(tile));
+  }
+  const defended = {...s, units:s.units.map(u=>u.team==='player'?{...u,hp:999,maxhp:999}:u)};
+  assert.ok(!enemyThreats(core,defended).get(wolf)?.has(tile));
+  assert.deepEqual(battle.snapshot(),snapshot);
+  const result = battle.apply({type:'endPhase'});
+  assert.ok(result.ok);
+  assert.ok(result.events.some(e=>e.type==='strike' && e.attacker===wolf.uid && e.target==='serena'));
+});
+
+test('第10話の白姫の泉はLABの地形・配置・増援を保ち、狐火の白姫の撃破で勝利する', () => {
+  const engine = marshEngine(), {core} = engine;
+  const state = createLabBattle(engine,{stage:9,roster:core.standardRoster(9),seed:1010}).raw();
+  const ref = createEngine(v8).core;
+  const lab = ref.createBattle(9,ref.standardRoster(9),1010);
+  assert.deepEqual(state.stage.map,lab.stage.map);
+  assert.deepEqual(state.units,lab.units);
+  assert.deepEqual(state.stage.reinforce,lab.stage.reinforce);
+  for(let y=0;y<state.h;y++) for(let x=0;x<state.w;x++) {
+    const tile = core.terrain(state,x,y);
+    assert.deepEqual(tile,{...ref.terrain(lab,x,y),name:tile.name});
+  }
+  const boss = state.units.find(u=>u.boss)!;
+  assert.deepEqual([boss.id,boss.x,boss.y],['odile',13,4]);
+  assert.equal(core.terrain(state,13,4).heal,.2);
+  for(const turn of [3,6]) {
+    state.turn=turn;
+    assert.deepEqual(core.spawnReinforcements(state).map(u=>u.id),['wolf','wolf']);
+  }
+  assert.equal(core.outcome(state),null);
+  boss.alive=false;
+  state.bossDefeated=true;
   assert.equal(core.outcome(state),'win');
 });
 

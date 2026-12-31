@@ -1,3 +1,4 @@
+import {enemyThreats} from './danger';
 import {Formation} from './formation';
 import {drawRangeEdges} from './rangeEdges';
 import {LivingPortrait} from './livingPortrait';
@@ -91,7 +92,8 @@ import valleyScenery from '../../assets/images/collections/tactical-battle/east-
 const artCommand = '奥義';
 const params = new URLSearchParams(location.search);
 const story = params.get('story');
-const stage: FieldStage = story === 'ep09' ? 8 : story === 'ep08' ? 7 : story === 'ep07' ? 6 : story === 'ep06' ? 5 : story === 'ep05' ? 4 : story === 'ep04' ? 3 : story === 'ep03' ? 2 : story === 'ep02' ? 1 : 0;
+const episodeIds = ['ep01','ep02','ep03','ep04','ep05','ep06','ep07','ep08','ep09','ep10'] as const;
+const stage = Math.max(0, episodeIds.findIndex(id => id === story)) as FieldStage;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
 const art = params.get('art');
 const artReview = (stage !== 0 && stage !== 1) || isFieldPreview(stage, art);
@@ -143,7 +145,7 @@ async function play() {
       stage, roster:campaignEngine.core.standardRoster(stage),
       seed:stage===4 && (demo==='victory'||demo==='chief'||demo==='recovery') ? 1 : stage===2 && demo==='evade' ? 5 :
         stage===2 && (demo==='presence'||demo==='guard') ? 1 : crypto.getRandomValues(new Uint32Array(1))[0],
-      chapterId: 'ep0' + (stage + 1), battleId: scene.reviewId,
+      chapterId: episodeIds[stage], battleId: scene.reviewId,
     });
     // 荷馬車のいない途中データ(台本 v1 の頃の保存)は、戦闘の最初から始め直す
     const resume = snapshot && (stage !== 0 || hasWagon(snapshot)) ? snapshot : undefined;
@@ -249,8 +251,13 @@ async function play() {
     const preview = actor && positioned && destination
       ? {...state, units:state.units.map(u=>u===actor ? {...u,...destination} : u)}
       : state;
-    const zone = active ? campaignEngine.core.dangerZone(preview) : undefined;
-    for (const cell of grid) cell.classList.toggle('in-danger', !!zone?.has(cell.dataset.cell!));
+    const ranges = active ? [...enemyThreats(campaignEngine.core,preview).values()] : [];
+    for (const cell of grid) {
+      const key = cell.dataset.cell!;
+      // Each selectable destination has its own projected formation.
+      const risk = formation.destinationRisk(key);
+      cell.classList.toggle('in-danger', active && (risk===undefined ? ranges.some(tiles=>tiles.has(key)) : risk>0));
+    }
   }
   document.addEventListener('pointerdown', startMusic, true);
   document.addEventListener('keydown', startMusic, true);
@@ -273,7 +280,7 @@ async function play() {
     if (page === 'help') {
       for (const line of [
         '仲間か顔カードを選び、青いマスへ移動。赤いマスは攻撃範囲です。',
-        '危険範囲（D）で敵全員の射程を表示。敵を選ぶと個別の射程を確認できます。',
+        '危険範囲（D）は、敵の移動や味方の戦闘不能で道が開く場合も含みます。敵を選ぶと個別に確認できます。',
         '右クリック・Esc・取消で一段戻ります。巻き戻しはターンの開始時に戻ります。',
         'ドラッグで移動、ホイールで拡大縮小。倍率を押すと等倍に戻ります。',
         '高速は移動と通常攻撃を1.6倍速にします。音の切り替えはこの戦闘のみです。',
@@ -447,7 +454,7 @@ async function play() {
     }
     if (actor === u)
       el('notice').textContent =
-        names(u) + 'の移動先を選択。マスの数字は攻撃してくる敵の数です。';
+        names(u) + 'の移動先を選択。マスの数字は攻撃が届く敵の数です。';
     else if (isWagon(u))
       el('notice').textContent = names(u) + '　' + supplyNote(u);
     else if (u.team === 'enemy')
@@ -1007,7 +1014,7 @@ async function play() {
     if (event.code === 'KeyD' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
       !document.querySelector('dialog[open]') && !root.inert) el('danger-zone').click();
   });
-  const hasSprings = stage === 4 || stage === 5 || stage === 7 || stage === 8;
+  const hasSprings = stage === 4 || stage === 5 || stage === 7 || stage === 8 || stage === 9;
   const terrainMark: Record<string, string> = {
     forest: '林',
     mountain: '山',
@@ -1100,9 +1107,10 @@ async function play() {
         : campaignEngine.core.threatTiles(s,actor)
       : undefined;
     const enemy = !actor && inspected?.team === 'enemy' ? inspected : undefined;
-    const threat = enemy && campaignEngine.core.threatTiles(s, enemy);
+    const threats = enemy && enemyThreats(campaignEngine.core,s);
+    const threat = enemy && threats?.get(enemy);
     const mover=wait?s.units.find(u=>u.uid===wait.unit):actor;
-    const risks=formation.paths(reachable,s,!target&&!s.result?mover:undefined,enemy);
+    const risks=formation.paths(reachable,s,!target&&!s.result?mover:undefined,threats);
     const movement = new Set(enemy && enemy.ai !== 'boss'
       ? battle.reachable(enemy.uid).map(p => p.x + ',' + p.y) : []);
     for (let y = 0; y < s.h; y++)
@@ -1496,7 +1504,7 @@ async function play() {
       const {danger,guard,wards}=formation.arrived(s,selected,destination);
       if(inspected===selected) {
         const cover=guard?'　'+names(guard)+'の護衛':wards.length?'　'+wards.map(names).join('・')+'を護衛':'';
-        el('notice').textContent=names(selected)+'　'+(danger.length?'敵 '+danger.length+' 体の攻撃範囲内':'敵の攻撃範囲外')+cover+'　対象または行動を選択してください。';
+        el('notice').textContent=names(selected)+'　'+(danger.length?'敵 '+danger.length+' 体の攻撃範囲内':'現在の配置では攻撃範囲外')+cover+'　対象または行動を選択してください。';
       }
     }
     const pick = (unit: Unit) => { inspected = target = unit; render(); };
