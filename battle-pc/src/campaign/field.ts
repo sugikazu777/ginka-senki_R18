@@ -799,7 +799,6 @@ async function play() {
     const notes = [];
     if (tile.heal) notes.push('HP回復 ' + Math.round(tile.heal * 100) + '%');
     if (tile.noArmor) notes.push('重装進入不可');
-    if (s.stage.objective === 'seize' && tile.id === 'throne') notes.push('勝利地点・制圧');
     if (den && x === den.x && y === den.y) notes.push('森の小獣の窪み（防衛地点）');
     if (s.stage.enemyBlock?.x === x && s.stage.enemyBlock.y === y) notes.push('苦い草・敵進入不可');
     return {name,stats,notes,heal:tile.heal};
@@ -1581,18 +1580,9 @@ async function play() {
         el('notice').textContent = names(target) + '　HP ' + prediction.amount + ' 回復';
       }
     }
-    if (actor) for (const [type,label] of [['item','傷薬'],['supply','補給を受ける'],['seize','制圧']] as const) {
+    if (actor) for (const [type,label] of [['item','傷薬'],['supply','補給を受ける']] as const) {
       const cmd = {type, unit:actor.uid, to:destination};
-      if (battle.check(cmd).ok) {
-        const action = button(targets, label, () => void act(cmd));
-        if (type === 'seize') {
-          targets.prepend(action);
-          if (!target && inspected === actor) {
-            context.hidden = true;
-            el('notice').textContent = '「制圧」を選ぶと勝利します。';
-          }
-        }
-      }
+      if (battle.check(cmd).ok) button(targets, label, () => void act(cmd));
     }
     targets.hidden = !targets.childElementCount;
     button(commands, '行動終了', () => void act({type:'endPhase'})).disabled = positioned;
@@ -2256,8 +2246,9 @@ async function play() {
     if(!gate)return;
     if(active)introduced.add(gate.uid);
     else introduced.delete(gate.uid);
-    el('objective').textContent='勝利　'+(active?'魔狼を退け、':'')+scene.objectiveDetail;
-    el('conditions').querySelector('span')!.textContent=active?'魔狼を退け、石門を制圧':scene.objective;
+    const revealed = active || battle.raw().bossDefeated;
+    el('objective').textContent='勝利　'+(revealed?'魔狼を撃破すると勝利します。':scene.objectiveDetail);
+    el('conditions').querySelector('span')!.textContent=revealed?'魔狼を撃破':scene.objective;
   }
 
   async function revealWolf(encounter:ReturnType<typeof gateAmbush>) {
@@ -2432,8 +2423,6 @@ async function play() {
       if (e.type !== 'strike' || !e.defeated) continue;
       const fallen = find(e.target);
       if (isWagon(fallen)) log.push('荷馬車が壊された。補給は受けられません');
-      else if (stage === 10 && fallen.boss) log.push('祭壇への道が開いた。' + (campaignEngine.core.lord(battle.raw()).alive ? 'リリア' : '仲間') + 'で祭壇を制圧してください');
-      else if (stage === 5 && fallen.boss) log.push('魔狼は森の奥へ退いた。' + (campaignEngine.core.lord(battle.raw()).alive ? 'リリア' : '仲間') + 'で石門を制圧してください');
       else if (stage === 0 && fallen.boss) log.push(names(fallen) + 'は、群れを率いて森へ退いた');
     }
     if (arrival) log.unshift(arrival);

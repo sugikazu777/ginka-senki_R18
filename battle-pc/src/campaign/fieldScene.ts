@@ -232,9 +232,9 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
           raisedArt:async () => ({composite:image, rim:[[82,620],[706,1016.5],[1570,467.5]]})},
         focus:zoom === '100' ? {x:3.5,y:4} : zoom === 'fit' || zoom === '30' ? {x:7.5,y:5} : {x:7.8,y:4.7},
         initialZoom:zoom === 'fit' ? .33 : zoom === '30' ? .3 : zoom === '100' ? 1 : .39,
-        objective:'苔の祭壇を制圧',
-        objectiveDetail:'リリアで祭壇に進み「制圧」を選択。リリアが戦闘不能なら他の味方でも制圧できます。',
-        notice:'石橋を渡り、苔冠の岩鎧獣を退けて、リリアで奥の祭壇を制圧してください。',
+        objective:'苔冠の岩鎧獣を撃破',
+        objectiveDetail:'奥の祭壇を守る苔冠の岩鎧獣を倒すと勝利します。',
+        notice:'石橋を渡り、奥の祭壇を守る苔冠の岩鎧獣を撃破してください。',
       };
     }
     case 11: {
@@ -270,9 +270,9 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
             rim:art === 'original' ? false : [[134,673],[707,1004],[1537,528]]})},
         focus:overview ? {x:7.5,y:5} : close ? {x:6.95,y:7.15} : {x:8.9,y:6.2},
         initialZoom:overview ? .27 : close ? 1 : .55,
-        objective:'街道の石門を制圧',
-        objectiveDetail:'リリアで街道の石門に進み「制圧」を選択。リリアが戦闘不能なら他の味方でも制圧できます。',
-        notice:'人里へ続く道を守れ。リリアで石門を制圧してください。',
+        objective:'石門の敵将を撃破',
+        objectiveDetail:'街道の石門から5マス以内で行動を確定し、現れた敵将を撃破してください。',
+        notice:'人里へ続く道を守れ。街道の石門に近づき、現れた敵将を撃破してください。',
       };
     }
     case 4: {

@@ -2,7 +2,7 @@
 //   入力: configs/ginka_patch_v7.json(v7 の設定の正本。書き換えない)と js/data_ext.js(第7話〜第15話の地形・配置・追加の敵)
 //   出力: configs/ginka_patch_v8.json(設定の正本) と js/preset_v8.js(画面とツールが読むプリセット)
 //
-// v7 からの変更(第1話〜第6話の配置・敵・ルールは v7 のまま):
+// v7 からの変更(第1話〜第6話の配置・敵は v7 のまま):
 //   1. 第7話〜第15話を足して全15話にする。地形・初期位置・敵配置・増援・勝利条件・標準レベルは data_ext.js のまま
 //      (初期位置は加入順 lilia・mina・eris・fiona・serena・rosa に割り当てる)
 //   2. 最大レベルを 20 → 30。第6話の終わりで Lv10〜12 なので、20 のままだと終盤で成長が止まる
@@ -48,6 +48,11 @@ for (const [id, b] of Object.entries(EXT.BOSSES)) {
 
 // 4. 傷薬(第1話〜第6話は v7 のまま)
 cfg.rules.potionCount = cfg.rules.potionCount.concat([0, 0, 1, 0, 0, 0, 0, 1, 1]);
+
+// 5. 玉座の地形効果は残し、制圧戦は敵将撃破で勝利とする。
+for (const stage of cfg.stages) {
+  if (stage.objective === 'seize') stage.objective = 'boss';
+}
 
 cfg.preset = 'custom';
 cfg.label = '銀花戦記 v8｜v7 + 第7話〜第15話(全15話・最大Lv30)';
