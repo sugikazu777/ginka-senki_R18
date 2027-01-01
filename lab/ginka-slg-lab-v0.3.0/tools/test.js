@@ -346,9 +346,11 @@ console.log('v0.4.0: 全15話(追加の話・敵兵種・ボス)・ginka_v8');
   ok(v8v.ok && K.DEFAULT_PRESET === 'ginka_v8', 'ginka_v8 が検証を通り、画面の既定のプリセットになっている', v8v.errors);
   ok(JSON.stringify(v8file.stages) === JSON.stringify(v8().stages) && JSON.stringify(v8file.chars) === JSON.stringify(v8().chars), 'js/preset_v8.js は configs/ginka_patch_v8.json と同じ内容');
   {
-    // 第1話〜第6話の配置・味方・ルールは v7 のまま。違うのは話の追加・最大レベル・追加の敵・傷薬の数(追加の話のぶん)だけ
+    // 第1話〜第6話の配置・味方は v7 のまま。第4・6話は敵将撃破に変更。
     const strip = (c) => { const o = JSON.parse(JSON.stringify(c)); for (const k of ['label', 'title', 'basedOn', 'derivedFrom', 'preset']) delete o[k]; o.stages = o.stages.slice(0, 6); o.rules.potionCount = o.rules.potionCount.slice(0, 6); delete o.exp.maxLv; for (const k of Object.keys(S.EXT.ENEMY_CLASSES)) delete o.enemyClasses[k]; for (const k of Object.keys(S.EXT.BOSSES)) delete o.bosses[k]; return JSON.stringify(o); };
-    ok(strip(v8file) === strip(v7file), 'ginka_v8 の第1話〜第6話は ginka_v7 と同じ');
+    const expected = JSON.parse(JSON.stringify(v7file));
+    for (const i of [3, 5]) expected.stages[i].objective = 'boss';
+    ok(strip(v8file) === strip(expected), 'ginka_v8 の第1話〜第6話は第4・6話の勝利条件以外 ginka_v7 と同じ');
     ok(v8file.stages.length === 15 && v8file.rules.potionCount.length === 15 && v8file.exp.maxLv === 30, 'ginka_v8 は全15話・傷薬15話ぶん・最大Lv30');
   }
   K.apply(v8());
@@ -359,7 +361,8 @@ console.log('v0.4.0: 全15話(追加の話・敵兵種・ボス)・ginka_v8');
     ok(levels.slice(5).every((v, i, a) => i === 0 || v >= a[i - 1]), '第6話から先、雑兵(増援を含む)の平均レベルは話ごとに下がらない', levels.map((v) => v.toFixed(1)));
     ok(S.STAGES.slice(6).every((s, i, a) => i === 0 || s.stdLv > a[i - 1].stdLv) && S.STAGES[6].stdLv > S.STAGES[5].stdLv, '標準レベル(章別テスト)は第7話から1話ごとに上がる', S.STAGES.map((s) => s.stdLv));
     const objectives = S.STAGES.slice(6).map((s) => s.objective);
-    ok(['rout', 'boss', 'survive', 'seize'].every((o) => objectives.includes(o)), '追加の話に4種類の勝利条件がそろっている', objectives);
+    ok([...new Set(objectives)].sort().join(',') === 'boss,rout,survive', '追加の話は敵将撃破・全滅・防衛の3種類', objectives);
+    ok([3, 5, 10, 14].every((i) => S.STAGES[i].objective === 'boss'), '旧制圧マップは敵将撃破で勝利');
   }
   for (let i = 6; i < 15; i++) {
     const r = C.standardRoster(i), st = C.createBattle(i, r, 1), ps = st.units.filter((u) => u.team === 'player'), es = st.units.filter((u) => u.team === 'enemy');

@@ -401,14 +401,15 @@ test('第6話の奇襲は石門まで5マスで一度だけ。出現ターンは
   assert.equal(core.planEnemy(restored,restored.units.find(u=>u.boss)!).target,null);
   wolf.alive=false;s.bossDefeated=true;
   assert.equal(gate.approached(s),false);
-  assert.ok(battle.check({type:'seize',unit:lilia.uid,to:{x:8,y:1}}).ok);
+  assert.equal(core.outcome(s),'win');
+  assert.equal(battle.check({type:'seize',unit:lilia.uid,to:{x:8,y:1}}).ok,false);
   const earlier=restoreLabBattle(engine,dawn).raw();
   assert.equal(gate.restore(earlier),false);
   assert.equal(core.terrain(earlier,8,1).cost,99);
   assert.equal(gate.reveal(earlier).alive,true);
 });
 
-test('第6話はLABの三経路・増援と地形効果を保ち、魔狼撃破後に石門の制圧が必要', () => {
+test('第6話はLABの三経路・増援と地形効果を保ち、魔狼撃破で即勝利', () => {
   const engine = forestGateEngine();
   const {core} = engine;
   assert.equal(engine.data.STAGES.length,15);
@@ -434,21 +435,13 @@ test('第6話はLABの三経路・増援と地形効果を保ち、魔狼撃破�
   }
   const wolf = s.units.find(u=>u.boss)!;
   assert.deepEqual([wolf.id,wolf.x,wolf.y],['helga',8,1]);
-  const lilia=core.lord(s), mina=s.units.find(u=>u.id==='mina')!;
-  Object.assign(lilia,{x:8,y:2});
-  const cmd = {type:'seize' as const,unit:lilia.uid,to:{x:8,y:1}};
-  assert.equal(battle.check(cmd).ok,false);
-  wolf.alive=false;
-  s.bossDefeated=true;
-  assert.equal(core.outcome(s),null);
-  Object.assign(mina,{x:8,y:1});
-  assert.equal(core.canSeize(s,mina),false);
-  lilia.alive=false;
-  assert.equal(core.canSeize(s,mina),true);
-  lilia.alive=true;
-  Object.assign(mina,{x:6,y:9});
-  assert.ok(battle.apply(cmd).ok);
+  const lilia=core.lord(s);
+  Object.assign(lilia,{x:8,y:2,pow:99,skl:99});
+  wolf.hp=1;
+  assert.equal(s.stage.objective,'boss');
+  assert.ok(battle.apply({type:'attack',unit:lilia.uid,target:wolf.uid,to:{x:8,y:2}}).ok);
   assert.equal(s.result,'win');
+  assert.ok(core.alive(s,'enemy').length>0);
 });
 
 test('第7話はLABの渓谷の2本の橋、配置と5ターン目の増援を維持する', () => {
@@ -524,7 +517,7 @@ test('第12話はLABと同じ森と配置で始まり、第7ターンの増援�
   assert.equal(core.outcome(s),'win');
 });
 
-test('第11話はLABの地形・配置・増援を保ち、苔冠の岩鎧獣を退けて祭壇を制圧する', () => {
+test('第11話はLABの地形・配置・増援を保ち、苔冠の岩鎧獣の撃破で即勝利', () => {
   const engine = gardenEngine(), {core} = engine;
   const battle = createLabBattle(engine,{stage:10,roster:core.standardRoster(10),seed:1111});
   const s = battle.raw(), ref = createEngine(v8).core;
@@ -545,20 +538,13 @@ test('第11話はLABの地形・配置・増援を保ち、苔冠の岩鎧獣を
   assert.deepEqual(core.spawnReinforcements(s).map(u=>u.id),['cavalry','cavalry']);
   s.turn=7;
   assert.deepEqual(core.spawnReinforcements(s).map(u=>u.id),['knight','soldier']);
-  const lilia=core.lord(s), mina=s.units.find(u=>u.id==='mina')!;
-  Object.assign(lilia,{x:14,y:2});
-  const cmd={type:'seize' as const,unit:lilia.uid,to:{x:14,y:1}};
-  assert.equal(battle.check(cmd).ok,false);
-  boss.alive=false;
-  s.bossDefeated=true;
-  assert.equal(core.outcome(s),null);
-  const ally={...mina,x:14,y:1};
-  assert.equal(core.canSeize(s,ally),false);
-  lilia.alive=false;
-  assert.equal(core.canSeize(s,ally),true);
-  lilia.alive=true;
-  assert.ok(battle.apply(cmd).ok);
+  const lilia=core.lord(s);
+  Object.assign(lilia,{x:14,y:2,pow:99,skl:99});
+  boss.hp=1;
+  assert.equal(s.stage.objective,'boss');
+  assert.ok(battle.apply({type:'attack',unit:lilia.uid,target:boss.uid,to:{x:14,y:2}}).ok);
   assert.equal(s.result,'win');
+  assert.ok(core.alive(s,'enemy').length>0);
 });
 
 test('第10話の白姫の泉はLABの地形・配置・増援を保ち、狐火の白姫の撃破で勝利する', () => {

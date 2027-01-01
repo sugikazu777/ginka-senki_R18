@@ -812,7 +812,7 @@
       "turns": 8
     },
     {
-      "objective": "seize",
+      "objective": "boss",
       "players": {
         "lilia": [
           1,
@@ -1116,7 +1116,7 @@
       "enemyLvUp": 2
     },
     {
-      "objective": "seize",
+      "objective": "boss",
       "players": {
         "lilia": [
           7,
@@ -1999,7 +1999,7 @@
       "enemyLvUp": 2
     },
     {
-      "objective": "seize",
+      "objective": "boss",
       "players": {
         "lilia": [
           1,
@@ -2832,7 +2832,7 @@
       "enemyLvUp": 3
     },
     {
-      "objective": "seize",
+      "objective": "boss",
       "players": {
         "lilia": [
           7,

@@ -139,8 +139,9 @@ try {
       assert.equal(await p.locator('.piece.enemy').count(),15);
       assert.equal(await p.locator('.cell.house[aria-label*="石の祠"]').count(),6);
       assert.equal(await p.locator('.cell.bridge[aria-label*="石橋"]').count(),3);
-      assert.match(await p.innerText('#conditions'),/祭壇を制圧/);
-      assert.match(await p.getAttribute('[data-cell="14,1"]','aria-label'),/苔の祭壇.*HP回復 10%.*勝利地点・制圧/);
+      assert.match(await p.innerText('#conditions'),/苔冠の岩鎧獣を撃破/);
+      assert.match(await p.getAttribute('[data-cell="14,1"]','aria-label'),/苔の祭壇.*HP回復 10%/);
+      assert.doesNotMatch(await p.getAttribute('[data-cell="14,1"]','aria-label'),/制圧/);
       assert.deepEqual(await p.locator('.farm-ground canvas:first-child').evaluate(c => [c.width,c.height]),[3344,2266]);
       for (const [pos,name] of [['14,1','苔冠の岩鎧獣'],['7,2','岩鎧獣'],['8,7','岩鎧獣']]) {
         const piece = p.locator('[data-enemy-cell="'+pos+'"]');
@@ -204,7 +205,7 @@ try {
       await sun.waitFor({state:'visible'});
       assert.equal(await p.locator('.cell.wall').count(),78);
       assert.equal(await p.locator('[data-enemy-cell="8,1"]').count(),0);
-      assert.match(await p.innerText('#conditions'),/石門を制圧/);
+      assert.match(await p.innerText('#conditions'),/石門の敵将を撃破/);
       assert.match(await p.getAttribute('[data-cell="8,1"]','aria-label'),/街道の石門/);
       assert.match(await p.getAttribute('[data-cell="7,9"]','aria-label'),/回復の泉/);
     }
@@ -569,7 +570,7 @@ try {
   assert.equal(await boss.getAttribute('data-name'),'魔狼');
   await p.locator('.gate-skip').waitFor({state:'detached'});
   assert.equal(await p.locator('.gate-fire,.gate-sky').count(),0);
-  assert.match(await p.innerText('#conditions'),/魔狼/);
+  assert.match(await p.innerText('#conditions'),/魔狼を撃破/);
   await p.click('#rewind');
   await p.click('dialog.rewind .accept');
   await p.locator('#field.valley-view').waitFor();

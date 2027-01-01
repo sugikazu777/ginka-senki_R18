@@ -806,7 +806,7 @@
       "turns": 8
     },
     {
-      "objective": "seize",
+      "objective": "boss",
       "players": {
         "lilia": [
           1,
@@ -1109,7 +1109,7 @@
       "stdLv": 9
     },
     {
-      "objective": "seize",
+      "objective": "boss",
       "players": {
         "lilia": [
           7,
@@ -1987,7 +1987,7 @@
       "stdLv": 15
     },
     {
-      "objective": "seize",
+      "objective": "boss",
       "players": {
         "lilia": [
           1,
@@ -2816,7 +2816,7 @@
       "turns": 12
     },
     {
-      "objective": "seize",
+      "objective": "boss",
       "players": {
         "lilia": [
           7,

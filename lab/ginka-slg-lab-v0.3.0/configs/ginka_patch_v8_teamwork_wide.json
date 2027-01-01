@@ -812,7 +812,7 @@
       "turns": 8
     },
     {
-      "objective": "seize",
+      "objective": "boss",
       "players": {
         "lilia": [
           1,
@@ -1177,7 +1177,7 @@
       ]
     },
     {
-      "objective": "seize",
+      "objective": "boss",
       "players": {
         "lilia": [
           7,
@@ -2344,7 +2344,7 @@
       ]
     },
     {
-      "objective": "seize",
+      "objective": "boss",
       "players": {
         "lilia": [
           1,
@@ -3393,7 +3393,7 @@
       ]
     },
     {
-      "objective": "seize",
+      "objective": "boss",
       "players": {
         "lilia": [
           7,

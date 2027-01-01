@@ -32,14 +32,14 @@ test('lab-ext.json は LAB の js/data_ext.js と同じ中身(tools/lab/sync-ext
   assert.equal(EXT.STAGES.length, 9);
 });
 
-test('ginka_v8 は全15話。第1話〜第6話は ginka_v7 と同じで、追加の敵・ボス・武器を使える', () => {
+test('ginka_v8 は全15話。第1話〜第6話は勝利条件以外 ginka_v7 と同じで、追加の敵・ボス・武器を使える', () => {
   assert.deepEqual(errorsOf(v8()), []);
   const e = createEngine(v8()), d = e.data;
   assert.equal(d.STAGES.length, 15);
   assert.equal(d.CFG.exp.maxLv, 30);
   assert.deepEqual(d.STAGES.slice(0, 6).map((s) => s.title), BASE.STAGES.map((s) => s.title));
   assert.deepEqual(d.STAGES.slice(6).map((s) => s.title), EXT.STAGES.map((s) => s.title));
-  assert.deepEqual(v8().stages.slice(0, 6), v7().stages);
+  assert.deepEqual(v8().stages.slice(0, 6), v7().stages.map((s,i) => i === 3 || i === 5 ? {...s, objective:'boss'} : s));
   for (const k of Object.keys(EXT.ENEMY_CLASSES)) assert.ok(d.ENEMY_CLASSES[k], k);
   for (const k of Object.keys(EXT.BOSSES)) assert.ok(d.BOSSES[k], k);
   assert.equal(d.WEAPONS.fang.name, '牙');
@@ -71,13 +71,13 @@ test('追加の9話の地形と配置: 16×11、進入できるマス、重な�
     for (const p of Object.values(s.players)) assert.ok(seen.has(p.join()), `${where}: 味方 (${p}) が孤立していない`);
     const all = s.enemies.concat(...s.reinforce.map((r) => r.units));
     for (const [cls, , x, y] of all) assert.ok(seen.has(`${x},${y}`), `${where}: ${cls} (${x},${y}) に届く`);
-    if (s.objective === 'seize') assert.ok(s.map.some((row, y) => [...row].some((c, x) => c === 'T' && seen.has(`${x},${y}`))), `${where}: 玉座に届く`);
-    if (s.objective === 'boss' || s.objective === 'seize') assert.ok(all.some((e) => d.BOSSES[e[0]]), `${where}: ボスがいる`);
+    if (s.map.some(row => row.includes('T'))) assert.ok(s.map.some((row, y) => [...row].some((c, x) => c === 'T' && seen.has(`${x},${y}`))), `${where}: 玉座に届く`);
+    if (s.objective === 'boss') assert.ok(all.some((e) => d.BOSSES[e[0]]), `${where}: ボスがいる`);
     if (s.objective === 'survive') assert.ok((s.turns ?? 0) >= 8, `${where}: 防衛は8ターン以上`);
   }
   // 追加の話は4種類の勝利条件をすべて含み、標準レベルは1話ごとに上がる
   const ext = d.STAGES.slice(6);
-  assert.deepEqual([...new Set(ext.map((s) => s.objective))].sort(), ['boss', 'rout', 'seize', 'survive']);
+  assert.deepEqual([...new Set(ext.map((s) => s.objective))].sort(), ['boss', 'rout', 'survive']);
   ext.forEach((s, i) => assert.ok(s.stdLv > (i ? ext[i - 1].stdLv : d.STAGES[5].stdLv), `第${i + 7}話の標準レベル`));
 });
 
@@ -129,4 +129,24 @@ test('簡易AIの通し: 第7話より先へ進み、Lv20 を超えて成長し�
   // 話が進むほど、戦闘終了時の平均レベルが上がる(到達した試行の平均)
   const avg = lvAt.map((a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN)).filter((v) => !Number.isNaN(v));
   for (let i = 6; i < avg.length; i++) assert.ok(avg[i] > avg[i - 1], `第${i + 1}話の終了時の平均レベル ${avg[i].toFixed(1)} > 第${i}話 ${avg[i - 1].toFixed(1)}`);
+});
+
+test('15話版の旧制圧マップは他の敵や増援を残したまま敵将撃破で勝利する', () => {
+  for (const suffix of ['', '_art2', '_teamwork', '_teamwork_wide']) {
+    const engine = createEngine(readJson('configs/ginka_patch_v8' + suffix + '.json'));
+    for (const stage of [3, 5, 10, 14]) {
+      const battle = createLabBattle(engine, {stage, roster:engine.core.standardRoster(stage), seed:101});
+      const s = battle.raw(), boss = s.units.find(u => u.boss)!, hero = engine.core.lord(s);
+      const where = 'v8' + suffix + ' 第' + (stage + 1) + '話';
+      assert.equal(s.stage.objective, 'boss', where);
+      assert.equal(engine.core.outcome(s), null, where);
+      Object.assign(hero, {x:boss.x, y:boss.y+1, pow:99, skl:99});
+      boss.hp = 1;
+      const hit = battle.apply({type:'attack', unit:hero.uid, target:boss.uid, to:{x:hero.x, y:hero.y}});
+      assert.ok(hit.ok, where);
+      assert.equal(s.result, 'win', where);
+      assert.ok(engine.core.alive(s, 'enemy').length > 0, where);
+      assert.ok(!s.seized, where);
+    }
+  }
 });
