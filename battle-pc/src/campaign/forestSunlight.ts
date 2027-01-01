@@ -10,7 +10,7 @@ const clearings = [
 
 // Feathered openings between leaves. Bake the penumbra once, then move the
 // two depths of canopy independently so patches open and close as they sway.
-function canopy(seed:number) {
+function canopy(seed:number,moonlit:boolean) {
   const sheet=document.createElement('canvas');
   sheet.width=288;
   sheet.height=144;
@@ -22,9 +22,9 @@ function canopy(seed:number) {
     c.rotate((random()-.5)*.85);
     c.scale(r,r*(.38+.27*random()));
     const light=c.createRadialGradient(0,0,0,0,0,1);
-    light.addColorStop(0,'#fff9bc');
-    light.addColorStop(.48,'#ffe780a0');
-    light.addColorStop(1,'#ffdc7400');
+    light.addColorStop(0,moonlit ? '#edf8ff' : '#fff9bc');
+    light.addColorStop(.48,moonlit ? '#aad6ffa0' : '#ffe780a0');
+    light.addColorStop(1,moonlit ? '#8bbfff00' : '#ffdc7400');
     c.fillStyle=light;
     c.globalAlpha=alpha;
     c.fillRect(-1,-1,2,2);
@@ -53,9 +53,11 @@ export function forestSunlight(ground:HTMLElement) {
   const ctx=layer.getContext('2d');
   if(!ctx)return;
   ground.append(layer);
-  const sheets=[canopy(61),canopy(62),canopy(63)];
+  const daylight=[61,62,63].map(seed=>canopy(seed,false));
+  const silver=[61,62,63].map(seed=>canopy(seed,true));
   let phase=0;
   return {layer,paint(dt:number,wind:number,calm:number){
+    const sheets=ground.closest('.moonlit') ? silver : daylight;
     phase+=dt*(.78+.64*wind);
     ctx.clearRect(0,0,artWidth,artHeight);
     // The same gust that carries the leaves reaches the west paths first.

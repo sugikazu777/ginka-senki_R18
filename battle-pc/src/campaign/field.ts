@@ -1,4 +1,6 @@
 import {enemyThreats} from './danger';
+import {gateAmbush} from './gateAmbush';
+import {brace, gateFire, gateLighting, impact, warning} from './moonrise';
 import {Formation} from './formation';
 import {drawRangeEdges} from './rangeEdges';
 import {LivingPortrait} from './livingPortrait';
@@ -87,12 +89,13 @@ import type {
   Pos,
 } from '../engine/battle/api';
 import forest from '../../assets/images/backgrounds/forest/hollow.webp?url';
+import moonlitValley from '../../assets/images/collections/tactical-battle/moonlit-valley.webp?url';
 import valleyScenery from '../../assets/images/collections/tactical-battle/east-farm-valley-panorama.webp?url';
 
 const artCommand = '奥義';
 const params = new URLSearchParams(location.search);
 const story = params.get('story');
-const episodeIds = ['ep01','ep02','ep03','ep04','ep05','ep06','ep07','ep08','ep09','ep10','ep11'] as const;
+const episodeIds = ['ep01','ep02','ep03','ep04','ep05','ep06','ep07','ep08','ep09','ep10','ep11','ep12'] as const;
 const stage = Math.max(0, episodeIds.findIndex(id => id === story)) as FieldStage;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
 const art = params.get('art');
@@ -102,7 +105,9 @@ const one: ReturnType<typeof loadOne> = stage === 0 && artReview ? {...initialOn
 const state = one ?? two;
 const root = document.querySelector<HTMLElement>('#field')!;
 const el = (id: string) => document.getElementById(id)!;
-const bgm = new StageBgm();
+const bgm = new StageBgm(stage===5 ? {
+  title:'月下の牙',url:new URL('../../assets/audio/music/battle/ep06-moonwolf.mp3',import.meta.url).href,
+} : undefined);
 // Preserve board projection independently of the 1600 × 900 interface.
 const hud = el('battle-hud');
 let hudRatio=1, screenRatio=1;
@@ -154,6 +159,7 @@ async function play() {
     return opened;
   }
   let battle = startBattle(progress?.labSnapshot);
+  let gate = stage===5 ? gateAmbush(campaignEngine,battle.raw()) : undefined;
   const idleFrames = new Map<string,HTMLCanvasElement>();
   const stances = new Map<string, BattlePose>();
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)prepareStrikes(battle.raw().units);
@@ -219,7 +225,7 @@ async function play() {
     if (context) fieldOutput(context).gain.value = muted ? 0 : 1;
     combatSound.load(context);
     air.load(context);
-    voices.unlock(context);
+    voices.unlock(context,stage===5);
   }
   function syncSound() {
     el('sound').setAttribute('aria-pressed',String(muted));
@@ -371,6 +377,7 @@ async function play() {
     point.seen.forEach(id => seen.add(id));
     if (two && point.ep02) Object.assign(two, point.ep02);
     clearPresentation();
+    if(gate) syncGate(gate.restore(battle.raw()));
     presence.reset(point.traces);
     point.stances.forEach((pose,id) => stances.set(id,pose));
     changeZoom(point.zoom);
@@ -457,6 +464,8 @@ async function play() {
         names(u) + 'の移動先を選択。マスの数字は攻撃が届く敵の数です。';
     else if (isWagon(u))
       el('notice').textContent = names(u) + '　' + supplyNote(u);
+    else if (u.waitThroughTurn===battle.raw().turn)
+      el('notice').textContent = names(u) + '　次の敵フェイズは攻撃してきません。こちらの攻撃には反撃します。';
     else if (u.team === 'enemy')
       el('notice').textContent = names(u) + '　赤：攻撃範囲' + (u.ai === 'boss' ? '（定位置）' : '　橙：移動範囲') + '。もう一度選ぶと閉じます。';
     render();
@@ -602,9 +611,10 @@ async function play() {
   }
   world.style.setProperty('--battle-scenery', root.style.backgroundImage);
   if (map?.valley || map?.raisedArt) {
-    root.style.backgroundImage = 'url("' + (map.panorama ?? valleyScenery) + '")';
+    root.style.backgroundImage = 'url("' + (map.moonlit ? moonlitValley : valleyScenery) + '")';
     root.style.backgroundSize = 'cover';
-    root.classList.toggle('valley-view', !map.panorama);
+    root.classList.toggle('valley-view', !map.moonlit);
+    root.classList.toggle('moonlit', !!map.moonlit);
     board.style.backgroundColor = 'transparent';
   }
   // Result numbers outlive the board redraw at the end of a command.
@@ -692,6 +702,16 @@ async function play() {
     const side = (map.margin?.side ?? 0)/artWidth;
     Object.assign(terrain.style,{position:'absolute',left:-side*100+'%',width:(1+2*side)*100+'%',height:drawHeight/artHeight*100+'%',top:-inset/artHeight*100+'%'});
     ground.append(terrain);
+    if(gate && typeof terrainArt==='object' && 'composite' in terrainArt){
+      const {canvas:night}=await raisedBoard({...terrainArt,lightTint:'#8bbcff'},battle.raw().w,battle.raw().h,g.ox,g.oy,g.dx,g.dy,map.margin);
+      night.className='gate-moonlight';
+      night.style.cssText=terrain.style.cssText;
+      night.style.opacity=map.moonlit?'1':'0';
+      ground.append(night);
+      const sky=new Image();
+      sky.src=moonlitValley;
+      void sky.decode().catch(()=>{});
+    }
     if (stage === 4) addSpringWater(ground);
     ground.classList.add('raised-hollow');
   }
@@ -2161,11 +2181,14 @@ async function play() {
             ],{duration:900,easing:'ease-in'}).finished;
           } else if (stage === 5 && u.id === 'helga') {
             el('notice').textContent = '魔狼は石門を抜け、森の奥へ退いた。';
+            if(!reduced) bgm.setDucking(.02,.18);
             if (!reduced) await node.animate([
               {opacity:1, translate:'0 0'},
               {opacity:.95, translate:'-56px -40px', offset:.55},
               {opacity:0, translate:'-152px -108px'},
             ], {duration:720, easing:'ease-in'}).finished;
+            syncGate(false,reduced?0:1900);
+            bgm.setDucking(1,.38);
           } else if (stage === 0 && u.boss) {
             el('notice').textContent = names(u) + 'は、群れを率いて森へ退いていった。';
             if (!reduced) await node.animate(
@@ -2221,6 +2244,98 @@ async function play() {
     }, { volume: muted ? 0 : undefined });
   }
 
+  function syncGate(active:boolean,duration=0,announce=true) {
+    if(!gate)return;
+    const dark=active || !!map?.moonlit;
+    gateLighting(root,dark,dark?moonlitValley:valleyScenery,duration);
+    bgm.setBoss(active);
+    if(!announce)return;
+    gateObjective(active);
+  }
+  function gateObjective(active:boolean) {
+    if(!gate)return;
+    if(active)introduced.add(gate.uid);
+    else introduced.delete(gate.uid);
+    el('objective').textContent='勝利　'+(active?'魔狼を退け、':'')+scene.objectiveDetail;
+    el('conditions').querySelector('span')!.textContent=active?'魔狼を退け、石門を制圧':scene.objective;
+  }
+
+  async function revealWolf(encounter:ReturnType<typeof gateAmbush>) {
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const home={...pan}, point=at(encounter), s=battle.raw();
+    const skip=textElement('button','演出をスキップ');
+    skip.className='gate-skip';
+    let skipped=false, appeared=false, fire:ReturnType<typeof gateFire>|undefined;
+    function interrupt(){
+      skipped=true;
+      stopExchange();
+    }
+    function escape(event:KeyboardEvent){if(event.key==='Escape')interrupt();}
+    skip.onclick=interrupt;
+    addEventListener('keydown',escape);
+    root.append(skip);
+    board.inert=hud.inert=true;
+    showMenu();
+    air.hush(true);
+    bgm.setDucking(0,.32);
+    root.classList.add('gate-still');
+    function showWolf(){
+      if(appeared)return;
+      appeared=true;
+      const wolf=encounter.reveal(s);
+      if(!reduced)prepareStrikes([wolf]);
+      gateObjective(true);
+      render();
+      if(!skipped && !reduced) {
+        const body=world.querySelector<HTMLElement>('[data-unit="'+wolf.uid+'"]');
+        body?.animate([{opacity:.2,filter:'brightness(2.1) drop-shadow(0 0 20px #d499ff)'},{opacity:1,filter:'none'}],
+          {duration:460,easing:'ease-out'});
+      }
+    }
+    try{
+      await beginExchange(warning.filter(([id])=>s.units.some(u=>u.id===id && u.alive)));
+      if(!skipped) {
+        // Leave room for the moon above the right-hand ridge.
+        if(!reduced)glide({x:centerX*.76-point.x*scale(),y:Math.max(306,chiefY()-62)-point.y*scale()},1800);
+        combatSound.play('wolf',.68,.72);
+        syncGate(true,reduced?0:3900,false);
+        bgm.setDucking(1);
+        if(!reduced)fire=gateFire(numbers,point);
+        const start=performance.now();
+        let time=0;
+        while(!skipped && time<impact+1) {
+          await new Promise(requestAnimationFrame);
+          if(skipped)break;
+          const music=bgm.snapshot(), elapsed=(performance.now()-start)/1000;
+          // Fall back to elapsed time when audio is unavailable or suspended.
+          const playing=music.track==='boss' && music.state==='running' && elapsed<impact+2;
+          time=Math.max(time,playing ? music.position : elapsed);
+          fire?.paint(time);
+          if(time>=impact && !appeared) {
+            showWolf();
+            combatSound.play('wolf',.83,.95);
+          }
+        }
+      }
+      if(!skipped){
+        bgm.setDucking(.46);
+        await beginExchange([brace]);
+      }
+    } finally {
+      root.classList.remove('gate-still');
+      fire?.remove();
+      skip.remove();
+      removeEventListener('keydown',escape);
+      if(!appeared || skipped)syncGate(true);
+      showWolf();
+      air.hush(false);
+      bgm.setDucking(1);
+      if(!reduced && !skipped)glide(home,640);
+      else if(skipped){takeCamera();camera(home);}
+      board.inert=hud.inert=false;
+    }
+  }
+
   async function act(cmd: Command) {
     if (busy) return;
     voices?.interruptAside();
@@ -2265,7 +2380,8 @@ async function play() {
     footer.inert = true;
     // Only the approach was previewed. A later leap by the acting knight must still play.
     const hasLoss=result.events.some(e=>e.type==='strike'&&e.defeated&&find(e.target)?.team==='player');
-    const free=!hasLoss && !talk.length && !lines.length && !talkBox.childElementCount;
+    const moonrise=cmd.type!=='endPhase' && gate?.approached(battle.raw());
+    const free=!moonrise && !hasLoss && !talk.length && !lines.length && !talkBox.childElementCount;
     const candidate=free?sceneFor(result.events,units,stage===2?battle.raw().stage.turns:undefined,erisHp,playedScenes):undefined;
     const drama=candidate==='bridge' || (cmd.type!=='art' &&
       (candidate==='allClear'?battle.raw().result==='win':!battle.raw().result))?candidate:undefined;
@@ -2288,7 +2404,7 @@ async function play() {
     try {
       arrival = await showActions(result.events.filter((e, i) =>
         e.type !== 'moved' || e.unit !== previewed || (cast >= 0 && i > cast)),
-        {tech:cmd.type === 'art' ? cmd.tech : undefined, dialoguePending:!!chatter||!!drama,
+        {tech:cmd.type === 'art' ? cmd.tech : undefined, dialoguePending:!!chatter||!!drama||!!moonrise,
           bridgeCall:drama==='bridge', guardTalk, health});
     } finally {
       takeCamera();
@@ -2296,6 +2412,7 @@ async function play() {
       if(cmd.type==='art') air.hush(false);
     }
     render();
+    if(moonrise && gate) await revealWolf(gate);
     // Only new-turn notices belong after handoff. Reinforcements can arrive before the banner.
     const handoff=result.events.findIndex(e=>e.type==='phaseStarted' && e.side==='ally');
     const log = result.events.flatMap((e,i) => {
@@ -2320,6 +2437,7 @@ async function play() {
       else if (stage === 0 && fallen.boss) log.push(names(fallen) + 'は、群れを率いて森へ退いた');
     }
     if (arrival) log.unshift(arrival);
+    if (moonrise) log.push('魔狼が石門に現れた。次の敵フェイズは攻撃してこない');
     if (log.length && !battle.raw().result)
       el('notice').textContent = log.join(' ／ ');
     if (battle.canto() && !battle.raw().result)
@@ -2436,6 +2554,10 @@ async function play() {
     history.length = 0;
     resumedTurn = undefined;
     battle = startBattle();
+    if(gate) {
+      gate=gateAmbush(campaignEngine,battle.raw());
+      syncGate(false);
+    }
     if (two) {
       two.ch2_battle_healed=false;
       two.belowHalf=false;
@@ -2567,6 +2689,25 @@ async function play() {
   save();
   render();
   // Rehearsal links are restricted to unsaved field previews.
+  if(artReview && gate && demo==='moonwolf'){
+    // Stage the approach just after the two centre sentries have fallen.
+    const s=battle.raw(), lilia=campaignEngine.core.lord(s);
+    s.units=s.units.filter(u=>u.id!=='armor' || u.team!=='enemy');
+    render();
+    const start=textElement('button','石門へ進む　／　演出を再生');
+    start.className='phase-demo-start';
+    busy=board.inert=footer.inert=true;
+    root.append(start);
+    await new Promise<void>(resolve=>start.onclick=()=>resolve());
+    start.remove();
+    busy=board.inert=footer.inert=false;
+    openingBreeze();
+    select(lilia,false);
+    const to={x:8,y:6};
+    await clickCell(to);
+    if(positioned)await act({type:'wait',unit:lilia.uid,to});
+    return;
+  }
   if (artReview && stage === 4 && demo === 'exchange') {
     const { exchangeReview } = await import('./exchangeReview');
     const { stage: stageTake, controls } = exchangeReview(battle.raw().units, params);

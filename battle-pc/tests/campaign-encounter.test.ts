@@ -1,6 +1,7 @@
 import { enemyThreats } from '../src/campaign/danger';
-import { forestGateEngine, gardenEngine, marshEngine, mistFerryEngine, mountainPassEngine, villageEngine } from '../src/campaign/forestGate';
-import { createLabBattle } from '../src/engine/battle/lab-rules';
+import { forestGateEngine, gardenEngine, marshEngine, mistFerryEngine, mountainPassEngine, starfireEngine, villageEngine } from '../src/campaign/forestGate';
+import { createLabBattle, restoreLabBattle } from '../src/engine/battle/lab-rules';
+import { gateAmbush } from '../src/campaign/gateAmbush';
 import { apiaryEngine } from '../src/campaign/apiary';
 import { honeyPassEngine } from '../src/campaign/honeyPass';
 import { bridgeReviewEngine } from '../src/campaign/bridgeReview';
@@ -366,6 +367,47 @@ test('峠の蜜蔵はLAB第5話の配置・地形・増援を引き継ぎ、大�
   assert.equal(core.outcome(battle),'lose');
 });
 
+test('第6話の奇襲は石門まで5マスで一度だけ。出現ターンは攻撃せず、巻き戻しは封鎖も復元する',()=>{
+  const engine=forestGateEngine(), {core}=engine;
+  const battle=createLabBattle(engine,{stage:5,roster:core.standardRoster(5),seed:617});
+  const s=battle.raw(), gate=gateAmbush(engine,s);
+  const dawn=battle.snapshot();
+  assert.equal(core.alive(s,'enemy').length,16);
+  assert.equal(core.terrain(s,8,1).cost,99);
+  assert.equal(gate.approached(s),false);
+  const lilia=core.lord(s);
+  Object.assign(lilia,{x:8,y:7});
+  assert.equal(gate.approached(s),false);
+  // Clear sentries, then check that previewing the move leaves the gate dormant.
+  s.units=s.units.filter(u=>u.team==='player');
+  const cmd={type:'wait' as const,unit:lilia.uid,to:{x:8,y:6}};
+  assert.ok(battle.check(cmd).ok);
+  assert.equal(gate.approached(s),false);
+  assert.ok(battle.apply(cmd).ok);
+  assert.equal(gate.approached(s),true);
+  const wolf=gate.reveal(s);
+  assert.equal(gate.reveal(s),wolf);
+  assert.equal(gate.approached(s),false);
+  assert.equal(core.terrain(s,8,1).cost,1);
+  Object.assign(lilia,{x:8,y:2});
+  const dusk=battle.snapshot();
+  assert.equal(enemyThreats(core,s).get(wolf)?.size,0);
+  const phase=battle.apply({type:'endPhase'});
+  assert.ok(phase.ok && !phase.events.some(e=>e.type==='strike'));
+  assert.equal(core.planEnemy(s,wolf).target,lilia);
+  assert.ok(enemyThreats(core,s).get(wolf)?.has(core.key(8,2)));
+  const restored=restoreLabBattle(engine,dusk).raw();
+  assert.ok(gate.restore(restored));
+  assert.equal(core.planEnemy(restored,restored.units.find(u=>u.boss)!).target,null);
+  wolf.alive=false;s.bossDefeated=true;
+  assert.equal(gate.approached(s),false);
+  assert.ok(battle.check({type:'seize',unit:lilia.uid,to:{x:8,y:1}}).ok);
+  const earlier=restoreLabBattle(engine,dawn).raw();
+  assert.equal(gate.restore(earlier),false);
+  assert.equal(core.terrain(earlier,8,1).cost,99);
+  assert.equal(gate.reveal(earlier).alive,true);
+});
+
 test('第6話はLABの三経路・増援と地形効果を保ち、魔狼撃破後に石門の制圧が必要', () => {
   const engine = forestGateEngine();
   const {core} = engine;
@@ -460,6 +502,26 @@ test('第10話で前衛が連続して倒れた後のセレナへの攻撃も事
   const result = battle.apply({type:'endPhase'});
   assert.ok(result.ok);
   assert.ok(result.events.some(e=>e.type==='strike' && e.attacker===wolf.uid && e.target==='serena'));
+});
+
+test('第12話はLABと同じ森と配置で始まり、第7ターンの増援を含む全滅で勝利する', () => {
+  const engine = starfireEngine(), {core} = engine;
+  const s = createLabBattle(engine,{stage:11,roster:core.standardRoster(11),seed:1212}).raw();
+  const ref = createEngine(v8).core, lab = ref.createBattle(11,ref.standardRoster(11),1212);
+  assert.deepEqual(s.stage.map,lab.stage.map);
+  assert.deepEqual(s.units,lab.units);
+  assert.deepEqual(s.stage.reinforce,lab.stage.reinforce);
+  assert.equal(core.alive(s,'player').length,6);
+  assert.equal(core.alive(s,'enemy').length,14);
+  for (const [turn,id] of [[3,'wolf'],[4,'berserker'],[5,'merc'],[7,'wolf']] as const) {
+    for (const enemy of core.alive(s,'enemy')) enemy.alive=false;
+    assert.equal(core.outcome(s),null);
+    s.turn=turn;
+    assert.deepEqual(core.spawnReinforcements(s).map(u=>u.id),[id,id]);
+    assert.equal(core.outcome(s),null);
+  }
+  for (const enemy of core.alive(s,'enemy')) enemy.alive=false;
+  assert.equal(core.outcome(s),'win');
 });
 
 test('第11話はLABの地形・配置・増援を保ち、苔冠の岩鎧獣を退けて祭壇を制圧する', () => {

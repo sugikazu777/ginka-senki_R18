@@ -34,6 +34,12 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
     const scene=board.dataset.air;
     const won=scene==='victory';
     const quiet=board.hasAttribute('data-peril');
+    if (stage===5 && board.closest('.gate-still')) {
+      last=ms;
+      ctx.clearRect(0,0,layer.width,layer.height);
+      sunlight?.paint(0,0,.15);
+      return;
+    }
     const dt=Math.min(.12,(ms-last)/1000);
     last=ms;
     opening+=dt;
@@ -144,10 +150,11 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
         ctx.restore();
       }
     }
+    const moon=stage===5 && !!board.closest('.moonlit');
     for(let i=1;i<=(stage===2?8:34);i++) {
       const u=(i*.618+t*(.035+.008*(i%4)))%1;
       const leaf=stage<2 && i%5===0;
-      const bee=stage>=3 && i%9===0;
+      const bee=!moon && stage>=3 && i%9===0;
       const x=(w+110)*((i*.391+t*(leaf?.024:.009))%1)-55;
       const y=(leaf?u:1-u)*h;
       ctx.save();
@@ -162,7 +169,7 @@ export function decorateField(board:HTMLElement,world:HTMLElement,stage:FieldSta
         ctx.fillStyle='#ffb635';ctx.fillRect(-2,-3,3,6);
         ctx.fillStyle='#fffff4';ctx.beginPath();ctx.ellipse(0,-4,4,2,Math.sin(t*42),0,Math.PI*2);ctx.fill();
       } else {
-        ctx.fillStyle=stage>=3?'#ffe68c':'#fffdd4';
+        ctx.fillStyle=moon?'#c6dfff':stage>=3?'#ffe68c':'#fffdd4';
         if(sun>.1){ctx.shadowBlur=sun*6;ctx.shadowColor='#ffdf87';}
         ctx.beginPath();ctx.arc(0,0,.9+Math.sin(t*2+i)**2+sun*.85,0,Math.PI*2);ctx.fill();
       }
