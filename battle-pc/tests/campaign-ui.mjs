@@ -20,6 +20,7 @@ try {
     ['ep09','floating-village',6],
     ['ep10','floating-marsh',6],
     ['ep11','floating-garden',6],
+    ['ep12','floating-starfire',6],
   ]) {
     const p = await browser.newPage({viewport:{width:1672,height:941}});
     const errors = [];
@@ -32,16 +33,17 @@ try {
     const cards = p.locator('#cards .card');
     await cards.first().waitFor();
     const scenery = await p.locator('#field').evaluate(el => getComputedStyle(el).backgroundImage);
-    assert.ok(scenery.includes(episode === 'ep06' ? 'ep06-sky' : 'east-farm-valley-panorama'), scenery);
+    const moonlit = episode === 'ep12';
+    assert.ok(scenery.includes(moonlit ? 'moonlit-valley' : 'east-farm-valley-panorama'), scenery);
     const valley = await p.locator('#field').evaluate(el => {
       const style = getComputedStyle(el, '::before');
       return style.transform !== 'none' && style.backgroundPositionX === '0%' && new DOMMatrixReadOnly(style.transform).a === -1;
     });
-    assert.equal(valley, episode !== 'ep06');
+    assert.equal(valley, !moonlit);
     await p.locator('.farm-ground.raised-hollow canvas:first-child').waitFor({state:'attached'});
     assert.equal(await cards.count(),count);
     assert.equal(await p.locator('.card-portrait-window .portrait').count(),count);
-    const wide = ['ep04','ep05','ep06','ep07','ep08','ep09','ep10','ep11'].includes(episode);
+    const wide = ['ep04','ep05','ep06','ep07','ep08','ep09','ep10','ep11','ep12'].includes(episode);
     const terrainInfo = p.locator('#terrain-info');
     const sun = p.locator('.farm-ground .forest-sunlight');
     assert.equal(await sun.count(),episode==='ep06' ? 1 : 0);
@@ -103,7 +105,7 @@ try {
     await p.click('#conditions');
     assert.match(await p.innerText('#panel-content'),/勝利/);
     await p.click('#close-panel');
-    assert.equal(await p.locator('#zoom-reset').innerText(),episode === 'ep11' ? '39%' : episode === 'ep10' ? '43%' : episode === 'ep09' ? '52%' : episode === 'ep08' ? '42%' : episode === 'ep07' ? '36%' : episode === 'ep06' ? '55%' : wide ? '80%' : '100%');
+    assert.equal(await p.locator('#zoom-reset').innerText(),['ep11','ep12'].includes(episode) ? '39%' : episode === 'ep10' ? '43%' : episode === 'ep09' ? '52%' : episode === 'ep08' ? '42%' : episode === 'ep07' ? '36%' : episode === 'ep06' ? '55%' : wide ? '80%' : '100%');
     if (episode === 'ep07') {
       assert.equal(await p.locator('.cell').count(),176);
       assert.equal(await p.locator('.piece.enemy').count(),11);
@@ -115,6 +117,21 @@ try {
       assert.equal(await p.locator('[data-enemy-cell="10,3"] .map-hp').getAttribute('data-name'),'疾風鹿');
       await p.locator('[data-enemy-cell="10,3"] img').click();
       assert.match(await p.locator('#details img.enemy-portrait').getAttribute('src'),/base-cavalry/);
+      await p.keyboard.press('Escape');
+    }
+    if (episode === 'ep12') {
+      assert.equal(await p.locator('.cell').count(),176);
+      assert.equal(await p.locator('.cell.forest').count(),84);
+      assert.equal(await p.locator('.piece.enemy').count(),14);
+      assert.match(await p.innerText('#conditions'),/敵の全滅/);
+      assert.deepEqual(await p.locator('.farm-ground canvas:first-child').evaluate(c => [c.width,c.height]),[3344,2266]);
+      for (const pos of ['6,2','7,6','10,4','12,8']) {
+        const piece = p.locator('[data-enemy-cell="'+pos+'"]');
+        assert.equal(await piece.locator('.map-hp').getAttribute('data-name'),'影狼');
+        assert.match(await piece.locator('.beast-clip').evaluate(el=>getComputedStyle(el).filter),/230, 212, 255/);
+      }
+      await p.locator('[data-enemy-cell="6,2"] img').click();
+      assert.match(await p.locator('#details img.enemy-portrait').getAttribute('src'),/base-wolf/);
       await p.keyboard.press('Escape');
     }
     if (episode === 'ep11') {
@@ -171,7 +188,7 @@ try {
       await p.keyboard.press('Escape');
     }
     if (episode === 'ep06') {
-      assert.equal(await p.locator('.piece.enemy').count(),17);
+      assert.equal(await p.locator('.piece.enemy').count(),16);
       assert.deepEqual(await p.locator('.farm-ground canvas:first-child').evaluate(c => [c.width,c.height]),[3344,2266]);
       await checkLight();
       const sample = () => sun.evaluate(c=>{
@@ -186,7 +203,7 @@ try {
       await p.emulateMedia({reducedMotion:'no-preference'});
       await sun.waitFor({state:'visible'});
       assert.equal(await p.locator('.cell.wall').count(),78);
-      assert.equal(await p.locator('[data-enemy-cell="8,1"] .map-hp').getAttribute('data-name'),'魔狼');
+      assert.equal(await p.locator('[data-enemy-cell="8,1"]').count(),0);
       assert.match(await p.innerText('#conditions'),/石門を制圧/);
       assert.match(await p.getAttribute('[data-cell="8,1"]','aria-label'),/街道の石門/);
       assert.match(await p.getAttribute('[data-cell="7,9"]','aria-label'),/回復の泉/);
@@ -272,7 +289,7 @@ try {
       (!node.closest('.player') || (node.getBoundingClientRect().bottom < node.parentElement.getBoundingClientRect().bottom &&
         getComputedStyle(node,'::after').height === '7px'))
     )));
-    for (let n=0;n<(episode==='ep07'||episode==='ep11'?17:episode==='ep08'||episode==='ep10'?16:episode==='ep06'||episode==='ep09'?15:wide?12:10);n++) await p.click('#zoom-in');
+    for (let n=0;n<(['ep07','ep11','ep12'].includes(episode)?17:episode==='ep08'||episode==='ep10'?16:episode==='ep06'||episode==='ep09'?15:wide?12:10);n++) await p.click('#zoom-in');
     assert.equal(await p.locator('#zoom-reset').innerText(),'200%');
     await checkLight();
     await checkSprings();
@@ -535,6 +552,38 @@ try {
     console.log(episode,'OK');
     await p.close();
   }
+  // The rehearsal uses the same command, event timer and rewind as normal play.
+  const p=await browser.newPage({viewport:{width:1672,height:941}});
+  const errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(base+'/campaign-battle.html?story=ep06&art=floating-forest-gate&demo=moonwolf');
+  await p.click('.phase-demo-start');
+  const speaker=id=>p.locator('.field-exchange[data-speaker="'+id+'"]');
+  await speaker('mina').waitFor();
+  await speaker('eris').waitFor();
+  await p.locator('.moonlit .gate-fire').waitFor();
+  const boss=p.locator('[data-enemy-cell="8,1"] .map-hp');
+  assert.equal(await boss.count(),0);
+  assert.doesNotMatch(await p.innerText('#conditions'),/魔狼/);
+  await speaker('lilia').waitFor();
+  assert.equal(await boss.getAttribute('data-name'),'魔狼');
+  await p.locator('.gate-skip').waitFor({state:'detached'});
+  assert.equal(await p.locator('.gate-fire,.gate-sky').count(),0);
+  assert.match(await p.innerText('#conditions'),/魔狼/);
+  await p.click('#rewind');
+  await p.click('dialog.rewind .accept');
+  await p.locator('#field.valley-view').waitFor();
+  assert.equal(await boss.count(),0);
+  assert.doesNotMatch(await p.innerText('#conditions'),/魔狼/);
+  await p.reload();
+  await p.click('.phase-demo-start');
+  await p.click('.gate-skip');
+  await p.locator('#field.moonlit').waitFor();
+  assert.equal(await boss.count(),1);
+  assert.equal(await p.locator('.gate-fire,.gate-sky,.gate-skip,.field-exchange').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('ep06 moonrise OK');
+  await p.close();
 } finally {
   await browser.close();
 }

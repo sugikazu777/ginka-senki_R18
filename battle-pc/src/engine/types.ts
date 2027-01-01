@@ -142,6 +142,8 @@ export interface GameData {
 export interface RosterEntry extends Record<StatKey, number> { id: string; lv: number; exp: number }
 
 export interface Unit extends Record<StatKey, number> {
+  /** A staged arrival waits through this enemy phase, but can defend itself. */
+  waitThroughTurn?: number;
   uid: string; id: string; team: UnitTeam; name: string; cls: string; sprite: string; portrait: string | null;
   lv: number; exp: number; hp: number;
   bonus?: number; mov: number; weapon: Weapon; armor: boolean;

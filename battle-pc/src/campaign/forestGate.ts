@@ -10,13 +10,24 @@ function fieldEngine(names:Record<string,string>) {
   return engine;
 }
 
-export const forestGateEngine = () => fieldEngine({
-  '#':'岩と古木（進入不可）', '_':'森の土道', O:'回復の泉', T:'街道の石門',
-});
+export function forestGateEngine() {
+  const engine=fieldEngine({
+    '#':'岩と古木（進入不可）', '_':'森の土道', O:'回復の泉', T:'街道の石門',
+  });
+  // A newly arrived boss can counterattack, but never initiates combat
+  // before the next player turn. Keep the danger overlay in lockstep.
+  const {planEnemy,threatTiles}=engine.core;
+  engine.core.planEnemy=(s,u)=>u.waitThroughTurn===s.turn
+    ? {x:u.x,y:u.y,target:null,path:[]} : planEnemy(s,u);
+  engine.core.threatTiles=(s,u)=>u.waitThroughTurn===s.turn ? new Set() : threatTiles(s,u);
+  return engine;
+}
 
 export const mistFerryEngine = () => fieldEngine({
   W:'渓谷（進入不可）', B:'吊り橋', r:'山道',
 });
+
+export const starfireEngine = () => fieldEngine({});
 
 export const gardenEngine = () => fieldEngine({
   '#':'苔むした石壁（進入不可）', '_':'苔の床', r:'石畳', B:'石橋', H:'石の祠', T:'苔の祭壇',

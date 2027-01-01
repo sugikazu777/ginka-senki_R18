@@ -17,11 +17,12 @@ import marshBoard from '../../assets/images/collections/tactical-battle/ep10-mar
 import marshBoardHD from '../../assets/images/collections/tactical-battle/ep10-marsh-hd.webp?url';
 import gardenBoard from '../../assets/images/collections/tactical-battle/ep11-garden.webp?url';
 import gardenBoardHD from '../../assets/images/collections/tactical-battle/ep11-garden-hd.webp?url';
-import {forestGateEngine, gardenEngine, marshEngine, mistFerryEngine, mountainPassEngine, villageEngine} from './forestGate';
+import starfireBoard from '../../assets/images/collections/tactical-battle/ep12-starfire.webp?url';
+import starfireBoardHD from '../../assets/images/collections/tactical-battle/ep12-starfire-hd.webp?url';
+import {forestGateEngine, gardenEngine, marshEngine, mistFerryEngine, mountainPassEngine, starfireEngine, villageEngine} from './forestGate';
 import gateBoard from '../../assets/images/collections/tactical-battle/ep06-forest.webp?url';
 import gateBoardHD from '../../assets/images/collections/tactical-battle/ep06-forest-hd.webp?url';
 import originalGate from '../../assets/images/collections/tactical-battle/ep06-miniature.png?url';
-import dusk from '../../assets/images/collections/tactical-battle/ep06-sky.png?url';
 import type {BakedBoard, ScenicMargin} from './raisedBoard';
 import { bridgeArtGrid, bridgeReviewEngine, bridgeTitle } from './bridgeReview';
 import { bridgeArtwork } from './bridgeArtwork';
@@ -45,7 +46,7 @@ import type { Progress as HollowProgress } from '../ep02/progress';
 import { campaignSnapshot, type Episode } from './encounter';
 import type { Pos } from '../engine/battle/api';
 
-export type FieldStage = Episode | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export type FieldStage = Episode | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 
 // 各話の戦場、初期配置を含むルール、目標、演出だけを定義する。
 // 枠・カード・能力値・ズームは全戦場で共通。focus は画面中央に寄せるマス。
@@ -62,7 +63,7 @@ type FieldScene = {
   reviewId: string;
   map?: {
     image: string;
-    panorama?: string;
+    moonlit?: boolean;
     valley?: boolean;
     den?: Pos;
     grid?: { ox:number; oy:number; dx:number; dy:number };
@@ -236,22 +237,42 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
         notice:'石橋を渡り、苔冠の岩鎧獣を退けて、リリアで奥の祭壇を制圧してください。',
       };
     }
+    case 11: {
+      const image = detail === 'standard' ? starfireBoard : starfireBoardHD;
+      const zoom = params.get('zoom');
+      return {
+        title:'星蛍の森', engine:starfireEngine(), reviewId:'ep12-starfire-review',
+        map:{image, moonlit:true, grid:{ox:273,oy:514,dx:48,dy:30.5},
+          margin:{columns:0,top:96,bottom:0},
+          raisedArt:async () => ({composite:image, rim:[
+            [102,610],[388,804],[698,1011],[708,1015],[733,1016],
+            [755,1012],[764,1007],[998,851],[1318,638],[1572,471],
+          ]})},
+        focus:zoom === '100' ? {x:2.5,y:5} : zoom === 'fit' || zoom === '30' ? {x:7.5,y:5} : {x:7.8,y:4.7},
+        initialZoom:zoom === 'fit' ? .33 : zoom === '30' ? .3 : zoom === '100' ? 1 : .39,
+        objective:'敵の全滅',
+        objectiveDetail:'第7ターンまでに現れる増援を含め、すべての敵を倒してください。',
+        notice:'森に潜む影狼に注意。背後からの増援に備え、仲間と離れずに戦いましょう。',
+      };
+    }
     case 5: {
       const engine = forestGateEngine();
+      const moonlit = params.get('light') === 'night';
+      const image = art === 'original' ? originalGate : detail === 'standard' ? gateBoard : gateBoardHD;
       const {title} = engine.data.STAGES[stage];
       const close = params.get('zoom') === '100';
       const overview = ['30','fit'].includes(params.get('zoom') ?? '');
       return {
         title, engine, reviewId:'ep06-forest-gate-review',
-        map:{image:dusk, panorama:dusk, grid:{ox:186,oy:545.5,dx:52,dy:30},
+        map:{image, moonlit, grid:{ox:186,oy:545.5,dx:52,dy:30},
           margin:{columns:0,top:132,bottom:40},
-          raisedArt:async () => ({composite:art === 'original' ? originalGate : detail === 'standard' ? gateBoard : gateBoardHD,
+          raisedArt:async () => ({composite:image,
             rim:art === 'original' ? false : [[134,673],[707,1004],[1537,528]]})},
         focus:overview ? {x:7.5,y:5} : close ? {x:6.95,y:7.15} : {x:8.9,y:6.2},
         initialZoom:overview ? .27 : close ? 1 : .55,
         objective:'街道の石門を制圧',
-        objectiveDetail:'魔狼を退け、リリアで街道の石門に進み「制圧」を選択。リリアが戦闘不能なら他の味方でも制圧できます。',
-        notice:'人里へ続く道を守れ。魔狼を退け、リリアで石門を制圧してください。',
+        objectiveDetail:'リリアで街道の石門に進み「制圧」を選択。リリアが戦闘不能なら他の味方でも制圧できます。',
+        notice:'人里へ続く道を守れ。リリアで石門を制圧してください。',
       };
     }
     case 4: {

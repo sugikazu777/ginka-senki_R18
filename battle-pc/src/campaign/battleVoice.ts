@@ -6,7 +6,7 @@ import exchanges from './exchangeCues.json';
 
 const dialogueBank = new URL('../../assets/audio/voice/battle-exchanges-drama3.mp3',import.meta.url).href;
 const calls = new URL('../../assets/audio/voice/ally-fallen.mp3',import.meta.url).href;
-export type DialogueCue = {start:number; duration:number; text:string; call?:boolean; drama?:boolean; mood?:string};
+export type DialogueCue = {start:number; duration:number; text:string; call?:boolean; drama?:boolean; gate?:boolean; mood?:string};
 type DialogueKind = 'assist'|'guard'|'rescue'|'victory'|'wounded';
 const dialogue:Record<string,Partial<Record<DialogueKind,DialogueCue>>>=exchanges;
 export function dialogueCue(id:string, kind:DialogueKind) {
@@ -26,6 +26,7 @@ export class BattleVoice {
   private sortieReady?:Promise<AudioBuffer|null>;
   private optional=false;
   private dialogueReady?: Promise<AudioBuffer|null>;
+  private gateReady?: Promise<AudioBuffer|null>;
   private dramaReady?: Promise<AudioBuffer|null>;
   private context?: AudioContext;
   private ready?: Promise<AudioBuffer | null>;
@@ -36,9 +37,11 @@ export class BattleVoice {
 
   constructor(private readonly onPlay?: (unit: string, event: Line) => void) {}
 
-  unlock(context?: AudioContext) {
+  unlock(context?: AudioContext, gate=false) {
     if (!context || this.context) return;
     this.context = context;
+    if(gate)this.gateReady=fetch(new URL('../../assets/audio/voice/ep06-gate-drama3.mp3',import.meta.url))
+      .then(r=>r.ok?r.arrayBuffer():null).then(data=>data?context.decodeAudioData(data):null).catch(()=>null);
     this.dramaReady=fetch(new URL('../../assets/audio/voice/field-drama3.mp3',import.meta.url))
       .then(r=>r.ok?r.arrayBuffer():null).then(data=>data?context.decodeAudioData(data):null).catch(()=>null);
     this.sortieReady=fetch(new URL('../../assets/audio/voice/sortie-drama3.mp3',import.meta.url))
@@ -80,7 +83,7 @@ export class BattleVoice {
   speak(cue:DialogueCue) {
     this.stop();
     const ctx=this.context, token=this.generation;
-    const bank=cue.drama?this.dramaReady:cue.call?this.callsReady:this.dialogueReady;
+    const bank=cue.gate?this.gateReady:cue.drama?this.dramaReady:cue.call?this.callsReady:this.dialogueReady;
     if (!ctx || !bank) return;
     void bank.then(buffer=>{
       if (token!==this.generation || !buffer || ctx.state!=='running' || document.hidden ||

@@ -10,7 +10,7 @@ const plinthHeight = 3.2; // In vertical grid steps (dy), five times the origina
 // Only explicit original-art previews keep their own base.
 type Vertex = readonly [number,number];
 type Rim = readonly [Vertex,Vertex,Vertex,...Vertex[]];
-export type BakedBoard = {composite:string; rim:Rim | false};
+export type BakedBoard = {composite:string; rim:Rim | false; lightTint?:string};
 
 async function loadImage(src:string) {
   const image = new Image();
@@ -98,6 +98,16 @@ export async function raisedBoard(art:BakedBoard | string | HTMLCanvasElement, w
       ctx.clip();
     }
     ctx.drawImage(picture,0,0,widthWithSides,paintedHeight);
+    if (art.lightTint) {
+      // Light the terrain once, preserving the silhouette and the shared wooden base.
+      ctx.save();
+      ctx.globalCompositeOperation='multiply';
+      ctx.fillStyle=art.lightTint;
+      ctx.fillRect(0,0,widthWithSides,paintedHeight);
+      ctx.globalCompositeOperation='destination-in';
+      ctx.drawImage(picture,0,0,widthWithSides,paintedHeight);
+      ctx.restore();
+    }
     if (rim) {
       ctx.restore();
       drawPlinth(ctx,grain,rim,depth);
