@@ -92,7 +92,7 @@ import valleyScenery from '../../assets/images/collections/tactical-battle/east-
 const artCommand = '奥義';
 const params = new URLSearchParams(location.search);
 const story = params.get('story');
-const episodeIds = ['ep01','ep02','ep03','ep04','ep05','ep06','ep07','ep08','ep09','ep10'] as const;
+const episodeIds = ['ep01','ep02','ep03','ep04','ep05','ep06','ep07','ep08','ep09','ep10','ep11'] as const;
 const stage = Math.max(0, episodeIds.findIndex(id => id === story)) as FieldStage;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
 const art = params.get('art');
@@ -779,7 +779,7 @@ async function play() {
     const notes = [];
     if (tile.heal) notes.push('HP回復 ' + Math.round(tile.heal * 100) + '%');
     if (tile.noArmor) notes.push('重装進入不可');
-    if (stage === 5 && tile.id === 'throne') notes.push('勝利地点・制圧');
+    if (s.stage.objective === 'seize' && tile.id === 'throne') notes.push('勝利地点・制圧');
     if (den && x === den.x && y === den.y) notes.push('森の小獣の窪み（防衛地点）');
     if (s.stage.enemyBlock?.x === x && s.stage.enemyBlock.y === y) notes.push('苦い草・敵進入不可');
     return {name,stats,notes,heal:tile.heal};
@@ -1018,9 +1018,9 @@ async function play() {
   const terrainMark: Record<string, string> = {
     forest: '林',
     mountain: '山',
-    house: stage === 3 ? '柵' : '家',
+    house: stage === 3 ? '柵' : stage === 10 ? '祠' : '家',
     fort: hasSprings ? '泉' : '砦',
-    throne: stage === 5 ? '石門' : '',
+    throne: stage === 5 ? '石門' : stage === 10 ? '祭壇' : '',
   };
   function setReading(node: Element, label: string, value: number, max: number) {
     node.replaceChildren(textElement('em', label), ' '+value, textElement('small', ' / '+max));
@@ -2315,6 +2315,7 @@ async function play() {
       if (e.type !== 'strike' || !e.defeated) continue;
       const fallen = find(e.target);
       if (isWagon(fallen)) log.push('荷馬車が壊された。補給は受けられません');
+      else if (stage === 10 && fallen.boss) log.push('祭壇への道が開いた。' + (campaignEngine.core.lord(battle.raw()).alive ? 'リリア' : '仲間') + 'で祭壇を制圧してください');
       else if (stage === 5 && fallen.boss) log.push('魔狼は森の奥へ退いた。' + (campaignEngine.core.lord(battle.raw()).alive ? 'リリア' : '仲間') + 'で石門を制圧してください');
       else if (stage === 0 && fallen.boss) log.push(names(fallen) + 'は、群れを率いて森へ退いた');
     }
