@@ -15,7 +15,9 @@ import villageBoard from '../../assets/images/collections/tactical-battle/ep09-v
 import villageBoardHD from '../../assets/images/collections/tactical-battle/ep09-village-model-hd.webp?url';
 import marshBoard from '../../assets/images/collections/tactical-battle/ep10-marsh.webp?url';
 import marshBoardHD from '../../assets/images/collections/tactical-battle/ep10-marsh-hd.webp?url';
-import {forestGateEngine, marshEngine, mistFerryEngine, mountainPassEngine, villageEngine} from './forestGate';
+import gardenBoard from '../../assets/images/collections/tactical-battle/ep11-garden.webp?url';
+import gardenBoardHD from '../../assets/images/collections/tactical-battle/ep11-garden-hd.webp?url';
+import {forestGateEngine, gardenEngine, marshEngine, mistFerryEngine, mountainPassEngine, villageEngine} from './forestGate';
 import gateBoard from '../../assets/images/collections/tactical-battle/ep06-forest.webp?url';
 import gateBoardHD from '../../assets/images/collections/tactical-battle/ep06-forest-hd.webp?url';
 import originalGate from '../../assets/images/collections/tactical-battle/ep06-miniature.png?url';
@@ -43,7 +45,7 @@ import type { Progress as HollowProgress } from '../ep02/progress';
 import { campaignSnapshot, type Episode } from './encounter';
 import type { Pos } from '../engine/battle/api';
 
-export type FieldStage = Episode | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+export type FieldStage = Episode | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 // 各話の戦場、初期配置を含むルール、目標、演出だけを定義する。
 // 枠・カード・能力値・ズームは全戦場で共通。focus は画面中央に寄せるマス。
@@ -217,6 +219,21 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
         initialZoom:zoom === 'fit' ? .33 : zoom === '30' ? .3 : zoom === '100' ? 1 : .43,
         objective:'狐火の白姫を撃破',
         notice:'沼を避けて森を進み、泉にいる狐火の白姫を倒してください。',
+      };
+    }
+    case 10: {
+      const image = detail === 'standard' ? gardenBoard : gardenBoardHD;
+      const zoom = params.get('zoom');
+      return {
+        title:'眠れる石の庭', engine:gardenEngine(), reviewId:'ep11-garden-review',
+        map:{image, grid:{ox:226,oy:524,dx:48,dy:30.5},
+          margin:{columns:0,top:96,bottom:0},
+          raisedArt:async () => ({composite:image, rim:[[82,620],[706,1016.5],[1570,467.5]]})},
+        focus:zoom === '100' ? {x:3.5,y:4} : zoom === 'fit' || zoom === '30' ? {x:7.5,y:5} : {x:7.8,y:4.7},
+        initialZoom:zoom === 'fit' ? .33 : zoom === '30' ? .3 : zoom === '100' ? 1 : .39,
+        objective:'苔の祭壇を制圧',
+        objectiveDetail:'リリアで祭壇に進み「制圧」を選択。リリアが戦闘不能なら他の味方でも制圧できます。',
+        notice:'石橋を渡り、苔冠の岩鎧獣を退けて、リリアで奥の祭壇を制圧してください。',
       };
     }
     case 5: {

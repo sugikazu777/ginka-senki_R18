@@ -18,6 +18,10 @@ export const mistFerryEngine = () => fieldEngine({
   W:'渓谷（進入不可）', B:'吊り橋', r:'山道',
 });
 
+export const gardenEngine = () => fieldEngine({
+  '#':'苔むした石壁（進入不可）', '_':'苔の床', r:'石畳', B:'石橋', H:'石の祠', T:'苔の祭壇',
+});
+
 export const marshEngine = () => fieldEngine({
   W:'沼（進入不可）', O:'白姫の泉',
 });

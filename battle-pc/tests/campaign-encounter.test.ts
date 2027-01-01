@@ -1,5 +1,5 @@
 import { enemyThreats } from '../src/campaign/danger';
-import { forestGateEngine, marshEngine, mistFerryEngine, mountainPassEngine, villageEngine } from '../src/campaign/forestGate';
+import { forestGateEngine, gardenEngine, marshEngine, mistFerryEngine, mountainPassEngine, villageEngine } from '../src/campaign/forestGate';
 import { createLabBattle } from '../src/engine/battle/lab-rules';
 import { apiaryEngine } from '../src/campaign/apiary';
 import { honeyPassEngine } from '../src/campaign/honeyPass';
@@ -460,6 +460,43 @@ test('第10話で前衛が連続して倒れた後のセレナへの攻撃も事
   const result = battle.apply({type:'endPhase'});
   assert.ok(result.ok);
   assert.ok(result.events.some(e=>e.type==='strike' && e.attacker===wolf.uid && e.target==='serena'));
+});
+
+test('第11話はLABの地形・配置・増援を保ち、苔冠の岩鎧獣を退けて祭壇を制圧する', () => {
+  const engine = gardenEngine(), {core} = engine;
+  const battle = createLabBattle(engine,{stage:10,roster:core.standardRoster(10),seed:1111});
+  const s = battle.raw(), ref = createEngine(v8).core;
+  const lab = ref.createBattle(10,ref.standardRoster(10),1111);
+  assert.deepEqual(s.stage.map,lab.stage.map);
+  assert.deepEqual(s.units,lab.units);
+  assert.deepEqual(s.stage.reinforce,lab.stage.reinforce);
+  assert.equal(core.alive(s,'player').length,6);
+  assert.equal(core.alive(s,'enemy').length,15);
+  for (let y=0;y<s.h;y++) for (let x=0;x<s.w;x++) {
+    const tile=core.terrain(s,x,y);
+    assert.deepEqual(tile,{...ref.terrain(lab,x,y),name:tile.name});
+  }
+  const boss = s.units.find(u=>u.boss)!;
+  assert.deepEqual([boss.id,boss.x,boss.y],['margit',14,1]);
+  assert.equal(core.terrain(s,14,1).name,'苔の祭壇');
+  s.turn=4;
+  assert.deepEqual(core.spawnReinforcements(s).map(u=>u.id),['cavalry','cavalry']);
+  s.turn=7;
+  assert.deepEqual(core.spawnReinforcements(s).map(u=>u.id),['knight','soldier']);
+  const lilia=core.lord(s), mina=s.units.find(u=>u.id==='mina')!;
+  Object.assign(lilia,{x:14,y:2});
+  const cmd={type:'seize' as const,unit:lilia.uid,to:{x:14,y:1}};
+  assert.equal(battle.check(cmd).ok,false);
+  boss.alive=false;
+  s.bossDefeated=true;
+  assert.equal(core.outcome(s),null);
+  const ally={...mina,x:14,y:1};
+  assert.equal(core.canSeize(s,ally),false);
+  lilia.alive=false;
+  assert.equal(core.canSeize(s,ally),true);
+  lilia.alive=true;
+  assert.ok(battle.apply(cmd).ok);
+  assert.equal(s.result,'win');
 });
 
 test('第10話の白姫の泉はLABの地形・配置・増援を保ち、狐火の白姫の撃破で勝利する', () => {
