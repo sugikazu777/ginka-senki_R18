@@ -19,7 +19,9 @@ import gardenBoard from '../../assets/images/collections/tactical-battle/ep11-ga
 import gardenBoardHD from '../../assets/images/collections/tactical-battle/ep11-garden-hd.webp?url';
 import starfireBoard from '../../assets/images/collections/tactical-battle/ep12-starfire.webp?url';
 import starfireBoardHD from '../../assets/images/collections/tactical-battle/ep12-starfire-hd.webp?url';
-import {forestGateEngine, gardenEngine, marshEngine, mistFerryEngine, mountainPassEngine, starfireEngine, villageEngine} from './forestGate';
+import crossingBoard from '../../assets/images/collections/tactical-battle/ep13-golden-crossing.webp?url';
+import crossingBoardHD from '../../assets/images/collections/tactical-battle/ep13-golden-crossing-hd.webp?url';
+import {forestGateEngine, gardenEngine, goldenCrossingEngine, marshEngine, mistFerryEngine, mountainPassEngine, starfireEngine, villageEngine} from './forestGate';
 import gateBoard from '../../assets/images/collections/tactical-battle/ep06-forest.webp?url';
 import gateBoardHD from '../../assets/images/collections/tactical-battle/ep06-forest-hd.webp?url';
 import originalGate from '../../assets/images/collections/tactical-battle/ep06-miniature.png?url';
@@ -46,7 +48,7 @@ import type { Progress as HollowProgress } from '../ep02/progress';
 import { campaignSnapshot, type Episode } from './encounter';
 import type { Pos } from '../engine/battle/api';
 
-export type FieldStage = Episode | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+export type FieldStage = Episode | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
 // 各話の戦場、初期配置を含むルール、目標、演出だけを定義する。
 // 枠・カード・能力値・ズームは全戦場で共通。focus は画面中央に寄せるマス。
@@ -253,6 +255,21 @@ export function fieldScene(stage: FieldStage, base: Engine, params: URLSearchPar
         objective:'敵の全滅',
         objectiveDetail:'第7ターンまでに現れる増援を含め、すべての敵を倒してください。',
         notice:'森に潜む影狼に注意。背後からの増援に備え、仲間と離れずに戦いましょう。',
+      };
+    }
+    case 12: {
+      const image = detail === 'standard' ? crossingBoard : crossingBoardHD;
+      const zoom = params.get('zoom');
+      return {
+        title:'金枝の渡し', engine:goldenCrossingEngine(), reviewId:'ep13-golden-crossing-review',
+        map:{image, grid:{ox:241,oy:517,dx:47.8,dy:29.5},
+          margin:{columns:0,top:96,bottom:0},
+          raisedArt:async () => ({composite:image, rim:[[98,615],[720,1009],[1575,495]]})},
+        focus:zoom === '100' ? {x:3.5,y:5.5} : zoom === 'fit' || zoom === '30' ? {x:7.5,y:5} : {x:7.8,y:4.7},
+        initialZoom:zoom === 'fit' ? .33 : zoom === '30' ? .3 : zoom === '100' ? 1 : .39,
+        objective:'金枝の疾風鹿を撃破',
+        objectiveDetail:'対岸の回復の泉にいる金枝の疾風鹿を倒すと勝利します。',
+        notice:'石橋と木橋の先には岩鎧獣が待ち構えています。背後からの増援にも注意してください。',
       };
     }
     case 5: {

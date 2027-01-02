@@ -15,10 +15,19 @@ const load = async src => {
   const file = path.resolve(__dirname, '..', src);
   assert.ok(fs.statSync(file).size > 1024, '未取得の画像 ' + src);
   loaded.add(src);
-  return { src };
+  const hd = /-(greta|odile|margit|sieglinde|elvira)\./.test(src);
+  return { src, naturalWidth: (src.endsWith('.png') ? 1024 : 1792) * (hd ? 2 : 1) };
 };
 let drawn;
-const ctx = { save() {}, translate() {}, restore() {}, drawImage(img) { drawn = img.src; } };
+const ctx = { save() {}, translate() {}, restore() {}, drawImage(img, ...args) {
+  drawn = img.src;
+  if (args.length === 8) {
+    const cols = drawn.endsWith('.png') ? 4 : 8;
+    assert.equal(args[2], img.naturalWidth / cols);
+    assert.equal(args[3], args[2]);
+    assert.ok(args.every(Number.isFinite));
+  }
+} };
 async function check() {
   assert.equal(SRPG.STAGES.length, 15);
   for (const [i, stage] of SRPG.STAGES.entries()) {
@@ -35,6 +44,11 @@ async function check() {
       const spec = beasts.spec(unit);
       assert.ok(spec, '第' + (i + 1) + '話 ' + unit.id);
       assert.ok(loaded.has(beasts.face(unit)));
+      if (unit.id === 'elvira') {
+        assert.equal(i + 1, 15);
+        assert.deepEqual(beasts.placement(unit, 93.6), { scale: 1.5, dx: 0, w: 258, h: 183 });
+        assert.ok(Math.abs(beasts.placement(unit, 48).w - 258 * 48 / 93.6) < 1e-6);
+      }
       if (unit.id === 'greta') {
         const p = beasts.placement(unit, 93.6);
         assert.equal(p.w, 100);

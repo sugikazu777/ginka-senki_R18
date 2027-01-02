@@ -27,6 +27,10 @@ export const mistFerryEngine = () => fieldEngine({
   W:'渓谷（進入不可）', B:'吊り橋', r:'山道',
 });
 
+export const goldenCrossingEngine = () => fieldEngine({
+  W:'川（進入不可）', r:'草に埋もれた踏み跡', O:'回復の泉',
+});
+
 export const starfireEngine = () => fieldEngine({});
 
 export const gardenEngine = () => fieldEngine({

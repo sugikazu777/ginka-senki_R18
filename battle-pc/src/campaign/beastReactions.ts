@@ -1,3 +1,4 @@
+import {validMonsterSheet} from './monsterSheet';
 import {enemyDuration} from './enemyPace';
 
 // Eight columns, two rows per take. The wolves share a four-take layout.
@@ -27,7 +28,7 @@ function take(id:string,action:string) {
   const index=takes[id]?.indexOf(action)??-1;
   if(!image || index<0)return;
   const rows=takes[id].length*2;
-  if(image.naturalWidth!==1792 || image.naturalHeight!==224*rows)return;
+  if(!validMonsterSheet(image, rows))return;
   return {
     url:image.src, rows, size:224/152,
     frames:Array.from({length:16},(_,i)=>({

@@ -91,7 +91,9 @@
     if (sheet && kind !== 'base') {
       const [width, foot] = s[kind], size = width * scale;
       const n = kind === 'attack' ? 256 : 224, cols = kind === 'attack' ? 4 : 8;
-      ctx.drawImage(sheet, i % cols * n, Math.floor(i / cols) * n, n, n, -size / 2, -foot * size / n, size, size);
+      // HD sheets double the source pixels only. Foot coordinates keep their logical units.
+      const cell = sheet.naturalWidth / cols;
+      ctx.drawImage(sheet, i % cols * cell, Math.floor(i / cols) * cell, cell, cell, -size / 2, -foot * size / n, size, size);
     } else {
       ctx.drawImage(base, -s.w * scale / 2, -s.h * scale, s.w * scale, s.h * scale);
     }
@@ -103,7 +105,9 @@
   function placement(u, halfWidth) {
     const s = spec(u);
     if (!s) return null;
-    const scale = halfWidth / 93.6;
+    // 決戦の魔狼は本編換算258px。盤上の全モーションと選択範囲だけを拡大する。
+    const width = episode === 15 && u.id === 'elvira' ? 258 : s.w;
+    const scale = (halfWidth / 93.6) * (width / s.w);
     return { scale, dx: (episode === 8 && u.id === 'greta' ? -28 : 0) * scale, w: s.w * scale, h: s.h * scale };
   }
 

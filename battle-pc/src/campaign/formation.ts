@@ -69,7 +69,7 @@ export class Formation {
   private routes=new Map<string,Pos[]>();
   private plans=new Map<string,Projection>();
   private last='';
-  constructor(private field:HTMLElement,private world:HTMLElement,private core:Core,private at:Point,
+  constructor(private field:HTMLElement,private world:HTMLElement,private core:Core,private at:Point,private allyAt:Point,
     private chime:()=>void) {}
   reset() {
     this.last='';
@@ -147,7 +147,7 @@ export class Formation {
     this.world.classList.remove('proposing');
   }
   private link(layer:HTMLElement,a:Pos,b:Pos,id:string,partner:string) {
-    const p=this.at(a),q=this.at(b);
+    const p=this.allyAt(a),q=this.allyAt(b);
     const strand=mark(layer,'thread',p);
     strand.style.width=Math.hypot(q.x-p.x,q.y-p.y)+'px';
     strand.style.transform='rotate('+Math.atan2(q.y-p.y,q.x-p.x)+'rad)';
@@ -175,12 +175,12 @@ export class Formation {
       ids.push(o.partner.uid);
       skills.push(o.def.name);
       this.link(layer,to,o.partner,u.id,o.partner.id);
-      mark(layer,'linked-foot',this.at(o.partner)).style.color=hues[gameId(o.partner.id)];
+      mark(layer,'linked-foot',this.allyAt(o.partner)).style.color=hues[gameId(o.partner.id)];
     }
     const key=skills.length?[u.uid,to.x,to.y,...ids].join(':'):'';
     if(!key) layer.remove();
     else {
-      mark(layer,'linked-foot',this.at(to)).style.color=hues[gameId(u.id)];
+      mark(layer,'linked-foot',this.allyAt(to)).style.color=hues[gameId(u.id)];
       button.classList.add('paired');
       button.setAttribute('aria-label','奥義');
       button.title+=' ／ 合体可能　'+skills.join('・');
@@ -231,14 +231,15 @@ export class Formation {
         step.style.animationDelay=(i*45+j*22)+'ms';
       }
     });
-    const end=this.at(to);
+    const end=this.allyAt(to);
     const halo=mark(layer,'destination-halo',end);
     const ghost=document.createElement('canvas');
     ghost.width=frame.width;ghost.height=frame.height;
     ghost.getContext('2d')?.drawImage(frame,0,0);
     const model=this.world.querySelector<HTMLElement>('[data-unit="'+CSS.escape(u.uid)+'"]')!;
     ghost.style.height=model.style.getPropertyValue('--figure-height');
-    ghost.style.bottom=model.style.getPropertyValue('--foot-offset');
+    // 足元を輪の中心に置き、到着時と同じスプライトの余白を使う。
+    ghost.style.bottom='calc(50% + '+model.style.getPropertyValue('--foot-offset')+')';
     halo.append(ghost);
     this.showRisks(halo,to,danger.length);
     if(guard && guard.uid!==u.uid) mark(layer,'guard-sign',end);

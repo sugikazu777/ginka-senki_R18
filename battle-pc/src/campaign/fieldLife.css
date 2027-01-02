@@ -1,5 +1,13 @@
 .piece.enemy[data-unit^="greta#"] > :is(img,.beast-clip,.enemy-attack){margin-left:-28px}
 .piece.enemy[data-unit^="greta#"] > img{height:auto;top:auto}
+/* Leave the transparent gap below the antlers open to clicks on the adjacent deer. */
+.piece.enemy.boss[data-unit^="sieglinde#"] > img {
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 75%,9% 65%,9% 31%,0 25%);
+}
+.piece.enemy.boss[data-unit^="sieglinde#"]:where(:not(.acted,.in-reach,.aimed))
+  > :is(img,.beast-clip,.beast-stride,.enemy-attack,.beast-signal) {
+  filter:url(#golden-antlers) drop-shadow(1px 2px 2px #19231eaa);
+}
 .beast-clip,.local-life,.ground-stir,.entry-leaf,.wound-clip {position:absolute;pointer-events:none;display:none}
 @media (prefers-reduced-motion:no-preference){
   .at-rest .enemy:not(.hunting):has(.beast-clip)>img {opacity:0;animation:none}

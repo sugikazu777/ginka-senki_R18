@@ -89,7 +89,7 @@
 #terrain-info:has(.plan-note):not(.opposite) {left:54px}
 .route-step {width:12px;height:6px;border-radius:75% 27% 48% 65%;background:currentColor;
   margin:-3px -6px;box-shadow:0 0 5px #fff;}
-.destination-halo canvas {position:absolute;left:50%;translate:-50% 17px;opacity:.6;filter:drop-shadow(0 0 4px currentColor)}
+.destination-halo canvas {position:absolute;left:50%;translate:-50% 0;opacity:.6;filter:drop-shadow(0 0 4px currentColor)}
 .guard-sign {width:34px;height:40px;background:url('./bulwark-lily.svg') center/contain no-repeat;translate:12px -50px;}
 .piece.enemy.in-reach img {filter:drop-shadow(0 0 3px white) drop-shadow(0 0 8px #ff6839)}
 #terrain-info .plan-note {padding-top:7px;margin:6px 0 0;border-top:1px solid #ebd09269;font-size:15px;font-weight:700;max-width:340px}

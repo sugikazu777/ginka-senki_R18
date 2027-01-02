@@ -102,6 +102,24 @@
 #battle-hud #intel-panel button[aria-pressed=true] {background:#f7dfa8;color:#1e3141;text-shadow:none}
 #battle-hud #close-panel {position:absolute;right:20px;top:16px}
 #panel-tabs {display:flex;gap:6px;margin:4px 0 8px}
+#battle-hud #panel-tabs button {flex:1 0 auto;padding-inline:7px;white-space:nowrap}
+#field-settings {overflow:auto}
+#field-settings h3 {display:flex;align-items:center;gap:12px;margin:12px 0}
+#field-settings h3::after {content:'';height:1px;flex:1;background:linear-gradient(90deg,#dbbb7e99,transparent)}
+.field-setting {
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px;
+  padding:2px 4px
+}
+.field-setting + .field-setting {border-top:1px solid #dbbb7e66;margin-top:12px;padding-top:12px}
+.field-setting label {font:700 18px var(--serif)}
+.field-setting output {color:var(--gold);font-variant-numeric:tabular-nums}
+.field-setting small {grid-column:1/-1;font-size:14px;color:#c5d3df}
+#battle-hud #intel-panel .field-setting button {padding:5px 10px;font-size:15px;border-radius:4px}
+.field-setting input[type=range] {
+  grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--gold);
+  cursor:pointer;touch-action:pan-y
+}
+.field-setting input:focus-visible {outline:2px solid var(--gold);outline-offset:2px}
 
 
 /* Map health stays in screen pixels. Preserve full numeric values for assistive technology. */

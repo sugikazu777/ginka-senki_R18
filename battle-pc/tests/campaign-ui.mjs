@@ -21,6 +21,7 @@ try {
     ['ep10','floating-marsh',6],
     ['ep11','floating-garden',6],
     ['ep12','floating-starfire',6],
+    ['ep13','floating-golden-crossing',6],
   ]) {
     const p = await browser.newPage({viewport:{width:1672,height:941}});
     const errors = [];
@@ -43,7 +44,7 @@ try {
     await p.locator('.farm-ground.raised-hollow canvas:first-child').waitFor({state:'attached'});
     assert.equal(await cards.count(),count);
     assert.equal(await p.locator('.card-portrait-window .portrait').count(),count);
-    const wide = ['ep04','ep05','ep06','ep07','ep08','ep09','ep10','ep11','ep12'].includes(episode);
+    const wide = ['ep04','ep05','ep06','ep07','ep08','ep09','ep10','ep11','ep12','ep13'].includes(episode);
     const terrainInfo = p.locator('#terrain-info');
     const sun = p.locator('.farm-ground .forest-sunlight');
     assert.equal(await sun.count(),episode==='ep06' ? 1 : 0);
@@ -57,7 +58,7 @@ try {
     };
     const checkSprings = async () => {
       const marks = p.locator('.spring-emblem');
-      assert.equal(await marks.count(),episode === 'ep05' || episode === 'ep09' ? 2 : episode === 'ep06' || episode === 'ep08' || episode === 'ep10' ? 1 : 0);
+      assert.equal(await marks.count(),episode === 'ep05' || episode === 'ep09' ? 2 : episode === 'ep06' || episode === 'ep08' || episode === 'ep10' || episode === 'ep13' ? 1 : 0);
       assert.equal(await p.locator('.spring-water').count(),episode === 'ep05' ? 2 : 0);
       assert.ok(await marks.evaluateAll(nodes => nodes.every(mark => {
         const a = mark.getBoundingClientRect();
@@ -95,7 +96,37 @@ try {
       assert.equal(await p.getAttribute('#'+id,'aria-pressed'),'false');
     }
     await p.click('#field-menu');
+    const opacity = p.locator('#grid-opacity');
+    assert.ok(await opacity.isHidden());
+    await p.click('#settings');
+    assert.equal(await p.innerText('#panel-title'),'設定');
+    assert.equal(await p.getAttribute('#settings','aria-pressed'),'true');
+    assert.ok(await opacity.isVisible());
+    assert.ok(await p.locator('#panel-content').isHidden());
+    if (episode === 'ep13') {
+      const lines = () => p.locator('.cell').first().evaluate(cell => getComputedStyle(cell).backgroundImage);
+      const standard = await lines();
+      assert.equal(await opacity.inputValue(),'50');
+      assert.match(standard,/stroke-width='1' stroke-opacity='0.650'/);
+      assert.notEqual(standard,'none');
+      await opacity.press('Home');
+      assert.equal(await lines(),'none');
+      assert.equal(await p.innerText('#grid-value'),'非表示');
+      await opacity.press('End');
+      assert.equal(await opacity.inputValue(),'100');
+      assert.match(await lines(),/stroke-width='2' stroke-opacity='1.000'/);
+      await opacity.press('ArrowLeft');
+      assert.equal(await opacity.inputValue(),'95');
+      await p.click('#intel');
+      assert.ok(await opacity.isHidden());
+      assert.match(await p.innerText('#panel-content'),/敵残数/);
+      await p.click('#settings');
+      assert.equal(await opacity.inputValue(),'95');
+      await p.click('#grid-reset');
+      assert.equal(await lines(),standard);
+    }
     await p.click('#units');
+    assert.ok(await opacity.isHidden());
     assert.ok(await p.locator('#panel-content .unit-row').count()>count);
     await p.keyboard.press('Escape');
     assert.ok(await p.locator('#intel-panel').isHidden());
@@ -105,7 +136,17 @@ try {
     await p.click('#conditions');
     assert.match(await p.innerText('#panel-content'),/勝利/);
     await p.click('#close-panel');
-    assert.equal(await p.locator('#zoom-reset').innerText(),['ep11','ep12'].includes(episode) ? '39%' : episode === 'ep10' ? '43%' : episode === 'ep09' ? '52%' : episode === 'ep08' ? '42%' : episode === 'ep07' ? '36%' : episode === 'ep06' ? '55%' : wide ? '80%' : '100%');
+    assert.equal(await p.locator('#zoom-reset').innerText(),['ep11','ep12','ep13'].includes(episode) ? '39%' : episode === 'ep10' ? '43%' : episode === 'ep09' ? '52%' : episode === 'ep08' ? '42%' : episode === 'ep07' ? '36%' : episode === 'ep06' ? '55%' : wide ? '80%' : '100%');
+    if (episode === 'ep01') {
+      const boss = p.locator('.piece.boss[data-unit^="garda#"]');
+      assert.equal(await boss.evaluate(el=>el.offsetWidth),230);
+      assert.equal(await p.locator('.piece[data-unit^="bandit#"]').first().evaluate(el=>el.offsetWidth),138);
+    }
+    if (episode === 'ep02') {
+      const boss = p.locator('.piece.boss[data-unit^="vera#"]');
+      assert.deepEqual(await boss.evaluate(el=>[el.offsetWidth,parseFloat(el.style.marginTop)]),[224,12]);
+      assert.equal(await p.locator('.piece[data-unit^="merc#"]').first().evaluate(el=>el.offsetWidth),142);
+    }
     if (episode === 'ep07') {
       assert.equal(await p.locator('.cell').count(),176);
       assert.equal(await p.locator('.piece.enemy').count(),11);
@@ -117,6 +158,40 @@ try {
       assert.equal(await p.locator('[data-enemy-cell="10,3"] .map-hp').getAttribute('data-name'),'疾風鹿');
       await p.locator('[data-enemy-cell="10,3"] img').click();
       assert.match(await p.locator('#details img.enemy-portrait').getAttribute('src'),/base-cavalry/);
+      await p.keyboard.press('Escape');
+    }
+    if (episode === 'ep13') {
+      // Units stand forward of their tactical cell, including Rosa in the forest.
+      const positions = {lilia:'1,6', mina:'0,5', elis:'0,6', fiona:'2,5', serena:'1,5', rosa:'2,6'};
+      for (const [hero,cell] of Object.entries(positions)) {
+        const offset = await p.locator('.piece.player[data-hero="'+hero+'"]').evaluate((piece,key) => {
+          const tile = document.querySelector('[data-cell="'+key+'"]');
+          return [piece.offsetLeft-tile.offsetLeft, piece.offsetTop-tile.offsetTop];
+        },cell);
+        assert.deepEqual(offset,[0,24],hero);
+      }
+      assert.equal(await p.locator('.cell').count(),176);
+      assert.equal(await p.locator('.piece.enemy').count(),12);
+      assert.equal(await p.locator('.cell.water[aria-label*="進入不可"]').count(),54);
+      for (const bridge of ['石橋','木橋']) {
+        assert.equal(await p.locator('.cell.bridge[aria-label*="'+bridge+'"]').count(),6);
+      }
+      assert.match(await p.innerText('#conditions'),/金枝の疾風鹿を撃破/);
+      assert.match(await p.getAttribute('[data-cell="13,5"]','aria-label'),/回復の泉.*HP回復 20%/);
+      assert.deepEqual(await p.locator('.farm-ground canvas:first-child').evaluate(c => [c.width,c.height]),[3344,2266]);
+      const boss = p.locator('[data-enemy-cell="13,5"]');
+      assert.equal(await boss.locator('.map-hp').getAttribute('data-name'),'金枝の疾風鹿');
+      const deer = p.locator('[data-enemy-cell="13,4"]');
+      assert.equal(await deer.evaluate(el=>el.offsetWidth),144);
+      assert.deepEqual(await boss.evaluate(el=>[el.offsetWidth,parseFloat(el.style.marginLeft),parseFloat(el.style.marginTop)]),[230,-10,24]);
+      assert.equal(await deer.evaluate(el=>el.offsetLeft-document.querySelector('[data-cell="13,4"]').offsetLeft),-24);
+      // 角が張り出しても、奥の疾風鹿の胴をクリックできる。
+      await deer.locator('img').click();
+      assert.match(await p.locator('#details img.enemy-portrait').getAttribute('src'),/base-cavalry/);
+      await p.keyboard.press('Escape');
+      await boss.locator('.beast-clip').waitFor({state:'attached'});
+      await boss.locator('img').click();
+      assert.match(await p.locator('#details img.enemy-portrait').getAttribute('src'),/base-sieglinde/);
       await p.keyboard.press('Escape');
     }
     if (episode === 'ep12') {
@@ -140,6 +215,11 @@ try {
       assert.equal(await p.locator('.cell.house[aria-label*="石の祠"]').count(),6);
       assert.equal(await p.locator('.cell.bridge[aria-label*="石橋"]').count(),3);
       assert.match(await p.innerText('#conditions'),/苔冠の岩鎧獣を撃破/);
+      const boss = p.locator('.piece.boss[data-unit^="margit#"]');
+      assert.deepEqual(await boss.evaluate(el=>[el.offsetWidth,parseFloat(el.style.marginLeft),parseFloat(el.style.marginTop)]),[241,12,-2]);
+      const anchor = await boss.locator('.map-hp').evaluate(el=>parseFloat(el.style.getPropertyValue('--hp-anchor')));
+      assert.ok(Math.abs(anchor - 12) < .01);
+      assert.deepEqual(await p.locator('.piece[data-unit^="knight#"]').evaluateAll(ns=>ns.map(n=>n.offsetWidth)),[150,150,150]);
       assert.match(await p.getAttribute('[data-cell="14,1"]','aria-label'),/苔の祭壇.*HP回復 10%/);
       assert.doesNotMatch(await p.getAttribute('[data-cell="14,1"]','aria-label'),/制圧/);
       assert.deepEqual(await p.locator('.farm-ground canvas:first-child').evaluate(c => [c.width,c.height]),[3344,2266]);
@@ -158,6 +238,9 @@ try {
       assert.equal(await p.locator('.cell.water[aria-label*="進入不可"]').count(),23);
       assert.equal(await p.locator('.piece.enemy').count(),13);
       assert.match(await p.innerText('#conditions'),/狐火の白姫を撃破/);
+      const princess = p.locator('.piece.boss[data-unit^="odile#"]');
+      assert.deepEqual(await princess.evaluate(el=>[el.offsetWidth,parseFloat(el.style.marginLeft),parseFloat(el.style.marginTop)]),[230,34,10]);
+      assert.equal(await p.locator('[data-enemy-cell="11,2"]').evaluate(el=>el.offsetWidth),144);
       assert.match(await p.getAttribute('[data-cell="13,4"]','aria-label'),/白姫の泉.*HP回復 20%/);
       assert.deepEqual(await p.locator('.farm-ground canvas:first-child').evaluate(c => [c.width,c.height]),[3344,2266]);
       for (const [pos,name] of [['13,4','狐火の白姫'],['6,2','影狼'],['11,2','鬼火狐']]) {
@@ -184,6 +267,13 @@ try {
       assert.match(await p.getAttribute('[data-cell="13,4"]','aria-label'),/回復の泉/);
       assert.match(await p.getAttribute('[data-cell="0,0"]','aria-label'),/岩山.*重装進入不可/);
       assert.equal(await p.locator('[data-enemy-cell="13,4"] .map-hp').getAttribute('data-name'),'夕星の雪梟');
+      const owl = p.locator('.piece.boss[data-unit^="greta#"]');
+      assert.deepEqual(await owl.evaluate(el=>[el.offsetWidth,parseFloat(el.style.marginLeft),parseFloat(el.style.marginTop)]),[140,-6,6]);
+      const wolf = p.locator('.spring-wolf[data-enemy-cell="14,3"]');
+      assert.deepEqual(await wolf.evaluate(el=>{
+        const cell = document.querySelector('[data-cell="14,3"]');
+        return [el.offsetLeft-cell.offsetLeft,el.offsetTop-cell.offsetTop];
+      }),[62,-18]);
       await p.locator('[data-enemy-cell="13,4"] img').click();
       assert.match(await p.locator('#details img.enemy-portrait').getAttribute('src'),/face-greta/);
       await p.keyboard.press('Escape');
@@ -210,6 +300,10 @@ try {
       assert.match(await p.getAttribute('[data-cell="7,9"]','aria-label'),/回復の泉/);
     }
     if (episode === 'ep05') {
+      const boss = p.locator('.piece.boss[data-unit^="ingrid#"]');
+      assert.deepEqual(await boss.evaluate(el=>[el.offsetWidth,parseFloat(el.style.marginLeft),parseFloat(el.style.marginTop)]),[235,-4,-30]);
+      const bears = p.locator('.piece[data-unit^="armor#"]');
+      assert.deepEqual(await bears.evaluateAll(nodes=>nodes.map(n=>n.offsetWidth)),[150,150,150]);
       assert.equal(await p.locator('.piece.enemy').count(),15);
       assert.equal(await p.locator('.cell').count(),176);
       assert.equal(await p.locator('.cell.fort[aria-label*="回復の泉"]').count(),2);
@@ -233,7 +327,12 @@ try {
       assert.equal(await p.locator('.piece.enemy').count(),11);
       assert.equal(await p.locator('.cell').count(),176);
       assert.equal(await p.locator('.cell.house[aria-label*="木柵"]').count(),6);
-      assert.equal(await p.locator('.cell.throne[aria-label*="森の祭壇"]').count(),1);
+      const altar = p.locator('.cell.throne[aria-label*="森の祭壇"]');
+      assert.equal(await altar.count(),1);
+      const boss = p.locator('.piece.boss[data-unit^="morgana#"]');
+      assert.equal(await boss.getAttribute('data-enemy-cell'),await altar.getAttribute('data-cell'));
+      assert.deepEqual(await boss.evaluate(el=>[el.offsetWidth,parseFloat(el.style.marginLeft),parseFloat(el.style.marginTop)]),[218,16,6]);
+      assert.equal(await p.locator('.piece[data-unit^="mage#"]').first().evaluate(el=>el.offsetWidth),140);
       assert.match(await p.locator('#objective').textContent(),/敵を全て撃退/);
       assert.match(await p.locator('#defeat').textContent(),/味方が全員戦闘不能/);
       assert.equal(await p.locator('.cell.bridge').count(),5);
@@ -290,7 +389,7 @@ try {
       (!node.closest('.player') || (node.getBoundingClientRect().bottom < node.parentElement.getBoundingClientRect().bottom &&
         getComputedStyle(node,'::after').height === '7px'))
     )));
-    for (let n=0;n<(['ep07','ep11','ep12'].includes(episode)?17:episode==='ep08'||episode==='ep10'?16:episode==='ep06'||episode==='ep09'?15:wide?12:10);n++) await p.click('#zoom-in');
+    for (let n=0;n<(['ep07','ep11','ep12','ep13'].includes(episode)?17:episode==='ep08'||episode==='ep10'?16:episode==='ep06'||episode==='ep09'?15:wide?12:10);n++) await p.click('#zoom-in');
     assert.equal(await p.locator('#zoom-reset').innerText(),'200%');
     await checkLight();
     await checkSprings();
@@ -568,6 +667,7 @@ try {
   assert.doesNotMatch(await p.innerText('#conditions'),/魔狼/);
   await speaker('lilia').waitFor();
   assert.equal(await boss.getAttribute('data-name'),'魔狼');
+  assert.equal(await p.locator('.piece.boss[data-unit^="helga#"]').evaluate(el=>el.offsetWidth),224);
   await p.locator('.gate-skip').waitFor({state:'detached'});
   assert.equal(await p.locator('.gate-fire,.gate-sky').count(),0);
   assert.match(await p.innerText('#conditions'),/魔狼を撃破/);

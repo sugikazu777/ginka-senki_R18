@@ -48,6 +48,7 @@ export class CombatSound {
     if (id === 'archer' || id === 'sniper' || id === 'greta') this.play('hawk');
     else if (id === 'knight' || id === 'margit') this.play('shield',.75);
     else if (bear || id === 'berserker') this.play('bear');
+    else if (id === 'sieglinde') this.play('pounce',.9,.6);
     else this.play('wolf', id === 'merc' || id === 'vera' ? 1.18 : 1);
     this.play('fade', bear ? .83 : 1, .7);
   }

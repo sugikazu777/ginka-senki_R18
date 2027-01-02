@@ -6,12 +6,14 @@ type Sample = typeof slots[number];
 type Surface = 'grass'|'stone'|'wood'|'water';
 type Hero = Exclude<Sample,Surface>;
 
-// Chapter four uses the same terrain code for its northern stone bridge and
-// southern footbridge. Chapters five and six paint the healing forts as springs.
+// The two bridges in chapters four and thirteen share the same LAB terrain code.
 export function footing(stage: number, code: string, y: number): Surface {
   if (stage === 10 && (code === 'B' || code === 'r' || code === 'H')) return 'stone';
-  if (code === 'B') return stage === 3 && y === 2 ? 'stone' : 'wood';
-  if (code === 'W' || (code === 'O' && (stage === 4 || stage === 5 || stage === 7 || stage === 9))) return 'water';
+  if (code === 'B') {
+    const stone = (stage === 3 && y === 2) || (stage === 12 && y === 4);
+    return stone ? 'stone' : 'wood';
+  }
+  if (code === 'W' || (code === 'O' && (stage === 4 || stage === 5 || stage === 7 || stage === 9 || stage === 12))) return 'water';
   if ((stage === 6 || stage === 7) && code === 'r') return 'stone';
   if ((stage === 5 || stage === 10) && code === '_') return 'grass';
   if (code === '_' || code === 'T' || code === 'M' || (code === 'O' && stage === 2)) return 'stone';
