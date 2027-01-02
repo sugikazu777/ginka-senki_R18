@@ -6,6 +6,30 @@
     <title>銀花戦記 — 戦闘</title>
   </head>
   <body>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <!-- Isolate warm gold from the chestnut coat, even as the stag lowers its head. -->
+        <filter id="golden-antlers" color-interpolation-filters="sRGB">
+          <feColorMatrix in="SourceGraphic" type="matrix" result="gold"
+            values="1.12 0 0 0 .03
+                    0 1.1 0 0 .03
+                    0 0 1 0 .12
+                    0 5 -5 0 -.45"/>
+          <feComposite in="gold" in2="SourceAlpha" operator="in" result="crown"/>
+          <feGaussianBlur in="crown" stdDeviation="2.1" result="blur"/>
+          <feColorMatrix in="blur" type="matrix" result="shadow"
+            values="0 0 0 0 .12
+                    0 0 0 0 .12
+                    0 0 0 0 .13
+                    0 0 0 1.6 0"/>
+          <feMerge>
+            <feMergeNode in="shadow"/>
+            <feMergeNode in="SourceGraphic"/>
+            <feMergeNode in="crown"/>
+          </feMerge>
+        </filter>
+      </defs>
+    </svg>
     <main id="field">
       <section id="board" aria-label="戦術マップ"></section>
       <div id="battle-hud">
@@ -26,9 +50,21 @@
           <section id="intel-panel" class="glass" aria-labelledby="panel-title" hidden>
             <h2 id="panel-title"></h2>
             <div id="panel-tabs">
-              <button id="mission">勝敗条件</button><button id="intel">戦場情報</button><button id="units">ユニット一覧</button>
+              <button id="mission">勝敗条件</button><button id="intel">戦場情報</button><button id="units">ユニット一覧</button><button id="settings" aria-controls="field-settings">設定</button>
             </div>
             <div id="panel-content"></div>
+            <div id="field-settings" hidden>
+              <section aria-labelledby="map-settings-title">
+                <h3 id="map-settings-title">マップ表示</h3>
+                <div class="field-setting">
+                  <label for="grid-opacity">グリッド線の濃さ</label>
+                  <output for="grid-opacity" id="grid-value"></output>
+                  <button id="grid-reset" type="button" aria-label="グリッド線の濃さを標準に戻す">標準に戻す</button>
+                  <input id="grid-opacity" type="range" min="0" max="100" step="5" value="50" aria-describedby="grid-hint">
+                  <small id="grid-hint">標準は50です。0でも移動・攻撃・危険範囲は表示されます。</small>
+                </div>
+              </section>
+            </div>
             <button id="close-panel">閉じる</button>
           </section>
         </nav>

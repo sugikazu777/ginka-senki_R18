@@ -44,6 +44,7 @@ import {idleMapFrame, mapSpriteHeight, feetAnchorY, motionAtlases} from '../s01/
 import { CELL_X, CELL_Y, farmBackdrop, screen, setBoardView } from '../s01/projection';
 import {usesLab, defaultRules} from './encounter';
 import {battleCues, defenseLine} from '../ep02/defense';
+import {drawForest} from './forestCanopy';
 import {artHeight, artWidth, boardPadding, raisedBoard} from './raisedBoard';
 import {audioUrl} from '../ep01/adoptedAudio';
 import {battleLines, beginBattleFlags, isWagon, recordBattleEvents, wagonOf, type BattleLine} from './eastRoad';
@@ -64,6 +65,7 @@ import {acknowledge, beastIdle, condition, posture, stir, terrainLife} from './f
 import {AllyReactions} from './allyReactions';
 import {decorateField} from './scenery';
 import './fieldHud.css';
+import {bindFieldSettings} from './fieldSettings';
 import {fieldOutput} from './fieldAudio';
 import {
   actorName,
@@ -92,10 +94,22 @@ import forest from '../../assets/images/backgrounds/forest/hollow.webp?url';
 import moonlitValley from '../../assets/images/collections/tactical-battle/moonlit-valley.webp?url';
 import valleyScenery from '../../assets/images/collections/tactical-battle/east-farm-valley-panorama.webp?url';
 
+// マス座標を変えずに、盤上の表示幅と足元の位置を調整する（等倍時のpx）。
+const bossLayout = new Map<string, {width: number; offsetX?: number; offsetY: number}>([
+  ['garda', {width: 230, offsetY: 0}],
+  ['vera', {width: 224, offsetY: 12}],
+  ['morgana', {width: 218, offsetX: 16, offsetY: 6}],
+  ['ingrid', {width: 235, offsetX: -4, offsetY: -30}],
+  ['helga', {width: 224, offsetY: 0}],
+  ['greta', {width: 140, offsetX: -6, offsetY: 6}],
+  ['odile', {width: 230, offsetX: 34, offsetY: 10}],
+  ['margit', {width: 241, offsetX: 12, offsetY: -2}],
+  ['sieglinde', {width: 230, offsetX: -10, offsetY: 24}],
+]);
 const artCommand = '奥義';
 const params = new URLSearchParams(location.search);
 const story = params.get('story');
-const episodeIds = ['ep01','ep02','ep03','ep04','ep05','ep06','ep07','ep08','ep09','ep10','ep11','ep12'] as const;
+const episodeIds = ['ep01','ep02','ep03','ep04','ep05','ep06','ep07','ep08','ep09','ep10','ep11','ep12','ep13'] as const;
 const stage = Math.max(0, episodeIds.findIndex(id => id === story)) as FieldStage;
 const chapter = stage === 0 ? 'chapter01.html' : 'chapter02.html';
 const art = params.get('art');
@@ -181,6 +195,24 @@ async function play() {
     x: (p.x + p.y - (battle.raw().w + battle.raw().h - 2) / 2) * CELL_X,
     y: (p.y - p.x + (battle.raw().w - battle.raw().h) / 2) * CELL_Y,
   });
+  // 味方はマス中央から手前へ。移動先の予告と歩行も同じ基準で描く。
+  const allyDrop = 24;
+  const allyAt = (cell: Pos) => {
+    const p = at(cell);
+    return {x: p.x, y: p.y + allyDrop};
+  };
+  // 泉の周囲で重なる通常敵は、そのマスにいる間だけずらす。移動経路も同じ投影を使う。
+  function piecePoint({id, team}: Unit, cell: Pos) {
+    const p = team === 'player' ? allyAt(cell) : at(cell);
+    const springWolf = stage === 7 && id === 'mage' && cell.x === 14 && cell.y === 3;
+    const springBear = stage === 7 && id === 'armor' && cell.x === 12 && cell.y === 4;
+    const springDeer = stage === 12 && id === 'cavalry' && cell.x === 13 && cell.y === 4;
+    return {
+      x: p.x + (springWolf ? 62 : springBear ? -22 : springDeer ? -24 : 0),
+      y: p.y + (springWolf ? -18 : springBear ? 6 : 0),
+      springWolf, springDeer,
+    };
+  }
   root.classList.toggle('illustrated-farm', !!map);
   document.title = '銀花戦記 — ' + title;
   root.querySelector('h1')!.append(textElement('span','第' + (stage + 1) + '話'), title);
@@ -268,8 +300,12 @@ async function play() {
   document.addEventListener('pointerdown', startMusic, true);
   document.addEventListener('keydown', startMusic, true);
   addEventListener('pagehide', () => bgm.dispose());
+  const settings = el('field-settings');
+  bindFieldSettings(settings, board);
   const panel = el('intel-panel');
-  type MenuPage = 'conditions' | 'intel' | 'units' | 'help';
+  const panels = {conditions:'勝利・敗北条件', intel:'戦場情報', units:'ユニット一覧', settings:'設定', help:'操作方法'};
+  type MenuPage = keyof typeof panels;
+  const tabs = [['mission','conditions'],['intel','intel'],['units','units'],['settings','settings']] as const;
   let shownPage: MenuPage | undefined;
   let menuOrigin = el('field-menu');
   root.style.setProperty('--hud-icons', 'url("' + iconAtlas + '")');
@@ -280,9 +316,12 @@ async function play() {
   }
   function fillPanel(page: MenuPage) {
     const s = battle.raw(), content = el('panel-content');
-    el('panel-title').textContent = {conditions:'勝利・敗北条件', intel:'戦場情報', units:'ユニット一覧', help:'操作方法'}[page];
+    el('panel-title').textContent = panels[page];
     content.replaceChildren();
     el('panel-tabs').hidden = page === 'help';
+    settings.hidden = page !== 'settings';
+    content.hidden = page === 'settings';
+    if (page === 'settings') return;
     if (page === 'help') {
       for (const line of [
         '仲間か顔カードを選び、青いマスへ移動。赤いマスは攻撃範囲です。',
@@ -316,12 +355,12 @@ async function play() {
     for (const id of ['conditions','help','field-menu']) {
       el(id).setAttribute('aria-expanded',String(!!page && el(id) === menuOrigin));
     }
-    for (const id of ['mission','intel','units']) {
-      el(id).setAttribute('aria-pressed', String((id === 'mission' ? 'conditions' : id) === page));
+    for (const [id,target] of tabs) {
+      el(id).setAttribute('aria-pressed', String(target === page));
     }
     if (page) {
       fillPanel(page);
-      el('panel-content').scrollTop = 0;
+      (page === 'settings' ? settings : el('panel-content')).scrollTop = 0;
     }
   }
   const menu = panel.parentElement!;
@@ -336,9 +375,7 @@ async function play() {
       el('close-panel').focus({preventScroll:true});
     };
   }
-  el('mission').onclick = () => showMenu('conditions');
-  el('intel').onclick = () => showMenu('intel');
-  el('units').onclick = () => showMenu('units');
+  for (const [id,page] of tabs) el(id).onclick = () => showMenu(page);
   function closeMenu() { showMenu(); menuOrigin.focus({preventScroll:true}); }
   el('close-panel').onclick = closeMenu;
   document.addEventListener('pointerdown', event => {
@@ -520,8 +557,8 @@ async function play() {
         el('unit-context').hidden = true;
         el('notice').textContent = names(u) + '　移動中';
         const steps = path.length - 1;
-        const points = path.map(at);
-        const advance = showRoute(world, points);
+        const points = path.map(allyAt);
+        const advance = showRoute(world, path.map(at));
         const pass=makeWay(node,points,i=>{
           const ally=displayedAt(path[i]);
           if(!ally || ally===u || ally.team!=='player' || isWagon(ally))return null;
@@ -534,9 +571,9 @@ async function play() {
         await timeline(steps * walkStepMs(id), () => speed, progress => {
           const {edge,distance,back,side,turning,lean} = sample(progress);
           const pose = walkPose(path, distance * STEP_MS);
-          const screen = at(pose.pos);
+          const screen = allyAt(pose.pos);
           pass(distance,screen);
-          advance(distance / steps, screen);
+          advance(distance / steps, at(pose.pos));
           const step = Math.floor(distance);
           if (step !== lastStep) {
             if (step===edge && turning) previous=lastPose(node, walking.surface);
@@ -599,7 +636,7 @@ async function play() {
   const presence = new FieldPresence(world,at,stage);
   const pack = new WolfPack(world);
   const moments = new FieldMoments(world,at,stage,den);
-  const formation=new Formation(root,world,campaignEngine.core,at,()=>air.play('bell'));
+  const formation=new Formation(root,world,campaignEngine.core,at,allyAt,()=>air.play('bell'));
   const cancelIdle=()=>{
     pack.clear();
     gestures.clear();
@@ -701,6 +738,16 @@ async function play() {
     const inset = Math.max(boardPadding,map.margin?.top ?? 0);
     const side = (map.margin?.side ?? 0)/artWidth;
     Object.assign(terrain.style,{position:'absolute',left:-side*100+'%',width:(1+2*side)*100+'%',height:drawHeight/artHeight*100+'%',top:-inset/artHeight*100+'%'});
+    // Preserve the archived artwork on the original comparison routes.
+    const model = typeof terrainArt === 'object' && 'composite' in terrainArt;
+    if ((model && art !== 'original') || stage === 1 || stage === 4) {
+      const state = battle.raw();
+      const trees: Pos[] = [];
+      for (let y=0; y<state.h; y++) for (let x=0; x<state.w; x++) {
+        if (campaignEngine.core.terrain(state,x,y).id === 'forest') trees.push({x,y});
+      }
+      await drawForest(terrain,stage,trees,g,map.margin?.side ?? 0,inset);
+    }
     ground.append(terrain);
     if(gate && typeof terrainArt==='object' && 'composite' in terrainArt){
       const {canvas:night}=await raisedBoard({...terrainArt,lightTint:'#8bbcff'},battle.raw().w,battle.raw().h,g.ox,g.oy,g.dx,g.dy,map.margin);
@@ -791,9 +838,9 @@ async function play() {
   function terrainDetails(x:number,y:number) {
     const s = battle.raw();
     const tile = campaignEngine.core.terrain(s,x,y);
-    const name = stage === 6 && tile.id === 'house'
-      ? (y === 1 ? '狩人の家' : '木こり小屋')
-      : tile.name.replace(/（進入不可）$/,'');
+    let name = tile.name.replace(/（進入不可）$/,'');
+    if (stage === 6 && tile.id === 'house') name = y === 1 ? '狩人の家' : '木こり小屋';
+    if (stage === 12 && tile.id === 'bridge') name = y === 4 ? '石橋' : '木橋';
     const stats = tile.cost >= 99 ? [] :
       [['移動コスト',String(tile.cost)],['守備','+'+tile.def],['回避','+'+tile.avo]];
     const notes = [];
@@ -982,7 +1029,7 @@ async function play() {
       render();
       if (positioned) {
         world.querySelector('.cell.chosen')?.classList.add('arrived');
-        if(path.length>1)pack.spot(at(path[0]),at(p));
+        if(path.length>1)pack.spot(allyAt(path[0]),allyAt(p));
         if(path.length>1 && !battle.canto()){
           if(partners.length)endLink=linkGesture(world,actor,partners,voices,demo==='living'||demo==='duet');
           else {
@@ -1033,7 +1080,7 @@ async function play() {
     if (event.code === 'KeyD' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
       !document.querySelector('dialog[open]') && !root.inert) el('danger-zone').click();
   });
-  const hasSprings = stage === 4 || stage === 5 || stage === 7 || stage === 8 || stage === 9;
+  const hasSprings = stage === 4 || stage === 5 || stage === 7 || stage === 8 || stage === 9 || stage === 12;
   const terrainMark: Record<string, string> = {
     forest: '林',
     mountain: '山',
@@ -1230,14 +1277,16 @@ async function play() {
     const active=s.units.filter(unit=>unit.alive);
     const shown=(unit:Unit)=>positioned && unit===actor && destination ? destination : unit;
     const sides={
-      player:active.filter(u=>u.team==='player').map(u=>at(shown(u))),
+      player:active.filter(u=>u.team==='player').map(u=>allyAt(shown(u))),
       enemy:active.filter(u=>u.team==='enemy').map(at),
     };
     for (const u of active) {
-      const p = at(shown(u)),
+      const p = piecePoint(u, shown(u)),
         wagon = isWagon(u),
         art = wagon ? {width:143, url:cart} : enemyIdleArt.get(u.id),
         piece = document.createElement('div');
+      const layout = bossLayout.get(u.id);
+      const size = layout?.width ?? art?.width;
       piece.className =
         'piece ' + (wagon ? 'wagon' : u.team) + (u.boss ? ' boss' : '') + (u.acted && !wagon ? ' acted' : '');
       piece.style.cssText =
@@ -1246,11 +1295,15 @@ async function play() {
         'px;top:' +
         p.y +
         'px;width:' +
-        (art ? art.width : 100) +
+        (size ?? 100) +
         'px;height:' +
-        (art ? art.width : 120) +
+        (size ?? 120) +
         'px;z-index:' +
         (2000 + Math.round(p.y));
+      if (layout?.offsetX) piece.style.marginLeft = layout.offsetX + 'px';
+      if (layout?.offsetY) piece.style.marginTop = layout.offsetY + 'px';
+      piece.classList.toggle('spring-wolf', p.springWolf);
+      piece.classList.toggle('spring-deer', p.springDeer);
       piece.dataset.unit = u.uid;
       piece.classList.toggle('focused',u === actor);
       if(u.team==='player'){
@@ -1282,7 +1335,7 @@ async function play() {
       const frame = u.team === 'player' ? idleFrames.get(id) : undefined;
       const watch=!s.result && !wagon ? presence.watch(piece,p,
         u.team==='player'?sides.enemy:sides.player,
-        u===target && u.team==='enemy' && actor ? at(shown(actor)) : undefined) : undefined;
+        u===target && u.team==='enemy' && actor ? allyAt(shown(actor)) : undefined) : undefined;
       if (frame) {
         const h = mapSpriteHeight(id);
         piece.style.setProperty('--figure-height', h+'px');
@@ -1298,7 +1351,7 @@ async function play() {
         const pose = u === actor && target?.team === 'enemy'
           ? battlePose(id, p, at(target))
           : (u === actor && positioned ? arrivalPose(id) : undefined) ?? alertPose ?? stances.get(u.uid);
-        presence.shade(piece,p,pose?.url ?? motionAtlases[(id+'.webp') as keyof typeof motionAtlases]);
+        presence.shade(piece,at(shown(u)),pose?.url ?? motionAtlases[(id+'.webp') as keyof typeof motionAtlases]);
         if (pose) faceOpponent(figure, pose);
         dressIdle(figure,id,frame,pose?.direction);
         if (!s.result) dressWound(piece,figure);
@@ -1393,11 +1446,8 @@ async function play() {
         context.append(textElement('strong', character.skillName), textElement('p', character.skillDesc));
       }
       const feet = positioned && u === actor && destination ? destination : u;
-      const terrain = campaignEngine.core.terrain(s, feet.x, feet.y);
-      const effects = ['移動コスト ' + terrain.cost, '守備 +' + terrain.def, '回避 +' + terrain.avo];
-      if (terrain.heal) effects.push('HP回復 ' + Math.round(terrain.heal * 100) + '%');
-      if (terrain.noArmor) effects.push('重装進入不可');
-      context.title = '足元の地形　' + terrain.name + '　' + effects.join('　');
+      const {name,stats,notes} = terrainDetails(feet.x,feet.y);
+      context.title = ['足元の地形',name,...stats.map(stat=>stat.join(' ')),...notes].join('　');
     }
     const details = el('details');
     details.querySelector('img')?.dispatchEvent(new Event('retire'));
@@ -1926,9 +1976,9 @@ async function play() {
         stances.delete(e.unit);
         const node = piece(e.unit);
         if (!node) continue;
-        const dest = at(e.to);
+        const mover=battle.raw().units.find(u=>u.uid===e.unit)!;
+        const dest = piecePoint(mover, e.to);
         if (!reduced) {
-          const mover=battle.raw().units.find(u=>u.uid===e.unit)!;
           pack.release(node);
           await introduce(mover,node);
           node.classList.toggle('hunting',mover.team==='enemy');
@@ -1942,17 +1992,15 @@ async function play() {
             const targets=nextTargets(events,index+1,e.unit,displayed);
             frame([...targets,dest],travel.duration,travel.route.map(at));
           }
-          const positions = (travel?.route ?? [e.from, ...e.path, e.to]).map((p) => ({
-            left: at(p).x + 'px',
-            top: at(p).y + 'px',
-          }));
+          const route = (travel?.route ?? [e.from, ...e.path, e.to]).map(p => piecePoint(mover,p));
+          const positions = route.map(p => ({left: p.x + 'px', top: p.y + 'px'}));
           const leap = ginka && e.unit === 'lilia';
           if (leap) positions.splice(1, 0, {
             left: (at(e.from).x + dest.x) / 2 + 'px',
-            top: (at(e.from).y + dest.y) / 2 - 68 + 'px',
+            top: (allyAt(e.from).y + dest.y) / 2 - 68 + 'px',
           });
           if(travel?.duration)pack.pursue(node,dest);
-          const gait=travel && beastStride(node,travel.route.map(at),travel.duration);
+          const gait=travel && beastStride(node,route,travel.duration);
           try {
             await node.animate(positions, {
               duration: travel?.duration ?? (leap ? 340 : Math.min(480, 100 * e.path.length)),
@@ -1961,6 +2009,8 @@ async function play() {
           } finally {gait?.remove();}
         }
         node.classList.remove('hunting');
+        node.classList.toggle('spring-wolf', dest.springWolf);
+        node.classList.toggle('spring-deer', dest.springDeer);
         node.style.left = dest.x + 'px';
         node.style.top = dest.y + 'px';
         node.style.zIndex = String(2000 + Math.round(dest.y));

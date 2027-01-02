@@ -1,3 +1,4 @@
+import {validMonsterSheet} from './monsterSheet';
 import {passBeasts} from '../s01/passBeasts';
 import type {Unit} from '../engine/types';
 import type {Pos} from '../engine/battle/api';
@@ -21,7 +22,7 @@ export function beastIdle(node:HTMLElement,id:string,index:number,critical:boole
   if(!cache.has(id)){
     const img=new Image();
     img.src=url;
-    cache.set(id,img.decode().then(()=>img.naturalWidth===1792 && img.naturalHeight===1792,()=>false));
+    cache.set(id,img.decode().then(()=>validMonsterSheet(img, 8),()=>false));
   }
   void cache.get(id)!.then(ok=>{
     if(!ok||!node.isConnected)return;
@@ -105,7 +106,7 @@ export function terrainLife(cell:HTMLElement,stage:number,kind:string,code:strin
     cell.append(item);
   };
   if(kind==='water'){
-    if(stage===2 || stage===3){
+    if(stage===2 || stage===3 || stage===12){
       add('current');
       if(byBridge)add('foam');
       if(seed%4===0)add('floating-leaf');

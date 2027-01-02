@@ -1,3 +1,4 @@
+import {validMonsterSheet} from './monsterSheet';
 import './reactions.css';
 import {beastCue} from './beastReactions';
 
@@ -21,7 +22,7 @@ export function prepareReaction(id: string) {
 
 function strip(id: string, rows: number, cls: string) {
   const image = textures.get(id);
-  if (quiet.matches || image?.naturalWidth !== 1792 || image.naturalHeight !== 224 * rows) return;
+  if (quiet.matches || !image || !validMonsterSheet(image, rows)) return;
   const layer = document.createElement('span');
   layer.className = cls;
   layer.setAttribute('aria-hidden', 'true');

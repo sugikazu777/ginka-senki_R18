@@ -31,16 +31,27 @@ export function layoutMapHp(world:HTMLElement, scale:number) {
   const labels = Array.from(world.querySelectorAll<HTMLElement>('.map-hp'), badge=>{
     const piece = badge.parentElement!;
     const p = feet(piece);
-    const x = p.x * scale, y = p.y * scale;
+    const x = (p.x + (parseFloat(piece.style.marginLeft) || 0)) * scale;
+    const y = (p.y + (parseFloat(piece.style.marginTop) || 0)) * scale;
     const ally = piece.classList.contains('player');
     // 夕星の雪梟は泉の左に翼を広げるため、名前の配置判定も立ち姿に合わせる。
     const owl = piece.dataset.unit?.startsWith('greta#');
-    const h = (ally ? 147 : owl ? 165 : piece.offsetHeight * .72) * scale;
+    const stag = piece.dataset.unit?.startsWith('sieglinde#');
+    const h = (ally ? 147 : owl ? piece.offsetHeight * 1.65 : piece.offsetHeight * (stag ? .86 : .72)) * scale;
     const body = { x:owl ? x-28*scale : x, y:y-h/2, w:(ally ? allyWidth : piece.offsetWidth * .76)*scale, h };
     // Start an ally's leader at the crown. Enemy names and gauges share one measured box at the feet.
-    const anchor = ally ? y - h - 7 : y + (piece.classList.contains('wagon') ? 8*scale : 0);
+    // 祭壇の上に立つ月影の妖狼と苔冠の岩鎧獣は、足先を札の上に見せる。
+    const altarBoss = piece.dataset.unit?.startsWith('morgana#') || piece.dataset.unit?.startsWith('margit#');
+    const belowFeet = altarBoss ? 12 : piece.classList.contains('wagon') ? 8 : 0;
+    // 白傷の大熊は泉の印の下、手前の大熊の左に札を置く。混雑時はここから空きを探す。
+    const bear = piece.dataset.unit?.startsWith('ingrid#');
+    // 泉の周囲では名前がボスの翼や角にかからないよう、外側の候補から探す。
+    const preferredX = bear ? -39 : owl && scale > .8 ? 46 :
+      piece.classList.contains('spring-wolf') && scale < .8 ? 34 :
+      piece.classList.contains('spring-deer') && scale < .8 ? -25 : 0;
+    const anchor = ally ? y - h - 7 : y + (bear ? 28 : belowFeet * scale);
     badge.style.setProperty('--hp-anchor', (anchor - y) / scale + 'px');
-    return { badge, body, ally, x, y:anchor, w:badge.offsetWidth, h:badge.offsetHeight };
+    return { badge, body, ally, x, preferredX, y:anchor, w:badge.offsetWidth, h:badge.offsetHeight };
   });
   const placed:{from:Box; box:Box}[] = [];
   // 回復地点の印にはHP札を重ねない。座標は札と同じく盤面原点からの画面ピクセル。
@@ -49,14 +60,14 @@ export function layoutMapHp(world:HTMLElement, scale:number) {
     return {x:mark.offsetLeft*scale, y:mark.offsetTop*scale, w, h};
   });
   for (const item of labels) {
-    const {badge, x, y, w, h} = item;
+    const {badge, x, preferredX, y, w, h} = item;
     // Ease the badge below the feet at low zoom to keep the sprite visible.
     const base = item.ally ? 0 : Math.max(0, h/2 - 13*scale);
-    let box = { x, y:y+base, w, h };
+    let box = { x:x+preferredX, y:y+base, w, h };
     let best = Infinity;
     for (const {dx,dy,cost} of slots) {
       if (cost >= best) break;
-      const next = {x:x+dx, y:y+base+dy, w, h};
+      const next = {x:x+preferredX+dx, y:y+base+dy, w, h};
       if (placed.some(o=>touches(o.box,next))) continue;
       if (emblems.some(mark=>touches(mark,next))) continue;
       if ((item.ally || dy<0) && touches(item.body,next)) continue;

@@ -1,5 +1,5 @@
 import { enemyThreats } from '../src/campaign/danger';
-import { forestGateEngine, gardenEngine, marshEngine, mistFerryEngine, mountainPassEngine, starfireEngine, villageEngine } from '../src/campaign/forestGate';
+import { forestGateEngine, gardenEngine, goldenCrossingEngine, marshEngine, mistFerryEngine, mountainPassEngine, starfireEngine, villageEngine } from '../src/campaign/forestGate';
 import { createLabBattle, restoreLabBattle } from '../src/engine/battle/lab-rules';
 import { gateAmbush } from '../src/campaign/gateAmbush';
 import { apiaryEngine } from '../src/campaign/apiary';
@@ -495,6 +495,37 @@ test('第10話で前衛が連続して倒れた後のセレナへの攻撃も事
   const result = battle.apply({type:'endPhase'});
   assert.ok(result.ok);
   assert.ok(result.events.some(e=>e.type==='strike' && e.attacker===wolf.uid && e.target==='serena'));
+});
+
+test('第13話「金枝の渡し」はLABの二本の橋・初期配置・増援を保ち、泉の金枝の疾風鹿を撃破すると勝利する', () => {
+  const engine = goldenCrossingEngine(), {core} = engine;
+  const battle = createLabBattle(engine,{stage:12,roster:core.standardRoster(12),seed:1313});
+  const s = battle.raw(), ref = createEngine(v8).core;
+  const lab = ref.createBattle(12,ref.standardRoster(12),1313);
+  assert.deepEqual(s.stage.map,lab.stage.map);
+  assert.deepEqual(s.units,lab.units);
+  assert.deepEqual(s.stage.reinforce,lab.stage.reinforce);
+  assert.equal(core.alive(s,'player').length,6);
+  assert.equal(core.alive(s,'enemy').length,12);
+  for (let y=0;y<s.h;y++) for (let x=0;x<s.w;x++) {
+    const tile = core.terrain(s,x,y);
+    assert.deepEqual(tile,{...ref.terrain(lab,x,y),name:tile.name});
+    if (x>=5 && x<=10) assert.equal(tile.cost,y===4 || y===8 ? 1 : 99);
+  }
+  const boss = s.units.find(u=>u.boss)!;
+  assert.deepEqual([boss.id,boss.x,boss.y],['sieglinde',13,5]);
+  assert.equal(core.terrain(s,13,5).heal,.2);
+  s.turn=3;
+  assert.deepEqual(core.spawnReinforcements(s).map(u=>u.id),['cavalry','cavalry']);
+  s.turn=6;
+  assert.deepEqual(core.spawnReinforcements(s).map(u=>u.id),['berserker','berserker']);
+  const lilia=core.lord(s);
+  Object.assign(lilia,{x:12,y:5,pow:99,skl:99});
+  boss.hp=1;
+  assert.equal(s.stage.objective,'boss');
+  assert.ok(battle.apply({type:'attack',unit:lilia.uid,target:boss.uid,to:{x:12,y:5}}).ok);
+  assert.equal(s.result,'win');
+  assert.ok(core.alive(s,'enemy').length>0);
 });
 
 test('第12話はLABと同じ森と配置で始まり、第7ターンの増援を含む全滅で勝利する', () => {

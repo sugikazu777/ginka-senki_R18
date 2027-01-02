@@ -23,7 +23,9 @@ try {
       const sheet = new Image();
       sheet.src = motion.url;
       await sheet.decode();
-      if (sheet.naturalWidth !== 1024 || sheet.naturalHeight !== 1024 ||
+      const boss = ['garda','vera','morgana','ingrid','helga','greta','odile','margit','sieglinde','elvira'].includes(id);
+      const cell = boss ? 512 : 256;
+      if (sheet.naturalWidth !== 4 * cell || sheet.naturalHeight !== 4 * cell ||
           !motion.frames.includes(motion.peak) ||
           motion.frames.some(n => n < 0 || n >= 16)) throw Error('Invalid atlas: ' + id);
       // Chroma keying can erase an entire pose. Check the frames used in battle.
@@ -32,7 +34,7 @@ try {
       const ctx = canvas.getContext('2d', {willReadFrequently: true});
       ctx.globalCompositeOperation = 'copy';
       for (const frame of motion.frames) {
-        ctx.drawImage(sheet, frame % 4 * 256, Math.floor(frame / 4) * 256, 256, 256, 0, 0, 256, 256);
+        ctx.drawImage(sheet, frame % 4 * cell, Math.floor(frame / 4) * cell, cell, cell, 0, 0, 256, 256);
         const pixels = ctx.getImageData(0, 0, 256, 256).data;
         let solid = 0;
         for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 128) solid++;

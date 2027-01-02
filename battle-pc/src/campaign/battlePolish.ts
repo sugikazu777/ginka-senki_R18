@@ -111,7 +111,7 @@ export async function entrance(root:HTMLElement, world:HTMLElement, node:HTMLEle
   const focus = board.animate([{scale:1},{scale:1.12,offset:.38},{scale:1.12,offset:.74},{scale:1}]
     .map(key=>({...key,transformOrigin:'50% 50%'})),{duration,easing:'ease-in-out'});
   const clearWake=chief && entranceWake(node,unit.id,focus);
-  sound(unit.id==='margit'?'shield':unit.id==='greta'?'hawk':unit.id==='ingrid'?'bear':'wolf',.8);
+  sound(unit.id==='sieglinde'?'bloom':unit.id==='margit'?'shield':unit.id==='greta'?'hawk':unit.id==='ingrid'?'bear':'wolf',.8);
   const finish = signal(node,1120);
   const pack = answerPack(world,node,true);
   try {
